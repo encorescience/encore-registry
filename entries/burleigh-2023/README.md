@@ -4,7 +4,7 @@ Tests the findings of [Burleigh et al. (2023)](https://doi.org/10.1093/scan/nsac
 ds004393](https://openneuro.org/datasets/ds004393/versions/1.0.4), version 1.0.4, which holds fMRI,
 skin conductance and ratings of 31 people conditioned to viewed and to imagined stimuli.
 
-38 claims are reproduced, 3 partially reproduced, 11 not reproduced and 3 blocked. 21 outcomes rest
+37 claims are reproduced, 5 partially reproduced, 10 not reproduced and 3 blocked. 21 outcomes rest
 on an assumption about a method the paper leaves open.
 
 | Claim | Outcome |
@@ -33,15 +33,15 @@ on an assumption about a method the paper leaves open.
 | scr-three-way-interaction | reproduced (assumed) |
 | scr-percept-by-phase | reproduced (assumed) |
 | scr-cs-main-effect | reproduced (assumed) |
-| scr-imagery-acquisition | partially reproduced (assumed) |
-| scr-visual-acquisition | reproduced (assumed) |
+| scr-imagery-acquisition | reproduced (assumed) |
+| scr-visual-acquisition | partially reproduced (assumed) |
 | scr-no-imagery-to-view-generalization | not reproduced (assumed) |
 | scr-no-view-to-imagery-generalization | reproduced (assumed) |
 | scr-conditioned-above-generalized-within-phase | partially reproduced (assumed) |
 | scr-imagined-csplus-between-phases | reproduced (assumed) |
-| scr-other-pairs-not-different | reproduced (assumed) |
+| scr-other-pairs-not-different | partially reproduced (assumed) |
 | scr-no-order-effect | reproduced (assumed) |
-| scr-bayes-acquisition | not reproduced (assumed) |
+| scr-bayes-acquisition | partially reproduced (assumed) |
 | scr-bayes-generalization | not reproduced (assumed) |
 | roi-imagery-acquisition | reproduced |
 | roi-visual-acquisition | reproduced (assumed) |
@@ -71,13 +71,14 @@ and the differences from the paper's method.
 Checks made on the data. The trial codes were checked against the occipital response to viewed
 stimuli and against the trigger channels of the SCR files, the event clock against the occipital
 response and the same triggers, every BOLD run for duplicates and motion, every SCR file for
-duplicates and length, and the files of version 1.0.4 against version 1.0.0. The problems found are
+duplicates, length, noise and the response to the shock, the registration of every person and the recovery
+of known displacements, and the files of version 1.0.4 against version 1.0.0. The problems found are
 in the record.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/burleigh-2023-01.yaml`](../../attempts/burleigh-2023-01.yaml).
 
-- `reproduce_burleigh_2023.ipynb`: the analysis. It takes about 28 minutes, most of it reading and
+- `reproduce_burleigh_2023.ipynb`: the analysis. It takes about 30 minutes, most of it reading and
 preprocessing 336 BOLD runs.
 - `burleigh.py`: loading the files, the SCR measures, the first-level models, the group maps and the
 cross-classification. Other notebooks on this dataset can import it.

@@ -180,7 +180,16 @@ SCR_HZ = 2000
 # Trigger channels of the SCR files, which their sidecar calls unused (shown in the notebook):
 # column 3 rises at the cue of CS+ trials with shock, 4 of other CS+ trials, 5 of CS- trials, 7 at the shock.
 TRIGGER_GROUP = {1: 2, 2: 3, 3: 3, 4: 4, 5: 4}
-FILTERS = ("none", "10 ms means", "low-pass 5 Hz", "low-pass 1 Hz", "1 s moving mean")
+# The paper names no filter. Burleigh et al. (2022, doi:10.1177/09567976221086513), its experiment with the same
+# trial structure, recorder and scoring rule, does ("Skin conductance monitoring"): "The whole time series was
+# preprocessed with a band-pass filter employing a first-order Butterworth filter and cutoff frequencies of 5 Hz and
+# 0.01 Hz, respectively ... Finally, the size of the time-series signal was reduced to 100 Hz." It is the assumed
+# filter. It does not say if the filter ran forwards only, so both are kept: forwards and backwards is the main one.
+BAND = "band-pass 0.01 to 5 Hz"
+# Greening et al. (2022, doi:10.1038/s41598-022-05019-y), from the same group and recorded in a scanner, "detrended and
+# smoothed with a median filter over 50 samples" at 1 kHz, but scored other windows. It is shown: 50 ms here too.
+FILTERS = (BAND, "the same, forwards only", "50 ms median", "none", "10 ms means", "low-pass 5 Hz", "low-pass 1 Hz", "1 s moving mean")
+UPPER = (.5, 1, 2, 3, 5, 10, 20)      # upper cut-offs tried, Hz, with everything else as in BAND
 
 
 def scr_name(sub, task, run):
@@ -200,7 +209,8 @@ def scr_run(arg):
     group = np.array([2 if q in up[2] else 3 if q in up[3] else 4 for q in cue])
     out = dict(sub=sub, task=task, run=run, seconds=len(x) / SCR_HZ, cue=cue / SCR_HZ, group=group, shock=up[6] / SCR_HZ,
                low=x.min(), high=x.max(), trace=x[:len(x) // 100 * 100].reshape(-1, 100).mean(1).astype("f4"),
-               start=hashlib.md5(x[:60000].tobytes()).hexdigest(), segment=None, trials=None)
+               start=hashlib.md5(x[:60000].tobytes()).hexdigest(), segment=None, trials=None,
+               psd=signal.welch(x, SCR_HZ, nperseg=10 * SCR_HZ)[1][:1201].astype("f4"))      # every 0.1 Hz to 120 Hz
     if ev is None:
         return out
     tt = ev.trial_type.values
@@ -215,6 +225,12 @@ def scr_run(arg):
     fast = x - np.interp(np.arange(len(x)), np.arange(len(y)) * 20 + 9.5, low[1])          # what the 1 Hz filter removes
     sig = {"none": (x, SCR_HZ), "10 ms means": (y, 100), "low-pass 1 Hz": (low[1], 100), "low-pass 5 Hz": (low[5], 100),
            "1 s moving mean": (np.convolve(y, np.ones(100) / 100, "same"), 100), "above 1 Hz only": (fast, SCR_HZ)}
+    sig["50 ms median"] = ndi.median_filter(signal.detrend(x[:len(x) // 4 * 4].reshape(-1, 4).mean(1)), 25)[::5], 100
+    for f in UPPER:
+        sos = signal.butter(1, (.01, f), "bandpass", fs=SCR_HZ, output="sos")
+        sig[BAND if f == 5 else f"band-pass 0.01 to {f:g} Hz"] = signal.sosfiltfilt(sos, x)[::20], 100
+        if f == 5:
+            sig["the same, forwards only"] = signal.sosfilt(sos, x - x[:SCR_HZ].mean())[::20], 100
     rows = []
     for k, q in enumerate(gabor):
         row = dict(sub=sub, task=task, run=run, trial=k + 1, code=tt[k], aside=False, recovered=(sub, task) in RECOVERED)
@@ -222,6 +238,12 @@ def scr_run(arg):
             for onset, shift in (("epoch", 0), ("cue", -2)):
                 a = int(round((q / SCR_HZ + shift) * hz))
                 row[name, onset] = s[a + hz:a + 6 * hz].max() - s[a:a + hz].mean()      # claims file, Method S
+            # the same measure from the shock (4 s after the epoch onset), and in the quiet end of each trial
+            # (9 to 15 s after it, before the next cue at 16 s), to compare filters without using any claim's trials
+            for what, shift in (("shock", 4), ("quiet", 9)):
+                a = int(round((q / SCR_HZ + shift) * hz))
+                v = s[a:a + 6 * hz]
+                row[name, what] = v[hz:].max() - v[:hz].mean() if len(v) == 6 * hz and (what == "quiet" or tt[k] == 1) else np.nan
         rows.append(row)
     for r, a in zip(rows, set_aside(tt)):
         r["aside"] = a
@@ -262,12 +284,6 @@ class Space:
         lab, n = ndi.label(self.overlap > 0, np.ones((3, 3, 3)))
         sizes = np.bincount(lab.ravel())[1:]
         self.ain = lab == 1 + np.argmax(sizes)              # the right aIn cluster of the overlap map
-        # the same map sampled every 3.5 mm, the acquired voxel size (for the M5 variant; one grid for both phases)
-        g = np.stack(np.meshgrid(*[np.arange(-90, 91, fl.VOX)] * 3, indexing="ij"), -1).reshape(-1, 3)
-        v = np.rint(np.c_[g, np.ones(len(g))] @ np.linalg.inv(self.affine).T)[:, :3].astype(int)
-        ok = ((v >= 0) & (v < self.ain.shape)).all(1)
-        ok[ok] = self.ain[tuple(v[ok].T)]
-        self.ain_acquired = g[ok]
         self.overlap_sizes = sorted(sizes.tolist(), reverse=True)
         self.x = self.mm(np.argwhere(np.ones(self.brain.shape, bool)))[:, 0].reshape(self.brain.shape)
 
@@ -314,15 +330,36 @@ def design(onsets, tt, T, model, motion=None):
     return np.stack(X, 1)
 
 
-def process(arg):
+def space_mm(M, pts):
+    return pts @ M[:3, :3].T + M[:3, 3]
+
+
+def sample_view(vol, M):
+    return fl.sample(vol, M, VIEW.reshape(-1, 3)).reshape(VIEW.shape[:3])
+
+
+SHIFTS = {f"{d:+d} mm {n}": tuple(d * (k == a) for k in range(3)) for a, n in enumerate("xyz") for d in (-1, 1)}
+VIEW = np.stack(np.meshgrid(np.arange(-78, 79, 3), np.arange(-111, 79, 3), (-16, 4), indexing="ij"), -1)     # mm, for the registration plots
+
+
+def process_person(jobs):
+    """Both phases of a person. The imagery phase's functional grid is also used to read the visual phase (M5)."""
+    out, grid = [], None
+    for job in jobs:
+        out.append(process(job, grid))
+        grid = out[-1]["grid"]
+    return out
+
+
+def process(arg, other_grid=None):
     """One person and phase: preprocess the acquisition runs, fit every model per run, combine the runs with
     fixed effects in standard space, and read single-trial estimates in the ROIs (claims file, Methods F and M)."""
     sub, task, urls, ev, space = arg
     began = time.time()
     brain = np.argwhere(space.brain)
     mm = space.mm(brain)
-    roi_mm = {"aIn": space.mm(np.argwhere(space.ain)), "amygdala": space.mm(np.argwhere(space.amygdala)),
-              "aIn 3.5 mm": space.ain_acquired}
+    roi_mm = {"aIn": space.mm(np.argwhere(space.ain)), "amygdala": space.mm(np.argwhere(space.amygdala))}
+    roi_mm |= {f"{r}, {k}": roi_mm[r] + np.array(d) for r in ("aIn", "amygdala") for k, d in SHIFTS.items()}
     sums = {m: [np.zeros((len(mm), 2)), np.zeros((len(mm), 2))] for m in MODELS}
     valid = np.ones(len(mm), bool)
     trials, qc, box, fir = [], [], [], []
@@ -352,6 +389,16 @@ def process(arg):
             ref, ref_affine = fl.Rigid(mean, tight), im.affine
             ref_mask = tight
             to_run = np.eye(4)
+            # M5: the acquired voxels whose centre falls in the aIn map, as template mm. Read there, they are the
+            # person's own functional voxels (up to the small motion between runs).
+            own = space_mm(np.linalg.inv(G) @ im.affine, every)
+            v = np.rint(space_mm(np.linalg.inv(space.affine), own)).astype(int)
+            ok = ((v >= 0) & (v < space.ain.shape)).all(1)
+            ok[ok] = space.ain[tuple(v[ok].T)]
+            grid = roi_mm["aIn, functional space"] = own[ok]
+            if other_grid is not None:
+                roi_mm["aIn, functional space of the imagery phase"] = other_grid
+            look = sample_view(mean, np.linalg.inv(im.affine) @ G)
         else:
             to_run = ref.fit(mean, start=np.linalg.inv(im.affine) @ ref_affine)
         A = to_run @ np.linalg.inv(ref_affine) @ G         # template mm to this run's voxels
@@ -420,6 +467,8 @@ def process(arg):
         for name, (u, w) in est.items():
             for what, val in (("pe", u), ("t", u / np.sqrt(w))):
                 for r, p in roi_mm.items():
+                    if "," in r and (name, what) != ("all trials", "pe"):       # variants of the main model only
+                        continue
                     o = np.empty((12, len(p)), "f4")
                     for k in range(12):
                         vol = np.zeros(mask.shape, "f4")
@@ -438,7 +487,7 @@ def process(arg):
                      np.where(valid[:, None], 1 / sums[m][1], 0).astype("f4"))
     on = fl.sample(ref_mask, np.linalg.inv(ref_affine) @ G, mm) > .5
     warped = ref_mask.sum() * fl.VOX ** 3 * abs(np.linalg.det(np.linalg.inv(G)[:3, :3])) / 8      # in 2 mm voxels
-    return dict(sub=sub, task=task, fe=fe, valid=valid, trials=trials, qc=qc, occ=np.mean(box, 0), fir=fir,
+    return dict(sub=sub, task=task, fe=fe, valid=valid, trials=trials, qc=qc, occ=np.mean(box, 0), fir=fir, grid=grid, look=look,
                 dice=2 * on.sum() / (len(mm) + warped),
                 seconds=time.time() - began)
 
@@ -469,6 +518,11 @@ def _svm(K, y, C):
         d = min(d, a[j] if y[j] > 0 else C - a[j])
         a[i] += y[i] * d
         a[j] -= y[j] * d
+        for k in (i, j):                    # exactly on a bound when it is reached, as in LIBSVM. A rounding error
+            if a[k] < 1e-10 * C:            # short of it would count as a free vector and move the offset to one end
+                a[k] = 0.0                  # of its range when every vector is at a bound
+            elif a[k] > C * (1 - 1e-10):
+                a[k] = C
         for k in range(n):
             g[k] += y[k] * d * (K[k, i] - K[k, j])
     return a * y, (up + lo) / 2
@@ -516,8 +570,8 @@ def crossclassify(pairs, rng, permutations=10000, select=None, top=300):
     acc, null = [], []
     for (X, y), (Xt, yt) in pairs:
         if select:
-            s = np.abs(X[y > 0].mean(0) - X[y < 0].mean(0)) if select == "difference" else np.abs(X.mean(0)) \
-                if select == "size of mean" else X.mean(0)
+            d = X[y > 0].mean(0) - X[y < 0].mean(0)
+            s = {"difference": np.abs(d), "positive difference": d, "size of mean": np.abs(X.mean(0))}[select]
             keep = np.argsort(-s, kind="stable")[:top]
             X, Xt = X[:, keep], Xt[:, keep]
         K, Kt, C = kernels(X, Xt)
