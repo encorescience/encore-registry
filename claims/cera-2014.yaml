@@ -1,0 +1,602 @@
+# Claims for Cera, Tartaro & Sensi (2014), "Modafinil Alters Intrinsic Functional Connectivity of the
+# Right Posterior Insula: A Pharmacological Resting State fMRI Study", PLoS ONE 9(9), e107145.
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-31, protocol as stated in docs/protocol.md.
+#
+# TEXT READ. The version of record as served by PubMed Central (PMC4169531, JATS flattened to text),
+# main text, Methods, Tables 1 and 2, figure legends. Both supplementary files were read. S001 is the
+# CONSORT checklist. S002 (Protocol S1, in Italian, scanned) is the 2009 study protocol and
+# ethics approval. It has no seed analysis and fixes no detail left open below.
+# No PDF of the article was supplied, so the figures were read from their legends only.
+# The Methods send the reader to the original study (their reference 14, Esposito et al. 2013, PLoS
+# ONE 8(7), e69224) for the study group, design and acquisition. Its Methods were read online for
+# those details alone, and are cited below as "original study".
+#
+# CODE. The paper links none. The analysis was made in BrainVoyager QX 2.3.
+#
+# WHAT WAS SEEN OF THE DATASET. Title and description, and, from the registry's own index
+# (targets/openneuro.json), its counts of subjects (26), sessions (pre, post) and files by type. No
+# data, participants table, README or sidecar was opened. No criterion uses the counts.
+#
+# DATA THE PAPER USED. 26 right-handed men aged 25 to 35 (original study) in two groups of 13, drug and
+# placebo, randomized and double blind. Drug is one 100 mg dose of modafinil. Each subject was scanned
+# at rest before (T0) and three hours after (T1) the pill (original study). A session is three
+# resting runs of four minutes, then a T1-weighted anatomical image. EPI at 3T (Philips Achieva), TR
+# 1671 ms, 140 volumes per run, 30 slices, 4 mm isotropic voxels, eyes fixating a point (original study).
+# In this file T0 and T1 are always the two time points, never the anatomical contrast.
+#
+# SHARED DETAILS, cited in the criteria by letter.
+#
+# [P] Preprocessing (MRI/fMRI data analysis). Slice timing correction, 3D motion correction, removal of
+#   linear trends, coregistration to the subject's anatomical image, piecewise affine transformation
+#   to Talairach space, resampling to 3 mm voxels, 6 mm FWHM Gaussian smoothing. No band-pass filter, no
+#   scrubbing and no removal of initial volumes is described, so none is applied. Coordinates are
+#   Talairach. If another normalization is used, coordinates are converted and that is a deviation.
+#
+# [S] Seeds (FC analysis; coordinates printed in Table 2, although the Methods cite Table 1). Spheres of
+#   2.5 mm radius ("2,5 mm") at AIlh -38, 15, -2; AIrh 37, 16, 3; PIlh -42, -9, 4; PIrh 39, -9, 9. The seed
+#   time course is the average over the ROI's voxels, from the preprocessed data. The sphere's volume
+#   (65 mm3) is about 2.4 voxels of 3 mm, and how it was
+#   sampled is not said; the average is taken over the 3 mm data interpolated at 1 mm points inside the
+#   sphere (a standard choice).
+#
+# [F] Subject maps (FC analysis; Statistical analysis). One regression model per seed, session and
+#   subject, with the z-normalized seed and eight nuisance covariates (mean WM signal, mean CSF signal,
+#   from the subject's segmentation, and six motion parameters). No global signal is among them.
+#   OPEN, the value taken to the group level, since the paper names both. (F1) the correlation of seed
+#   and voxel
+#   time courses after the nuisance covariates are regressed out, Fisher r-to-z transformed; (F2)
+#   the regression weight of the seed. F1 is the main reading, as the Methods name the transform just
+#   before the random-effects analysis.
+#   OPEN, how a session's three runs are combined. (K1) one model over the three runs, with a
+#   constant per run and z-normalization within run; (K2) one map per run, averaged. K1 is the main
+#   reading, as
+#   the Methods give each subject one t-map per ROI.
+#
+# [W] Within-group maps (FC analysis; Results, paragraph 1; Table 2 note). Random-effects one-sample t test
+#   over the 13 subjects of a group at one time point, p < 0.05 Bonferroni corrected. The number of voxels
+#   corrected for is not given; the voxels of the brain mask at 3 mm are used (a standard choice, and the
+#   number is reported). The maps are tested two-sided (a choice of this file; the paper does not say).
+#
+# [B] Between-group maps (Statistical analysis). Per seed, a voxel-wise mixed-model ANOVA with group (drug,
+#   placebo) between and time (T0, T1) within subjects. The drug effect is the contrast
+#   T1(drug>placebo) > T0(drug>placebo), which is the group by time interaction, a t test on the
+#   T1 minus T0 differences of the two groups (24 df with 13 per group). Positive means a larger rise with
+#   the drug. The threshold is printed as "q<0.02 corresponding to t>3.93 and p<0.001 at voxel level".
+#   OPEN, how it carries over to another run. (B1) FDR at q < 0.02 over the brain's voxels, each
+#   map on its own, two-sided (the voxels, the map by map correction and the two sides are choices of this
+#   file, as the paper states none of them); (B2) the fixed cut t > 3.93, applied to |t|. B1 is the main
+#   reading, as every result and
+#   legend states "p<0.02 FDR corrected". No cluster-extent threshold is stated, so none is applied.
+#
+# [R] Finding a region. The paper gives no rule by which a cluster was named. The rule used here is a
+#   choice of this file: a region is found when at least one voxel above the threshold, of the
+#   stated sign, lies inside it. Regions come from a Talairach atlas (the paper cites Talairach and
+#   Tournoux), by gyrus or nucleus name, with the Brodmann area the tables print where the name alone
+#   does not fix the place. The nearest such voxel to the coordinate in the table, and its distance, are
+#   reported and do not decide.
+#
+#   The paper prints no borders for some names it uses. For these the file fixes, as its own choice,
+#   the labels below (gyrus labels and Brodmann areas of the Talairach atlas).
+#   - Anterior and posterior insula are split at y = 3, midway between the paper's anterior (y 15, 16)
+#     and posterior (y -9) seeds. "Posterior/middle insula" is the insula behind y = 3.
+#   - ACC is BA 24 or 32, as Table 2 prints for "Ventral and dorsal ACC". Dorsal ACC is BA 24, as Tables 1
+#     and 2 print for most ACC clusters of the posterior seeds.
+#   - aMCC is the part of BA 24 or 32 under the label Cingulate Gyrus (not Anterior Cingulate). MCC is
+#     the part of BA 24 or 31 under that label. These overlap ACC and dorsal ACC, which the paper does not
+#     separate from them, so finding both is weak evidence for two regions.
+#   - Temporal pole is BA 38, anterior prefrontal cortex BA 10, dorsal PCC BA 31.
+#   Every bound for "partially reproduced" in this file is a choice of the file, also where a criterion does
+#   not repeat it.
+#
+# HOW READINGS DECIDE. A claim that something is present is tested under every combination of the open
+#   readings that bear on it (F1 or F2, K1 or K2, and B1 or B2 for between-group maps) and the notebook
+#   shows them all. A claim of absence is judged on the main readings alone (F1, K1, B1), with
+#   the others shown as variants. An outcome that differs between readings rests on an assumption.
+#
+# CONFLICTS IN THE PAPER, for the author.
+#   - Voxel counts. Table 2 has single clusters of up to 91610 voxels. At 3 mm that is 2.5 litres, more
+#     than a brain, so the tables' counts must be in 1 mm voxels, not the 3 mm of the Methods.
+#   - Table 1 prints the y of the right MTG as "-407.", read here as -40.7.
+#   - Table 1's first SFG cluster (55.3, -4.1, 23.1) is far too lateral for that gyrus; the other
+#     (0.6, -13.9, 55.4) lies on the midline.
+#   - The Discussion (paragraph 2) names the MCC among the drug effects, which neither the Results nor Table 1
+#     does. It cites Table 2, which holds the within-group maps; Table 1 must be meant.
+#   - The left parahippocampal region has no row of its own in Table 1. Only the BA 34 printed for the
+#     "Posterior Insula/temporal pole" cluster points to it.
+#   - The Results call STG and dlPFC additions at T1, but Table 2 lists STG at T0 for both anterior seeds and
+#     a dlPFC cluster at T0 for AIlh (placebo), and lists no dlPFC cluster at T1 for either anterior seed.
+#   - The Results name parahippocampus and MCC for the posterior seeds at T1. Table 2 lists neither for them.
+#   - The Results name IFG for the anterior seeds and putamen for the posterior seeds, but Table 2 prints
+#     both in the insular clusters of all four seeds.
+#   - The article says subjects were randomized; the CONSORT checklist (S001) answers "No randomisation".
+#   - The article says there were no deviations from the protocol. Protocol S1 plans four groups (young and
+#     elderly, drug and control, 20 subjects per drug group) and also EEG; the article has two young
+#   groups of 13.
+#
+# NOT CLAIMS. Table 2's coordinates and sizes for each within-group cluster are covered by region, not as
+# targets; the author can show them beside the result. Improved fluid reasoning and the
+# network results of the original study are cited here, not found here. The mechanisms in the Discussion
+# are interpretation, as is
+# the sentence that the drug strengthens the region's overall connectivity without reorganizing it
+# (paragraph 2),
+# for which no measure is given.
+schema_version: 2
+paper: doi:10.1371/journal.pone.0107145
+claims:
+- id: t0-no-group-difference
+  statement: Before treatment (T0) the drug and placebo groups did not differ in the functional connectivity
+    of any of the four insular seeds.
+  source: Results, paragraph 1; Figure 4
+  quote: At T0, no differences were found in the two groups as far as FC of the four insular subregions
+    with a p<0.02 FDR corrected
+  statistics:
+  - about: drug against placebo at T0, each of the four seeds
+    test: voxel-wise mixed model ANOVA, contrast T0 (Drug>Placebo)
+    p: 0.02
+    p_relation: '>'
+    corrected: FDR
+    n: 13 drug and 13 placebo subjects
+  criterion: A claim of absence, judged on the paper's test, the contrast T0 (drug>placebo) of the mixed-model
+    ANOVA at FDR q < 0.02 (Statistical analysis; Figure 4 legend), per seed, either sign, under the
+    main readings F1, K1 and B1. Reproduced when no voxel passes for any of the four seeds, not reproduced
+    when any does. The legend makes this a contrast within
+    the ANOVA, so it is tested against the ANOVA's error, and that decides. The paper does not name the
+    error term. For a group contrast at one time point it is taken as the between-subject and the interaction
+    error pooled (48 df), the standard choice. The two-sample t test on the T0 maps alone (24 df) is shown
+    as a variant and does not decide. The largest t and the number of voxels passing are
+    reported per seed.
+- id: t0-anterior-insula-fc
+  statement: At baseline both anterior insula seeds are functionally connected with the ipsilateral
+    inferior frontal gyrus and posterior insula, the anterior middle cingulate, the anterior cingulate,
+    the superior frontal gyrus, and the contralateral anterior and posterior insula.
+  source: Results, paragraph 2; Figure 2; Table 2 (AIlh and AIrh, T0)
+  quote: AIlh and AIrh showed significant FC with the ipsilateral inferior frontal gyrus (IFG), the
+    posterior insular cortex, the anterior middle cingulate cortex (aMCC), the ACC, the superior frontal
+    gyrus (SFG), the contralateral anterior and posterior insula.
+  statistics:
+  - test: random-effect analysis of Fisher z maps, per group and time point
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+    n: 13 subjects per group
+  criterion: Positive within-group maps at T0 for AIlh and AIrh in each group, as in [P], [S], [F] and
+    [W]; regions as in [R]. The seven regions are those of the quote, with SFG and the cingulate regions
+    counted in either hemisphere, as the text gives no side for them. Table 2 gives the maps for each
+    group, so all four seed and group maps are tested. Reproduced when all seven regions are found in
+    all four maps, partially reproduced when at least half of the 28 region and map pairs are found,
+    not reproduced below that (the partial bound is a choice of this file). Readings F1 and F2, K1 and
+    K2 are each run.
+- id: t0-posterior-insula-fc
+  statement: At baseline both posterior insula seeds are functionally connected with the putamen on
+    both sides, the dorsal anterior cingulate, the precentral and postcentral gyri, and the contralateral
+    anterior and posterior insula.
+  source: Results, paragraph 2; Figure 2; Table 2 (PIlh and PIrh, T0)
+  quote: For PIlh and PIrh, FC was found with the putamen bilaterally, the dorsal ACC and the precentral
+    and postcentral gyri as well as with the contralateral anterior and posterior insulae.
+  statistics:
+  - test: random-effect analysis of Fisher z maps, per group and time point
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+    n: 13 subjects per group
+  criterion: Positive within-group maps at T0 for PIlh and PIrh in each group, as in [P], [S], [F] and
+    [W]; regions as in [R]. The seven regions are left putamen, right putamen, dorsal ACC, precentral
+    gyrus, postcentral gyrus (these three in either hemisphere, as the text gives no side), contralateral
+    anterior insula and contralateral posterior insula. Reproduced when all seven are found in all four
+    seed and group maps, partially reproduced when at least half of the 28 pairs are found, not reproduced
+    below that (the partial bound is a choice of this file). Readings F1 and F2, K1 and K2 are each
+    run.
+- id: anterior-posterior-patterns-differ
+  statement: The anterior and posterior insula have distinct connectivity patterns, the anterior seeds
+    with frontal regions and the posterior seeds with the putamen and sensorimotor gyri.
+  source: Results, paragraphs 1 and 2; Discussion, paragraphs 1 and 5; Figures 2 and 5; Table 2
+  quote: Posterior and anterior insular cortices showed differential functional behavior
+  criterion: The paper compares the thresholded maps by eye and reports no test between seeds, so the
+    measure is a choice of this file built on the regions the Results name for one seed type only (paragraph
+    2), which are IFG and SFG for the anterior seeds, and putamen, precentral and postcentral gyri for
+    the posterior seeds. On the T0 maps of [W], per hemisphere and group, the share of voxels above
+    the threshold is taken in each of the two region sets (both hemispheres together). Reproduced when,
+    in both hemispheres and both groups, the anterior seed has the larger share in the first set and
+    the posterior seed the larger share in the second. Partially reproduced when at least half of these
+    eight comparisons go that way. The T1 maps (Figure 5) are shown as well. Readings F1 and F2, K1
+    and K2 are each run.
+- id: t1-anterior-insula-largely-similar
+  statement: After treatment (T1) the connectivity maps of both anterior insula seeds were, in both
+    groups, largely similar to those at T0.
+  source: Results, paragraph 3; Figure 5; Table 2 (AIlh and AIrh, T1)
+  quote: At T1, both study groups showed FC maps for AIlh and AIrh that were largely similar to the
+    ones found at T0.
+  depends_on:
+  - t0-anterior-insula-fc
+  criterion: The paper gives no measure of similarity and lists the regions found, saying that the T1
+    maps show "the above listed T0 regions". So the T1 within-group maps for AIlh and AIrh ([W]) are
+    searched for the regions found at T0 in the same seed and group (of the seven of t0-anterior-insula-fc).
+    Reproduced when every region found at T0 is found at T1 in all four maps, partially reproduced when
+    at least half are. The Dice overlap of the thresholded maps and the spatial correlation of the
+    unthresholded
+    group maps are reported and do not decide, as the paper sets no value for them. Readings F1 and
+    F2, K1 and K2 are each run.
+- id: t1-anterior-insula-adds-stg-dlpfc
+  statement: At T1 the anterior insula seeds were also connected with the superior temporal gyrus and
+    the dorsolateral prefrontal cortex.
+  source: Results, paragraph 3; Figure 5; Table 2 (AIlh and AIrh, T1)
+  quote: AIlh and AIrh showed significant FC with the above listed T0 regions with the addition of the
+    superior temporal gyrus (STG) and the dorsolateral prefrontal cortex (dlPFC).
+  statistics:
+  - test: random-effect analysis of Fisher z maps, per group and time point
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+    n: 13 subjects per group
+  criterion: Positive T1 within-group maps for AIlh and AIrh in each group ([W]), regions as in [R],
+    either hemisphere. STG is BA 22, 41 and 42 and dlPFC is BA 9 (the areas
+    Table 2 prints for these names, though it prints no dlPFC cluster for the anterior seeds at T1).
+    "With the addition of" can be read as (a) both regions are found at T1, or (b) both are found at
+    T1 and not at T0 in the same seed and group. Table 2 speaks against (b), as it lists STG at T0.
+    Reproduced when, under one reading, both regions are found so in all four seed and group maps, partially
+    reproduced when at least half of the eight region and map pairs are. Readings F1 and F2, K1 and
+    K2 are each run.
+- id: t1-posterior-insula-fc
+  statement: At T1 the posterior insula seeds were connected with the contralateral posterior/middle
+    insula, putamen, parahippocampus, middle cingulate, precentral and postcentral gyri, and superior
+    parietal lobule.
+  source: Results, paragraph 3; Figure 5; Table 2 (PIlh and PIrh, T1)
+  quote: At T1, maps for PIlh and PIrh indicated FC with the contralateral posterior/middle insula,
+    the putamen, the parahyppocampus, the MCC, the precentral/postcentral gyri, and the superior parietal
+    lobule (SPL).
+  statistics:
+  - test: random-effect analysis of Fisher z maps, per group and time point
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+    n: 13 subjects per group
+  criterion: Positive T1 within-group maps for PIlh and PIrh in each group ([W]), regions as in [R].
+    The seven regions are contralateral posterior or middle insula, putamen, parahippocampal gyrus,
+    MCC, precentral gyrus, postcentral gyrus and SPL (BA 7, Table 2), in either hemisphere where the
+    text gives no side. Reproduced when all seven are found in all four seed and group maps, partially
+    reproduced when at least half of the 28 pairs are. Table 2 does not list each region in each map
+    (parahippocampus and MCC in none),
+    so the reading that a region need be found in one group only is run beside it, and the claim is
+    reproduced if either holds. Readings F1 and F2, K1 and K2 are each run.
+- id: no-drug-effect-other-seeds
+  statement: Modafinil, compared with placebo, produced no significant change in the connectivity of
+    the left anterior, right anterior or left posterior insula.
+  source: Results, paragraph 4 (the comparison of T1 versus T0)
+  quote: AIlh, AIrh and PIlh showed no significant differences.
+  statistics:
+  - about: AIlh, AIrh and PIlh, each
+    test: voxel-wise mixed model ANOVA, contrast T1 (drug>placebo) > T0 (drug>placebo)
+    p: 0.02
+    p_relation: '>'
+    corrected: FDR
+    n: 13 drug and 13 placebo subjects
+  criterion: A claim of absence, judged on the paper's test, the contrast of [B] at FDR q < 0.02 for
+    AIlh, AIrh and PIlh, either sign, under the main readings F1, K1 and B1. Reproduced when no voxel
+    passes for any of the three seeds, not reproduced when any does. The largest t and the number of
+    voxels passing are reported per seed, and the other readings are shown as variants.
+- id: drug-effect-pirh
+  statement: The connectivity of the right posterior insula changed with modafinil compared with placebo,
+    the only one of the four seeds to do so, and the change was an increase.
+  source: Results, paragraph 4 (the comparison of T1 versus T0); Figure 3; Table 1
+  quote: The only significant difference was observed for PIrh. The regions showed, bilaterally, a significant
+    FC increase
+  statistics:
+  - test: voxel-wise mixed model ANOVA, contrast T1 (drug>placebo) > T0 (drug>placebo)
+    p: 0.02
+    p_relation: <
+    corrected: FDR
+    n: 13 drug and 13 placebo subjects
+  depends_on:
+  - no-drug-effect-other-seeds
+  criterion: Seeds, maps and contrast as in [P], [S], [F] and [B]. Reproduced when the PIrh map has
+    voxels above the threshold, more of them positive than negative, and the claim no-drug-effect-other-seeds
+    is reproduced. Partially reproduced when the PIrh part holds and another seed also has voxels above
+    the threshold. Not reproduced when no PIrh voxel passes or most are negative. Readings F1 and F2,
+    K1 and K2, B1 and B2 are each run for PIrh.
+- id: pirh-sfg-putamen-acc-bilateral
+  statement: With modafinil the right posterior insula increased its connectivity, on both sides, with
+    the superior frontal gyrus, the putamen and the dorsal anterior cingulate.
+  source: Results, paragraph 4 (the comparison of T1 versus T0); Figure 3; Table 1
+  quote: The regions showed, bilaterally, a significant FC increase in the SFG, putamen, and dorsal
+    ACC.
+  statistics:
+  - test: voxel-wise mixed model ANOVA, contrast T1 (drug>placebo) > T0 (drug>placebo)
+    p: 0.02
+    p_relation: <
+    corrected: FDR
+    n: 13 drug and 13 placebo subjects
+  criterion: Seeds, maps and contrast as in [P], [S], [F] and [B], PIrh seed; regions as in [R]. The
+    six regions are left and right SFG (BA 6), putamen and dorsal ACC (BA 24), with positive voxels.
+    Table 1 lists SFG on the right only, in two clusters, one of them on the midline (x = 0.6), so the
+    reading in which SFG need be found on one side only is run beside the text's. Reproduced when, under
+    one reading, all its regions are found, partially reproduced when at least three of the six are,
+    not reproduced below that (the partial bound is a choice of this file). Readings F1 and F2, K1 and
+    K2, B1 and B2 are each run.
+- id: pirh-right-mtg
+  statement: With modafinil the right posterior insula increased its connectivity with the middle temporal
+    gyrus in the right hemisphere only.
+  source: Results, paragraph 4 (the comparison of T1 versus T0); Figure 3; Table 1
+  quote: A lateralized effect was found in the right hemisphere with significant differences in the
+    middle temporal gyrus
+  statistics:
+  - test: voxel-wise mixed model ANOVA, contrast T1 (drug>placebo) > T0 (drug>placebo)
+    p: 0.02
+    p_relation: <
+    corrected: FDR
+    n: 13 drug and 13 placebo subjects
+  criterion: Seeds, maps and contrast as in [P], [S], [F] and [B], PIrh seed; regions as in [R]. Reproduced
+    when positive voxels above the threshold are found in the right MTG and none in the left MTG, partially
+    reproduced when they are found in both, not reproduced when none is found in the right. Table 1
+    prints BA 22 for this cluster, which also covers the superior temporal gyrus, so the whole of right
+    BA 22 is accepted as a second reading of the region, with the left side judged on the
+    same region. Readings F1 and F2, K1 and K2, B1 and B2 are each run.
+- id: pirh-left-insula-temporal-pole
+  statement: With modafinil the right posterior insula increased its connectivity with the left posterior
+    insula and the left temporal pole, up to the parahippocampal region.
+  source: Results, paragraph 4 (the comparison of T1 versus T0); Figure 3; Table 1; Discussion, paragraph
+    2
+  quote: significant between-group differences were observed, at T1>T0, for the left posterior insula
+    and left temporal pole up to the parahippocampal region
+  statistics:
+  - test: voxel-wise mixed model ANOVA, contrast T1 (drug>placebo) > T0 (drug>placebo)
+    p: 0.02
+    p_relation: <
+    corrected: FDR
+    n: 13 drug and 13 placebo subjects
+  criterion: Seeds, maps and contrast as in [P], [S], [F] and [B], PIrh seed; regions as in [R]. The
+    three regions are left posterior insula (BA 13), left temporal pole (BA 38) and left parahippocampal
+    gyrus (BA 34 in Table 1), with positive voxels. Reproduced when all three are found, partially reproduced
+    when one or two are, not reproduced when none is. Readings F1 and F2, K1 and K2, B1 and B2 are each
+    run.
+- id: pirh-mcc-increase
+  statement: After modafinil the right posterior insula showed increased connectivity with the middle
+    cingulate cortex, as well as with the putamen, left parahippocampus and left posterior insula.
+  source: Discussion, paragraph 2; Figure 3
+  quote: After modafinil administration, we found increased FC levels in the putamen, left parahippocampus,
+    left posterior insula and MCC
+  criterion: Seeds, maps and contrast as in [P], [S], [F] and [B], PIrh seed; regions as in [R]. Only
+    the MCC is judged here, as the other regions have claims of their own. Table 1 has no cluster of
+    that name. Its nearest are the right dorsal PCC (BA 31; 2.7, -20, 37.9) and the right ACC (BA 24;
+    10.2, -20, 31.5). MCC is taken as in [R] (label Cingulate Gyrus, BA 24 or 31), in either hemisphere,
+    which covers both. The increase can be read as (a) the contrast of [B], which Figure 3 shows, or (b)
+    the change
+    from T0 to T1 within the modafinil group ("In the modafinil group, after drug analysis revealed
+    distinctive FC patterns"). The paper describes
+    no test for (b); a paired t test over the 13 drug subjects at the threshold of [B] is a choice
+    of this file. Reproduced when, under one reading, positive voxels above the threshold are
+    found in it. Readings F1 and F2, K1 and K2, B1 and B2 are each run.
+- id: pirh-table1-only-regions
+  statement: With modafinil the right posterior insula also increased its connectivity with the right
+    precuneus, the right dorsal posterior cingulate and the left anterior prefrontal cortex.
+  source: Table 1
+  inferred: Read from three rows of Table 1 (Precuneus, dorsal PCC, Anterior prefrontal cortex); no
+    sentence of the paper names these regions as results.
+  statistics:
+  - test: voxel-wise mixed model ANOVA, contrast T1 (drug>placebo) > T0 (drug>placebo)
+    p: 0.02
+    p_relation: <
+    corrected: FDR
+    n: 13 drug and 13 placebo subjects
+  criterion: Seeds, maps and contrast as in [P], [S], [F] and [B], PIrh seed; regions as in [R]. The
+    three regions are right precuneus (Table 1 prints BA 29/30), right dorsal PCC (BA 31) and left anterior
+    prefrontal cortex (BA 10), with positive voxels. Reproduced when all three are found, partially
+    reproduced when one or two are, not reproduced when none is. Readings F1 and F2, K1 and K2, B1 and
+    B2 are each run.
+- id: pirh-table1-clusters
+  statement: Table 1 lists eleven clusters, seven right and four left, where the drug changed right posterior
+    insula connectivity, with their mean coordinates and sizes.
+  source: Table 1
+  inferred: Numbers from Table 1; no sentence states them.
+  depends_on:
+  - drug-effect-pirh
+  expected:
+  - quantity: SFG R, lateral, mean x
+    value: 55.3
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: SFG R, lateral, mean y
+    value: -4.1
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: SFG R, lateral, mean z
+    value: 23.1
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: SFG R, lateral, cluster size
+    value: 60
+    tolerance: 6.0
+    unit: voxels of 1 mm
+  - quantity: MTG R, mean x
+    value: 46.9
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: MTG R, mean y
+    value: -40.7
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: MTG R, mean z
+    value: 15.8
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: MTG R, cluster size
+    value: 1053
+    tolerance: 105.3
+    unit: voxels of 1 mm
+  - quantity: putamen R, mean x
+    value: 27.8
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: putamen R, mean y
+    value: 9
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: putamen R, mean z
+    value: 1.1
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: putamen R, cluster size
+    value: 197
+    tolerance: 19.7
+    unit: voxels of 1 mm
+  - quantity: precuneus R, mean x
+    value: 18.1
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: precuneus R, mean y
+    value: -55.9
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: precuneus R, mean z
+    value: 28.5
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: precuneus R, cluster size
+    value: 159
+    tolerance: 15.9
+    unit: voxels of 1 mm
+  - quantity: ACC R, mean x
+    value: 10.2
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: ACC R, mean y
+    value: -20
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: ACC R, mean z
+    value: 31.5
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: ACC R, cluster size
+    value: 317
+    tolerance: 31.7
+    unit: voxels of 1 mm
+  - quantity: SFG R, medial, mean x
+    value: 0.6
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: SFG R, medial, mean y
+    value: -13.9
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: SFG R, medial, mean z
+    value: 55.4
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: SFG R, medial, cluster size
+    value: 2643
+    tolerance: 264.3
+    unit: voxels of 1 mm
+  - quantity: dorsal PCC R, mean x
+    value: 2.7
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: dorsal PCC R, mean y
+    value: -20
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: dorsal PCC R, mean z
+    value: 37.9
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: dorsal PCC R, cluster size
+    value: 137
+    tolerance: 13.7
+    unit: voxels of 1 mm
+  - quantity: ACC L, mean x
+    value: -12.7
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: ACC L, mean y
+    value: -2.9
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: ACC L, mean z
+    value: 31.7
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: ACC L, cluster size
+    value: 855
+    tolerance: 85.5
+    unit: voxels of 1 mm
+  - quantity: putamen L, mean x
+    value: -22.8
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: putamen L, mean y
+    value: 1
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: putamen L, mean z
+    value: -4.7
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: putamen L, cluster size
+    value: 118
+    tolerance: 11.8
+    unit: voxels of 1 mm
+  - quantity: posterior insula/temporal pole L, mean x
+    value: -45.4
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: posterior insula/temporal pole L, mean y
+    value: -4
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: posterior insula/temporal pole L, mean z
+    value: -0.1
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: posterior insula/temporal pole L, cluster size
+    value: 2836
+    tolerance: 283.6
+    unit: voxels of 1 mm
+  - quantity: anterior prefrontal cortex L, mean x
+    value: -33.2
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: anterior prefrontal cortex L, mean y
+    value: 26.9
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: anterior prefrontal cortex L, mean z
+    value: 20.2
+    tolerance: 6
+    unit: mm (Talairach)
+  - quantity: anterior prefrontal cortex L, cluster size
+    value: 68
+    tolerance: 6.8
+    unit: voxels of 1 mm
+  criterion: Clusters of positive voxels in the PIrh map of [B], with the mean Talairach coordinates
+    and size of each, as the Table 1 note describes. How voxels were joined into clusters is not given;
+    voxels sharing a face are joined (a standard choice), and joining by edges and corners is shown.
+    The coordinate tolerance is 6 mm on each axis, the smoothing kernel's FWHM, as 10% of a coordinate
+    has no meaning near zero. Sizes are compared in 1 mm voxels (see the header), with the size in 3
+    mm voxels as the second reading. The y of the right MTG is read as -40.7. A cluster matches in place
+    when all three coordinates are within tolerance.
+    The number of clusters found per hemisphere is reported and does not decide, as the paper does
+    not say whether Table 1 lists every cluster. Reproduced when all eleven match in place and size,
+    partially reproduced when at least six match in place, not reproduced below that (the partial bound
+    is a choice of this file). Readings F1 and F2, K1 and K2, B1 and B2 are each run.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, both supplementary files (Protocol S1 as page images) and, for the acquisition details in the header, the text of the original study. Those details and every value in Table 1 agree.
+  - Header [S]. It said the seed sphere is smaller than one 3 mm voxel. A sphere of 2.5 mm radius has 65 mm3 against 27 mm3 for the voxel; corrected.
+  - Header [W] and [B]. Two-sided testing, the voxels corrected over and FDR per map stood without a source; now marked as choices of this file.
+  - Header [R]. The criteria use names the paper gives no borders for (anterior and posterior insula, aMCC, ACC, dorsal ACC, MCC). Labels are now fixed, from the seed coordinates and the areas the tables print where they serve, and marked as this file's choice. All bounds for a partial outcome are marked as this file's.
+  - Header, conflicts. The entry on parahippocampus and MCC blamed the Results for the MCC, which only the Discussion names as a drug effect; corrected. Added that the Discussion cites Table 2 for Table 1, that Table 2 has no dlPFC cluster at T1 for the anterior seeds and no parahippocampus or MCC at T1 for the posterior seeds, that it prints IFG and putamen for all four seeds, and that the supplement conflicts with the article on randomization and on the groups planned.
+  - Header, supplement and not claims. Said that Protocol S1 settles no open detail, and why the sentence on overall connectivity in the Discussion has no claim.
+  - t0-no-group-difference, criterion. A two-sample t test decided, with the ANOVA contrast as a variant. The Figure 4 legend names the contrast within the mixed-model ANOVA, and the protocol judges absence on the paper's test, so the two were swapped.
+  - t1-anterior-insula-adds-stg-dlpfc, criterion. Said that the BA 9 label does not come from the anterior seeds' T1 rows, which have none.
+  - t1-posterior-insula-fc. The statement now has "posterior/middle insula" as printed, since the criterion accepts either. The criterion says which regions Table 2 lists in no map.
+  - pirh-right-mtg, criterion. The second reading accepted BA 22 "near the printed place" with no distance given; it is now the whole of right BA 22.
+  - pirh-mcc-increase, criterion. The MCC's borders were left to the author; now fixed in [R]. A quotation cut in mid phrase was completed, and the paired t test of reading (b) is marked as this file's choice, as the paper describes none.
+  - pirh-table1-clusters. The statement said the effect consists of eleven clusters, more than the table says; it now says what Table 1 lists. The number of clusters found is reported and does not decide.
+  - Not settled, t0-no-group-difference. The paper does not name the error term of the T0 contrast; the pooled error is a standard choice and the outcome may rest on it.
+  - Not settled, all map claims. The value taken to the group level, how the three runs are combined and how the FDR threshold carries over stay open, with readings F, K and B.
+  - Not settled, pirh-table1-clusters. The paper does not say its cluster sizes are in 1 mm voxels; this is inferred from Table 2's sizes. The y of the right MTG, printed "-407.", is read as -40.7.
+  - Not settled, figures. No image of Figures 2 to 5 was seen, so regions shown only there could not be checked.
