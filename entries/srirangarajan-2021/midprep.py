@@ -23,8 +23,10 @@ at the head of claims/srirangarajan-2021.yaml, which cites the paper.
   lie at least half inside the atlas region, with no regridding.
 - CSF and white matter signals: the paper does not say which VOIs; the template's own tissue maps above 0.95,
   eroded once, are used (a standard choice).
-- High-pass filter: the paper gives the cutoff and AFNI, not the program. `bandpass` is the filter of the main analysis and
-  `fourier_afni` that of 3dFourier, with which the notebook repeats every criterion.
+- High-pass filter: the paper gives the cutoff and AFNI, not the program. `fourier_afni`, written after AFNI's 3dFourier, is the
+  filter of the main analysis, as the authors' published time courses keep a frequency that it keeps and `bandpass` removes.
+  `bandpass` was the main filter until the third verification round; the notebook repeats every criterion with it.
+  The check of the clock (`task_lag`) still uses it.
 - Haemodynamic response: t^8.6 exp(-t/0.547), the single gamma function of Cohen (1997), which the Methods cite.
 """
 
@@ -54,7 +56,7 @@ VOX = 3.4                     # acquisition voxel, mm; group grid (O10)
 # claims share the alignment; the first seed gives the results, the other four show how much the draws matter.
 SEEDS = [(zlib.crc32(b"srirangarajan-2021/registration") + 1000 * k) % 2 ** 31 for k in range(5)]
 SEED_MAPS = ("first100_mean", "first100_sd", "first100_tsnr", "first100_tsnrd", "down_tsnr", "down_tsnrd", "z", "resid_sd")
-AFNI_MAPS = ("z_afni", "resid_sd_afni")          # the task model with the filter as 3dFourier applies it
+FIRST_MAPS = ("z_bins", "resid_sd_bins")         # the task model with the first filter, `bandpass`
 VOIS = ("nacc", "mpfc", "ains", "v1", "m1")
 
 TF = "https://templateflow.s3.amazonaws.com/tpl-MNI152NLin2009aAsym/tpl-MNI152NLin2009aAsym_res-1_"
@@ -546,7 +548,12 @@ def fourier_afni(y, tr, lo=HIGHPASS, hi=None):
     return sfft.irfft(sfft.rfft(y, m, axis=0) * keep.reshape((-1,) + (1,) * (y.ndim - 1)), m, axis=0)[:n]
 
 
-FILTERS = {"bins": bandpass, "3dFourier": fourier_afni}
+def bandpass_low(y, tr, lo=HIGHPASS, hi=None):
+    """`bandpass` with the cutoff a tenth lower, so 0.01 Hz for 1/90 Hz: a plain filter that also keeps the bin at 0.0103 Hz."""
+    return bandpass(y, tr, 0.9 * lo, hi)
+
+
+FILTERS = {"3dFourier": fourier_afni, "bins": bandpass, "bins, 0.01 Hz": bandpass_low}
 
 
 def regressors(ev, n, tr):
@@ -802,19 +809,21 @@ def process_run(url, sidecar, ev, mb, t1, at, threads=1, glm=True, keep=False, a
             X = np.column_stack([filt(X, tr), np.ones(n), np.linspace(-1, 1, n)] + [np.eye(n)[:, [b]] for b in bad])
             return remlfit(filt(Y, tr).astype(np.float32)[:, ok], X), n - X.shape[1]
         if not as_listed:
-            f, df = fit(fourier_afni)
-            maps["z_afni"], maps["resid_sd_afni"] = full(t_to_z(f["coef"] / f["se"], df)), full(f["resid_sd"])
-        f, df = fit(bandpass)
+            f, df = fit(bandpass)
+            maps["z_bins"], maps["resid_sd_bins"] = full(t_to_z(f["coef"] / f["se"], df)), full(f["resid_sd"])
+        f, df = fit(fourier_afni)
         maps["coef"], maps["se"], maps["resid_sd"] = full(f["coef"]), full(f["se"]), full(f["resid_sd"])
         maps["z"] = full(t_to_z(f["coef"] / f["se"], df))
-        # the same with the frequencies taken out by the high-pass filter counted as lost degrees of freedom
-        lost = 2 * (int((~highpass_basis(n, tr)).sum()) - 1)
+        # the same with the frequencies taken out by the high-pass filter counted as lost degrees of freedom: the filter's trace,
+        # which is the share of the padded series' frequencies removed times the samples of the run, without the mean
+        m = _one35(n)
+        lost = int(round(n * (2 * int(HIGHPASS * m * tr) - 1) / m)) - 1
         maps["z_df"] = full(t_to_z(f["coef"] / f["se"] * np.sqrt((df - lost) / df), df - lost))
         info["df"], info["df_filter"] = df, lost
         out["ab"] = np.array([np.mean(f["ab"][:, 0]), np.mean(f["ab"][:, 1]), np.mean(f["ab"][:, 0] >= 0.8)])
         tick("glm")
     out["maps"] = {k: grid(x) for k, x in maps.items()}
-    out["maps_seeds"] = [out["maps"]] + [{k: grid(maps[k], i) for k in (*SEED_MAPS, *AFNI_MAPS) if k in maps} for i in range(1, len(Wn))]
+    out["maps_seeds"] = [out["maps"]] + [{k: grid(maps[k], i) for k in (*SEED_MAPS, *FIRST_MAPS) if k in maps} for i in range(1, len(Wn))]
     out["maps_own"] = {k: np.where(own_covers, W_all @ maps[k].astype(np.float32), np.nan).astype(np.float32) for k in SEED_MAPS if k in maps}
     import resource
     info["peak_gb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6

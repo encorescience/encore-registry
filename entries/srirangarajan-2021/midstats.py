@@ -78,7 +78,7 @@ def test(df, y, terms, drop, order="number"):
 
 # --- VOI time courses --------------------------------------------------------------------------------
 
-def courses(runs, voi, lowpass=None, censor="enorm", outlier="run", highpass=mp.HIGHPASS, filt="bins"):
+def courses(runs, voi, lowpass=None, censor="enorm", outlier="run", highpass=mp.HIGHPASS, filt="3dFourier"):
     """Filtered VOI time course of every run, with excluded values as NaN. censor: O6, 'enorm' (a) or 'translation'
     (b). outlier: O5, 'run' (a), 'all' (b, over the subjects of a protocol), or None. highpass: the cutoff of M1, or 0 for none (a variant).
     filt: how the filter is made (midprep.FILTERS)."""
@@ -201,7 +201,7 @@ def at_seed(runs, i):
     return {k: {**r, "voi": r["voi_seeds"][i], "maps": r["maps_seeds"][i]} for k, r in runs.items()}
 
 
-def judge(runs, ev, order, at, seed_of, filt="bins"):
+def judge(runs, ev, order, at, seed_of, filt="3dFourier"):
     """Each claim's outcome by its criterion, with the numbers that decide it. Found effects: reproduced when one
     combination of readings holds; claims of absence: the first reading. Assumptions as stated in the notebook. The two
     mediation claims are judged on their first readings with order as a number (O4 a), as the authors' table settles that
