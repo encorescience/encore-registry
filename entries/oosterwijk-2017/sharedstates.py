@@ -7,7 +7,8 @@ paper and its code.
 
 - Motion correction: already applied in the deposited fMRIPrep 1.5.8 output (FSL MCFLIRT, the paper's tool),
   derivatives/fmriprep, space-T1w, on the functional grid of 3 x 3 x 3.3 mm. The paper used native functional
-  space. fMRIPrep also applied a fieldmap-less distortion correction, which the paper does not mention.
+  space. fMRIPrep also applied a fieldmap-less distortion correction, which the paper does not mention and whose effect on
+  the results is not known.
 - Slice timing correction: Methods, Preprocessing and single-trial modeling. fMRIPrep was run without it
   (code/run_fmriprep.sh, --ignore slicetiming), so it is done here, after motion correction as in FSL, to the middle
   of the TR. The slice a voxel was acquired in is found by a rigid registration of the run's
@@ -20,8 +21,14 @@ paper and its code.
   bin uses its mean autocorrelation.
 - MVPA: Methods, MVPA pipeline and Cross-validation scheme (Header, shared method, steps 3 and 4).
 - Group level: FLAME stage 1 (Methods; Woolrich et al. 2004), restricted maximum likelihood for the between-subject variance.
-- Cluster correction: FSL's Gaussian random field formulas (smoothest, cluster).
+- Cluster correction: FSL's Gaussian random field formulas, after smoothest.cc and infer.cc of FSL 5.0.9, with the correction
+  of the smoothness for degrees of freedom.
+- Standard space: the paper's is MNI152, 2 mm (Methods), the space of FSL and of the Harvard-Oxford, gray-matter and brain masks.
+  fMRIPrep normalized to another template, MNI152NLin2009cAsym. A point of MNI152 is therefore taken to MNI152NLin2009cAsym with
+  TemplateFlow's transform between the two templates (MNI152NLin6Asym is FSL's MNI152), and from there to the subject. The file
+  maps points of MNI152NLin2009cAsym to MNI152, so it is inverted; the third notebook checks the direction.
 """
+import hashlib
 import io
 import json
 import re
@@ -43,6 +50,9 @@ DATASET, TAG = "ds002547", "1.1.0"          # openneuro:ds002547/1.1.0, doi:10.1
 API = "https://openneuro.org/crn/graphql"
 SKBOLD = "https://raw.githubusercontent.com/lukassnoek/skbold/8f791d725ca0ed4c7519e6480bc5bb98433b2a7c/skbold/data/ROIs/"
 CODE = "https://raw.githubusercontent.com/lukassnoek/SharedStates/8be60c7cfe271ec3bbbcaa73b5a1da704feab1b7/"
+# TemplateFlow's transform between the two templates, pinned by the version of the object and its MD5.
+TEMPLATE = "https://templateflow.s3.amazonaws.com/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5?versionId=12I4TcxX.7j.IpUsizjOlWeIRHGCXKC."
+TEMPLATE_MD5 = "1f9b29f2d5cb898cc97243fe92ee9304"
 CLASSES = ["action", "interoception", "situation"]
 TR = 2.0
 PERM_TOL = .05      # solver tolerance in permuted fits (scikit-learn's default is 1e-3), for speed; see the notebook's check
@@ -416,12 +426,36 @@ def warp_file(files, sub):
     return Warp(read_bytes(files, f"derivatives/fmriprep/{sub}/anat/{sub}_from-T1w_to-MNI152NLin2009cAsym_mode-image_xfm.h5"))
 
 
-def gm_in_t1w(warp, gm_mni, grid):
+def standard_points(gm, brain=None, template=None):
+    """Voxel centres of the masks (FSL's MNI152, 2 mm) as points of MNI152NLin2009cAsym, where fMRIPrep's transforms start.
+    gm: gray matter; gm8: the same sampled at 1 mm, for gm_in_t1w; brain: brain mask; brain_linear: with the affine part of the
+    template transform alone (reading O6 b); brain_direct: without the template transform, as if the two templates were one."""
+    raw = get(TEMPLATE)
+    assert hashlib.md5(raw).hexdigest() == TEMPLATE_MD5
+    forward = Warp(raw)
+
+    def t(p, linear=False):
+        """The inverse of the file's transform, by fixed-point iteration, to better than 0.05 mm."""
+        q = p.copy()
+        for _ in range(12):
+            e = p - forward(q, linear)
+            if np.abs(e).max() < .05:
+                return q
+            q = q + e
+        raise ValueError("the inverse of the template transform did not converge")
+    ijk = np.array(np.nonzero(gm)).T
+    q = np.concatenate([nib.affines.apply_affine(MNI_AFFINE, ijk + np.array([a, b, c])) for a in (-.25, .25) for b in (-.25, .25) for c in (-.25, .25)])
+    P = dict(gm=t(mni_points(gm)), gm8=t(q))
+    if brain is not None:
+        b = mni_points(brain)
+        P.update(brain=t(b), brain_linear=t(b, True), brain_direct=b, template=template[brain].astype("f4"))
+    return P
+
+
+def gm_in_t1w(warp, gm8, grid):
     """The code's gray-matter mask (values above 0) on the functional grid: the voxels that hold a mask voxel's centre, sampled at
     1 mm so that no functional voxel is skipped."""
-    ijk = np.array(np.nonzero(gm_mni)).T
-    pts = np.concatenate([nib.affines.apply_affine(MNI_AFFINE, ijk + np.array([a, b, c])) for a in (-.25, .25) for b in (-.25, .25) for c in (-.25, .25)])
-    q = np.round(nib.affines.apply_affine(np.linalg.inv(grid["affine"]), warp(pts))).astype(int)
+    q = np.round(nib.affines.apply_affine(np.linalg.inv(grid["affine"]), warp(gm8))).astype(int)
     q = q[((q >= 0) & (q < grid["shape"])).all(1)]
     m = np.zeros(grid["shape"], bool)
     m[tuple(q.T)] = True
@@ -504,13 +538,14 @@ def recall(C):
 
 def mvpa(Xs, ys, Xo, yo, iterations, rng, n_test=4, thresholds=(2.3,), order="methods", n_perm=0, weights=False,
          full_train=False, perm_whole=False, halves=False,
-         perm_weights=0, classify=True):
+         perm_weights=0, classify=True, snapshots=()):
     """The bagged pipeline of one subject: trained on (Xs, ys), tested on held-out trials of it and on trials of (Xo, yo).
 
     n_perm > 0 adds the permutation scheme of the code (ArrayPermuter): after voxel selection the rows of the pattern matrix are
     shuffled, anew in every iteration, for training and for test trials. All permutations share an iteration's split and selection,
     which saves computation and leaves each permutation's shuffles independent of the others'.
     perm_whole: the labels given are shuffled once before the pipeline (variant V3).
+    snapshots: numbers of iterations after which the running averages of the weights are kept too.
     full_train: fit on all trials (variant of the other-to-self claims; no within-task test).
     Returns a dict of raw confusion matrices (thresholds x 3 x 3; permutations x 3 x 3) and the mean number of voxels."""
     if perm_whole:
@@ -523,21 +558,25 @@ def mvpa(Xs, ys, Xo, yo, iterations, rng, n_test=4, thresholds=(2.3,), order="me
     nv = np.zeros(nt)
     W, Wa, Wn = (np.zeros((3, Xs.shape[1]), "f4") for _ in range(3)) if weights else (None,) * 3
     U = np.zeros((perm_weights, 2, 3, Xs.shape[1]), "f4")
-    half = None
+    half, kept = None, {}
     for it in range(iterations):
         ts, to = draw(ys, n_test, rng), draw(yo, n_test, rng)
         tr = np.arange(len(ys)) if full_train else np.setdiff1d(np.arange(len(ys)), ts)
         sc = S.scores(ts[:0] if full_train else ts, order)
-        for j, th in enumerate(thresholds):
-            sel = np.nonzero(sc > th)[0]
-            nv[j] += len(sel)
-            if len(sel) == 0:                               # no voxel passes: the test trials get no prediction
+        cand = np.nonzero(sc > thresholds[0])[0]
+        shell = np.searchsorted(thresholds, sc[cand]) - 1     # the highest threshold each voxel passes (thresholds ascend)
+        G, GO = np.zeros((len(ys), len(ys)), "f4"), np.zeros((len(to), len(ys)), "f4")
+        for j in range(nt)[::-1]:                           # from the highest threshold down, so that each voxel enters the kernel once
+            sel = cand[shell == j]
+            nv[:j + 1] += len(sel)
+            if len(sel):
+                Z = S.scaled(sel)
+                G += Z.T @ Z
+                GO += ((Vo[np.ix_(sel, to)] - S.mean[sel, None]) / S.sd[sel, None]).T @ Z
+            if not (shell >= j).any():                      # no voxel passes: the test trials get no prediction
                 continue
-            Z = S.scaled(sel)
-            ZO = (Vo[np.ix_(sel, to)] - S.mean[sel, None]) / S.sd[sel, None]
-            G = Z.T @ Z
             K = G[np.ix_(tr, tr)].astype(float)
-            Ks, Ko = G[np.ix_(ts, tr)].astype(float), (ZO.T @ Z[:, tr]).astype(float)
+            Ks, Ko = G[np.ix_(ts, tr)].astype(float), GO[:, tr].astype(float)
             if classify:
                 m = svc(K, ys[tr], int(rng.integers(2 ** 31 - 1)))
                 Ps[j, ts] += m.predict_proba(Ks)
@@ -559,21 +598,31 @@ def mvpa(Xs, ys, Xo, yo, iterations, rng, n_test=4, thresholds=(2.3,), order="me
             w = ovo_weights(SVC(kernel="precomputed", C=1.0).fit(K[np.ix_(a, a)], ys[tr]), Z[:, tr[a]])
             U[p, 0][:, sel] += w
             U[p, 1][:, sel] += np.abs(w)
+        if it + 1 in snapshots:
+            kept[it + 1] = weight_averages(W, Wa, Wn, U)
         if halves and it == iterations // 2 - 1:
             half = np.stack([confusion(Ps[0], ys), confusion(Po[0], yo)])
-    r = dict(self=np.stack([confusion(P, ys) for P in Ps]), cross=np.stack([confusion(P, yo) for P in Po]), voxels=nv / iterations)
+    r = dict(self=np.stack([confusion(P, ys) for P in Ps]), cross=np.stack([confusion(P, yo) for P in Po]), voxels=nv / iterations,
+             votes=(Ps[0], Po[0]), labels=(ys, yo))          # votes: class probabilities summed over iterations, first threshold
     if n_perm:
         r["perm_self"] = np.stack([confusion(P, ys) for P in Qs])
         r["perm_cross"] = np.stack([confusion(P, yo) for P in Qo])
     if halves:
         r["half"] = half
     if weights:
-        with np.errstate(invalid="ignore", divide="ignore"):
-            r["chosen"] = Wn[0] / iterations        # fraction of iterations that selected each voxel
-            r["w"] = np.nan_to_num(W / Wn)          # signed mean over the iterations that selected the voxel (mvp_results.py)
-            r["wabs"] = np.nan_to_num(Wa / Wn)      # absolute values before averaging over iterations (second reading)
-            r["perm_w"] = np.nan_to_num(U / Wn)     # permuted runs x (signed, absolute) x pairs x voxels
+        r["chosen"] = Wn[0] / iterations            # fraction of iterations that selected each voxel
+        r["weights"] = {**kept, iterations: weight_averages(W, Wa, Wn, U)}
     return r
+
+
+def weight_averages(W, Wa, Wn, U):
+    """Averages over the iterations that selected a voxel (mvp_results.py): of the signed weights, of their absolute values (second
+    reading), and of the same from the permuted runs, each pairs x voxels."""
+    with np.errstate(invalid="ignore", divide="ignore"):
+        d = dict(signed=W / Wn, absolute=Wa / Wn)
+        for p in range(len(U)):
+            d[f"perm{p + 1}_signed"], d[f"perm{p + 1}_absolute"] = U[p, 0] / Wn, U[p, 1] / Wn
+    return {k: np.nan_to_num(v) for k, v in d.items()}
 
 
 def ovo_weights(m, Z):
@@ -634,32 +683,55 @@ def flame1(y, v):
     return z, (y - m) * np.sqrt(w)
 
 
+# smoothest.cc's table of the correction for degrees of freedom, from 15 to 20
+DOF_TABLE = {15: 1.0913060, 16: 1.0839261, 17: 1.0776276, 18: 1.0721920, 19: 1.0674553, 20: 1.0632924}
+
+
+def dof_factor(v):
+    """The factor smoothest puts on |Lambda|^(1/2): the square root of an interpolation in its table, as its code computes it (at a
+    tabulated v that is the table's value plus its last step)."""
+    a, b = DOF_TABLE[v - 1], DOF_TABLE[v]
+    return ((b - a) + b) ** .5
+
+
 def smoothness(res, mask):
-    """FSL smoothest: |Lambda|^(1/2) (dlh) and FWHM in voxels from the correlation of neighbouring standardized residuals."""
-    r = res / np.sqrt((res ** 2).sum(0))
+    """FSL smoothest: |Lambda|^(1/2) (dlh) and FWHM in voxels from the correlation of neighbouring standardized residuals, over the
+    voxels whose lower neighbours on all three axes are in the mask, with the correction for n - 1 degrees of freedom."""
+    r = res - res.mean(0)
+    r = r / r.std(0)
     V = np.zeros((len(r), *mask.shape), "f4")
     V[:, mask] = r
+    c = (slice(1, None),) * 3
+    near = [tuple(slice(0, -1) if k == ax else slice(1, None) for k in range(3)) for ax in range(3)]
+    use = mask[c] & np.all([mask[n] for n in near], 0)
+    a = V[(slice(None), *c)][:, use].astype(float)
     s = []
-    for ax in range(3):
-        a = np.moveaxis(V, ax + 1, 1)
-        m = np.moveaxis(mask, ax, 0)
-        both = m[1:] & m[:-1]
-        rho = (a[:, 1:] * a[:, :-1]).sum(0)[both].mean()
-        s.append(np.sqrt(-1 / (4 * np.log(rho))))
-    return 8 ** -.5 / np.prod(s), np.array(s) * 2.3548
+    for n in near:
+        b = V[(slice(None), *n)][:, use]
+        s.append(np.sqrt(-1 / (4 * np.log((a * b).sum() / (.5 * (a * a + b * b)).sum()))))
+    return 8 ** -.5 / np.prod(s) * dof_factor(len(res) - 1), np.array(s) * 2.3548
 
 
-def clusters(z, mask, thr, dlh, alpha=.05):
-    """FSL cluster: 26-connected clusters above thr with a Gaussian random field p below alpha. Returns the map of significant voxels and the
-    smallest significant size."""
-    V = mask.sum()
+def cluster_p(V, thr, dlh):
+    """FSL's infer.cc: the p of a cluster of k voxels above thr in a search volume of V voxels."""
     Em = V * dlh * (2 * np.pi) ** -2 * (thr ** 2 - 1) * np.exp(-thr ** 2 / 2)
     beta = (special.gamma(2.5) * Em / (V * stats.norm.sf(thr))) ** (2 / 3)
-    p = lambda k: 1 - np.exp(-Em * np.exp(-beta * k ** (2 / 3)))
+    return lambda k: 1 - np.exp(-Em * np.exp(-beta * k ** (2 / 3)))
+
+
+def label_clusters(z, mask, thr):
+    """26-connected clusters of voxels above thr: the labels and the sizes (label 0 is the background)."""
     Z = np.zeros(mask.shape)
     Z[mask] = z
     lab, n = ndimage.label(Z > thr, np.ones((3, 3, 3)))
-    size = np.bincount(lab.ravel())
+    return lab, np.bincount(lab.ravel())
+
+
+def clusters(z, mask, thr, dlh, alpha=.05):
+    """FSL cluster: clusters above thr with a Gaussian random field p below alpha. Returns the map of significant voxels and the
+    smallest significant size."""
+    p = cluster_p(mask.sum(), thr, dlh)
+    lab, size = label_clusters(z, mask, thr)
     ok = p(size) < alpha
     ok[0] = False
     k = np.arange(1, 5000)
@@ -714,31 +786,34 @@ def sessions(files):
     return P, have, val, opt
 
 
-def subject_space(files, sub, ses, gm_mni):
+def subject_space(files, sub, ses, pts):
     w = warp_file(files, sub)
     m, _, a = nifti(read_bytes(files, BASE.format(sub=sub, ses=ses, run="other") + "space-T1w_desc-brain_mask.nii.gz"))
-    return w, gm_in_t1w(w, gm_mni, dict(shape=m.shape, affine=a))
+    return w, gm_in_t1w(w, pts["gm8"], dict(shape=m.shape, affine=a))
 
 
-def job_validation(files, sub, ses, gm_mni, n):
-    """Every within-subject analysis of the validation set for one subject. n: numbers of iterations and permutations."""
-    w, gm = subject_space(files, sub, ses, gm_mni)
+def job_validation(files, sub, ses, pts, n):
+    """Every within-subject analysis of the validation set for one subject. pts: standard_points. n: numbers of iterations and permutations."""
+    w, gm = subject_space(files, sub, ses, pts)
     o, infos, grid = session(files, sub, ses, [dict(name=k, kind="trial", **v) for k, v in READINGS.items()], gm)
     D = {k: merge(v) for k, v in o.items()}
     del o
     Xs, ys, Xo, yo = D[MAIN]
     a, b = "fig3-self-above-chance", "figs7-other-to-self-precision"
     R = dict(sub=sub, ses=ses, infos=infos, voxels=int(grid["vox"].sum()))
-    R["main"] = [mvpa(Xs, ys, Xo, yo, n["main"], rng_for(a, sub, k)) for k in OFFSETS]
-    R["readings"] = {k: mvpa(*D[k], n["reading"], rng_for(a, sub), n_perm=0) for k in D}
-    R["V1"] = mvpa(Xs, ys, Xo, yo, n["reading"], rng_for(a, sub), order="code")
+    R["main"] = [mvpa(Xs, ys, Xo, yo, n["main"] if k == 0 else n["main_seed"], rng_for(a, sub, k)) for k in OFFSETS]
+    R["readings"] = {k: R["main"][0] if k == MAIN else mvpa(*D[k], n["reading"], rng_for(a, sub)) for k in D}
+    R["V1"] = mvpa(Xs, ys, Xo, yo, n["V1"], rng_for(a, sub), order="code")
     R["perm"] = {k: mvpa(*D[k], n["perm_iter"], rng_for(a, sub, stream=1), n_perm=n["perm"] if k == MAIN else n["perm_reading"]) for k in D}
+    R["perm_V1"] = mvpa(Xs, ys, Xo, yo, n["perm_iter"], rng_for(a, sub, stream=1), order="code", n_perm=n["perm_reading"])
     g = rng_for(a, sub, stream=2)
     R["V3"] = [mvpa(Xs, ys, Xo, yo, n["perm_iter"], g, perm_whole=True) for _ in range(n["perm_whole"])]
-    R["long"] = mvpa(Xs, ys, Xo, yo, 4 * n["perm_iter"], g, n_perm=n["perm_reading"]) if int(sub[-2:]) <= 4 else None
+    R["long"] = mvpa(Xs, ys, Xo, yo, 4 * n["perm_iter"], g, n_perm=60) if int(sub[-2:]) <= 4 else None
+    back = lambda d: (d[2], d[3], d[0], d[1])           # the roles of the tasks exchanged
     R["o2s"] = [mvpa(Xo, yo, Xs, ys, n["o2s"], rng_for(b, sub, k)) for k in OFFSETS]
+    R["o2s_readings"] = {k: R["o2s"][0] if k == MAIN else mvpa(*back(D[k]), n["o2s"], rng_for(b, sub)) for k in D}
     R["o2s_full"] = mvpa(Xo, yo, Xs, ys, n["o2s"], rng_for(b, sub), full_train=True)
-    R["o2s_perm"] = mvpa(Xo, yo, Xs, ys, n["perm_iter"], rng_for(b, sub, stream=1), n_perm=n["o2s_perm"])
+    R["o2s_perm"] = {k: mvpa(*back(D[k]), n["perm_iter"], rng_for(b, sub, stream=1), n_perm=n["o2s_perm"] if k == MAIN else n["perm_reading"]) for k in D}
     if sub == "sub-02":                 # checks of the running totals and of the solver tolerance used in permuted fits
         S, te = Selector(Xs, ys), draw(ys, 4, g)
         tr = np.setdiff1d(np.arange(len(ys)), te)
@@ -758,60 +833,68 @@ KERNELS = (0, 2, 5, 10)
 THRESHOLDS = (1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0)
 
 
-def job_optimization(files, sub, ses, gm_mni, n):
-    """Every analysis of the optimization set for one subject: patterns in standard space (MNI, 2 mm) and, as a variant, in T1w space."""
-    w, gm = subject_space(files, sub, ses, gm_mni)
-    specs = [dict(name=f"{f} mm", kind="trial", hp=100, fwhm=f) for f in KERNELS] + [dict(name="low-pass", kind="trial", hp=100, lp=2)]
+def job_optimization(files, sub, ses, pts, n, keys):
+    """Every analysis of the optimization set for one subject: patterns in standard space (MNI, 2 mm) and, as a variant, in T1w space.
+    The parameter search of Supplementary Table 2 is run under every reading. keys: the readings this job does."""
+    w, gm = subject_space(files, sub, ses, pts)
+    a, b = "figs3-optimization-self", "figs2-optimal-parameters"
+    specs = [dict(name=(k, f"{f} mm"), kind="trial", fwhm=f, **v) for k, v in READINGS.items() if k in keys for f in KERNELS]
+    specs += [dict(name=(k, "low-pass"), kind="trial", lp=2, **v) for k, v in READINGS.items() if k in keys]
     specs = sorted(specs, key=lambda s: s.get("fwhm", 5))           # equal kernels together, so that each smoothing is done once
     o, infos, grid = session(files, sub, ses, specs, gm)
-    pts = w(mni_points(gm_mni))
-    a, b = "figs3-optimization-self", "figs2-optimal-parameters"
-    R = dict(sub=sub, ses=ses, infos=infos, voxels=int(grid["vox"].sum()), native=mvpa(*merge(o["5 mm"]), n["main"], rng_for(a, sub)))
-    R["grid"], R["tests"] = {}, {}
-    its = [n["grid"]] + [n["grid_seed"]] * 4
-    for s in list(o):
-        Xs, ys, Xo, yo = merge(o.pop(s))
-        Xs, Xo = to_mni(Xs, grid["vox"], grid["affine"], pts), to_mni(Xo, grid["vox"], grid["affine"], pts)
+    p = w(pts["gm"])
+    R = dict(sub=sub, ses=ses, infos=infos, voxels=int(grid["vox"].sum()), readings={})
+    if MAIN in keys:
+        R["native"] = mvpa(*merge(o[MAIN, "5 mm"]), n["main_seed"], rng_for(a, sub))
+    S2 = R["search"] = {(k, j): dict(grid={}, tests={}) for k in keys for j in range(5 if k == MAIN else 1)}
+    for k, s in list(o):
+        Xs, ys, Xo, yo = merge(o.pop((k, s)))
+        D = to_mni(Xs, grid["vox"], grid["affine"], p), ys, to_mni(Xo, grid["vox"], grid["affine"], p), yo
+        its = [n["grid"]] + [n["grid_seed"]] * 4 if k == MAIN else [n["grid_reading"]]
         if s == "5 mm":
-            R["main"] = [mvpa(Xs, ys, Xo, yo, n["main"] if k == 0 else n["main_seed"], rng_for(a, sub, k)) for k in OFFSETS]
-            for t in (1, 2, 3, 4, 5):
-                R["tests"][t] = [mvpa(Xs, ys, Xo, yo, i, rng_for(b, sub, k), n_test=t) for k, i in zip(OFFSETS, its)]
-        if s == "low-pass":
-            R["lowpass"] = [mvpa(Xs, ys, Xo, yo, i, rng_for(b, sub, k)) for k, i in zip(OFFSETS, its)]
-        else:
-            R["grid"][s] = [mvpa(Xs, ys, Xo, yo, i, rng_for(b, sub, k), thresholds=THRESHOLDS) for k, i in zip(OFFSETS, its)]
-        del Xs, Xo
+            if k == MAIN:
+                R["main"] = [mvpa(*D, n["main"] if j == 0 else n["main_seed"], rng_for(a, sub, j)) for j in OFFSETS]
+            R["readings"][k] = R["main"][0] if k == MAIN else mvpa(*D, n["main"], rng_for(a, sub))
+        for j, i in enumerate(its):
+            g = lambda: rng_for(b, sub, OFFSETS[j])
+            if s == "5 mm":
+                S2[k, j]["tests"] = {t: mvpa(*D, i, g(), n_test=t) for t in (1, 2, 3, 4, 5)}
+            if s == "low-pass":
+                S2[k, j]["lowpass"] = mvpa(*D, i, g())
+            else:
+                S2[k, j]["grid"][s] = mvpa(*D, i, g(), thresholds=THRESHOLDS)
+        del D, Xs, Xo
     return R
 
 
-def job_group(files, sub, ses, gm_mni, brain, n):
+def job_group(files, sub, ses, pts, n):
     """Condition contrasts in standard space under every reading, condition t-values for Supplementary Figure 8, and SVM weights."""
-    w, gm = subject_space(files, sub, ses, gm_mni)
-    specs = [dict(name="trial", kind="trial", **READINGS[MAIN])] + [dict(name=k, kind="condition", **v) for k, v in READINGS.items()]
+    w, gm = subject_space(files, sub, ses, pts)
+    specs = [dict(name=("trial", k), kind="trial", **v) for k, v in READINGS.items()] + [dict(name=k, kind="condition", **v) for k, v in READINGS.items()]
     o, infos, grid = session(files, sub, ses, specs, gm)
     A = grid["affine"]
-    P = mni_points(brain)
-    pts = {"nonlinear": w(P), "linear": w(P, True)}
-    R = dict(sub=sub, maps={}, cond={})
-    for k, warp in [(k, "nonlinear") for k in READINGS] + [(MAIN, "linear")]:
+    P = {"nonlinear": w(pts["brain"]), "linear": w(pts["brain_linear"], True), "direct": w(pts["brain_direct"])}
+    R = dict(sub=sub, maps={}, cond={}, registration_r=min(i["registration_r"] for i in infos))
+    t1, _, ta = nifti(read_bytes(files, f"derivatives/fmriprep/{sub}/anat/{sub}_desc-preproc_T1w.nii.gz"))
+    R["t1_r"] = {k: float(np.corrcoef(sample(t1, ta, p), pts["template"])[0, 1]) for k, p in P.items()}      # the subject's T1w against FSL's MNI152 brain
+    del t1
+    for k, warp in [(k, "nonlinear") for k in READINGS] + [(MAIN, "linear"), (MAIN, "direct")]:
         for task, runs in (("self", RUNS[:2]), ("other", RUNS[2:])):
-            c = [to_mni(o[k][r][0][3:], o[k][r][2], A, pts[warp]) for r in runs]
-            v = [to_mni(o[k][r][1][3:], o[k][r][2], A, pts[warp]) for r in runs]
-            m = [to_mni(np.ones((1, o[k][r][2].sum())), o[k][r][2], A, pts[warp])[0] > .95 for r in runs]
+            c = [to_mni(o[k][r][0][3:], o[k][r][2], A, P[warp]) for r in runs]
+            v = [to_mni(o[k][r][1][3:], o[k][r][2], A, P[warp]) for r in runs]
+            m = [to_mni(np.ones((1, o[k][r][2].sum())), o[k][r][2], A, P[warp])[0] > .95 for r in runs]
             # O5: fixed-effects average over the two SF runs
             R["maps"][k, warp, task] = (np.mean(c, 0), np.sum(v, 0) / len(runs) ** 2, np.all(m, 0))
-    g = w(mni_points(gm_mni))
+    g = w(pts["gm"])
     for k in READINGS:
         R["cond"][k] = [to_mni(np.nan_to_num(o[k][r][0][:3] / np.sqrt(o[k][r][1][:3])), o[k][r][2], A, g) for r in RUNS]
-    D = merge(o["trial"])
-    R["w"] = []
-    for k, i in zip(OFFSETS, [n["weights"]] + [n["weights_seed"]] * 4):
-        r = mvpa(*D, i, rng_for("fig4-weight-regions", sub, k), weights=True, perm_weights=2, classify=False)
-        far = r["perm_w"][0, 1] / np.sqrt(np.maximum(r["chosen"] * 100000, 1))        # expected |mean| of the permuted weights at 100 000 iterations
-        now = r["perm_w"][0, 1] / np.sqrt(np.maximum(r["chosen"] * i, 1))             # the same formula at the iterations run, as its check
-        W = dict(signed=r["w"], absolute=r["wabs"], perm_signed=r["perm_w"][0, 0], perm_absolute=r["perm_w"][0, 1],
-                 perm2_signed=r["perm_w"][1, 0], perm_100k=far, perm_formula=now)
-        R["w"].append({q: np.abs(to_mni(x, grid["vox"], A, pts["nonlinear"])).mean(0) for q, x in W.items()})
+    R["w"] = {}
+    for k in READINGS:
+        D = merge(o["trial", k])
+        for off in OFFSETS if k == MAIN else OFFSETS[:1]:
+            i = n["weights"][-1] if (k, off) == (MAIN, 0) else n["weights_short"]
+            r = mvpa(*D, i, rng_for("fig4-weight-regions", sub, off), weights=True, perm_weights=2, classify=False, snapshots=n["weights"])
+            R["w"][k, off] = {m: {q: np.abs(to_mni(x, grid["vox"], A, P["nonlinear"])).mean(0) for q, x in W.items()} for m, W in r["weights"].items()}
     return R
 
 

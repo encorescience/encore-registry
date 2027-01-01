@@ -5,32 +5,32 @@ on [ds002547](https://openneuro.org/datasets/ds002547/versions/1.1.0), snapshot 
 emotional actions, interoceptive sensations and situations (self-focused task), and judged the same three
 aspects in pictures of other people (other-focused task).
 
-12 claims are reproduced, 13 partially reproduced, 6 not reproduced and 2 blocked.
+13 claims are reproduced, 12 partially reproduced, 6 not reproduced and 2 blocked.
 
 | Claim | Outcome | Rests on an assumption | Seed sensitive |
 |---|---|---|---|
 | `fig3-self-above-chance` | Reproduced |  |  |
-| `fig3-self-precision-values` | Reproduced |  |  |
+| `fig3-self-precision-values` | Reproduced | yes |  |
 | `fig3-cross-above-chance` | Reproduced |  |  |
 | `fig3-cross-precision-values` | Not reproduced |  |  |
 | `figs5-self-recall` | Reproduced | yes |  |
 | `figs5-cross-recall-action-situation` | Partially reproduced |  |  |
 | `figs5-cross-interoception-rarely-predicted` | Partially reproduced |  |  |
-| `figs6-self-cross-uncorrelated` | Not reproduced | yes |  |
+| `figs6-self-cross-uncorrelated` | Reproduced | yes | yes |
 | `figs6-cross-scores-two-groups` | Partially reproduced | yes |  |
-| `tables3-all-subjects-above-chance-self` | Not reproduced | yes | yes |
+| `tables3-all-subjects-above-chance-self` | Not reproduced | yes |  |
 | `tables3-no-session-effect` | Not reproduced | yes |  |
 | `tables3-no-optimization-set-effect` | Not reproduced | yes |  |
 | `figs7-other-to-self-precision` | Partially reproduced | yes |  |
-| `figs7-other-to-self-recall` | Partially reproduced | yes |  |
-| `figs8-condition-average-self` | Reproduced | yes | yes |
+| `figs7-other-to-self-recall` | Partially reproduced |  |  |
+| `figs8-condition-average-self` | Reproduced |  |  |
 | `figs8-condition-average-cross` | Partially reproduced | yes |  |
 | `figs3-optimization-self` | Reproduced | yes |  |
 | `figs3-optimization-cross` | Partially reproduced | yes |  |
 | `figs2-optimal-parameters` | Not reproduced | yes | yes |
 | `figs1-self-success-no-difference` | Blocked: data missing |  |  |
 | `figs1-other-success-interoception-lower` | Blocked: data missing |  |  |
-| `fig4-weight-regions` | Partially reproduced | yes |  |
+| `fig4-weight-regions` | Not reproduced | yes |  |
 | `fig5-self-action-vs-interoception` | Partially reproduced | yes |  |
 | `fig5-self-action-vs-situation` | Partially reproduced | yes |  |
 | `fig5-self-interoception-vs-action` | Partially reproduced | yes |  |
@@ -41,13 +41,15 @@ aspects in pictures of other people (other-focused task).
 | `fig5-other-interoception-vs-action` | Reproduced |  |  |
 | `fig5-other-interoception-vs-situation` | Reproduced |  |  |
 | `fig5-other-situation-vs-others` | Partially reproduced |  |  |
-| `fig5-other-interoception-no-insula` | Reproduced |  |  |
+| `fig5-other-interoception-no-insula` | Reproduced | yes |  |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 The assumptions are about details of the first-level model that the paper does not give: a high-pass filter
 at FEAT's default of 100 s, no confound regressors and no temporal derivatives. The notebooks show the other
-readings. The attempt record, with the reasons and the differences from the paper's method, is
+readings for every claim. Two outcomes sit at a threshold: the correlation between self- and cross-analysis
+scores (p = 0.071, and 0.011 to 0.071 over five seeds) and the best analysis settings, which differ by less
+than the subjects do. The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/oosterwijk-2017-01.yaml`](../../attempts/oosterwijk-2017-01.yaml).
 
 Checks of the data that were made: volumes, slices and repetition time of every run used against the paper;
@@ -57,8 +59,8 @@ session's.
 
 - `within_subject_decoding.ipynb`: Figure 3, Supplementary Figures 5 to 7, Supplementary Table 3, and the
   problems found in the dataset. About 32 minutes.
-- `optimization_set.ipynb`: Supplementary Figures 2 and 3. About 20 minutes.
-- `standard_space_maps.ipynb`: Figures 4 and 5 and Supplementary Figure 8. About 20 minutes.
+- `optimization_set.ipynb`: Supplementary Figures 2 and 3. About 34 minutes.
+- `standard_space_maps.ipynb`: Figures 4 and 5 and Supplementary Figure 8. About 27 minutes.
 - `sharedstates.py`: loading, slice timing correction, single-trial and condition models with prewhitening,
-  normalization, the bagged decoding, FLAME stage 1 and the cluster correction. Other notebooks on this
-  dataset can import it.
+  normalization (with the step from fMRIPrep's MNI template to FSL's), the bagged decoding, FLAME stage 1
+  and the cluster correction. Other notebooks on this dataset can import it.
