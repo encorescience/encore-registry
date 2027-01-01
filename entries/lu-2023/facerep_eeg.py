@@ -5,16 +5,20 @@ Where each parameter comes from (M, O and V numbers are those of the header of c
 
 - band-pass 0.1 to 30 Hz, then ICA for blinks and eye movements, then epochs of -500 to 1500 ms without
   baseline correction: Methods, "Data and experimental information" (M1).
-- the filter is EEGLAB's default (pop_eegfiltnew, Hamming windowed sinc, transition 0.1 Hz here because of the
-  low edge, applied within each run): standard choice (O2).
+- the filter keeps what lies between 0.1 and 30 Hz and nothing else, run by run. ASSUMPTION (O2): the Methods give no
+  design, only "to retain data within the 0.1 to 30 Hz range", and the authors' own epochs match this filter at every
+  frequency. Variant: EEGLAB's default (pop_eegfiltnew, Hamming windowed sinc, transition 0.1 Hz here because of the
+  low edge), which passes half the amplitude at 0.05 Hz; the authors' epochs do not match it below 1 Hz.
 - ICA is extended Infomax, EEGLAB's default algorithm, solved with Picard, which maximises the same likelihood;
   components with an ICLabel "eye" probability of 0.9 or more (EEGLAB's default flag for eye components) are
   removed. ASSUMPTION (O1): the paper gives neither the algorithm nor the rule. Variants: components picked by
-  their correlation with the EOG channels, no removal at all, and the authors' own epochs (OSF unhzm).
+  their correlation with the EOG channels, by either rule, no removal at all, and the authors' own epochs (OSF unhzm).
 - channels 61 to 64 (EOG, ECG) dropped, leaving 70: the authors' eeg/decoding.py (M1).
 - decoding: Methods, "Time-by-time EEG decoding" (M2, M3); order of balancing and averaging, the split drawn
   anew for each bin, no scaling: eeg/decoding.py and NeuroRA 1.1.6.4 ct_decoding_holdout.
-- cluster test: Methods, "Quantification and statistical analysis", and NeuroRA 1.1.6.4 stuff.py (M4).
+- cluster test: Methods, "Quantification and statistical analysis", and NeuroRA 1.1.6.4 stuff.py (M4). The Methods do
+  not say whether clusters are formed anew in each permutation; the code keeps them fixed. Variant: the usual test,
+  standard_cluster_test, which forms them anew and keeps each participant's time course whole.
 """
 import io
 import json
@@ -103,7 +107,7 @@ def load_set(files, sub):
 
 
 def bandpass(x, boundaries, lo=0.1, hi=30.0):
-    """EEGLAB's pop_eegfiltnew(EEG, lo, hi), run by run (boundary events), with edge padding."""
+    """EEGLAB's default, pop_eegfiltnew(EEG, lo, hi), run by run (boundary events), with edge padding. A variant (O2)."""
     df = min(max(lo * 0.25, 2), lo)
     order = int(np.ceil(3.3 / (df / FS) / 2) * 2)
     h = firwin(order + 1, [lo - df / 2, hi + df / 2], window="hamming", pass_zero=False, fs=FS, scale=False)
@@ -114,6 +118,20 @@ def bandpass(x, boundaries, lo=0.1, hi=30.0):
         for c in range(0, x.shape[0], 10):
             seg = np.pad(x[c:c + 10, a:b], ((0, 0), (order // 2, order // 2)), mode="edge")
             out[c:c + 10, a:b] = oaconvolve(seg, h, mode="valid", axes=1)
+    return out
+
+
+def bandpass_sharp(x, boundaries, lo=0.1, hi=30.0):
+    """The adopted filter (O2): nothing outside lo to hi is kept, run by run (Fourier coefficients set to zero, as
+    EEGLAB's eegfiltfft does). The notebook compares it and the default filter with the authors' own epochs."""
+    out = np.empty_like(x, dtype=np.float32)
+    edges = [0, *boundaries, x.shape[1]]
+    for a, b in zip(edges[:-1], edges[1:]):
+        f = np.fft.rfftfreq(b - a, 1 / FS)
+        for c in range(0, x.shape[0], 10):
+            coef = np.fft.rfft(x[c:c + 10, a:b], axis=1)
+            coef[:, (f < lo) | (f > hi)] = 0
+            out[c:c + 10, a:b] = np.fft.irfft(coef, b - a, axis=1)
     return out
 
 
@@ -167,8 +185,37 @@ def binned(x, onsets):
     return out
 
 
-def preprocess(files, sub):
-    """One participant, from the recording to binned trials under three treatments of eye artefacts."""
+def clean_eyes(filt, onsets, xyz):
+    """ICA on one filtered recording (74 channels). Returns the binned trials under each treatment of eye artefacts: 'ica'
+    (ICLabel "eye" of 0.9 or more removed), 'eog' (|r| with an EOG channel of 0.5 or more), 'either' (both rules
+    together) and 'none', with what was removed and what is left of the vertical EOG at the first four channels."""
+    eog, x = filt[60:62], filt[EEG70]
+    unmix, mix, n_iter = fit_ica(x)
+    prob = iclabel(x, unmix, mix, xyz)
+    act = unmix @ (x[:, ::3] - x[:, ::3].mean(1, keepdims=True))
+    r_eog = np.abs(np.corrcoef(np.vstack([act, eog[:, ::3]]))[:-2, -2:])
+    eye = {"ica": np.where(prob[:, 2] >= 0.9)[0], "eog": np.where(r_eog.max(1) >= 0.5)[0], "none": np.array([], int)}
+    eye["either"] = np.union1d(eye["ica"], eye["eog"])
+    full = binned(x, onsets)
+    out, left = {}, {}
+    v = eog[1] - eog[1].mean()
+    for k, bad in eye.items():
+        p = (mix[:, bad] @ unmix[bad]).astype(np.float32)
+        out[k] = full - np.einsum("cd,tdb->tcb", p, full - x.mean(1)[None, :, None]) if len(bad) else full
+        y = x[:4] - p[:4] @ (x - x.mean(1, keepdims=True))
+        y = y - y.mean(1, keepdims=True)
+        # largest |r| with the vertical EOG, and largest slope on it (microvolts at the channel per microvolt of EOG)
+        left[k] = (np.abs(np.corrcoef(np.vstack([y, v]))[:-1, -1]).max(), np.abs(y @ v / (v @ v)).max())
+    return out, dict(prob=prob, r_eog=r_eog, eye=eye, left=left, n_iter=n_iter)
+
+
+FILTERS = {"": ("ica", "eog", "either", "none"), "default ": ("ica", "none")}
+
+
+def preprocess(files, sub, keep=FILTERS):
+    """One participant, from the recording to binned trials, under both filters (O2) and each treatment of eye artefacts
+    (O1). Keys of `sets`: 'ica', 'eog', 'either', 'none', and 'default ica', 'default none' with the default filter.
+    keep: the treatments to return for each filter."""
     from threadpoolctl import threadpool_limits
     with threadpool_limits(1):
         t0 = time.time()
@@ -178,46 +225,29 @@ def preprocess(files, sub):
         raw_sd = data.std(1)
         is_b = ev.type.astype(str) == "boundary"
         bounds = np.round(ev.latency[is_b].astype(float) - 0.5).astype(int).tolist()
-        onsets = onset_samples(ev)
-        filt = bandpass(data, bounds)
-        n_samples = data.shape[1]
-        del data
-        eog, x = filt[60:62].copy(), filt[EEG70].copy()
-        del filt
         faces = ev.type.isin(TRIAL_TYPE.values()).values
+        ons = onset_samples(ev)[faces]
         code = {v: i for i, v in enumerate(CONDITIONS)}
         inv = {v: code[k] for k, v in TRIAL_TYPE.items()}
         lab = ev.type[faces].map(inv).values.astype(int)
-        t1 = time.time()
-        unmix, mix, n_iter = fit_ica(x)
-        t2 = time.time()
         xyz = elec[["x", "y", "z"]].apply(pd.to_numeric, errors="coerce").values.astype(float)
-        prob = iclabel(x, unmix, mix, xyz[EEG70])
-        act = unmix @ (x[:, ::3] - x[:, ::3].mean(1, keepdims=True))
-        r_eog = np.abs(np.corrcoef(np.vstack([act, eog[:, ::3]]))[:-2, -2:])
-        eye = np.where(prob[:, 2] >= 0.9)[0]
-        eye_eog = np.where(r_eog.max(1) >= 0.5)[0]
-        ons = onsets[faces]
-        full = binned(x, ons)
-        frontal_before = np.abs(np.corrcoef(np.vstack([x[:4], eog[1:]]))[:-1, -1]).max()
-
-        def without(bad):
-            if not len(bad):
-                return full
-            p = (mix[:, bad] @ unmix[bad]).astype(np.float32)
-            return full - np.einsum("cd,tdb->tcb", p, full - x.mean(1)[None, :, None])
-
-        clean = without(eye)
-        p = mix[:, eye] @ unmix[eye]
-        frontal_after = np.abs(np.corrcoef(np.vstack([x[:4] - p[:4] @ x, eog[1:]]))[:-1, -1]).max()
-        return dict(sub=sub, labels=lab, ica=clean, eog=without(eye_eog), none=full,
+        n_samples = data.shape[1]
+        sets, info, examples = {}, {}, {}
+        for name, kept in keep.items():
+            filt = (bandpass if name else bandpass_sharp)(data, bounds)
+            if kept == ("none",):               # no component is removed, so none is fitted
+                out = {"none": binned(filt[EEG70], ons)}
+            else:
+                out, info[name] = clean_eyes(filt, ons, xyz[EEG70])
+            for k in kept:
+                sets[name + k] = out[k]
+            examples[name] = np.stack([filt[EEG70, s - 125:s + 375] for s in ons[lab == 1]])
+            del filt, out
+        return dict(sub=sub, labels=lab, sets=sets, info=info, filt_examples=examples,
                     stim=ev.stim_file[faces].values, trial_dist=ev.trial_dist[faces].values,
                     onsets=ons, latency=ev.latency[faces].values.astype(float), bounds=bounds,
                     tsv=tsv, set_locs=locs, elec=xyz, chan=labels, srate=srate, n_samples=n_samples,
-                    raw_sd=raw_sd, prob=prob, r_eog=r_eog, eye=eye, eye_eog=eye_eog, n_iter=n_iter,
-                    veog_r=(frontal_before, frontal_after),
-                    filt_examples=np.stack([x[:, s - 125:s + 375] for s in ons[lab == 1]]),
-                    seconds=(t1 - t0, t2 - t1, time.time() - t2))
+                    raw_sd=raw_sd, seconds=time.time() - t0)
 
 
 # ---------------------------------------------------------------- the authors' own epochs (outside input)
@@ -603,7 +633,9 @@ def _null_t(vals, level, n_perm, seeds):
 
 def cluster_test(x, level, p, seed, n_perm=5000, cluster_p=0.05, min_size=None):
     """One-sided (greater) cluster test of NeuroRA (M4). x: participants x bins, or participants x bins x bins.
-    Returns the significant mask and a list of (cells, sum of t, cluster p)."""
+    Returns the significant mask and a list of (cells, sum of t, cluster p). Values that are not numbers are refused: a
+    comparison with them would be false everywhere and read as no cluster."""
+    assert np.isfinite(x).all(), "undefined values"
     shape = x.shape[1:]
     if min_size is None:
         min_size = 2 if len(shape) == 1 else 4
@@ -640,9 +672,44 @@ def cluster_test(x, level, p, seed, n_perm=5000, cluster_p=0.05, min_size=None):
     return mask, found
 
 
-def standard_cluster_test(x, level, p, seed, n_perm=5000, cluster_p=0.05):
-    """For comparison, the usual cluster test: whole time courses change sign, clusters form anew each time."""
-    d = x.astype(float) - level
+@nb.njit(parallel=True)
+def _null_clusters(maps, crit):
+    """Largest sum of values over a cluster of neighbouring cells above crit, for each map (maps x rows x columns)."""
+    out = np.zeros(len(maps))
+    for q in nb.prange(len(maps)):
+        m = maps[q]
+        nr, nc = m.shape
+        todo = m > crit
+        stack = np.empty((nr * nc, 2), np.int32)
+        best = 0.0
+        for r in range(nr):
+            for c in range(nc):
+                if todo[r, c]:
+                    todo[r, c] = False
+                    stack[0, 0], stack[0, 1] = r, c
+                    k, total = 1, 0.0
+                    while k:
+                        k -= 1
+                        i, j = stack[k, 0], stack[k, 1]
+                        total += m[i, j]
+                        for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                            a, b = i + di, j + dj
+                            if 0 <= a < nr and 0 <= b < nc and todo[a, b]:
+                                todo[a, b] = False
+                                stack[k, 0], stack[k, 1] = a, b
+                                k += 1
+                    best = max(best, total)
+        out[q] = best
+    return out
+
+
+def standard_cluster_test(x, level, p, seed, n_perm=5000, cluster_p=0.05, min_size=None):
+    """The usual cluster test, a variant of M4: a participant's whole time course (or matrix) changes sign, and clusters
+    are formed anew in each permutation. One-sided, with the same thresholds and smallest sizes as cluster_test."""
+    shape = x.shape[1:]
+    if min_size is None:
+        min_size = 2 if len(shape) == 1 else 4
+    d = x.reshape(len(x), -1).astype(float) - level
     n = len(d)
     crit = stats.t.isf(p, n - 1)
 
@@ -651,17 +718,16 @@ def standard_cluster_test(x, level, p, seed, n_perm=5000, cluster_p=0.05):
 
     s2 = (d ** 2).mean(0)
     signs = np.random.default_rng(seed).choice([-1.0, 1.0], size=(n_perm, n))
-    null = np.zeros(n_perm)
-    for i, t in enumerate(tval(signs @ d / n, s2)):
-        lab, k = ndimage.label(t > crit)
-        if k:
-            null[i] = ndimage.sum(t, lab, range(1, k + 1)).max()
-    t = tval(d.mean(0), s2)
+    grid = (1, shape[0]) if len(shape) == 1 else shape
+    null = np.concatenate([_null_clusters(tval(signs[b:b + 500] @ d / n, s2).reshape(-1, *grid), crit)
+                           for b in range(0, n_perm, 500)])
+    t = tval(d.mean(0), s2).reshape(shape)
     lab, k = ndimage.label(t > crit)
-    mask = np.zeros(d.shape[1], bool)
+    mask = np.zeros(shape, bool)
     for c in range(1, k + 1):
-        if (null >= t[lab == c].sum()).mean() <= cluster_p:
-            mask |= lab == c
+        on = lab == c
+        if on.sum() >= min_size and (null >= t[on].sum()).mean() <= cluster_p:
+            mask |= on
     return mask
 
 
@@ -737,10 +803,10 @@ def _prep(args):
     return preprocess(*args)
 
 
-def preprocess_all(files, workers=4):
+def preprocess_all(files, keep=FILTERS, workers=4):
     ctx = multiprocessing.get_context("spawn")
     with ProcessPoolExecutor(workers, mp_context=ctx) as ex:
-        return list(ex.map(_prep, [(files, s) for s in SUBJECTS]))
+        return list(ex.map(_prep, [(files, s, keep) for s in SUBJECTS]))
 
 
 def authors_all(keep_full=True):

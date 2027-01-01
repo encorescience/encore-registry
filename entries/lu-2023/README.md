@@ -7,18 +7,18 @@ trials.
 
 | Claim | Outcome |
 |---|---|
-| New against immediate repeats decoded from 200 to 1500 ms, familiar and unfamiliar faces | Partially reproduced (assumption) |
+| New against immediate repeats decoded from 200 to 1500 ms, familiar and unfamiliar faces | Reproduced (assumption) |
 | The same for scrambled faces, 360 to 1500 ms | Partially reproduced |
 | Better for familiar than unfamiliar faces, 620 to 1220 ms | Partially reproduced |
 | Better for faces than for scrambled faces | Partially reproduced |
-| New against delayed repeats, familiar faces, limited intervals | Partially reproduced (depends on the seed) |
+| New against delayed repeats, familiar faces, limited intervals | Partially reproduced (assumption) |
 | New against delayed repeats, none for unfamiliar and scrambled faces | Reproduced |
 | New against delayed, better for familiar than scrambled faces, 580 to 800 ms | Partially reproduced (assumption) |
-| Immediate against delayed repeats, all three face types | Partially reproduced (assumption) |
-| Immediate against delayed, better for faces than scrambled faces | Partially reproduced (assumption) |
+| Immediate against delayed repeats, all three face types | Partially reproduced (assumption, depends on the seed) |
+| Immediate against delayed, better for faces than scrambled faces | Reproduced (assumption, depends on the seed) |
 | Across times, new against immediate differ the most | Reproduced |
-| Across times, new against delayed differ little | Reproduced |
-| Across times, familiar faces show the largest differences | Partially reproduced (assumption) |
+| Across times, new against delayed differ little | Reproduced (assumption) |
+| Across times, familiar faces show the largest differences | Reproduced (assumption) |
 | The suppression effect diminishes with delay | Reproduced |
 | VGG-Face layer 2 reduces to 307 components | Not reproduced (assumption) |
 | Fatigue model, layer 16, similar to the EEG from 200 to 1320 ms | Partially reproduced (assumption) |
@@ -34,18 +34,18 @@ trials.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences
 from the paper's method.
 
-"Assumption" marks an outcome that rests on a method detail the paper leaves open. The main ones are how ICA was used
-to clean the EEG, and everything about the networks that was in scripts the authors did not deposit. The notebooks show
+"Assumption" marks an outcome that rests on a method detail the paper leaves open. The main ones are how the EEG
+was filtered and how ICA was used to clean it, and everything about the networks that was in scripts the authors did not deposit. The notebooks show
 the result under each other reading. The record, with the reasons and the questions for the paper's authors, is
 [`attempts/lu-2023-01.yaml`](../../attempts/lu-2023-01.yaml).
 
 Checks made on the data: the trial tables agree with the image names, with the events in the recordings and with the
 order of the images; no participant is deposited twice; the recordings and images are the same files as in the
 snapshots of the time of the paper's code; faces against scrambled faces are decoded from 140 ms after onset and not before
-onset; the authors' own epochs match the recordings.
+onset; the authors' own epochs match the recordings, filtered with a sharp edge at 0.1 Hz and with no ICA component removed.
 
-- `reproduce_lu_2023_fig2.ipynb`: the data checks and the decoding of Figure 2, about 15 minutes.
-- `reproduce_lu_2023_fig4.ipynb`: the networks and their similarity with the EEG, Figure 4, about 50 minutes. It needs
+- `reproduce_lu_2023_fig2.ipynb`: the data checks and the decoding of Figure 2, about 25 minutes.
+- `reproduce_lu_2023_fig4.ipynb`: the networks and their similarity with the EEG, Figure 4, about 55 minutes. It needs
   about 8 GB of memory.
 - `facerep_eeg.py`: reads and preprocesses the recordings, and holds the decoding, the smoothing and the cluster tests.
 - `facerep_net.py`: VGG-Face and untrained VGG-16 without a deep learning framework, the Fatigue and Sharpening models,

@@ -18,6 +18,9 @@ Where each parameter comes from (M and O numbers are those of the header of clai
   is ranked by absolute value, because ranking by signed value gives a Sharpening RDM unlike Figure S3B.
 - PCA to over 95% of the variance, 1 - Pearson r, average within conditions, Spearman over 36 cells, trained minus
   untrained: Methods, "DCNN RDMs", "Modified DCNN RDMs", "RSA between EEG and DCNNs" (M6, M7).
+  The Methods mention no scaling of the nodes before the PCA, and none is adopted. Variant "O7d": each node divided by
+  its standard deviation over the vectors, a common step before scikit-learn's PCA, with which layer 2 keeps a number
+  of components within tolerance of the paper's 307.
 """
 import hashlib
 import io
@@ -221,6 +224,8 @@ def pca_rdm(gram, fit=None):
     val, vec = np.linalg.eigh(g[np.ix_(fit, fit)])
     val, vec = val[::-1], vec[:, ::-1]
     k = n_components(val)
+    if k < 2:           # vectors of one number have no correlation: the RDM is undefined
+        return np.full((n, n), np.nan), k
     scores = g[:, fit] @ (vec[:, :k] / np.sqrt(val[:k]))
     return 1 - np.corrcoef(scores), k
 
@@ -264,7 +269,8 @@ def modify(x, r, active, n_all, model, strength, by="meaning", count="active"):
 
 def model_grams(x, r, active, wanted, chunk=25000):
     """Inner products of the 1350 vectors (450 new, 450 immediate, 450 delayed), about the mean of the new ones, for
-    each (model, options) in wanted. The nodes are taken in chunks, which are summed."""
+    each (model, options) in wanted. The nodes are taken in chunks, which are summed. Option `scaled` (O7d): each node
+    is first centred and divided by its standard deviation over the 1350 vectors; constant nodes are left out."""
     mean, n_all = x.mean(0), x.shape[1]
     grams = [np.zeros((1350, 1350)) for _ in wanted]
 
@@ -274,7 +280,13 @@ def model_grams(x, r, active, wanted, chunk=25000):
         out = []
         xc = xs - mean[a:b]
         for model, kw in wanted:
+            kw = dict(kw)
+            scaled = kw.pop("scaled", False)
             p = np.concatenate([xc] + [modify(xs, rs, active, n_all, model, s, **kw) - mean[a:b] for s in (0.5, 0.05)])
+            if scaled:
+                p -= p.mean(0)
+                sd = p.std(0)
+                p = p[:, sd > 0] / sd[sd > 0]
             out.append(p @ p.T)
         return out
     with ThreadPoolExecutor(4) as ex, threadpool_limits(1):
@@ -293,15 +305,19 @@ READINGS = OrderedDict([
     ("O6b all nodes", dict(count="all")),
     ("O5b and O6b", dict(by="symbol", count="all")),
     ("O7b PCA on new", {}),
+    ("O7d nodes standardised", dict(scaled=True)),
     ("O8 other rank, layer 16", {}),
     ("O8 before ReLU", {}),
 ])
 MODELS = ["fatigue", "sharpening"]
+SHOWN = ("main", "O5b coefficient 0.9", "O6b all nodes", "O7d nodes standardised", "O8 other rank, layer 16")
+SORTED = np.concatenate([np.arange(0, 150, 5) + 150 * f + 450 * p for f in range(3) for p in range(3)])
 
 
 def layer_rdms(layer, x, readings, pre=None):
-    """{(model, reading): 9 x 9 RDM} for one layer of one network, with the 450 x 450 RDM and component counts."""
-    out, comps = {}, {}
+    """{(model, reading): 9 x 9 RDM} for one layer of one network, component counts, the 450 x 450 RDM, and every fifth
+    row and column of each 1350 x 1350 RDM named in SHOWN, sorted as in Figure S3 (face type, then presentation)."""
+    out, comps, shown = {}, {}, {}
 
     def one(x, by_abs, names):
         r, active = ranks(x, by_abs)
@@ -319,28 +335,31 @@ def layer_rdms(layer, x, readings, pre=None):
             d, k = pca_rdm(grams[g], np.arange(450) if name.startswith("O7b") else None)
             out[m, name] = compress(d)
             comps[m, name] = k
+            if name in SHOWN:
+                shown[m, name] = d[np.ix_(SORTED, SORTED)].astype(np.float32)
         rdm450, k = pca_rdm(grams[0][:450, :450])
         comps.setdefault("450", k)
         return rdm450
 
-    order = [n for n in ("main", "O7b PCA on new", "O5b coefficient 0.9", "O6b all nodes", "O5b and O6b") if n in readings]
+    order = [n for n in ("main", "O7b PCA on new", "O7d nodes standardised", "O5b coefficient 0.9", "O6b all nodes", "O5b and O6b") if n in readings]
     first = one(x, layer == 16, order)
     if layer == 16 and "O8 other rank, layer 16" in readings:
         one(x, False, ["O8 other rank, layer 16"])
     if pre is not None:
         one(pre, False, ["O8 before ReLU"])
-    return out, comps, first
+    return out, comps, first, shown
 
 
 def network_rdms(w, x, readings=("main",), dropout=None, keep=()):
-    """All even layers of one network. Returns {(layer, mode, model, reading): 9 x 9}, component counts and the kept
-    450 x 450 RDMs. mode: 'plain', and for an untrained network also 'dropout' (layers 14 and 16 with dropout on)."""
-    rdms, comps, big = {}, {}, {}
+    """All even layers of one network. Returns {(layer, mode, model, reading): 9 x 9}, component counts, the kept
+    450 x 450 RDMs and, for the same layers as the first, the thinned 1350 x 1350 ones. mode: 'plain', and for an untrained network also 'dropout' (layers 14 and 16 with dropout on)."""
+    rdms, comps, big, thin = {}, {}, {}, {}
     pre_wanted = "O8 before ReLU" in readings
     l12 = None
 
     def add(l, mode, a, pre=None):
-        o, c, r = layer_rdms(l, a, readings, pre)
+        o, c, r, t = layer_rdms(l, a, readings, pre)
+        thin.update({(l, mode, *k): v for k, v in t.items()})
         rdms.update({(l, mode, *k): v for k, v in o.items()})
         comps.update({(l, mode, k): v for k, v in c.items()})
         if l in keep:
@@ -354,7 +373,7 @@ def network_rdms(w, x, readings=("main",), dropout=None, keep=()):
     if dropout is not None:
         for l, a, _ in layers(w, l12, dropout=dropout, start=14):
             add(l, "dropout", a)
-    return rdms, comps, big
+    return rdms, comps, big, thin
 
 
 UPPER = np.triu_indices(9, 1)
