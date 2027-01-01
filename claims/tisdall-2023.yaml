@@ -1,0 +1,985 @@
+# Claims for Tisdall & Mata (2023), Cognitive, Affective, & Behavioral Neuroscience, doi
+# 10.3758/s13415-022-01060-6, on OpenNeuro ds004711.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2027-01-01,
+# protocol as stated in docs/protocol.md (Reader).
+#
+# Text read: the version of record as served by PubMed Central (PMC10390623, JATS flattened to
+# paper/10.3758-s13415-022-01060-6.txt), with Method, Results, Table 1, the figure legends and the
+# Discussion; and the supplement (MOESM1, PDF only), Appendix A (supplemental methods) and Appendix B
+# (Tables B1 and B2, Figures B1 to B7). There is no PDF of the main text, so Figures 3 to 6 were read
+# from their legends and the Results. Supplement pages 20 and 21 (Figures B5 and B6) were also read as
+# rendered images. No data of the dataset were looked at.
+#
+# Quotes. Claims whose source starts with "Supplement" quote the supplement PDF, which has no .txt
+# under paper/. tools/claims_check.py finds those quotes only when the text extracted from the PDF
+# (PyMuPDF keeps its ligatures) is given as a second file; that is how they were checked.
+#
+# Code read: OSF project fwezy (Open practices statement), folder /code, files behavior_bart.R,
+# behavior_delaydiscounting.R, sca_permutation.R, netplots.R and plot_age_covariates.R, each at OSF
+# version 1, uploaded 2022-12-12 (OSF storage has no commits). They start from derived tables with one
+# row per participant. They settle the t-tests, correlations, the specification curve and the
+# permutations. They do not hold the scoring of raw task logs, the SPM preprocessing, the first-level
+# models, the VOI extraction or the group maps, and no other code is linked. The derived tables in
+# /data and their codebook were not opened.
+#
+# Data the paper used.
+# - 189 participants came to one neuroimaging session of a larger study. Excluded are 10 with no or
+#   incomplete fMRI data, 2 for faulty equipment and 2 for head motion, which leaves 175 (93 female,
+#   mean age 44.88 years, SD 19.02, range 16.15 to 81.38).
+# - Siemens 3T Prisma, 20-channel coil. T1w MPRAGE at 1 mm. EPI with TR 2010 ms, TE 30 ms, flip angle
+#   78 degrees, 3 mm voxels, 33 slices, interleaved bottom to top.
+# - BART, two runs, self-paced. Three balloon types, linear reward, exponential reward (red or blue,
+#   counterbalanced) and grey control. Explosion points uniform from 1 to 16. Variables are balloon type,
+#   pump number in the trial, choice (pump or cash out), reaction time, explosion and earnings.
+#   Mean number of trials 20.50 linear, 20.45 exponential and 20.59 control.
+# - Delay discounting, 80 trials, smaller-sooner against larger-later. Five delay pairings of 16 trials
+#   (today v 2 weeks, today v 4, 2 v 4, 2 v 6, 4 v 6 weeks) by eight reward differences (1, 3, 5, 10, 15,
+#   25, 35, 50%). Variables are the choice and the reaction time; a trial ends after 5 s without response.
+# - Covariates, from the laboratory session of the larger study: gender, education, monthly income
+#   (missing for 7 participants), numeracy (0 to 8) and working memory (operation span, 0 to 75). The
+#   paper gives their location as OSF fwezy. Claims that need them are marked with_inputs. The same OSF
+#   table (cabn_wide_175.Rdata, by its use in the code) also holds the paper's own VOI values and task
+#   indices. Only covariates may be taken from it; every outcome is to be computed from the dataset.
+#
+# Shared method A, preprocessing (Supplement, Preprocessing of neuroimaging data; SPM12). In this order:
+# two-pass realignment to the mean image, slice time correction, coregistration to the T1w, segmentation
+# and normalization to MNI space through the T1w, smoothing with a 4 mm FWHM Gaussian. Participants with
+# more than 4 mm absolute volume-to-volume translation are excluded.
+#   Open, standard choice to be stated: reference slice, normalized voxel size, and the SPM settings the
+#   paper does not mention (canonical HRF, 128 s high-pass filter, AR(1)), for which SPM12 defaults are
+#   the natural reading since the paper says it used the standard SPM12 routines.
+#
+# Shared method B, BART model (Main text, Individual-level contrast analyses for the BART; Supplement,
+# same heading). One GLM concatenated over the two runs. Each balloon display is a boxcar from display
+# onset for its reaction time. Separate onset vectors for linear, exponential and control displays, each
+# with a parametric modulator, the demeaned pump number; an onset vector for explosions; six motion
+# parameters. Contrasts: avg = reward (linear and exponential) minus control displays; par = pump-number
+# modulators of reward minus that of control; lex = linear minus exponential displays (direction from
+# Figure B5, "Linear reward > Exponential reward").
+#   Open, could change the outcome, readings to run:
+#   B1 demeaning of the pump number. (a) over all displays of that balloon type of the participant ("a
+#   value of zero would code for the participant's own average number of pumps (across trials)"); (b)
+#   within each trial ("the demeaned pump number with regard to the entire trial").
+#   B2 concatenation. (a) one session with the runs' scans joined and run effects, filter and
+#   autocorrelation handled per run; (b) two sessions in one model with contrasts summed over them.
+#   Open, standard choice: duration of the explosion events (the Methods give none).
+#
+# Shared method C, delay discounting model (same places). One GLM. Each trial is a boxcar from display
+# onset for its reaction time. The 16 trials of 4 v 6 weeks are left out of the neural analysis.
+# Contrasts: imm = 32 trials with a today option minus 32 without (2 v 4 and 2 v 6 weeks); del = 32
+# trials with a two-week delay (today v 2, 2 v 4) minus 32 with a four-week delay (today v 4, 2 v 6)
+# (direction from Figure B5, "2-week delay > 4-week delay").
+#   Open, could change the outcome, readings to run:
+#   C1 regressors. (a) one onset vector for each of the four pairings, both contrasts from one model ("one
+#   general linear model for all analyses"); (b) two onset vectors per contrast, a model for each (the
+#   Supplement describes one vector for two-week and another for four-week trials).
+#   C2 the removed 4 v 6 trials. (a) modelled as a regressor of no interest; (b) not modelled.
+#   Open, standard choice: motion parameters are named for the BART only. The Supplement says the
+#   model mirrors the BART's, so they are included. Trials without a response have no reaction time; 5 s
+#   is the display's length.
+#
+# Shared method D, volumes of interest (Supplement, Volumes of Interest). Harvard-Oxford atlases,
+# probability thresholded at 20%, binarized, left and right joined. nacc = Left and Right Accumbens;
+# ains = Insular Cortex cut at y = 0, anterior part; mpfc = Frontal Medial Cortex; thal = Left and Right
+# Thalamus. The value is the mean of the individual contrast image over the mask's voxels.
+#   Open, standard choice: atlas resolution and resampling of the masks to the contrast images.
+#
+# Shared method E, task indices.
+# - BART adjusted average pumps is the mean number of pumps on trials that did not explode (Main text,
+#   Behavioral analyses, BART), for linear, exponential and both reward balloons together.
+#   E1, open for both balloons together: (a) mean over all unexploded reward trials; (b) mean of the two
+#   balloon types' values.
+#   E2, open for the total number of pumps: (a) every pump press, with the one that explodes; (b)
+#   successful pumps only.
+# - Delay discounting proportion of immediate choices is the share of today choices on trials with a
+#   today option. E3, open for trials without a response: (a) left out of the denominator; (b) kept in it
+#   ("out of all trials with a today option").
+#
+# Shared method F, specification curve (Main text, Specification curve analysis; sca_permutation.R). OLS
+# of each z-scored outcome on z-scored age plus one of the 32 subsets of gender (a factor), education,
+# income, numeracy and working memory (each as a number, z-scored). 24 outcomes: BART adjusted pumps
+# (both, linear, exponential), proportion of immediate choices, and nacc, ains, mpfc, thal for the
+# contrasts avg, par, lex, imm and del. Z-scoring is over all participants with a value, before any
+# income-related loss. Specifications with income have 168 participants, others 175. An age effect is
+# significant at p <= 0.05, uncorrected. Adjusted R2 is that of the whole model, covariates
+# included, as specr returns it (the code does not show the medians being taken).
+#
+# Tolerances are 10% of the reported value, or half the last printed digit where that is larger (an
+# adjusted R2 printed as 0.01 cannot be held closer than 0.005).
+#
+# Where the paper disagrees with itself.
+# - Age and mpfc for lex. The Results say "positively associated"; the Discussion says "negatively
+#   associated", Figure B6 prints r = -0.15, and the 86 negative effects of Table 1 are reached only when
+#   these 16 count as negative (8 + 24 + 6 + 32 + 16), as the 58 positive ones are without them
+#   (4 + 22 + 32). The negative sign is taken.
+# - Figure B6 was made with listwise complete cases (netplots.R, use = 'complete.obs', so 168), while the
+#   Methods and the network plot of Figure 5 use pairwise complete cases.
+# - Equation A1 gives linear balloons 0.05 CHF per pump. With 6.24 pumps on about 11.8 cashed-out trials
+#   that is about 3.7 CHF, not the 7.00 CHF of Table B1. See tableb1-earnings.
+# - Immediacy is once described as against trials starting "in two or in four weeks", but the 4 v 6 week
+#   trials are said to be removed just before. The removal is followed.
+schema_version: 2
+paper: doi:10.3758/s13415-022-01060-6
+claims:
+- id: tableb1-risk-taking-no-difference
+  statement: Risk taking in the BART did not differ between linear and exponential reward balloons,
+    for adjusted average pumps (6.24 against 6.21), total pumps (106.78 against 107.30) or explosions
+    (8.70 against 8.36).
+  source: Results, Behavioral results for BART, paragraph 1; Figure 3; Supplement, Table B1
+  quote: We found no behavioral differences between linear and exponential reward balloons with regards
+    to indices of risk taking (all p > 0.05)
+  statistics:
+  - about: adjusted average pumps
+    test: two-sided paired-samples t-test
+    statistic: t(174) = 0.34
+    p: 0.05
+    p_relation: '>'
+    n: 175 participants
+  - about: total number of pumps
+    test: two-sided paired-samples t-test
+    statistic: t(174) = -0.29
+    p: 0.05
+    p_relation: '>'
+    n: 175 participants
+  - about: number of explosions
+    test: two-sided paired-samples t-test
+    statistic: t(174) = 1.47
+    p: 0.05
+    p_relation: '>'
+    n: 175 participants
+  expected:
+  - quantity: adjusted average pumps, linear, mean
+    value: 6.24
+    tolerance: 0.624
+  - quantity: adjusted average pumps, exponential, mean
+    value: 6.21
+    tolerance: 0.621
+  - quantity: total number of pumps, linear, mean
+    value: 106.78
+    tolerance: 10.678
+  - quantity: total number of pumps, exponential, mean
+    value: 107.3
+    tolerance: 10.73
+  - quantity: number of explosions, linear, mean
+    value: 8.7
+    tolerance: 0.87
+  - quantity: number of explosions, exponential, mean
+    value: 8.36
+    tolerance: 0.836
+  criterion: A claim of absence, judged on the paper's test, a two-sided paired t-test over participants,
+    linear against exponential, uncorrected at 0.05 (Main text, Behavioral analyses, BART; behavior_bart.R).
+    The two runs are joined. The Methods name pumps, adjusted pumps and explosions as the indices
+    of risk taking, so these three decide. Reproduced when none has p < 0.05, not reproduced when
+    any does. The means are compared with the expected values and the size of each difference is given
+    either way. The total number of pumps follows readings E2 (a) and (b) of the header. The number
+    of trials (20.50 against 20.45) and reaction time (0.61 against 0.60 s), also without a significant
+    difference in Table B1, are reported beside them.
+- id: tableb1-earnings
+  statement: Participants earned less on exponential than on linear balloons (5.90 against 7.00 CHF,
+    mean difference 1.10 CHF); the average over the two balloon types was 6.45 CHF.
+  source: Results, Behavioral results for BART, paragraph 1; Supplement, Table B1
+  quote: participants earned significantly less money on exponential compared to linear balloons (mean
+    difference = 1.10 CHF, p < 0.001)
+  statistics:
+  - test: two-sided paired-samples t-test
+    statistic: t(174) = 4.43
+    p: 0.001
+    p_relation: <
+    n: 175 participants
+  expected:
+  - quantity: earnings on linear balloons, mean
+    value: 7.0
+    tolerance: 0.7
+    unit: CHF
+  - quantity: earnings on exponential balloons, mean
+    value: 5.9
+    tolerance: 0.59
+    unit: CHF
+  - quantity: mean difference, linear minus exponential
+    value: 1.1
+    tolerance: 0.11
+    unit: CHF
+  criterion: Total earnings per participant and balloon type over both runs, compared with a two-sided
+    paired t-test (Main text, Behavioral analyses, BART; behavior_bart.R). An exploded trial earns
+    nothing (Main text, BART). Where the earnings of a trial come from is open. The readings are (a)
+    the earnings the task recorded; (b) the payoff at cash-out after x pumps from the Supplement's
+    equations, 0.05 x for linear and x^2.1/100 for exponential balloons. Reading (a) is the one the
+    paper best supports, since (b) gives linear balloons about half of the printed mean. Reproduced
+    when, under one reading, exponential earnings are lower with p < 0.05 and the three values are
+    within tolerance. Partially reproduced when only the direction and the test hold. The 6.45 CHF
+    is the mean of the two balloon types' values, not their sum.
+- id: figb1-earnings-by-age-group
+  statement: Earnings across balloon types were similar for younger (6.40 CHF), middle-aged (6.45
+    CHF) and older participants (6.50 CHF).
+  source: Results, Behavioral results for BART, paragraph 1; Supplement, Figure B1
+  quote: earnings across balloon types were similar for younger (6.40 CHF), middle-aged (6.45 CHF),
+    and older participants (6.50 CHF)
+  expected:
+  - quantity: mean earnings, younger
+    value: 6.4
+    tolerance: 0.64
+    unit: CHF
+  - quantity: mean earnings, middle-aged
+    value: 6.45
+    tolerance: 0.645
+    unit: CHF
+  - quantity: mean earnings, older
+    value: 6.5
+    tolerance: 0.65
+    unit: CHF
+  criterion: Age groups are three groups of equal size (cut_number with n = 3 in behavior_bart.R),
+    which Figure B1 gives as 16.1 to 32.09 (n = 59), 32.1 to 55.49 (n = 58) and 55.5 to 81.4 years
+    (n = 58). Each participant's value is the mean of the earnings on linear and exponential balloons,
+    as the 6.45 CHF average shows, under readings (a) and (b) of tableb1-earnings. The paper makes
+    no test and judges by eye, so the expected values decide. Reproduced when all three are within
+    tolerance under one reading.
+- id: figb2-bart-index-correlations
+  statement: Across participants the adjusted average number of pumps correlates positively with the
+    number of pumps (0.84), earnings (0.69) and explosions (0.44), negatively with the number of trials
+    (-0.73), and not with reaction time (-0.1).
+  source: Results, Behavioral results for BART, paragraph 2; Supplement, Figure B2
+  quote: the adjusted average number of pumps was positively correlated with number of pumps ( r P
+    e a r s o n = 0.84), earnings ( r P e a r s o n = 0.69) and number of explosions ( r P e a r s
+    o n = 0.44), highly negatively correlated with number of trials ( r P e a r s o n = − 0.73), but
+    not correlated with reaction time on reward balloons ( r P e a r s o n = − 0.1)
+  expected:
+  - quantity: Pearson r, adjusted pumps with number of pumps
+    value: 0.84
+    tolerance: 0.084
+  - quantity: Pearson r, adjusted pumps with earnings
+    value: 0.69
+    tolerance: 0.069
+  - quantity: Pearson r, adjusted pumps with explosions
+    value: 0.44
+    tolerance: 0.044
+  - quantity: Pearson r, adjusted pumps with number of trials
+    value: -0.73
+    tolerance: 0.073
+  criterion: Pearson correlations over the 175 participants of indices on both reward balloon types
+    together (behavior_bart.R; Figure B2 legend). Adjusted pumps follows readings E1, number of pumps
+    readings E2, and earnings the readings of tableb1-earnings. Reproduced when, under one combination
+    of readings, the four values are within tolerance and the correlation with reaction time has an
+    absolute value below 0.15, the size the paper treats as no association (Results, Bivariate associations,
+    paragraph 2). Partially reproduced when all four signs hold but some values are outside tolerance.
+    The printed r with reaction time is -0.1. Reaction time is the mean over reward balloon displays;
+    whether cash-out choices count is open, and both readings are shown.
+- id: fig4a-immediacy-choice
+  statement: The smaller-sooner option was chosen more often when it was available today (0.55) than
+    when both options were delayed (0.47).
+  source: Results, Behavioral results for delay discounting, paragraph 1; Figure 4a and 4b; Supplement,
+    Table B2
+  quote: a higher mean proportion of sooner choices for trade-offs with immediate options than for
+    sets with delayed rewards only (Fig. 4 , panel a and b)
+  expected:
+  - quantity: proportion smaller-sooner, immediate option present, mean
+    value: 0.55
+    tolerance: 0.055
+  - quantity: proportion smaller-sooner, only delayed options, mean
+    value: 0.47
+    tolerance: 0.047
+  criterion: Proportion of smaller-sooner choices per participant and trial type, averaged over participants
+    (Main text, Behavioral analyses, Delay discounting; behavior_delaydiscounting.R). Trials without
+    a response follow readings E3 (a) and (b) of the header, applied to the trial type's own trials.
+    All five pairings are used, so 32 trials have a today option and 48 do not. The paper reports
+    no test. Reproduced when the mean with a today option is the higher and both values are within
+    tolerance under one reading. Partially reproduced when only the order holds. The means per pairing
+    (today v 2 weeks 0.51, today v 4 weeks 0.59, 2 v 4 weeks 0.46, 2 v 6 weeks 0.50, 4 v 6 weeks 0.45)
+    are reported.
+- id: fig4c-reward-difference-choice
+  statement: Smaller-sooner choices become less frequent as the reward difference grows, and fall
+    below 50% from a difference of 15%.
+  source: Results, Behavioral results for delay discounting, paragraph 1; Figure 4c; Supplement, Table
+    B2
+  quote: Taking the smaller-sooner option was also more frequent for smaller differences between the
+    sooner and the later options, dropping below 50% (i.e., higher proportion of delayed choices)
+    for options with a difference of at least 15% between the smaller and the larger payment
+  expected:
+  - quantity: proportion smaller-sooner at 1% difference, mean
+    value: 0.88
+    tolerance: 0.088
+  - quantity: proportion smaller-sooner at 3% difference, mean
+    value: 0.81
+    tolerance: 0.081
+  - quantity: proportion smaller-sooner at 5% difference, mean
+    value: 0.74
+    tolerance: 0.074
+  - quantity: proportion smaller-sooner at 10% difference, mean
+    value: 0.59
+    tolerance: 0.059
+  - quantity: proportion smaller-sooner at 15% difference, mean
+    value: 0.41
+    tolerance: 0.041
+  - quantity: proportion smaller-sooner at 25% difference, mean
+    value: 0.24
+    tolerance: 0.024
+  - quantity: proportion smaller-sooner at 35% difference, mean
+    value: 0.21
+    tolerance: 0.021
+  - quantity: proportion smaller-sooner at 50% difference, mean
+    value: 0.12
+    tolerance: 0.012
+  criterion: Proportion of smaller-sooner choices per participant and trial type, averaged over participants
+    (Main text, Behavioral analyses, Delay discounting; behavior_delaydiscounting.R). Trials without
+    a response follow readings E3 (a) and (b) of the header, applied to the trial type's own trials.
+    Each of the eight differences has 10 trials. Reproduced when the eight means fall in order from
+    1% to 50%, those for 1 to 10% are above 0.5 and those for 15% and more below it, and the values
+    are within tolerance, under one reading. Partially reproduced when the order and the crossing
+    hold but some values are outside tolerance. The paper reports no test.
+- id: fig4def-reaction-times-flat
+  statement: Reaction times in delay discounting did not differ markedly with immediacy, delay or
+    reward difference (means between 1.95 and 2.16 s).
+  source: Results, Behavioral results for delay discounting, paragraph 1; Figure 4d to 4f; Supplement,
+    Table B2
+  quote: We did not see marked reaction time differences as a function of immediacy, delay, or reward
+    difference
+  expected:
+  - quantity: reaction time, all trials, mean
+    value: 2.06
+    tolerance: 0.206
+    unit: s
+  - quantity: reaction time, immediate option present, mean
+    value: 2.02
+    tolerance: 0.202
+    unit: s
+  - quantity: reaction time, only delayed options, mean
+    value: 2.09
+    tolerance: 0.209
+    unit: s
+  - quantity: largest mean over the 15 conditions of Table B2 (15% difference)
+    value: 2.16
+    tolerance: 0.216
+    unit: s
+  - quantity: smallest mean over the 15 conditions of Table B2 (50% difference)
+    value: 1.95
+    tolerance: 0.195
+    unit: s
+  criterion: Mean reaction time per participant and condition, over trials with a response, averaged
+    over participants (Main text, Behavioral analyses, Delay discounting). The paper makes no test
+    and gives no threshold for a marked difference, so the expected values decide. The 15 conditions
+    are the two levels of immediacy, five pairings and eight reward differences. Reproduced when all
+    five values are within tolerance.
+- id: figb4-dd-index-correlations
+  statement: The number and the proportion of smaller-sooner choices are almost perfectly correlated,
+    and neither these nor the proportion of immediate choices is strongly associated with reaction
+    time.
+  source: Results, Behavioral results for delay discounting, paragraph 2; Supplement, Figure B4
+  quote: the number and proportion of smaller-sooner choices was highly correlated, yet we found no
+    evidence for strong associations between choice and reaction time (Fig. B4 )
+  expected:
+  - quantity: Pearson r, number with proportion of smaller-sooner choices
+    value: 1.0
+    tolerance: 0.1
+  - quantity: Pearson r, proportion of smaller-sooner with proportion of immediate choices
+    value: 0.91
+    tolerance: 0.091
+  criterion: Pearson correlations over the 175 participants (behavior_delaydiscounting.R) of the number
+    of smaller-sooner choices, their proportion, the proportion of today choices on trials with a
+    today option (readings E3) and the mean reaction time over all trials (Figure B4 legend). Reproduced
+    when both values are within tolerance and the three correlations with reaction time, printed as
+    0.07, 0.09 and 0.08, are below 0.15 in absolute value, the size the paper treats as no association
+    (Results, Bivariate associations, paragraph 2). Partially reproduced when one of the two parts
+    holds.
+- id: figb5-bart-average-map
+  statement: At the group level, reward against control balloons increased activation in ventral striatum,
+    anterior insula and anterior cingulate cortex, and decreased it in ventromedial prefrontal cortex.
+  source: Supplement, Group-level maps of activation differences, BART, Reward balloons versus control
+    balloons; Figure B5, first panel
+  quote: increased activation in ventral striatum, anterior insular cortex, and anterior cingulate
+    cortex, as well as decreased activation in (ventromedial) prefrontal cortex (corrected using peak-level
+    family-wise error correction, p<0.05)
+  statistics:
+  - test: voxel-wise one-sample t-test
+    p: 0.05
+    p_relation: <
+    corrected: peak-level family-wise error
+    n: 175 participants
+  criterion: Individual contrast images from the header's shared methods A and B (contrast avg) enter
+    a voxel-wise one-sample t-test over the 175 participants (Supplement, Group-level contrast analyses
+    of brain activation differences), whole brain, at peak-level FWE p < 0.05. The paper labels regions
+    with the Neuromorphometrics atlas of SPM12 and gives no coordinates or cluster table, so a region
+    counts as found when at least one significant voxel lies in it. Reproduced when the three increases
+    and the decrease are all found, partially reproduced when two or three of the four are. Readings
+    B1 and B2 of the header are run.
+- id: figb5-bart-parametric-map
+  statement: At the group level, activation in anterior insula rises with the number of pumps more
+    on reward than on control balloons, with significant effects also in nucleus accumbens, ventromedial
+    prefrontal cortex and anterior cingulate.
+  source: Supplement, Group-level maps of activation differences, BART, Parametric risk; Figure B5,
+    second panel
+  quote: we specifically found that anterior insula activation differences parametrically track number
+    of pumps; the more pumps are administered on a given trial, the higher the insula activation differences.
+    Similar patterns were observed for nucleus accumbens and (ventromedial) prefrontal cortex, as
+    well as anterior cingulate
+  statistics:
+  - test: voxel-wise one-sample t-test
+    p: 0.05
+    p_relation: <
+    corrected: peak-level family-wise error
+    n: 175 participants
+  criterion: Individual contrast images from the header's shared methods A and B (contrast par) enter
+    a voxel-wise one-sample t-test over the 175 participants (Supplement, Group-level contrast analyses
+    of brain activation differences), whole brain, at peak-level FWE p < 0.05. The paper labels regions
+    with the Neuromorphometrics atlas of SPM12 and gives no coordinates or cluster table, so a region
+    counts as found when at least one significant voxel lies in it. The sign for ventromedial prefrontal
+    cortex is open. The sentence reads as (a) an increase there too, while the map of Figure B5 shows
+    in blue (b) a decrease; either is accepted and the sign found is reported. Reproduced when the
+    increase is found in anterior insula, nucleus accumbens and anterior cingulate and an effect in
+    ventromedial prefrontal cortex. Partially reproduced when the insula increase is found but another
+    region is not. Readings B1 and B2 of the header are run.
+- id: figb5-linear-exponential-no-difference
+  statement: At the group level, no voxel differs between linear and exponential reward balloons after
+    correction for multiple comparisons.
+  source: Supplement, Group-level maps of activation differences, BART, Linear versus exponential
+    rewards; Figure B5, third panel
+  quote: when controlling for multiple comparisons, we found no activation differences between reward
+    balloons following a linear versus exponential reward function
+  statistics:
+  - test: voxel-wise one-sample t-test
+    p: 0.05
+    p_relation: '>'
+    corrected: peak-level family-wise error
+    n: 175 participants
+  criterion: A claim of absence. Individual contrast images from the header's shared methods A and
+    B (contrast lex) enter a voxel-wise one-sample t-test over the 175 participants (Supplement, Group-level
+    contrast analyses of brain activation differences), whole brain, in both directions, at peak-level
+    FWE p < 0.05. Reproduced when no voxel is significant, not reproduced when any is. The largest
+    t value and its place are given either way, and whether ventromedial prefrontal cortex is higher
+    for linear balloons at p < 0.001 uncorrected, as the paper reports. Readings B1 and B2 of the
+    header are run; (a) of each is the one the main text supports and decides if they differ.
+- id: figb5-immediacy-map
+  statement: At the group level, trials with an immediate option increased activation in posterior
+    cingulate, precuneus and angular gyrus and decreased it in the occipital pole, compared with trials
+    without one.
+  source: Supplement, Group-level maps of activation differences, Delay Discounting, Immediacy; Figure
+    B5, fourth panel
+  quote: mainly posterior regions including posterior cingulate gyrus, precuneus, and angular gyrus
+    survived corrected for multiple comparisons (peak-level FWE, p<0.05) at the level of the whole
+    brain. We also obtained a bilateral cluster of activation decreases for immediate versus delayed
+    option trials in the occipital pole (peak-level FWE, p<0.05
+  statistics:
+  - test: voxel-wise one-sample t-test
+    p: 0.05
+    p_relation: <
+    corrected: peak-level family-wise error
+    n: 175 participants
+  criterion: Individual contrast images from the header's shared methods A and C (contrast imm) enter
+    a voxel-wise one-sample t-test over the 175 participants (Supplement, Group-level contrast analyses
+    of brain activation differences), whole brain, at peak-level FWE p < 0.05. The paper labels regions
+    with the Neuromorphometrics atlas of SPM12 and gives no coordinates or cluster table, so a region
+    counts as found when at least one significant voxel lies in it. Reproduced when the three increases
+    and the decrease are all found, partially reproduced when two or three of the four are. Readings
+    C1 and C2 of the header are run.
+- id: figb5-delay-no-difference
+  statement: At the group level, no voxel differs between trials with a two-week and a four-week delay
+    after correction for multiple comparisons.
+  source: Supplement, Group-level maps of activation differences, Delay Discounting, Delay; Figure
+    B5, fifth panel
+  quote: none of the increased and decreased activation differences observed for this contrast survived
+    correction methods (peak-level FWE, p>0.05)
+  statistics:
+  - test: voxel-wise one-sample t-test
+    p: 0.05
+    p_relation: '>'
+    corrected: peak-level family-wise error
+    n: 175 participants
+  criterion: A claim of absence. Individual contrast images from the header's shared methods A and
+    C (contrast del) enter a voxel-wise one-sample t-test over the 175 participants (Supplement, Group-level
+    contrast analyses of brain activation differences), whole brain, in both directions, at peak-level
+    FWE p < 0.05. Reproduced when no voxel is significant, not reproduced when any is. The largest
+    t value and its place are given either way. Readings C1 and C2 of the header are run; (a) of each
+    is the model the Methods describe and decides if they differ.
+- id: fig5-behaviour-converges-within-task
+  statement: Behavioural indices converge within the BART and diverge between the BART and delay discounting,
+    where they are uncorrelated.
+  source: Results, Bivariate associations between study variables, paragraph 1; Figure 5; Supplement,
+    Figure B6
+  quote: behavioral indices between paradigms diverged (that is, were not or negatively correlated
+    and thus were located further away from each other in the network plot) whereas behavioral indices
+    within paradigm (for the BART) converged
+  expected:
+  - quantity: Pearson r, adjusted pumps, both with linear balloons
+    value: 0.91
+    tolerance: 0.091
+  - quantity: Pearson r, adjusted pumps, both with exponential balloons
+    value: 0.93
+    tolerance: 0.093
+  - quantity: Pearson r, adjusted pumps, linear with exponential balloons
+    value: 0.7
+    tolerance: 0.07
+  criterion: Pearson correlations (Main text, Individual differences analyses, Bivariate associations)
+    between the three BART adjusted-pump indices and the proportion of immediate choices, from the
+    header's shared methods A to E. Missing values are handled (a) pairwise, as the Methods and the
+    network plot have it, or (b) by leaving out participants without income, as the code of Figure
+    B6 does (netplots.R), which gives 168. Reproduced when, under one reading, the three correlations
+    within the BART are within tolerance and each of the three with delay discounting (printed as
+    0, 0.03 and -0.02) is below 0.15, the plot's threshold for an association. Partially reproduced
+    when one part holds.
+- id: fig5-average-and-parametric-similar
+  statement: In each region, BART activation for reward against control balloons correlates positively
+    with that for the parametric contrast, while the linear against exponential contrast forms a separate
+    cluster.
+  source: Results, Bivariate associations between study variables, paragraph 1; Figure 5; Supplement,
+    Figure B6
+  quote: BART neural indices extracted from the average contrast of reward versus control balloons
+    and from the parametric modulation contrast showed strong positive associations, suggesting that
+    these two contrasts capture similar neural processes. Interestingly, this did not apply to BART
+    indicators extracted from the contrast of linear versus exponential reward balloons
+  expected:
+  - quantity: Pearson r, avg with par, nucleus accumbens
+    value: 0.41
+    tolerance: 0.041
+  - quantity: Pearson r, avg with par, anterior insula
+    value: 0.62
+    tolerance: 0.062
+  - quantity: Pearson r, avg with par, MPFC
+    value: 0.31
+    tolerance: 0.031
+  - quantity: Pearson r, avg with par, thalamus
+    value: 0.5
+    tolerance: 0.05
+  criterion: Pearson correlations (Main text, Individual differences analyses, Bivariate associations)
+    between the VOI values of the contrasts avg, par and lex, from the header's shared methods A to
+    E. Missing values are handled (a) pairwise, as the Methods and the network plot have it, or (b)
+    by leaving out participants without income, as the code of Figure B6 does (netplots.R), which
+    gives 168. The paper names no test and no pairs. Same-region pairs are taken from Figure B6 as
+    the direct comparison. Reproduced when, under one reading, the four avg with par correlations
+    are within tolerance and, for each region, the correlations of lex with avg and with par are both
+    smaller than that of avg with par. Partially reproduced when the four are positive and at least
+    0.15, the plot's threshold, and larger than those with lex, but some are outside tolerance. The
+    full matrix is shown, since not all avg with par pairs across regions are positive in Figure B6.
+    Readings B1 and B2 are run.
+- id: fig5-dd-contrasts-separate
+  statement: Delay discounting activations correlate strongly across regions within the immediacy
+    contrast and within the delay contrast, but not between the two contrasts.
+  source: Results, Bivariate associations between study variables, paragraph 1; Figure 5; Supplement,
+    Figure B6
+  quote: neural markers from delay discounting correlated strongly within contrast, but were not associated
+    across contrast
+  criterion: Pearson correlations (Main text, Individual differences analyses, Bivariate associations)
+    between the VOI values of the contrasts imm and del, from the header's shared methods A to E.
+    Missing values are handled (a) pairwise, as the Methods and the network plot have it, or (b) by
+    leaving out participants without income, as the code of Figure B6 does (netplots.R), which gives
+    168. The paper gives no number in words. Figure B6 prints 0.25 to 0.60 for the six region pairs
+    within imm, 0.30 to 0.65 for the six within del, and -0.17 to 0.11 for the 16 pairs across. The
+    plot's threshold of 0.15 is the paper's own measure of an association, and a few pairs across
+    reach it in Figure B6 (-0.16, -0.17, -0.17 and -0.15), so "not associated" cannot mean none. Reproduced
+    when all 12 pairs within a contrast are at least 0.15 and at least 12 of the 16 across, the number
+    in Figure B6, are below it in absolute value. Partially reproduced when the 12 within hold and
+    fewer across do. Readings C1 and C2 are run.
+- id: fig5-pumps-sporadic-dd-choice-uncorrelated
+  statement: Pumping in the BART is sporadically associated with BART activation, whereas the proportion
+    of immediate choices is mainly uncorrelated with delay discounting activation.
+  source: Results, Bivariate associations between study variables, paragraph 1; Figure 5; Supplement,
+    Figure B6
+  quote: although behavioral markers of pumping behavior in the BART were sporadically associated
+    with BART neural markers, the proportion of immediate choices in delay discounting was mainly
+    uncorrelated with neural markers of delay discounting contrasts
+  criterion: Pearson correlations (Main text, Individual differences analyses, Bivariate associations)
+    between each task's behavioural indices and the same task's VOI values, from the header's shared
+    methods A to E. Missing values are handled (a) pairwise, as the Methods and the network plot have
+    it, or (b) by leaving out participants without income, as the code of Figure B6 does (netplots.R),
+    which gives 168. An association is an absolute r of at least 0.15, the plot's threshold. "Sporadically"
+    and "mainly" have no stated bounds. They are read as some but not all of the 36 BART pairs (three
+    indices by 12 VOI values), and fewer than half of the eight delay discounting pairs. Figure B6
+    shows associations for pumps with ains_avg, mpfc_avg, thal_avg, ains_par and thal_par, and for
+    immediate choices with nacc_del (-0.24) and thal_del (-0.15) only. Reproduced when both parts
+    hold, partially reproduced when one does. The pairs are listed.
+- id: fig5-age-bart-activation
+  statement: Age correlates with BART activation, mainly for the average and parametric reward against
+    control contrasts, negatively in anterior insula and positively in MPFC.
+  source: Results, Bivariate associations between study variables, paragraph 2; Figure 5; Supplement,
+    Figure B6
+  quote: age was associated with neural indices extracted from the BART (primarily with indices from
+    the average reward vs. control balloons contrast and the parametric risk modulation contrast)
+  expected:
+  - quantity: Pearson r, age with anterior insula, avg
+    value: -0.18
+    tolerance: 0.018
+  - quantity: Pearson r, age with MPFC, avg
+    value: 0.24
+    tolerance: 0.024
+  - quantity: Pearson r, age with anterior insula, par
+    value: -0.28
+    tolerance: 0.028
+  - quantity: Pearson r, age with MPFC, par
+    value: 0.33
+    tolerance: 0.033
+  criterion: Pearson correlations (Main text, Individual differences analyses, Bivariate associations)
+    between age and the 12 BART VOI values, from the header's shared methods A to E. Missing values
+    are handled (a) pairwise, as the Methods and the network plot have it, or (b) by leaving out participants
+    without income, as the code of Figure B6 does (netplots.R), which gives 168. The regions and signs
+    come from Figure B6. The paper's measure of an association is an absolute r of at least 0.15.
+    Reproduced when, under one reading, the four correlations have the printed sign and reach 0.15.
+    Partially reproduced when two or three do. The claim is about the presence of associations, so
+    the comparison with the expected values is reported but does not decide. All 12 values are shown,
+    with MPFC for lex, printed as -0.15. Readings B1 and B2 are run.
+- id: fig5-age-no-association
+  statement: Age is not associated with behaviour in either task or with activation in either delay
+    discounting contrast (all absolute correlations below 0.15).
+  source: Results, Bivariate associations between study variables, paragraph 2; Figure 5; Supplement,
+    Figure B6
+  quote: age was not associated (i.e., absolute correlation coefficient lower than 0.15) with behavioral
+    indices from either paradigm, and was also not associated with neural markers extracted from delay
+    discounting contrast analyses
+  criterion: A claim of absence, judged on the paper's threshold. Pearson correlations (Main text,
+    Individual differences analyses, Bivariate associations) between age and the four behavioural
+    indices and eight delay discounting VOI values, from the header's shared methods A to E. Missing
+    values are handled (a) pairwise, as the Methods and the network plot have it, or (b) by leaving
+    out participants without income, as the code of Figure B6 does (netplots.R), which gives 168.
+    Reading (a) is the one the Methods state and decides; (b) is a variant. Reproduced when all 12
+    absolute correlations are below 0.15, not reproduced when any is not. All are given. Figure B6
+    prints 0.12, 0.08, 0.13 and 0.06 for behaviour and at most 0.14 in size (MPFC for del, -0.14)
+    for activation. Readings C1 and C2 are run.
+- id: fig5-age-covariates
+  statement: Age is negatively associated with numeracy and working memory and positively with income.
+  source: Results, Bivariate associations between study variables, paragraph 2; Figure 5; Supplement,
+    Figure B6
+  quote: As expected, age was negatively associated with indices of cognitive capacity and positively
+    associated with income
+  data: with_inputs
+  expected:
+  - quantity: Pearson r, age with numeracy
+    value: -0.23
+    tolerance: 0.023
+  - quantity: Pearson r, age with working memory
+    value: -0.45
+    tolerance: 0.045
+  - quantity: Pearson r, age with income
+    value: 0.55
+    tolerance: 0.055
+  criterion: Pearson correlations (Main text, Individual differences analyses, Bivariate associations)
+    between age and three covariates, from the header's shared methods A to E. Missing values are
+    handled (a) pairwise, as the Methods and the network plot have it, or (b) by leaving out participants
+    without income, as the code of Figure B6 does (netplots.R), which gives 168. Income is the ordered
+    bracket as a number (netplots.R). Covariates come from OSF fwezy unless the dataset holds them.
+    Reproduced when the three values are within tolerance under one reading, partially reproduced
+    when the signs hold and each reaches 0.15 in size.
+- id: table1-mostly-null
+  statement: Most age effects are null, 624 of the 768 specifications (81.25%) are not significant,
+    and the median standardized age effect is 0.008.
+  source: Results, Specification curve analysis, paragraph 1; Table 1; Figure 6
+  quote: we obtained mainly null effects of age on varying operationalizations of uncertainty, both
+    for behavioral and neural markers (n null effects = 624). This conclusion is also reflected in
+    the median age effect across all 768 unique specifications being 0.008 (i.e., close to zero)
+  data: with_inputs
+  expected:
+  - quantity: number of null age effects out of 768
+    value: 624
+    tolerance: 62.4
+  - quantity: median standardized age effect
+    value: 0.008
+    tolerance: 0.0008
+  criterion: The header's shared method F, 32 specifications per outcome, each significant at p <=
+    0.05. Outcomes come from the dataset (shared methods A to E); covariates come from OSF fwezy unless
+    the dataset holds them. All 24 outcomes are used. Reproduced when the number of null effects is
+    within tolerance, partially reproduced when it is outside but more than half of the 768. The median
+    is given beside its expected value but does not decide, because the paper uses it only to say
+    that it is close to zero. Readings B1, B2, C1, C2, E1 and E3 of the header are run.
+- id: table1-significant-effects
+  statement: Of the 768 specifications, 58 (7.55%) show a significant positive and 86 (11.20%) a significant
+    negative age effect.
+  source: Table 1; Figure 6
+  quote: Number of positive effects 58 (7.55%) Number of negative effects 86 (11.20%)
+  data: with_inputs
+  expected:
+  - quantity: number of positive age effects
+    value: 58
+    tolerance: 5.8
+  - quantity: number of negative age effects
+    value: 86
+    tolerance: 8.6
+  criterion: The header's shared method F, 32 specifications per outcome, each significant at p <=
+    0.05. Outcomes come from the dataset (shared methods A to E); covariates come from OSF fwezy unless
+    the dataset holds them. All 24 outcomes are used and the sign is that of the age coefficient.
+    Reproduced when both counts are within tolerance under one combination of readings, partially
+    reproduced when one is. The counts per outcome are shown. Readings B1, B2, C1, C2, E1 and E3 of
+    the header are run.
+- id: table1-permutation
+  statement: The set of significant age effects is larger than expected by chance, 7 of 500 data sets
+    with shuffled age gave more than the observed 144 significant specifications (p = 0.014).
+  source: Results, Permutation testing; Table 1; Supplement, Figure B7
+  quote: seven yielded a higher number of significant effects than observed in the unshuffled data
+    (number of significant effects in the unshuffled data = 144)
+  statistics:
+  - test: permutation test of the specification curve, 500 shuffled data sets
+    p: 0.014
+    n: 500 shuffled data sets
+  data: with_inputs
+  depends_on:
+  - table1-significant-effects
+  criterion: Age is drawn with replacement from its own values, 500 times, and the whole curve is
+    computed each time (Main text, Permutation testing; sca_permutation.R, which sets seed 999). The
+    p-value is the share of shuffled sets with strictly more significant effects, of either sign,
+    than this run's own unshuffled curve. Reproduced when it is below 0.05. The seed and the random
+    generator are a standard choice. The paper states no threshold for this test, so the 0.05 it uses
+    elsewhere is applied; the printed 0.014 is compared. A permutation without replacement is shown
+    as a variant.
+- id: fig6-age-insula-average
+  statement: Older age goes with lower anterior insula activation for reward against control balloons,
+    in 8 of 32 specifications (median adjusted R2 0.02).
+  source: Results, Specification curve analysis, paragraph 2; Figure 6
+  quote: age was negatively associated with insula activation extracted from the contrast of reward
+    and control balloons (median adjusted R 2 = 0.02 for eight significant specifications)
+  data: with_inputs
+  expected:
+  - quantity: significant specifications out of 32, ains_avg
+    value: 8
+    tolerance: 0.8
+  - quantity: median adjusted R2 over the significant specifications
+    value: 0.02
+    tolerance: 0.005
+  criterion: The header's shared method F, 32 specifications per outcome, each significant at p <=
+    0.05. Outcomes come from the dataset (shared methods A to E); covariates come from OSF fwezy unless
+    the dataset holds them. Outcome ains_avg. Reproduced when the age coefficient is negative in every
+    significant specification and the expected values are within tolerance. Partially reproduced when
+    at least one specification is significant and negative and none is significant and positive, but
+    an expected value is missed. Not reproduced otherwise. Readings B1 and B2 of the header are run.
+- id: fig6-age-insula-parametric
+  statement: Older age goes with lower anterior insula activation for the parametric modulation of
+    reward against control balloons, in 24 of 32 specifications (median adjusted R2 0.07).
+  source: Results, Specification curve analysis, paragraph 2; Figure 6
+  quote: age was negatively associated with insula activation ... the contrast between parametric
+    modulation of risk in reward versus control balloons (median adjusted R 2 = 0.07 for 24 significant
+    specifications)
+  data: with_inputs
+  expected:
+  - quantity: significant specifications out of 32, ains_par
+    value: 24
+    tolerance: 2.4
+  - quantity: median adjusted R2 over the significant specifications
+    value: 0.07
+    tolerance: 0.007
+  criterion: The header's shared method F, 32 specifications per outcome, each significant at p <=
+    0.05. Outcomes come from the dataset (shared methods A to E); covariates come from OSF fwezy unless
+    the dataset holds them. Outcome ains_par. Reproduced when the age coefficient is negative in every
+    significant specification and the expected values are within tolerance. Partially reproduced when
+    at least one specification is significant and negative and none is significant and positive, but
+    an expected value is missed. Not reproduced otherwise. Readings B1 and B2 of the header are run.
+- id: fig6-age-mpfc-average
+  statement: Older age goes with higher MPFC activation for reward against control balloons, in 22
+    of 32 specifications (median adjusted R2 0.05).
+  source: Results, Specification curve analysis, paragraph 2; Figure 6
+  quote: age correlated positively with MPFC activation extracted from the contrast of reward and
+    control balloons (median adjusted R 2 = 0.05 for 22 significant specifications)
+  data: with_inputs
+  expected:
+  - quantity: significant specifications out of 32, mpfc_avg
+    value: 22
+    tolerance: 2.2
+  - quantity: median adjusted R2 over the significant specifications
+    value: 0.05
+    tolerance: 0.005
+  criterion: The header's shared method F, 32 specifications per outcome, each significant at p <=
+    0.05. Outcomes come from the dataset (shared methods A to E); covariates come from OSF fwezy unless
+    the dataset holds them. Outcome mpfc_avg. Reproduced when the age coefficient is positive in every
+    significant specification and the expected values are within tolerance. Partially reproduced when
+    at least one specification is significant and positive and none is significant and negative, but
+    an expected value is missed. Not reproduced otherwise. Readings B1 and B2 of the header are run.
+- id: fig6-age-mpfc-parametric
+  statement: Older age goes with higher MPFC activation for the parametric modulation of reward against
+    control balloons, in all 32 specifications (median adjusted R2 0.12).
+  source: Results, Specification curve analysis, paragraph 2; Figure 6
+  quote: age correlated positively with ... MPFC activation extracted from the contrast of parametric
+    modulation of risk in reward versus control balloons (median adjusted R 2 = 0.12 for 32 significant
+    specifications)
+  data: with_inputs
+  expected:
+  - quantity: significant specifications out of 32, mpfc_par
+    value: 32
+    tolerance: 3.2
+  - quantity: median adjusted R2 over the significant specifications
+    value: 0.12
+    tolerance: 0.012
+  criterion: The header's shared method F, 32 specifications per outcome, each significant at p <=
+    0.05. Outcomes come from the dataset (shared methods A to E); covariates come from OSF fwezy unless
+    the dataset holds them. Outcome mpfc_par. Reproduced when the age coefficient is positive in every
+    significant specification and the expected values are within tolerance. Partially reproduced when
+    at least one specification is significant and positive and none is significant and negative, but
+    an expected value is missed. Not reproduced otherwise. Readings B1 and B2 of the header are run.
+- id: fig6-age-nacc-average
+  statement: Older age goes with lower nucleus accumbens activation for reward against control balloons,
+    in 6 of 32 specifications (median adjusted R2 0.01).
+  source: Results, Specification curve analysis, paragraph 2; Figure 6
+  quote: negatively associated with nucleus accumbens activation differences extracted from the reward
+    versus control balloons contrast (median adjusted R 2 = 0.01 for six significant specifications)
+  data: with_inputs
+  expected:
+  - quantity: significant specifications out of 32, nacc_avg
+    value: 6
+    tolerance: 0.6
+  - quantity: median adjusted R2 over the significant specifications
+    value: 0.01
+    tolerance: 0.005
+  criterion: The header's shared method F, 32 specifications per outcome, each significant at p <=
+    0.05. Outcomes come from the dataset (shared methods A to E); covariates come from OSF fwezy unless
+    the dataset holds them. Outcome nacc_avg. Reproduced when the age coefficient is negative in every
+    significant specification and the expected values are within tolerance. Partially reproduced when
+    at least one specification is significant and negative and none is significant and positive, but
+    an expected value is missed. Not reproduced otherwise. Readings B1 and B2 of the header are run.
+- id: fig6-age-mpfc-linear-exponential
+  statement: Age is associated with MPFC activation for linear against exponential balloons in 16
+    of 32 specifications (median adjusted R2 0.01); the association is negative by the Discussion,
+    Figure B6 and Table 1, though the Results call it positive.
+  source: Discussion, Summary of results and implications, paragraph 3; the counts from Results, Specification
+    curve analysis, paragraph 2; Figure 6; Table 1; Supplement, Figure B6
+  quote: age was negatively associated with medial prefrontal cortex activation for a novel contrast
+    of linear versus exponential reward balloons
+  data: with_inputs
+  expected:
+  - quantity: significant specifications out of 32, mpfc_lex
+    value: 16
+    tolerance: 1.6
+  - quantity: median adjusted R2 over the significant specifications
+    value: 0.01
+    tolerance: 0.005
+  criterion: The header's shared method F, 32 specifications per outcome, each significant at p <=
+    0.05. Outcomes come from the dataset (shared methods A to E); covariates come from OSF fwezy unless
+    the dataset holds them. Outcome mpfc_lex. Reproduced when the age coefficient is negative in every
+    significant specification and the expected values are within tolerance. Partially reproduced when
+    at least one specification is significant and negative and none is significant and positive, but
+    an expected value is missed. Not reproduced otherwise. Readings B1 and B2 of the header are run.
+    The contrast is linear minus exponential (Figure B5). The Results say "positively associated with
+    MPFC activation extracted from the contrast of linear versus exponential balloons"; the sign is
+    fixed as negative for the reasons in the header, and the contradiction is recorded as a deviation.
+- id: fig6-age-mpfc-delay
+  statement: The difference in MPFC activation between two-week and four-week delays becomes smaller
+    with age, in all 32 specifications (median adjusted R2 0.03).
+  source: Results, Specification curve analysis, paragraph 1; Figure 6
+  quote: We did see an effect of age on Medial Prefrontal Cortex (MPFC) activation differences for
+    the delay contrast (median adjusted R 2 = 0.03 for 32 significant specifications), suggesting
+    that the difference in MPFC activation for delays of two weeks versus four weeks becomes smaller
+    with increasing age
+  data: with_inputs
+  expected:
+  - quantity: significant specifications out of 32, mpfc_del
+    value: 32
+    tolerance: 3.2
+  - quantity: median adjusted R2 over the significant specifications
+    value: 0.03
+    tolerance: 0.005
+  criterion: The header's shared method F, 32 specifications per outcome, each significant at p <=
+    0.05. Outcomes come from the dataset (shared methods A to E); covariates come from OSF fwezy unless
+    the dataset holds them. Outcome mpfc_del. Reproduced when the age coefficient is negative in every
+    significant specification and the expected values are within tolerance. Partially reproduced when
+    at least one specification is significant and negative and none is significant and positive, but
+    an expected value is missed. Not reproduced otherwise. Readings C1 and C2 of the header are run.
+    The contrast is two-week minus four-week delay (Figure B5). The negative sign is read from "becomes
+    smaller", from r = -0.14 in Figure B6 and from the count of negative effects in Table 1.
+- id: fig6-age-exponential-pumps
+  statement: Older age goes with more adjusted pumps on exponential balloons in 4 of 32 specifications
+    (12.5%).
+  source: Results, Specification curve analysis, paragraph 2; Figure 6
+  quote: we observed positive age effects for four (12.5%) unique specifications that included the
+    adjusted number of pumps for exponential balloons as an outcome variable
+  data: with_inputs
+  expected:
+  - quantity: significant specifications out of 32, aa_BART_adj_exp (adjusted average pumps on exponential
+      balloons)
+    value: 4
+    tolerance: 0.4
+  criterion: The header's shared method F, 32 specifications per outcome, each significant at p <=
+    0.05. Outcomes come from the dataset (shared methods A to E); covariates come from OSF fwezy unless
+    the dataset holds them. Outcome aa_BART_adj_exp (adjusted average pumps on exponential balloons).
+    Reproduced when the age coefficient is positive in every significant specification and the expected
+    values are within tolerance. Partially reproduced when at least one specification is significant
+    and positive and none is significant and negative, but the expected count is missed. Not reproduced
+    otherwise. No imaging data are used.
+- id: fig6-no-age-effect-bart-pumps
+  statement: Age has no effect on adjusted pumps over both reward balloons or over linear balloons.
+  source: Discussion, Summary of results and implications, paragraph 1; Results, Specification curve
+    analysis, paragraph 2; Figure 6
+  quote: we found no robust age effects on risk-taking behavior in the BART
+  data: with_inputs
+  criterion: A claim of absence, judged on the paper's test. The header's shared method F, 32 specifications
+    per outcome, each significant at p <= 0.05. Outcomes come from the dataset (shared methods A to
+    E); covariates come from OSF fwezy unless the dataset holds them. Outcomes adjusted average pumps
+    over both balloons and over linear balloons. Reproduced when none of the 64 specifications has
+    a significant age effect, not reproduced when any does. The number that are significant, and the
+    median and range of the age coefficients, are given either way. The paper reports age effects
+    for the exponential balloons alone (fig6-age-exponential-pumps), and the 58 positive effects of
+    Table 1 leave none for these two outcomes. Readings E1 of the header are run; they bear on both
+    balloons together only.
+- id: fig6-no-age-effect-immediate-choice
+  statement: Older adults did not choose the immediate option less often than younger participants.
+  source: Results, Specification curve analysis, paragraph 1; Figure 6
+  quote: older adults did not take the immediate option less often than younger participants
+  data: with_inputs
+  criterion: A claim of absence, judged on the paper's test. The header's shared method F, 32 specifications
+    per outcome, each significant at p <= 0.05. Outcomes come from the dataset (shared methods A to
+    E); covariates come from OSF fwezy unless the dataset holds them. Outcomes proportion of immediate
+    choices. Reproduced when none of the 32 specifications has a significant age effect, not reproduced
+    when any does. The number that are significant, and the median and range of the age coefficients,
+    are given either way. Readings E3 of the header are run; (b) is the one worded in the Results
+    and decides if they differ.
+- id: fig6-no-age-effect-immediacy
+  statement: Age has no effect on activation for immediate against delayed options in any of the four
+    regions.
+  source: Results, Specification curve analysis, paragraph 1; Figure 6
+  quote: nor did we find evidence for neural activation differences in the four regions of interest
+    for the immediacy contrast
+  data: with_inputs
+  criterion: A claim of absence, judged on the paper's test. The header's shared method F, 32 specifications
+    per outcome, each significant at p <= 0.05. Outcomes come from the dataset (shared methods A to
+    E); covariates come from OSF fwezy unless the dataset holds them. Outcomes nacc_imm, ains_imm,
+    mpfc_imm and thal_imm. Reproduced when none of the 128 specifications has a significant age effect,
+    not reproduced when any does. The number that are significant, and the median and range of the
+    age coefficients, are given either way. Readings C1 and C2 of the header are run. (a) of each
+    decides if they differ.
+- id: fig6-no-age-effect-nacc-dd
+  statement: Age has no effect on nucleus accumbens activation during delay discounting, which suggests
+    preserved reward sensitivity.
+  source: Results, Specification curve analysis, paragraph 1; Figure 6
+  quote: we found no effect of age on nucleus accumbens activation differences, suggestive of preserved
+    reward sensitivity during delay discounting
+  data: with_inputs
+  criterion: A claim of absence, judged on the paper's test. The header's shared method F, 32 specifications
+    per outcome, each significant at p <= 0.05. Outcomes come from the dataset (shared methods A to
+    E); covariates come from OSF fwezy unless the dataset holds them. Outcomes nacc_imm and nacc_del.
+    Reproduced when none of the 64 specifications has a significant age effect, not reproduced when
+    any does. The number that are significant, and the median and range of the age coefficients, are
+    given either way. Readings C1 and C2 of the header are run. (a) of each decides if they differ.
+- id: fig6-no-age-effect-nacc-parametric
+  statement: Age affects nucleus accumbens activation in the average but not in the parametric contrast
+    of reward against control balloons.
+  source: Discussion, Summary of results and implications, paragraph 3; Figure 6
+  quote: we only found negative effects of age on nucleus accumbens activation for the average but
+    not the parametric contrast analysis of reward versus control balloons
+  data: with_inputs
+  criterion: A claim of absence, judged on the paper's test. The header's shared method F, 32 specifications
+    per outcome, each significant at p <= 0.05. Outcomes come from the dataset (shared methods A to
+    E); covariates come from OSF fwezy unless the dataset holds them. Outcomes nacc_par. Reproduced
+    when none of the 32 specifications has a significant age effect, not reproduced when any does.
+    The number that are significant, and the median and range of the age coefficients, are given either
+    way. The effect in the average contrast is judged in fig6-age-nacc-average. Readings B1 and B2
+    of the header are run. (a) of each decides if they differ.
+- id: fig6-no-age-effect-thalamus
+  statement: Age has no effect on thalamus activation in any contrast.
+  source: Results, Specification curve analysis, paragraph 2; Figure 6
+  quote: Regardless of contrast, we found no associations between age and thalamus activation differences
+  data: with_inputs
+  criterion: A claim of absence, judged on the paper's test. The header's shared method F, 32 specifications
+    per outcome, each significant at p <= 0.05. Outcomes come from the dataset (shared methods A to
+    E); covariates come from OSF fwezy unless the dataset holds them. Outcomes thal_avg, thal_par,
+    thal_lex, thal_imm and thal_del. Reproduced when none of the 160 specifications has a significant
+    age effect, not reproduced when any does. The number that are significant, and the median and
+    range of the age coefficients, are given either way. The sentence closes the paragraph on the
+    BART but says "regardless of contrast", and Table 1 leaves no significant thalamus effect in either
+    task; the three BART contrasts alone are shown as a variant. Readings B1, B2, C1 and C2 of the
+    header are run; (a) of each decides if they differ.
+- id: fig6-outcome-matters-more-than-covariates
+  statement: The choice of outcome (task, contrast and region) seems to change the estimated age effect
+    more than the choice of covariates.
+  source: Results, Specification curve analysis, paragraph 3; Figure 6
+  quote: operationalization ... seems to play a potentially larger role than the inclusion or exclusion
+    of different covariates
+  data: with_inputs
+  depends_on:
+  - table1-significant-effects
+  criterion: The header's shared method F, 32 specifications per outcome, each significant at p <=
+    0.05. Outcomes come from the dataset (shared methods A to E); covariates come from OSF fwezy unless
+    the dataset holds them. The paper judges this by eye from Figure 6 and names no measure, so the
+    measure is open. The readings its text allows are (a) the spread of the age coefficients over
+    the 24 outcomes, averaged over covariate sets, against their spread over the 32 covariate sets,
+    averaged over outcomes (standard deviations); (b) the same comparison for the share of significant
+    specifications. Reproduced when the spread over outcomes is larger under both. If they differ,
+    the outcome rests on an assumption or is blocked as methods_underspecified.
