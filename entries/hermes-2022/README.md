@@ -9,7 +9,7 @@ response to a heartbeat is computed here from the raw scans.
 |---|---|
 | Reliable voxels near vessels, CSF and some gray matter in every scan (`fig2a-reliable-voxels`) | Reproduced |
 | Sinus voxels have a minimum near the PPG peak (`fig2bc-sinus-minimum`) | Reproduced |
-| CSF voxels have a maximum near the PPG peak (`fig2de-csf-maximum`) | Partially reproduced |
+| CSF voxels have a maximum near the PPG peak (`fig2de-csf-maximum`) | Partially reproduced, on an assumption |
 | Artery voxels have a minimum 0.1 to 0.2 s before the peak (`fig2fgh-arteries-early-minimum`) | Reproduced |
 | Distant posterior gray matter has little pulsation (`fig2i-distant-gray-matter-small`) | Reproduced |
 | Group map: sinus, ventricles, ACA, MCA above R2 30 (`fig2j-group-reliability-map`) | Reproduced |
@@ -32,7 +32,7 @@ response to a heartbeat is computed here from the raw scans.
 | Each subject: arterial minima earlier than venous (`fig7ab-individual-minima`) | Reproduced |
 | Arteries about 200 ms before veins in subjects 1 and 2 (`fig7c-arteries-200ms-earlier`) | Partially reproduced |
 | Each subject: ventricle maxima earlier than subarachnoid (`fig8-individual-maxima`) | Reproduced |
-| Later maxima vary more across subjects (`fig8-individual-differences`) | Reproduced, on an assumption |
+| Later maxima vary more across subjects (`fig8-individual-differences`) | Partially reproduced, on an assumption |
 | Two groups of component weights in every scan (`suppfig4b-two-weight-groups`) | Reproduced |
 | Heart rates of the six scans (`suppfig4b-heart-rates`) | Reproduced |
 | Resting state: left insula has a minimum (`fig9a-resting-insula-minimum`) | Reproduced |
@@ -43,7 +43,7 @@ response to a heartbeat is computed here from the raw scans.
 | SMS more sensitive to T1, slightly less to T2* (`signal-equation-t1-sensitivity`) | Reproduced, on an assumption |
 | Responses are not sinusoidal (`waveform-not-sinusoidal`) | Reproduced |
 | Fewer false peaks than the scanner's detection (`suppfig1-fewer-false-peaks`) | Reproduced |
-| ECG to PPG delay 0.158 and 0.201 s, low spread (`suppfig2-ecg-ppg-delay`) | Reproduced, on an assumption |
+| ECG to PPG delay 0.158 and 0.201 s, low spread (`suppfig2-ecg-ppg-delay`) | Partially reproduced |
 | Heart rate variability (RMSSD) of the six scans (`suppfig3-heart-rate-variability`) | Reproduced |
 | Fewer reliable voxels with less data (`suppfig5a-fewer-reliable-voxels`) | Reproduced |
 | R2 pattern of part of a scan matches a second scan (`suppfig5c-spatial-pattern-correlation`) | Reproduced |
@@ -56,13 +56,15 @@ Checks made on the data, all shown in the notebook or listed here as done while 
 - Counts, matrix, repetition time, slice times, ages and sexes agree with the paper, except for one extra volume in two scans.
 - No scan or pulse recording is stored twice.
 - The `StartTime` of each pulse recording equals its length less the scan's, and reliability falls when the pulse is moved by seconds.
+  This fits the stored alignment to about half a second and does not prove a finer one.
+- Whether a curve counts as a maximum or a minimum was tested by drawing the heartbeats again. Vessel curves are stable and ventricle curves are not.
 - R2 maps computed from the raw scans equal the deposited ones in all ten scans when the filter of the authors' code is used.
 - While preparing, and not in the notebook: functional and anatomical images line up in all ten runs, the deposited MNI maps are
   matched in all six scans, and the slice times of the second runs fit their signal.
 
 Files:
 
-- `reproduce_hermes_2022.ipynb`: the analysis. It takes about six minutes, most of it reading ten scans of about 400 MB each.
+- `reproduce_hermes_2022.ipynb`: the analysis. It takes about eight minutes, most of it reading ten scans of about 400 MB each.
 - `brainbeat.py`: reading the snapshot, pulse peaks, the cardiac aligned response, R2, the component model and the MNI transform.
   Its docstrings name the lines of the paper's code each function follows.
 

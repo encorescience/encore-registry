@@ -174,6 +174,30 @@ def response(data, on, timing, tr=0.25, step=STEP, t=T, pre=0.5, post=2.0):
     return out.reshape(3, -1, len(t), order="F"), len(on)
 
 
+def by_beat(data, on, timing, w, tr=0.25, step=STEP, t=T, pre=0.5, post=2.0):
+    """What response() averages, kept apart by heartbeat, for a weighted sum of voxels: slices x beats x times, NaN where
+    a beat has no sample. w: one weight per voxel (MATLAB order). boot_curves() averages it over chosen beats."""
+    nvol = data.shape[3]
+    on = on[(on - pre > 1) & (on + post < timing.max() + (nvol - 1) * tr)]
+    X = np.c_[np.ones(nvol), np.arange(1, nvol + 1.0)]
+    P, W = np.linalg.pinv(X[3:]), w.reshape(-1, data.shape[2], order="F")
+    out = []
+    for s in np.flatnonzero((W != 0).any(0)):
+        k = np.flatnonzero(W[:, s])
+        y = data[:, :, s].reshape(-1, nvol, order="F")[k].astype(float)
+        y = W[k, s] @ (100 * (y - (y[:, 3:] @ P.T) @ X.T) / y[:, 3:].mean(1, keepdims=True))
+        idx = weights(on, timing[s], nvol, step, tr, t)
+        out.append(np.where(idx >= 0, y[idx], np.nan))
+    return np.array(out)
+
+
+def boot_curves(Y, n):
+    """Mean curves of by_beat() output when beat b is taken n[k, b] times: draws x times. n of ones gives response()."""
+    ok = np.isfinite(Y)
+    with np.errstate(all="ignore"):
+        return sum((n @ np.where(o, y, 0)) / (n @ o) for y, o in zip(Y, ok.astype(float)))
+
+
 def cod(pred, obs, axis=-1):
     """100 (1 - sum (obs - pred)^2 / sum obs^2), relative to zero, missing points left out (calccod.m)."""
     with np.errstate(all="ignore"), warnings.catch_warnings():
@@ -193,7 +217,7 @@ SUBSETS = [120, 240, 480, 720, None]  # volumes: the last 30, 60, 120, 180 s and
 
 def load_scan(arg):
     """Read one SMS scan and reduce it: responses and R2 with both filter orders, R2 of parts of the scan, R2 with
-    the peaks shifted in time (a chance level), and what is needed to check the scan."""
+    the peaks shifted in time (a chance level), single heartbeats of a few regions, and what is needed to check the scan."""
     (sub, ses, run), seeds = arg
     im = nii(base(sub, ses, run) + "_bold.nii.gz")
     data = np.asarray(im.dataobj)
@@ -221,6 +245,17 @@ def load_scan(arg):
         few, on = data[::2, ::2], o["m"]["peaks"]
         o["shift"] = np.array([(d, (reliability(*response(few, (on + d)[(on + d > 0)], timing, tr)[0][1:]) > 50).sum())
                                for d in np.arange(-8, 8.5, 1.0)])
+        # finer shifts. The window runs from -0.5 to 2 s, so at a shift of -0.75 s it is centered on the PPG peak
+        o["fine"] = np.array([(d, (reliability(*response(few, (on + d)[on + d > 0], timing, tr)[0][1:]) > 50).sum())
+                              for d in np.arange(-2, 1.01, 0.25)])
+        dkt, cls = segment(sub, ses)
+        region = {"ACC": [dkt == 1002], "veins": [cls == VENO], "ventricles": [dkt == l for l in LATVENT]}
+        if (sub, ses) == ("1", "1"):  # the example voxels of Figure 2
+            X = np.linalg.inv(xform(sub, ses))
+            ijk = {n: np.round(X @ np.r_[p, 1])[:3].astype(int) for n, p in FIG2.items()}
+            region |= {n: [np.arange(len(dkt)) == i[0] + SHAPE[0] * (i[1] + SHAPE[1] * i[2])] for n, i in ijk.items()}
+        o["beats"] = {k: {n: by_beat(data, o[k]["peaks"], timing, np.mean([m / m.sum() for m in ms], 0), tr)
+                          for n, ms in region.items()} for k in "mc"}
     on, o["null"] = o["m"]["peaks"], []
     for seed in seeds:  # every beat moved by its own random amount, up to one cycle
         j = np.sort(on + np.random.default_rng(seed).uniform(0, o["dur"] / len(on), len(on)))

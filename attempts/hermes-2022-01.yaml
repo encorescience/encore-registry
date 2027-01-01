@@ -58,11 +58,18 @@ outcomes:
     local minimum at 0.20 s, as its steepest fall (3.31% per 50 ms) is slightly larger than its steepest
     rise (3.21). One of two voxels meets the criterion, under reading (b). The paper names no rule for
     the measured curves of Figure 2; by the highest point alone the ventricle voxel would agree with it.
+    With the heartbeats drawn again (1000 draws) the rule calls the ventricle voxel a maximum in 43% of
+    draws under the claim's seed (43, 39, 42, 42 and 43% over the five), while its highest point is at
+    0 s in at least 95% of them. The rule does not decide this voxel, and the failure depends on the rule.
+    The deposited response at both voxels equals the one computed here. Taken strictly, one voxel of two
+    meets the criterion under (b) and none under (a), which would be not reproduced.
   deviations:
   - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
     code's buttord picks is a variant, with the same result.
-  - The criterion has no partial outcome for this claim; partially reproduced is used because one of the
-    two voxels meets it.
+  - Assumed, that a voxel with its peak at time zero and an undecided type shows the effect in part. The
+    criterion has no partial outcome for this claim; partially reproduced is used because one of the two
+    voxels meets it and the other peaks where the paper says.
+  assumed: true
 - claim: fig2fgh-arteries-early-minimum
   outcome: reproduced
   notebook: reproduce_hermes_2022.ipynb
@@ -73,7 +80,9 @@ outcomes:
   notes: PCA, basilar and ACA voxels have R2 77.0, 97.1 and 98.6 and are local minima at -0.10, -0.15
     and -0.05 s. Reading (b), before the sinus minimum at 0.05 s, gives 0.15, 0.20 and 0.10 s, which is
     measured here and matches. Reading (a), before the PPG peak, gives 0.05 to 0.15 s, which alone would
-    be a partial result, as the ACA voxel is one 50 ms sample short.
+    be a partial result, as the ACA voxel is one 50 ms sample short. The paper says earlier compared to
+    the PPG peak, which is reading (a), so the outcome rests on a reading the sentence does not give.
+    Whether (b) should stand is asked in questions/hermes-2022.yaml.
   deviations:
   - What the minimum is earlier than is open; the criterion accepts either reading, and (b) matches.
   - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
@@ -108,7 +117,8 @@ outcomes:
   output: claim:fig3d-anterior-cingulate-minimum
   notes: The mean curve is a local minimum at -0.106 cycles under reading (a), left caudal label, and
     reading (b), all four labels. With (a) five of six scans are minima before the peak; S4 is classed
-    a maximum. True axis -0.122 and -0.106.
+    a maximum. True axis -0.122 and -0.106. A minimum in every one of 1000 draws of the heartbeats, under
+    five seeds.
   deviations:
   - Times are on the heartbeat axis of the code, which puts the PPG peak at -0.065 and -0.035 in subject
     1's two sessions; the true fraction of the heartbeat is a variant.
@@ -120,7 +130,7 @@ outcomes:
   output: claim:fig3d-sagittal-sinus-minimum
   notes: The mean curve of the vein mask is a local minimum at 0.051 cycles, inside both readings; scans
     from -0.04 to 0.11. Vein voxels at the midline above the ventricles, a variant, give 0.020 (S3 has
-    none).
+    none). A minimum in every one of 1000 draws of the heartbeats, under five seeds.
   deviations:
   - Every vein voxel is used, as in the code; the sinus alone is a variant whose cut is this attempt's.
   - Times are on the heartbeat axis of the code, which puts the PPG peak at -0.065 and -0.035 in subject
@@ -135,7 +145,9 @@ outcomes:
     (b), 20% of the cycle, and misses (a), 0.1 cycle. Its steepest rise and fall are nearly tied (0.037
     and 0.036), and with the code's filter or on the true axis the rule classes the same curve a local
     minimum. The highest point stays before the peak in all versions (-0.106 to -0.059). Four of six scans
-    are maxima.
+    are maxima. With the heartbeats drawn again the mean curve is a maximum in 60% of 1000 draws (60 to
+    61% over five seeds), and in 49% (47 to 51%) with the code's filter, with the highest point at -0.11
+    in 95% of draws. The rule does not decide this curve, and the paper names no rule for it.
   deviations:
   - Assumed, that the effect is present in part. The two readings of about time zero disagree and the
     type of extremum changes with the filter and the axis, neither of which the paper settles, so neither
@@ -152,7 +164,8 @@ outcomes:
   notes: 15 of 18 curves have the expected sign; the exceptions are the anterior cingulate of S4 and the
     ventricles of S2 and S4. With the wider cingulate region 16, with the code's filter 17. Correlation
     with the mean of the other scans, anterior cingulate 0.73 to 0.95, veins 0.69 to 0.96, ventricles
-    0.18 to 0.92.
+    0.18 to 0.92. The ventricle signs rest on the same rule, which does not decide the mean ventricle
+    curve when heartbeats are drawn again.
   deviations:
   - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
     code's buttord picks is a variant.
@@ -161,10 +174,10 @@ outcomes:
   blocked_by: data_missing
   notes: Not testable. The flow curve is redrawn from figures of Enzmann et al. (1994) and Wagshul et
     al. (2011); its values are not in the paper, its supplement, its code at 7de86c2 or this snapshot
-    (looked for in derivatives/figures, whose Figure3D files show no flow trace), and the paper does not
-    say how it was placed in time. The half the dataset holds, the steepest fall of the mean anterior
-    cingulate curve, is at -0.248 cycles (-0.201 on the true axis). Question for the authors, in the findings,
-    what the values and the placement of the curve are.
+    (looked for in derivatives/figures, whose Figure3D_allsubs.eps sets gray levels only and no light
+    blue trace), and the paper does not say how it was placed in time. The half the dataset holds, the
+    steepest fall of the mean anterior cingulate curve, is at -0.248 cycles (-0.201 on the true axis).
+    Question for the authors, in the findings, what the values and the placement of the curve are.
 - claim: fig4d-decrease-with-distance
   outcome: reproduced
   notebook: reproduce_hermes_2022.ipynb
@@ -214,7 +227,11 @@ outcomes:
   notes: The two canonical components hold 95.7% of the variance of the subjects' components with two
     per subject, reading (i), and 67.4% with three, reading (ii). The criterion asks for more than 70%
     under both. Absolute correlation between subjects, component 1 0.81 to 0.97 (mean 0.91), component
-    2 0.69 to 0.96 (mean 0.87).
+    2 0.69 to 0.96 (mean 0.87). Five identical subjects would give 68.6 to 70.2% under (ii), so 67.4%
+    is 98% of what can be reached and the 70% limit is not a fair test there. Components moved out of
+    step between subjects give 86.1% under (i) (five seeds 85.9 to 86.2) and 63.9% under (ii) (63.8 to
+    64.0). Three canonical components hold 85.6% under (ii). The partial outcome comes from the criterion
+    and is no evidence against the claim. Asked in questions/hermes-2022.yaml.
   deviations:
   - Assumed, the 70% limit, which the criterion borrows from another use in the Methods, as the paper
     gives no measure of consistency.
@@ -255,7 +272,9 @@ outcomes:
   notes: Median times in cycles, anterior cingulate, insula and veins. Reading (i), MNI -0.030, -0.064,
     0.016, own space -0.054, -0.085, 0.038. Reading (ii), MNI -0.004, -0.043, 0.043, own space -0.030,
     -0.062, 0.052. All have the claimed signs. On the true axis the anterior cingulate is at 0.012 in
-    MNI under (ii), which alone would be a partial result. The sinus is last in every version.
+    MNI under (ii), which alone would be a partial result. The sinus is last in every version. Values
+    smaller than one step of the axis (0.016), such as the -0.004 and 0.012 of the anterior cingulate
+    under (ii) in MNI, are not told from zero.
   deviations:
   - Assumed, that the paper's time zero is that of the code's axis, as its figures were made with it.
     The true axis is shown.
@@ -273,7 +292,9 @@ outcomes:
     space 9.2, 12.3 and 11.0%; reading (ii), MNI 4.7, 8.7, 6.6%, own space 8.3, 11.4, 9.3%. None reaches
     18%. The sinus is later in all, and own space gives values in 10 to 30%. The value recorded is the
     largest, insula in own space, reading (i). The 10th to 90th percentile of all plotted minima is -8.3
-    to 3.3%.
+    to 3.3%. The mean map drops every voxel without a fit in one scan, as the plain mean of bb07 does;
+    of 3168 sinus voxels with mean R2 above 30, 734 are fitted in all six scans and 678 remain. With only
+    the scans of the matching sign the MNI separations are 5.8 to 11.0%.
   deviations:
   - The MNI assignment alone stays below 10%.
   - A MNI voxel belongs to a region when at least three of the six segmentations carried to MNI put it
@@ -289,6 +310,8 @@ outcomes:
     0.004, own space -0.072 and 0.028. Reading (ii), MNI -0.001 and 0.033, own space -0.051 and 0.043.
     All have the claimed signs. Under (ii) in MNI the ventricles are at 0.016 on the true axis and 0.004
     with the five subjects, which alone would be partial. The ventricles are earlier in every version.
+    The MNI values 0.004 (subarachnoid, reading (i)) and -0.001 (ventricles, reading (ii)) are smaller
+    than one step of the axis (0.016) and are not told from zero.
   deviations:
   - Assumed, that the paper's time zero is that of the code's axis, and that its map averages six datasets,
     as the code does.
@@ -305,7 +328,8 @@ outcomes:
   notes: Subarachnoid minus lateral ventricle time, MNI 3.1% and own space 9.97% with reading (i), 3.4
     and 9.4% with (ii). All are below 10%. The own space value is at the edge of the limit for a partial
     result, and with the five subjects it is 10.4%. By scan 4.7 to 18.9%. The 10th to 90th percentile
-    of all plotted maxima is -7.0 to 4.9%.
+    of all plotted maxima is -7.0 to 4.9%. With only the scans of the matching sign the MNI separation
+    is 5.0 to 6.8%.
   deviations:
   - The recorded value is assignment reading (a), the first the criterion lists.
   - A MNI voxel belongs to a region when at least three of the six segmentations carried to MNI put it
@@ -332,7 +356,10 @@ outcomes:
   notes: Reading (b), voxels after against before the PPG peak, 192 ms in subject 1 and 129 ms in subject
     2. Reading (a), zone 1 against the veins, 135 and 65 ms. With component reading (ii), (b) 211 and
     129, (a) 173 and 58 ms; with the components of all five subjects, (b) 211 and 116 ms. Heart rates
-    49.1 and 73.2 beats per minute. No version has both subjects in 180 to 220 ms.
+    49.1 and 73.2 beats per minute. No version has both subjects in 180 to 220 ms. Reading (b) splits
+    voxels at time zero and so always gives a lead; inside white matter alone it gives 211 and 142 ms
+    (component reading (i)). The partial outcome rests on that reading. By (a) alone subject 2 is below
+    the 100 ms of a partial result.
   deviations:
   - The value recorded is reading (b), the one nearest the claim.
   - Both readings of how many components per subject enter the second SVD were run, (i) two and (ii) three.
@@ -347,16 +374,24 @@ outcomes:
   deviations:
   - Both readings of how many components per subject enter the second SVD were run, (i) two and (ii) three.
 - claim: fig8-individual-differences
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_hermes_2022.ipynb
   output: claim:fig8-individual-differences
   notes: Mean Dice overlap over ten pairs of subjects, reading (b), early maxima in the ventricles 0.140
     and later ones outside 0.052, lower in 9 of 10 pairs. Reading (a), all early 0.058 and all later 0.054.
-    With component reading (ii), (b) 0.131 and 0.059, (a) 0.052 and 0.062, so (a) reverses there.
+    With component reading (ii), (b) 0.131 and 0.059, (a) 0.052 and 0.062, so (a) reverses there. Overlap
+    expected from the size of the region searched, components (i), reading (b), 0.060 early and 0.016
+    late; above it 0.080 and 0.030 (within the segmented voxels), lower for the late maxima in 9 of 10
+    pairs, but relative to it 2.7 and 3.0 times, not lower. Under (a) chance is 0.047 and 0.048. The claim
+    holds for one comparison set and not for the other.
   deviations:
-  - Assumed, comparison set (b), as the Discussion compares the ventricles with the subarachnoid spaces.
+  - Assumed, that the two comparison sets count equally. The Discussion compares the ventricles with the
+    subarachnoid spaces, which is (b), but (b) is favored by the small size of the ventricles, and (a),
+    which is not, shows no consistent difference.
   - Dice is the criterion's measure; the paper judges by eye.
   - Both readings of how many components per subject enter the second SVD were run, (i) two and (ii) three.
+  - The overlap expected by chance is this attempt's addition, computed for the same number of voxels
+    at random places in each subject's region.
   assumed: true
 - claim: suppfig4b-two-weight-groups
   outcome: reproduced
@@ -391,7 +426,9 @@ outcomes:
     0.035); three of five subjects are minima. The right insula, which the code plots, gives a minimum
     at -0.115. Leaving out the zero-filled end of the averages (from 1.245 cycles) changes nothing. Over
     -0.5 to 0.5 cycle alone the steepest slope is a rise (0.0345 against 0.0307), and the rule calls the
-    curve a maximum at -0.375, so the type of extremum rests on a small margin.
+    curve a maximum at -0.375, so the type of extremum rests on a small margin. Without IRIS021 the mean
+    curve is a maximum, and with the five subjects drawn again it is a maximum in 43% of 1000 draws (39
+    to 43% over five seeds). The evidence is weak.
   deviations:
   - Only reading (a), the deposited averages, could be run. Reading (b) needs the resting-state series
     and PPG, which are not in the dataset. How the averages were smoothed or interpolated is in neither
@@ -402,7 +439,9 @@ outcomes:
   output: claim:fig9b-resting-ventricle-maximum
   notes: The mean curve is a local maximum at -0.025 cycles, and so it is without the zero-filled end
     of the averages and over -0.5 to 0.5 cycle alone. Each of the five subjects is a maximum by the rule,
-    and four of five without the zero-filled end, where IRIS010 is a minimum.
+    and four of five without the zero-filled end, where IRIS010 is a minimum. Without IRIS009 or without
+    IRIS032 the mean curve is a minimum by the rule; with the five subjects drawn again it is a maximum
+    in 87% of 1000 draws (87 to 88% over five seeds).
   deviations:
   - Only reading (a), the deposited averages, could be run. Reading (b) needs the resting-state series
     and PPG, which are not in the dataset. How the averages were smoothed or interpolated is in neither
@@ -433,7 +472,8 @@ outcomes:
   notes: Mean amplitudes, SMS against resting state, zone 1 of ACA 1.33 and 0.44, PCA 1.22 and 0.48, MCA
     0.94 and 0.79%; left insula 0.57 and 0.30, right insula 0.53 and 0.36, lateral ventricles 0.62 and
     0.37%. With the median over voxels for both, the MCA zone (0.67 and 0.79) and the right insula (0.26
-    and 0.36) reverse; with the mean for both they reverse too.
+    and 0.36) reverse; with the mean for both they reverse too (0.94 and 1.19, 0.53 and 0.66). The outcome
+    follows the criterion and is not robust to a like for like comparison.
   deviations:
   - SMS regions take the mean over voxels and resting-state regions the median, as in the code. This favors
     SMS; one statistic for both is a variant.
@@ -447,7 +487,8 @@ outcomes:
   notes: Relative signal change per relative change in T1, SMS against resting state, gray matter 0.67
     and 0.34, blood 0.73 and 0.44, CSF 0.87 and 0.71. For T2* the ratio is 0.42 in every tissue, the ratio
     of the echo times, which is more than slightly lower. Absolute signal change gives the claimed T1
-    order for gray matter only (blood 0.138 and 0.180, CSF 0.094 and 0.271).
+    order for gray matter only (blood 0.138 and 0.180, CSF 0.094 and 0.271). With absolute change as the
+    measure the outcome would be partially reproduced.
   deviations:
   - Assumed, sensitivity is the signal change relative to the signal, as responses are in percent. The
     paper does not define it.
@@ -458,7 +499,7 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_hermes_2022.ipynb
   output: claim:waveform-not-sinusoidal
-  notes: Steepest fall over steepest rise, anterior cingulate 2.4 and veins 2.4 (1.8 and 1.9 on the true
+  notes: Steepest fall over steepest rise, anterior cingulate 2.4 and veins 2.4 (1.8 and 2.7 on the true
     axis). Time of the fall and of the rise to the next maximum in cycles, 0.20 and 0.82, 0.31 and 0.69.
   deviations:
   - For reading (b) the maximum before the minimum is sought in the half cycle before it and the next
@@ -471,28 +512,29 @@ outcomes:
   output: claim:suppfig1-fewer-false-peaks
   notes: Reading (a), 20 s, scanner 27 peaks, 10 intervals below 70% of the period, SD 0.252 s; authors'
     method 21 peaks, 0 and 0.126 s. Reading (b), the scan, 23 and 0.196 s against 0 and 0.087 s; the whole
-    recording gives 25 and 0.193 against 0 and 0.088. No interval is above 150% of the period, so the
-    scanner's missed peaks, which the statement names, are not seen in this recording.
+    recording gives 25 and 0.193 against 0 and 0.088. The misses some part of the statement is not supported.
+    No interval is above 150% of the period in either series.
   deviations:
   - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
     code's buttord picks is a variant.
 - claim: suppfig2-ecg-ppg-delay
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_hermes_2022.ipynb
   output: claim:suppfig2-ecg-ppg-delay
   measured:
-  - 0.158
-  - 0.2009
-  notes: With the code's filter 0.1580 s (95% interval 0.1567 to 0.1593, SD 10.3 ms, 241 beats) and 0.2009
-    s (0.1998 to 0.2020, SD 7.9 ms, 199 beats). With the third-order filter 0.1529 and 0.1937 s, within
-    10% and with intervals 0.0026 s wide, which alone would be partially reproduced.
+  - 0.1529
+  - 0.1937
+  notes: With the third-order filter of the Methods 0.1529 s (95% interval 0.1516 to 0.1542, SD 10.3 ms,
+    241 beats) and 0.1937 s (0.1924 to 0.1950, SD 9.2 ms, 199 beats), outside the tolerance of 0.001 s,
+    within 10%, with intervals 0.0026 s wide. With the code's filter 0.1580 s (0.1567 to 0.1593) and 0.2009
+    s (0.1998 to 0.2020), which alone would be reproduced. The low variability, which is the finding,
+    holds with both.
   deviations:
-  - Assumed, the filter order of the code (buttord, 10 for the PPG and 3 for the ECG) and not the third
-    order of the Methods. The criterion asks for both, they disagree, and the code's order reproduces
-    the authors' deposited R2 maps.
+  - The filter is third-order (Methods, Cardiac cycle measurements using PPG), as the Methods come first
+    where text and code disagree. The code's order (buttord, 10 for the PPG and 3 for the ECG) is a variant;
+    it gives the paper's values and the deposited R2 maps, so the published numbers were made with it.
   - The ECG passes the filter twice, and the last ECG peak of subject 1 session 2 is dropped, as in physioGet.m
     and bb11.
-  assumed: true
 - claim: suppfig3-heart-rate-variability
   outcome: reproduced
   notebook: reproduce_hermes_2022.ipynb
@@ -679,7 +721,9 @@ findings:
   about: paper
   statement: Question for the authors. Is time zero in Figure 6 meant to be the PPG peak exactly, given
     the axis of the code, and was a rule used to call the measured curves of Figures 2, 3 and 9 local
-    minima or maxima? Affects fig3d-ventricle-maximum, fig6a-arterial-minima-earlier and fig6b-ventricle-maxima-earlier.
+    minima or maxima? The Discussion describes a minimum as a rapid decline followed by a slow increase
+    and a maximum as the opposite, which does not settle a near tie of the two slopes. Affects fig2de-csf-maximum,
+    fig3d-ventricle-maximum, fig9a-resting-insula-minimum, fig6a-arterial-minima-earlier and fig6b-ventricle-maxima-earlier.
 - kind: methods_unavailable
   about: paper
   statement: Question for the authors. Which T1 and T2* values were used in the signal equation, and was
@@ -691,3 +735,319 @@ findings:
     5a), more spatial variability of the later maxima (Figure 8) and a quite stable respiratory rate (Supplemental
     Figure 6)? The limits used here are the claims file's. Affects fig5a-components-consistent, fig8-individual-differences
     and suppfig6-respiration-stable.
+verifications:
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper's full text. The verifier tested helpers on synthetic inputs,
+    compared the notebook with the linked code, and checked the blocked claims against the archive's file
+    list. Its report is transcripts/hermes-2022/verifier-1-report.md. Its problems are numbered B1 to
+    B13 there.
+  results:
+  - claim: fig2a-reliable-voxels
+    agrees: true
+    outcome: reproduced
+    reason: 6 of 6 scans have R2>50 voxels in veins, ventricles/CSF and zone 1. Jittered beats give 0–55
+      voxels against 4213–9389 (cell 10). (B10) In five of six scans the count of reliable voxels is higher
+      at a -1 s shift than at 0, and the text does not mention this. The match to the deposited R2 maps
+      shows the authors' alignment was followed, not that it is right.
+    response: Outcome unchanged. The data check now states that five of six scans pass more voxels at
+      -1 s and prints shifts in steps of 0.25 s. The response window is centered on the peak at a shift
+      of -0.75 s, and the maximum is at -1 to -0.25 s, which fits the stored alignment to about half a
+      second. The text says the deposited maps show that the authors' alignment was followed, not that
+      it is right, and no longer cites the ECG as support.
+  - claim: fig2bc-sinus-minimum
+    agrees: true
+    outcome: reproduced
+    reason: R2 is 98.8 and 94.8. Both are minima at +0.05 s, which meets readings (a) and (b) (cell 13).
+    response: No change.
+  - claim: fig2de-csf-maximum
+    agrees: false
+    outcome: not_reproduced
+    reason: The criterion needs both voxels to be maxima. The lateral ventricle is a "minimum" by [SIGN],
+      and the subarachnoid maximum at 0.20 s meets only reading (b) (cell 15). This is fragile, see B2.
+      (B2) The rule compares two single-sample slopes and has no margin. The voxel is called a minimum
+      on 3.307 against 3.207; its highest point is at 0.00 s, with a clear peak there in the plot. The
+      paper names no rule for these figures, so the failure should be reported as dependent on the rule.
+    response: Kept as partially_reproduced, and the disagreement stands. The heartbeats are now drawn
+      again with replacement. The rule calls the ventricle voxel a maximum in 43% of draws and its highest
+      point stays at 0 s, so the rule does not decide it. The deposited response at the voxel is drawn
+      over ours and is the same. One voxel meets reading (b) and the other peaks where the paper says,
+      which is the effect in part. The outcome is now marked as assumed, and the conclusion says that
+      the failure depends on the rule and that the strict criterion would give not reproduced.
+  - claim: fig2fgh-arteries-early-minimum
+    agrees: true
+    outcome: reproduced
+    reason: All three are reliable minima. Measured from the sinus minima (b) they lead by 0.10–0.20 s.
+      Measured from the PPG peak (a), ACA is at 0.05 s and fails (cell 17). The criterion accepts either,
+      see B3. (B3) The paper says "earlier compared to the PPG peak". Reading (b), earlier than the sinus
+      minima, is not what the sentence says. Under the literal reading the outcome would be partially
+      reproduced. The conclusion should say this.
+    response: Outcome unchanged, as the criterion accepts either reading. The conclusion and notes now
+      say that the outcome rests on reading (b) and would be partially reproduced under the literal one.
+      Reading (b) is put to a reader in questions/hermes-2022.yaml.
+  - claim: fig2i-distant-gray-matter-small
+    agrees: true
+    outcome: reproduced
+    reason: R2 is 0 and amplitude 0.55%, against a smallest value of 2.21% in the other seven voxels (cell
+      19).
+    response: No change.
+  - claim: fig2j-group-reliability-map
+    agrees: true
+    outcome: reproduced
+    reason: All four structures hold many voxels with mean R2>30 (3168, 10851, 8752 and 6059). The map
+      agrees by eye (cell 21).
+    response: No change.
+  - claim: fig3d-anterior-cingulate-minimum
+    agrees: true
+    outcome: reproduced
+    reason: Minimum at −0.106 cycle under both label readings. It is negative in every version (cell 26).
+    response: No change of outcome. The bootstrap over heartbeats gives a minimum in every draw.
+  - claim: fig3d-sagittal-sinus-minimum
+    agrees: true
+    outcome: reproduced
+    reason: Minimum at +0.051 cycle. The midline variant gives +0.020 (cell 28).
+    response: No change of outcome. The bootstrap over heartbeats gives a minimum in every draw.
+  - claim: fig3d-ventricle-maximum
+    agrees: true
+    outcome: partially_reproduced
+    reason: The main curve is a maximum at −0.106, so it meets (b) and just misses (a). The sign rests
+      on 0.037 against 0.036, and it flips to "minimum" in the other three versions (cell 30). (B2) The
+      mean ventricle curve is decided by 0.037 against 0.036. The paper names no rule for these figures,
+      so the failure should be reported as dependent on the rule.
+    response: Outcome unchanged. Heartbeats drawn again give a maximum in 60% of draws (49% with the code's
+      filter), against none for the cingulate and the veins. The conclusion now says that the rule does
+      not decide this curve and that the failure depends on it.
+  - claim: fig3d-shapes-consistent
+    agrees: true
+    outcome: partially_reproduced
+    reason: 15 of 18 in main, 16 with label reading (b), 17 with the code's filter. All fall in the 15–17
+      band (cell 32).
+    response: Outcome unchanged. The conclusion now says the ventricle signs rest on a rule that does
+      not decide such curves.
+  - claim: fig3d-opposite-carotid-flow
+    agrees: true
+    outcome: blocked
+    reason: The flow curve is not in the paper text or as a data file in the archive. Only the time of
+      the cingulate fall is available (−0.25 to −0.19 cycle). (Blocked claims) The cingulate half is testable
+      and is shown. (B13) Cell 33 says the archive's copy of Figure 3d has no flow trace, but no output
+      shows this.
+    response: Still blocked. The notebook now prints the colors set in the archive's Figure3D_allsubs.eps,
+      which are gray levels alone, and that no file holds a flow curve. The picture itself is not displayed,
+      as the protocol bars figures read from files.
+  - claim: fig4d-decrease-with-distance
+    agrees: true
+    outcome: reproduced
+    reason: Zone 1 is largest and zone 4 is below it for all three arteries, under both readings (cell
+      37).
+    response: No change.
+  - claim: fig4d-decrease-across-subjects
+    agrees: true
+    outcome: reproduced
+    reason: Zone 1 exceeds zone 4 in 6 of 6 scans for each artery (cell 39).
+    response: No change.
+  - claim: fig4d-one-low-subject
+    agrees: true
+    outcome: reproduced
+    reason: S2 is lowest in zone 1 for ACA, PCA and MCA in all versions (cell 41).
+    response: No change.
+  - claim: fig4c-early-minima-three-arteries
+    agrees: true
+    outcome: reproduced
+    reason: Minima at −0.106, −0.122 and −0.106. Correlations are 0.91–0.98 (cell 43).
+    response: No change.
+  - claim: fig5a-components-consistent
+    agrees: true
+    outcome: partially_reproduced
+    reason: '(i) gives 95.7% and (ii) gives 67.4%, and the criterion needs both above 70%. Reading (ii)
+      is close to unpassable, see B1. In substance the claim holds: mean absolute correlations are 0.91
+      and 0.87 (cell 49). (B1) With three orthonormal components per subject, two canonical components
+      can explain only about two thirds of the variance, even for identical subjects (68.9% in a synthetic
+      test). The observed 67.4% is near the ceiling, and the 70% limit is not a fair test there. A failure
+      under (ii) is not evidence against the claim.'
+    response: Outcome unchanged. The notebook now prints the ceiling (68.6 to 70.2% for identical subjects
+      under (ii), so 67.4% is 98% of it), the share of three canonical components (85.6%) and the share
+      with shapes out of step (86.1% under (i), 63.9% under (ii)). The conclusion says the partial outcome
+      comes from the criterion. The criterion is put to a reader in questions/hermes-2022.yaml.
+  - claim: fig5b-two-components-variance
+    agrees: true
+    outcome: reproduced
+    reason: The lowest subject is 69.3%, above the 61.2% limit and above 68% (cell 51).
+    response: No change.
+  - claim: fig5d-model-beats-retest
+    agrees: true
+    outcome: reproduced
+    reason: 45.1–83.1% (i) and 45.4–85.7% (ii). Both ends are within tolerance (cell 53).
+    response: No change.
+  - claim: fig6a-arterial-minima-earlier
+    agrees: true
+    outcome: reproduced
+    reason: Signs are as claimed under (i), (ii), (a) and (b) on the criterion's axis. Margins are small
+      (ACC −0.004 in ii/a), and it fails on the true axis for (ii)/(a) (cell 56). (B12) Several deciding
+      medians (-0.004, -0.001) are smaller than the 0.016-cycle grid step. The signs for (ii)/(a) should
+      be called indistinguishable from zero.
+    response: Outcome unchanged. The cell lists the values within one grid step of zero, and the conclusion
+      and notes say their signs are not told from zero.
+  - claim: fig6a-artery-vein-separation
+    agrees: true
+    outcome: partially_reproduced
+    reason: The sinus is always later. The largest difference is 12.3% (insula, own space), inside 10–30
+      but not 18–22 (cell 58). (B11) Mean times combine scans where a voxel is a minimum with scans where
+      it is a maximum, and any voxel unfitted in one scan is dropped. Only 678 sinus voxels remain of
+      3168 with R2>30. This is the paper's method, but it may compress the MNI separations. The loss is
+      not explained.
+    response: Outcome unchanged. A table now gives the voxels lost to missing fits and to slope sign in
+      each region, and the separation from scans of the matching sign only, 5.8 to 11.0% in MNI. The mixing
+      narrows the separations a little and does not explain the gap to 20%.
+  - claim: fig6b-ventricle-maxima-earlier
+    agrees: true
+    outcome: reproduced
+    reason: Ventricles are below 0 and subarachnoid above 0 in all six-scan code-axis readings. The margin
+      is as small as −0.001 (ii/a) (cell 60). (B12) Several deciding medians (-0.004, -0.001) are smaller
+      than the 0.016-cycle grid step. The signs for (ii)/(a) should be called indistinguishable from zero.
+    response: Outcome unchanged. The cell lists the values within one grid step of zero, and the conclusion
+      and notes say their signs are not told from zero.
+  - claim: fig6b-csf-separation
+    agrees: true
+    outcome: not_reproduced
+    reason: Six scans give 3.1–3.4% (a) and 9.4–9.97% (b), all below 10. The five-subject variant gives
+      10.39%, so this is borderline (cell 62).
+    response: Outcome unchanged. The same table and variant were added; scans of the matching sign only
+      give 5.0 to 6.8% in MNI. The conclusion already says the outcome is at the edge of the limit.
+  - claim: fig7ab-individual-minima
+    agrees: true
+    outcome: reproduced
+    reason: Arteries are earlier in 5 of 5 subjects under every component reading (cell 65).
+    response: No change.
+  - claim: fig7c-arteries-200ms-earlier
+    agrees: true
+    outcome: partially_reproduced
+    reason: Reading (b) gives 192 and 129 ms (i), and 211 and 129 ms (ii). Subject 2 misses 180–220, but
+      both lie in 100–300. Reading (a) gives 58–65 ms for subject 2 (cell 67). (B4) Splitting voxels at
+      time zero guarantees a positive lead, whatever the anatomy. No null value is given. The partial
+      outcome rests entirely on the circular reading.
+    response: Outcome unchanged. The same split is now run inside one tissue as a null and plotted; white
+      matter alone gives 211 and 142 ms. The conclusion says reading (b) is circular, that the partial
+      outcome rests on it, and that by reading (a) subject 2 falls below 100 ms.
+  - claim: fig8-individual-maxima
+    agrees: true
+    outcome: reproduced
+    reason: Ventricles are earlier in 5 of 5 subjects (cell 69).
+    response: No change.
+  - claim: fig8-individual-differences
+    agrees: false
+    outcome: partially_reproduced
+    reason: Under (b), late overlap is lower throughout. Under (a), it is lower by 0.004 in (i) and higher
+      in (ii) (cell 71). (B7) Reading (b) confines early maxima to the ventricles and lets late maxima
+      fall anywhere else. Higher early overlap is then expected from region size alone. No chance overlap
+      or size matching is given. Reading (a), which lacks this bias, shows no consistent difference.
+    response: Changed from reproduced to partially_reproduced. The overlap expected from region size is
+      now computed (0.060 early, 0.016 late). Above chance the late maxima overlap less under (b), relative
+      to chance they do not, and reading (a) shows no consistent difference, so the claim holds only in
+      part.
+  - claim: suppfig4b-two-weight-groups
+    agrees: true
+    outcome: reproduced
+    reason: 56.6–87.6% of voxels lie in the two quadrants in every scan. The signs are at least 99% as
+      expected (cell 74).
+    response: No change.
+  - claim: suppfig4b-heart-rates
+    agrees: true
+    outcome: reproduced
+    reason: All six are within 0.4 bpm (cell 76).
+    response: No change.
+  - claim: fig9a-resting-insula-minimum
+    agrees: true
+    outcome: reproduced
+    reason: The mean curve is a minimum at −0.145 under reading (a), the only one runnable. Only 3 of
+      5 subjects are minima (cell 80), see B6. (B6) The sign rests on 0.0384 against 0.0345 in noisy curves.
+      Restricting to -0.5 to 0.5 cycle flips it to a maximum. The plotted mean does show a trough near
+      -0.1, so the claim is plausible but weakly tested.
+    response: Outcome unchanged. Leaving out one subject and drawing the five again are added (a maximum
+      without IRIS021, and in 43% of draws). The conclusion calls the evidence weak.
+  - claim: fig9b-resting-ventricle-maximum
+    agrees: true
+    outcome: reproduced
+    reason: Maximum at −0.025 in the mean curve, and in every variant (cell 82).
+    response: No change of outcome. The same tests were added (a maximum in 87% of draws of subjects).
+  - claim: fig9d-resting-decrease-with-distance
+    agrees: true
+    outcome: reproduced
+    reason: Holds for all three arteries in both windows, and in 5 of 5 subjects (cell 84).
+    response: No change.
+  - claim: fig9-resting-noisier
+    agrees: true
+    outcome: blocked
+    reason: Both readings are needed, and (a) needs the resting-state series with PPG. Reading (b) points
+      the claimed way, weakly. (Blocked claims) derivatives/rs_fmri holds only averages, label maps and
+      time axes. There is no BOLD series, PPG, or odd/even split.
+    response: No change.
+  - claim: fig9-sms-larger-modulation
+    agrees: true
+    outcome: reproduced
+    reason: SMS is larger in all regions with the code's statistics. It fails in MCA zone 1 and right
+      insula when both use the same statistic (cell 86), see B5. (B5) The deciding comparison sets a mean
+      over voxels (SMS) against a median (rest). "Reproduced" follows the criterion but is not robust
+      to a like-for-like comparison.
+    response: Outcome unchanged. The conclusion and notes now give both like for like comparisons and
+      say the outcome is not robust to them.
+  - claim: signal-equation-t1-sensitivity
+    agrees: false
+    outcome: partially_reproduced
+    reason: Relative sensitivity holds for every tissue. Absolute T1 sensitivity fails for blood and CSF.
+      The T2* ratio is 0.42, which is hardly "slightly" (cell 90).
+    response: Kept as reproduced, and the disagreement stands. The criterion takes sensitivity as relative
+      change, as responses are in percent, and names absolute change as a second reading; where readings
+      differ the best supported one is adopted, as an assumption. "Slightly" has no measure in the criterion,
+      and the conclusion says that 0.42 is less than the word suggests. It now also says that absolute
+      change would give partially reproduced.
+  - claim: waveform-not-sinusoidal
+    agrees: true
+    outcome: reproduced
+    reason: The fall is 2.4 times steeper than the rise. It takes 0.20 and 0.31 cycle, against rises of
+      0.82 and 0.69 (cell 45). (B8) Scans with long heartbeats enter the true-axis mean partway along
+      the axis, which creates steps, and [SIGN] then reads those steps as slopes. Slopes, and signs based
+      on them, from true-axis mean curves are unreliable.
+    response: Outcome unchanged. Every true-axis mean now covers only the part of the axis where all six
+      scans have data. This removes the steps; the ratio in the veins on the true axis goes from 1.9 to
+      2.7, and no sign of a mean curve changes.
+  - claim: suppfig1-fewer-false-peaks
+    agrees: true
+    outcome: reproduced
+    reason: Scanner SD is 0.193–0.252 s against 0.087–0.126 s. It has 10, 23 and 25 short intervals against
+      0 (cell 93). "Misses some" is not supported, see B9. (B9) The scanner series has no intervals above
+      150% of the period in any span. The "misses some" part of the statement is therefore unsupported,
+      although the criterion is met.
+    response: Outcome unchanged. The conclusion and notes now say that the misses some part is not supported.
+  - claim: suppfig2-ecg-ppg-delay
+    agrees: false
+    outcome: partially_reproduced
+    reason: Main gives 0.1529 and 0.1937 s, outside 0.001 s but within 10%, with interval width 0.0026
+      s. The code's filter gives 0.1580 and 0.2009 s, a full match (cell 95). (B10) The ECG is cited as
+      support for small offsets, but it tests only ECG against PPG, not either against the scan.
+    response: Changed from reproduced to partially_reproduced. The Methods come first where text and code
+      disagree, as in the other claims, so the third-order filter decides and the recorded values are
+      its. The full match with the code's filter is kept as a variant. The ECG is no longer cited as support
+      for the alignment with the scan.
+  - claim: suppfig3-heart-rate-variability
+    agrees: true
+    outcome: reproduced
+    reason: All six are within 10% with both filters (cell 97).
+    response: No change.
+  - claim: suppfig5a-fewer-reliable-voxels
+    agrees: true
+    outcome: reproduced
+    reason: It rises at every step. Readings (b) and (c) are within tolerance. Reading (a), the axis label's
+      own, is not (cell 100).
+    response: No change.
+  - claim: suppfig5c-spatial-pattern-correlation
+    agrees: true
+    outcome: reproduced
+    reason: All five values are within tolerance with both filters (cell 102).
+    response: No change.
+  - claim: suppfig6-respiration-stable
+    agrees: true
+    outcome: reproduced
+    reason: Halves are within 16.5% and CV is at most 0.21 in all six scans (cell 104).
+    response: No change.
