@@ -1,0 +1,869 @@
+# Claims for Broadway et al. (2018), "Dopamine D2 agonist affects visuospatial working
+# memory distractor interference depending on individual differences in baseline working memory
+# span", doi:10.3758/s13415-018-0584-6, on OpenNeuro dataset ds003519.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-31,
+# protocol as stated in docs/protocol.md.
+#
+# Text read: the full text as served by PubMed Central (PMC6686845, JATS XML flattened to text), with
+# the Method, Results, figure legends and Tables 1 to 4. The text names no supplement of its own. Not
+# supplied: the images of Figures 1 to 5 and the reference list. No value was read from a figure;
+# every number below is printed in the text, a legend or a table.
+# Code: the paper links no code and no data. It names E-Prime and Psychophysics Toolbox for the tasks
+# and no statistics software, so no open detail is settled by code.
+# Seen of the dataset: the registry's match record (papers/match/openneuro-ds003519.yaml) and its entry
+# in targets/openneuro.json, which prints the title, 27 subjects, two sessions and a summary of file
+# names. No file of the dataset was opened. No criterion was changed for what was seen.
+#
+# Data the paper used (Method; Results, Ospan).
+# - 30 healthy people took part (12 female); 3 did not complete the study because of adverse reactions
+#   to cabergoline; 2 of the other 27 were excluded as low Ospan outliers. Final N = 25 (age 18 to 26,
+#   M = 20.56, SD = 2.256, 12 female).
+# - Two sessions at least 1 week apart, 1.25 mg cabergoline or placebo, randomized, double-blind,
+#   crossover. The VSWM task began on average 180 min after ingestion and took about 20 min.
+# - Ospan (operation span, partial-credit score, 0 to 75), done once, in the first session, just after
+#   ingestion.
+# - VSWM task per session: 150 trials, 50 per condition. Condition 3 (3 red targets), Condition 3+2 (3
+#   red targets, 2 yellow distractors), Condition 5 (5 red targets), on a ring of 16 squares; 2 s
+#   delay; probe "?" in one square; yes/no by joystick (left = yes, was a red dot); 4 s deadline;
+#   probes positive on 50% of trials. In Condition 3+2, 13 of the 25 negative probes fell where a
+#   distractor had been.
+# - The paper reports behaviour only.
+#
+# Shared methods, cited in the criteria by letter.
+# M1 Sample: the 25 people left after excluding Ospan scores more than two standard deviations below the
+#    mean of the 27 (Results, Ospan).
+# M2 K = N x (hit rate minus false alarm rate), N = number of targets, 3 in Conditions 3 and 3+2, 5 in
+#    Condition 5 (Results, VSWM capacity), per person, condition and drug.
+# M3 KΔ = K in Condition 3+2 minus K in Condition 3, per drug (Results, Capacity decrement). A negative
+#    value is a decrement. KΔDD = KΔ under cabergoline minus KΔ under placebo.
+# M4 Ospan groups by median split, Mdn = 68, high N = 13, low N = 12 (Results, Distractor-filtering
+#    versus load; Figure 2 legend). The paper does not print on which side a score of 68 falls, nor
+#    whether 68 is the median of the final 25 or of all 27. As the median of the 25, sizes of 13 and 12
+#    need high to be 68 or more; as the median of the 27, with the two low outliers then left out, they
+#    need high to be above 68. The printed sizes decide: high is 68 or more, or above 68, whichever
+#    gives 13 high and 12 low. The other split is a variant that is shown and does not decide (amended
+#    2026-12-31, see questions/broadway-2018.yaml).
+# M5 FA-in error: a "yes" to a probe where a distractor had just been, Condition 3+2. FA-in analyses use
+#    only people with at least one FA-in error under either drug, N = 20 (Results, Distractor-location
+#    encoding).
+# M6 Correlations are Pearson's r (notes of Tables 2 and 3). Correlated correlations are compared by the
+#    test of Meng, Rosenthal & Rubin (1992), which the Results cite.
+# M7 Significance is p < .05. Tests are two-sided: the printed p-values are the two-sided ones for the
+#    printed t and r. This was checked by recomputing them.
+# M8 ANOVA and ANCOVA with a three-level condition factor are the multivariate tests of repeated
+#    measures. The printed degrees of freedom, F(2, 23) and F(2, 22) with N = 25, are those of the
+#    multivariate test; the univariate test would have 48 and 46 error degrees of freedom. With two
+#    levels the two are the same.
+#
+# Details the paper leaves open, with the readings its text allows. The notebook runs each one.
+# O1 Trials with no answer within 4 s. Readings: (a) kept in the denominator, not counted as "yes"; (b)
+#    kept and counted as errors for both probe types; (c) left out of the rates. The six cell means of
+#    K in Table 1, times 25 people, are whole counts over 25 trials to within rounding (2.410, 2.554,
+#    2.285 and 2.390 in steps of 3/25; 3.256 and 3.456 in steps of 5/25). So the rates had a
+#    denominator of 25, as in (a) or (b), unless there were no omissions. The text does not say which.
+# O2 Scale of the Ospan covariate. The text says "normalized" and the notes of Table 1 and Figure 2 say
+#    z-scored. Readings: (a) raw, uncentred Ospan; (b) z-scored over the final sample. The choice
+#    changes only effects that do not involve Ospan, as these are then tested at Ospan = 0. The
+#    paper seems to use both. The drug effect on KΔ and the Condition (3, 3+2) x Drug effect on K are
+#    the same test, yet the paper prints F = 9.358 for the first and F < 1 for the second. From the
+#    printed means, standard errors and r, (a) gives about 9.3 and (b) about 0.2. The omnibus
+#    ANCOVA rests on (a) in the same way. Recomputed from Tables 1 and 2, its Condition x Drug F is
+#    4.46 under (a) and 0.20 under (b), against the printed 4.475, and the smallest p of condition,
+#    drug and their interactions with Ospan is .803 under (a), against the printed "p > .802", while
+#    under (b) the main effect of condition has p < .001. Each criterion says which reading it is
+#    judged on.
+# O3 Denominator of the FA-in error rate. Readings: (a) the number of negative probes at a distractor
+#    location that the person had in that session; (b) 13, as printed; (c) all 25 negative probes of
+#    Condition 3+2. (a) is the plain sense of "error rate" and "only 13 trials". The printed means
+#    (.171 and .154, N = 20) are not both whole counts over 13 trials, but are over 12.
+# O4 d' with a hit or false alarm rate of 0 or 1. No correction is given. Readings: (a) replace 0 by
+#    1/(2n) and 1 by 1 - 1/(2n), n the number of trials; (b) the log-linear correction, 0.5 added to
+#    the counts and 1 to the trials.
+# O5 Meng et al. tests. The mean of the correlations among the K cells of Table 2 gives the printed
+#    chi-squared (5.19); their median, .445, gives 5.26. For the FA-in comparison the printed Z
+#    (-3.224) is nearer the value for N = 25 (-3.25) than for N = 20 (-2.86), computed from the
+#    printed r. Both are named in the criteria.
+# Standard choices: standard deviations use N - 1; session order is not modelled, as the paper reports
+# no such term.
+#
+# Slips in print that bear on the claims.
+# - r(18) = -.535 has p = .019 in the Results and p = .015 in the legend of Figure 5. The r gives .015;
+#   .019 is the p of the r = -.519 in Table 3.
+# - Low Ospan KΔ has SE = .0218 (placebo) and .406 (cabergoline). These cannot both hold with the SE of
+#   .140 printed for their paired difference, so they are not used as tolerances.
+# - "No other effect was significant (p > .802)" cannot cover the main effect of Ospan on K, which has p
+#   near .28 by Tables 1 and 2. It fits the four other within-subject effects with raw Ospan (O2).
+# - Bonferroni-corrected p < .001 is printed for every pair of conditions. By Tables 1 and 2, Condition 3
+#   against 3+2 has p near .001 before correction and near .003 after it. It is significant either way.
+# - The SEs printed for KΔ (.054, .060) are close to covariate-adjusted ones, not plain SEs of the mean.
+# - The duration of the visual array is missing from the Method.
+#
+# Tolerances: the printed standard error for means that have one, otherwise 10% of the value. F, t and
+# chi-squared are recorded under `statistics` and are not targets. "Partially reproduced" rules are this
+# file's grading, not a method of the paper.
+# Not made into claims: where the sample lies in the published norms of Redick et al. (2012), and the
+# readings of Ospan as a proxy of baseline dopamine and of cabergoline as D2-selective, which this
+# experiment does not test.
+schema_version: 2
+paper: doi:10.3758/s13415-018-0584-6
+claims:
+- id: ospan-final-sample
+  statement: Two of 27 people were outliers with low Ospan scores; the 25 left scored from 54 to 75 with
+    a mean of 67.76.
+  source: Results, Ospan
+  quote: two individuals were identified as outliers, with Ospan scores that were more than two standard
+    deviations below the sample mean ( M = 64.963, SD = 11.315) ... Ospan scores in the final sample (
+    N = 25) ranged from 54 to 75 ( M = 67.760, SD = 5.348)
+  expected:
+  - quantity: mean Ospan before exclusion (27 people)
+    value: 64.963
+    tolerance: 6.4963
+    unit: points
+  - quantity: SD of Ospan before exclusion (27 people)
+    value: 11.315
+    tolerance: 1.1315
+    unit: points
+  - quantity: people left after exclusion
+    value: 25
+    tolerance: 0
+  - quantity: mean Ospan, final sample
+    value: 67.76
+    tolerance: 6.776
+    unit: points
+  - quantity: SD of Ospan, final sample
+    value: 5.348
+    tolerance: 0.5348
+    unit: points
+  - quantity: lowest Ospan, final sample
+    value: 54
+    tolerance: 0
+    unit: points
+  - quantity: highest Ospan, final sample
+    value: 75
+    tolerance: 0
+    unit: points
+  criterion: The exclusion rule is M1. The count and the range are exact, so their tolerance is zero.
+    Reproduced when all values match. Skew (-1.008) and kurtosis (.841) are reported beside the
+    paper's but do not decide, as their formulas are not given.
+- id: k-condition-main-effect
+  statement: VSWM capacity K differs between the three task conditions, and each pair of conditions
+    differs (K about 2.48 for Condition 3, 2.34 for 3+2 and 3.36 for 5).
+  source: Results, VSWM capacity, paragraph 1; Table 1
+  quote: ANOVA results showed a significant main effect of condition, F (2, 23) = 44.346, p < .001, η p 2
+    = .794. ... Bonferroni-corrected post hoc tests confirmed that each pairwise comparison between
+    conditions was significantly different ( p < .001
+  statistics:
+  - about: main effect of condition
+    test: 3 x 2 repeated-measures ANOVA
+    statistic: F(2, 23) = 44.346, partial eta squared = .794
+    p: 0.001
+    p_relation: "<"
+    n: 25 participants
+  - about: each pair of conditions
+    test: post hoc pairwise comparisons
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 25 participants
+  depends_on:
+  - ospan-final-sample
+  expected:
+  - quantity: mean K, Condition 3, over both drugs
+    value: 2.482
+    tolerance: 0.065
+  - quantity: mean K, Condition 3+2, over both drugs
+    value: 2.338
+    tolerance: 0.076
+  - quantity: mean K, Condition 5, over both drugs
+    value: 3.356
+    tolerance: 0.151
+  criterion: K by M2 in the sample of M1; condition (3, 3+2, 5) by drug repeated-measures ANOVA, tested as
+    in M8; then paired comparisons of the condition means over both drugs, Bonferroni-corrected for
+    three pairs (Results, VSWM capacity, paragraph 1). Reproduced when the main effect and all three
+    pairs have p < .05 and the three means are within tolerance, partially reproduced when the main
+    effect holds but a pair or a mean does not. Run under each reading of O1.
+- id: distractor-decrement
+  statement: K is lower when two distractors accompany three targets (Condition 3+2) than for three
+    targets alone (Condition 3).
+  source: Results, VSWM capacity, paragraph 1; Table 1
+  quote: Critically, K was significantly lower in Condition 3+2 versus Condition3. This means that there
+    was a significant decrement in VSWM capacity due to the presence of distractors in the visual array
+  statistics:
+  - test: post hoc pairwise comparison after repeated-measures ANOVA
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 25 participants
+  depends_on:
+  - ospan-final-sample
+  criterion: The comparison of Condition 3+2 with Condition 3 from k-condition-main-effect (K over both
+    drugs, Bonferroni-corrected for three pairs). Reproduced when mean K is lower in Condition 3+2
+    with corrected p < .05. Run under each reading of O1.
+- id: table1-k-condition-by-drug
+  statement: Mean K is slightly higher under cabergoline than under placebo in each condition (2.554
+    against 2.410 in Condition 3, 2.390 against 2.285 in Condition 3+2, 3.456 against 3.256 in
+    Condition 5).
+  source: Table 1
+  inferred: Numbers from Table 1; no sentence of the Results states the six cell means or their order.
+  depends_on:
+  - ospan-final-sample
+  expected:
+  - quantity: mean K, Condition 3, placebo
+    value: 2.41
+    tolerance: 0.092
+  - quantity: mean K, Condition 3, cabergoline
+    value: 2.554
+    tolerance: 0.073
+  - quantity: mean K, Condition 3+2, placebo
+    value: 2.285
+    tolerance: 0.127
+  - quantity: mean K, Condition 3+2, cabergoline
+    value: 2.39
+    tolerance: 0.071
+  - quantity: mean K, Condition 5, placebo
+    value: 3.256
+    tolerance: 0.214
+  - quantity: mean K, Condition 5, cabergoline
+    value: 3.456
+    tolerance: 0.141
+  criterion: K by M2 in the sample of M1. Reproduced when, under one reading of O1, all six means are
+    within tolerance and the cabergoline mean is the higher in each condition; partially reproduced
+    when at least four means are within tolerance. The differences are not significant in the paper
+    (k-no-drug-main-effect), so their order is descriptive.
+- id: k-no-drug-main-effect
+  statement: Without regard to WM span, cabergoline has no significant main effect on K.
+  source: Results, VSWM capacity, paragraph 1
+  quote: The main effect of drug was not significant, F (1, 24) = 1.453, p = .240, η p 2 = .057
+  statistics:
+  - test: 3 x 2 repeated-measures ANOVA, main effect of drug
+    statistic: F(1, 24) = 1.453, partial eta squared = .057
+    p: 0.24
+    n: 25 participants
+  depends_on:
+  - ospan-final-sample
+  criterion: A claim of absence, judged on the main effect of drug in the ANOVA of
+    k-condition-main-effect. Reproduced when p >= .05, not reproduced when p < .05. The difference in
+    mean K between drugs is given either way. Run under each reading of O1.
+- id: k-no-condition-by-drug
+  statement: Without regard to WM span, the effect of drug on K does not differ between conditions.
+  source: Results, VSWM capacity, paragraph 1
+  quote: the Condition × Drug interaction was not significant ( F < 1)
+  depends_on:
+  - ospan-final-sample
+  criterion: A claim of absence, judged on the Condition x Drug interaction in the ANOVA of
+    k-condition-main-effect, tested as in M8. The paper prints F < 1 and no p. Reproduced when p >= .05,
+    not reproduced when p < .05; F and partial eta squared are given either way. Run under each reading
+    of O1.
+- id: dprime-same-results
+  statement: The results are qualitatively the same when d' replaces K.
+  source: Results, VSWM capacity, paragraph 1
+  quote: results were qualitatively the same in all respects using the signal detection measure d ’
+  depends_on:
+  - ospan-final-sample
+  criterion: The paper gives no numbers for d'. d' is z(hit rate) minus z(false alarm rate), its standard
+    definition, per person, condition and drug, under the readings of O4 for rates of 0 and 1. "In all
+    respects" does not list the results meant; this file reads it as the main tests on K,
+    repeated on d' as their own claims describe them, namely the main effects of condition and drug and the Condition x Drug interaction (ANOVA), the
+    Condition x Drug x Ospan interaction for all three conditions, for 3 against 3+2 and for 3 against
+    5 (ANCOVA), and the correlations of Ospan with the 3+2 minus 3 decrement under placebo, under
+    cabergoline and for their difference. Reproduced when all nine fall on the side of p = .05 the
+    paper reports for K, with the same sign for the correlations; partially reproduced when the
+    three-way interaction for 3 against 3+2 does and at least five others do. Run under each reading of
+    O1.
+- id: omnibus-condition-drug-ospan
+  statement: WM span moderates the effect of cabergoline on K across conditions, a significant Condition x
+    Drug x Ospan interaction.
+  source: Results, VSWM capacity, paragraph 2; Figure 2A legend
+  quote: a significant Condition × Drug × Ospan interaction, F (2, 22) = 4.607, p = .021, η p 2 = .291
+  statistics:
+  - test: 3 x 2 repeated-measures ANCOVA with Ospan as covariate, three-way interaction
+    statistic: F(2, 22) = 4.607, partial eta squared = .291
+    p: 0.021
+    n: 25 participants
+  depends_on:
+  - ospan-final-sample
+  criterion: Repeated-measures ANCOVA on K (M2, sample of M1) with condition (3, 3+2, 5) and drug within
+    subjects and Ospan as a continuous covariate, tested as in M8. The scale of Ospan (O2) does not
+    change this term. Reproduced when p < .05. Run under each reading of O1.
+- id: omnibus-ancova-condition-by-drug
+  statement: With Ospan as covariate, the Condition x Drug interaction on K is significant and no effect
+    other than it and the three-way interaction is.
+  source: Results, VSWM capacity, paragraph 2
+  quote: ANCOVA results showed a significant Condition × Drug interaction, F (2, 22) = 4.475, p = .023, η
+    p 2 = .289 ... No other effect was significant ( p > .802)
+  statistics:
+  - about: Condition x Drug interaction
+    test: 3 x 2 repeated-measures ANCOVA with Ospan as covariate
+    statistic: F(2, 22) = 4.475, partial eta squared = .289
+    p: 0.023
+    n: 25 participants
+  - about: all other effects
+    test: 3 x 2 repeated-measures ANCOVA with Ospan as covariate
+    p: 0.802
+    p_relation: ">"
+    n: 25 participants
+  depends_on:
+  - ospan-final-sample
+  criterion: The ANCOVA of omnibus-condition-drug-ospan, under both readings of O2. The text says
+    normalized Ospan, reading (b), under which this term tests the interaction at the mean Ospan;
+    under (a) it tests it at an Ospan of zero, far outside the data. The printed F and the printed p >
+    .802 fit only (a), as recomputed from Tables 1 and 2 (O2), so the outcome is judged on (a) and
+    marked as resting on that assumption. Reproduced when the Condition x Drug interaction has p < .05 and the
+    main effects of condition and drug and their interactions with Ospan have p >= .05; partially
+    reproduced when only the first part holds. The main effect of Ospan is reported and does not
+    decide, as the printed p > .802 cannot include it. Reading (b) is shown and stated in the notes. Run
+    under each reading of O1.
+- id: filtering-condition-drug-ospan
+  statement: For Condition 3 against Condition 3+2 (distractor filtering), WM span moderates the effect of
+    cabergoline on K, while the Condition x Drug interaction is not significant.
+  source: Results, Distractor-filtering versus load, paragraph 1
+  quote: Here the Condition × Drug interaction was not significant (unlike the omnibus test), F < 1, but
+    the Condition × Drug × Ospan interaction was again significant (like the omnibus test), F (1, 23) =
+    9.631, p = .005, η p 2 = .295
+  statistics:
+  - about: Condition x Drug x Ospan interaction
+    test: 2 x 2 repeated-measures ANCOVA with Ospan as covariate
+    statistic: F(1, 23) = 9.631, partial eta squared = .295
+    p: 0.005
+    n: 25 participants
+  depends_on:
+  - ospan-final-sample
+  criterion: ANCOVA as in omnibus-condition-drug-ospan with condition limited to 3 and 3+2. Reproduced when
+    the three-way interaction has p < .05 and the Condition x Drug interaction has p >= .05; partially
+    reproduced when only the three-way interaction holds. The Condition x Drug term is judged with
+    z-scored Ospan, reading (b) of O2, which the text states and which the printed F < 1 fits; reading
+    (a) is shown. Run under each reading of O1.
+- id: load-no-interactions
+  statement: For Condition 3 against Condition 5 (load), neither the Condition x Drug nor the Condition x
+    Drug x Ospan interaction on K is significant.
+  source: Results, Distractor-filtering versus load, paragraph 2
+  quote: Here the Condition × Drug interaction was not significant (unlike the omnibus test), F < 1, and
+    the Condition × Drug × Ospan interaction was not significant (unlike the omnibus test), F < 1.
+  depends_on:
+  - ospan-final-sample
+  criterion: A claim of absence, judged on the ANCOVA of omnibus-condition-drug-ospan with condition
+    limited to 3 and 5. The paper prints F < 1 for both terms and no p. Reproduced when both have p >=
+    .05, not reproduced when either has p < .05; F and partial eta squared are given either way. The
+    Condition x Drug term is judged with z-scored Ospan, reading (b) of O2, as the text states;
+    reading (a) is shown. Run under each reading of O1.
+- id: fig2a-no-drug-difference-by-group
+  statement: Within the low and the high Ospan group, K does not differ significantly between cabergoline
+    and placebo.
+  source: Results, Distractor-filtering versus load, paragraph 4; Figure 2A
+  quote: Paired t tests comparing cabergoline versus placebo across conditions, separately for low and
+    high Ospan groups, showed no significant difference ( p > .319)
+  statistics:
+  - test: paired t tests, cabergoline against placebo
+    p: 0.319
+    p_relation: ">"
+    n: 13 high and 12 low Ospan participants
+  depends_on:
+  - ospan-final-sample
+  criterion: A claim of absence. Groups by M4. "Across conditions" can be read as (a) one paired t test in
+    each of the three conditions and two groups, six tests, which Figure 2A shows and its legend calls
+    pairwise tests; or (b) one test per group on K averaged over conditions. Judged on (a), with (b)
+    shown. Reproduced when no test has p < .05 (uncorrected, as no correction is named), not
+    reproduced when any does. The smallest p is compared with .319. Run under each reading of O1.
+- id: fig4-ospan-k3-cabergoline
+  statement: People with higher Ospan have higher K in Condition 3 under cabergoline (r = .451).
+  source: Results, Distractor-filtering versus load, paragraph 5; Table 2; Figure 4
+  quote: Ospan was significantly positively correlated with K Condition 3 under cabergoline, r (23) =
+    .451, p = .024
+  statistics:
+  - test: Pearson correlation
+    statistic: r(23) = .451
+    p: 0.024
+    n: 25 participants
+  depends_on:
+  - ospan-final-sample
+  expected:
+    quantity: Pearson r, Ospan with K in Condition 3 under cabergoline
+    value: 0.451
+    tolerance: 0.0451
+  criterion: Pearson's r (M6) in the sample of M1. Reproduced when, under one reading of O1, r is within
+    tolerance and p < .05; partially reproduced when r is positive with p < .05 but outside tolerance.
+- id: table2-ospan-other-cells
+  statement: In the other five condition and drug cells the correlation of Ospan with K is positive but not
+    significant.
+  source: Results, Distractor-filtering versus load, paragraph 5; Table 2
+  quote: Correlations between Ospan and K in other cells of the experimental design were consistently
+    positive but not significant
+  depends_on:
+  - ospan-final-sample
+  criterion: Pearson's r (M6) of Ospan with K in Conditions 3, 3+2 and 5 under placebo and 3+2 and 5 under
+    cabergoline. Table 2 gives .058, .220, .115, .028 and .196. Reproduced when all five are above zero
+    with p >= .05; partially reproduced when none is significant but a sign differs; not reproduced
+    when any has p < .05. Run under each reading of O1.
+- id: table2-correlations-homogeneous
+  statement: The six correlations between Ospan and K do not differ significantly from one another.
+  source: Results, Distractor-filtering versus load, paragraph 5
+  quote: there were not significant differences among magnitudes of these correlations, χ 2 (5) = 5.194, p
+    > .05
+  statistics:
+  - test: heterogeneity test for correlated correlations (Meng, Rosenthal & Rubin, 1992)
+    statistic: chi-squared(5) = 5.194
+    p: 0.05
+    p_relation: ">"
+    n: 25 participants
+  depends_on:
+  - ospan-final-sample
+  criterion: A claim of absence, judged on the heterogeneity test of Meng et al. (1992), which the paper
+    cites, over the six correlations of Ospan with K. The correlation among the K cells enters as (a)
+    their median or (b) their mean (O5). Reproduced when p >= .05, not reproduced when p < .05.
+    Chi-squared is given either way. Run under each reading of O1.
+- id: kdelta-drug-effect
+  statement: In an ANCOVA with Ospan as covariate, the capacity decrement KΔ is greater under cabergoline
+    (-.163) than under placebo (-.125).
+  source: Results, Capacity decrement (KΔ), paragraphs 1 and 2
+  quote: One-way ANCOVA on KΔ showed a significant effect of drug, F (1, 23) = 9.358, p = .006, η p 2
+    =.289 ... The main effect of drug was a greater decrement in VSWM capacity (more negative KΔ
+    scores) under cabergoline ( M = −.163, SE = .054) versus placebo ( M = −.125, SE = .060)
+  statistics:
+  - test: one-way repeated-measures ANCOVA with Ospan as covariate, effect of drug
+    statistic: F(1, 23) = 9.358, partial eta squared = .289
+    p: 0.006
+    n: 25 participants
+  depends_on:
+  - ospan-final-sample
+  expected:
+  - quantity: mean KΔ, cabergoline
+    value: -0.163
+    tolerance: 0.054
+  - quantity: mean KΔ, placebo
+    value: -0.125
+    tolerance: 0.06
+  criterion: KΔ by M3; ANCOVA with drug within subjects and Ospan as covariate. The printed F fits only
+    raw, uncentred Ospan, reading (a) of O2, by which drug is tested at an Ospan of zero; the outcome
+    is judged on (a) and marked as resting on that assumption. Reproduced when both means are within
+    tolerance, KΔ is more negative under cabergoline and the drug effect has p < .05; partially
+    reproduced when only the means and their order hold. The result with z-scored Ospan, reading (b),
+    and a plain paired t test of KΔ between drugs are shown and stated in the notes, as they test the
+    difference between the two printed means. Run under each reading of O1.
+- id: kdelta-drug-by-ospan
+  statement: WM span moderates the effect of cabergoline on the capacity decrement KΔ.
+  source: Results, Capacity decrement (KΔ), paragraph 1; Figure 2B legend
+  quote: a significant Drug × Ospan interaction, F (1, 23) = 9.631, p = .005, η p 2 = .295
+  statistics:
+  - test: one-way repeated-measures ANCOVA with Ospan as covariate, Drug x Ospan interaction
+    statistic: F(1, 23) = 9.631, partial eta squared = .295
+    p: 0.005
+    n: 25 participants
+  depends_on:
+  - ospan-final-sample
+  criterion: The ANCOVA of kdelta-drug-effect. The scale of Ospan (O2) does not change this term.
+    Reproduced when the Drug x Ospan interaction has p < .05. It is the same test as the three-way
+    interaction in filtering-condition-drug-ospan, which the notes say. Run under each reading of O1.
+- id: fig2b-crossover-means
+  statement: In the high Ospan group KΔ is more negative under cabergoline than placebo (-.222 against
+    -.046); in the low Ospan group the pattern is reversed (-.100 against -.210).
+  source: Results, Capacity decrement (KΔ), paragraph 2; Figure 2B
+  quote: for higher Ospan individuals, KΔ was more negative under cabergoline ( M = −.222, SE = .049)
+    versus placebo ( M = −.046, SE = .105), but for lower Ospan individuals this pattern was reversed,
+    with KΔ more negative under placebo ( M = −.210, SE = .0218) versus cabergoline ( M = −.100, SE =
+    .406)
+  depends_on:
+  - ospan-final-sample
+  expected:
+  - quantity: mean KΔ, high Ospan, cabergoline
+    value: -0.222
+    tolerance: 0.049
+  - quantity: mean KΔ, high Ospan, placebo
+    value: -0.046
+    tolerance: 0.105
+  - quantity: mean KΔ, low Ospan, cabergoline
+    value: -0.1
+    tolerance: 0.01
+  - quantity: mean KΔ, low Ospan, placebo
+    value: -0.21
+    tolerance: 0.021
+  criterion: KΔ by M3, groups by M4. Tolerances are the printed standard errors for the high group and 10%
+    for the low group, whose printed standard errors cannot both be right (see the opening comment).
+    Reproduced when, under one reading of O1, all four means are within tolerance; partially reproduced
+    when the order of the drugs is as stated in both groups but a mean is outside tolerance. The
+    pattern is descriptive; its tests are in fig2b-group-tests-not-significant.
+- id: fig2b-group-tests-not-significant
+  statement: The drug difference in KΔ is positive in the low and negative in the high Ospan group, but the
+    groups do not differ significantly, nor does KΔ differ between drugs within either group.
+  source: Results, Capacity decrement (KΔ), paragraph 2
+  quote: However, these were not significantly different, t (23) = 1.485, p = .151. Also, paired t tests
+    comparing KΔ under placebo versus cabergoline separately for high/low Ospan groups showed no
+    significant difference for higher Ospan, t (12) = 1.334, p = .207, or lower Ospan, t (11) = −.783,
+    p = .450
+  statistics:
+  - about: KΔDD, low against high Ospan
+    test: t test between groups
+    statistic: t(23) = 1.485
+    p: 0.151
+    n: 12 low and 13 high Ospan participants
+  - about: KΔ, placebo against cabergoline, high Ospan
+    test: paired t test
+    statistic: t(12) = 1.334
+    p: 0.207
+    n: 13 participants
+  - about: KΔ, placebo against cabergoline, low Ospan
+    test: paired t test
+    statistic: t(11) = -.783
+    p: 0.45
+    n: 12 participants
+  depends_on:
+  - ospan-final-sample
+  criterion: A claim of absence. KΔ and KΔDD by M3, groups by M4. A t test of KΔDD between groups with
+    equal variances assumed, as its 23 degrees of freedom show, and a paired t test of KΔ between drugs
+    in each group. Reproduced when all three have p >= .05, not reproduced when any has p < .05. Mean
+    KΔDD per group is given beside the paper's (.110, SE .140, low; -.175, SE .131, high). Run under
+    each reading of O1.
+- id: fig3a-ospan-kdelta-placebo
+  statement: Under placebo Ospan is not significantly correlated with KΔ (r = .357, p = .080).
+  source: Results, Capacity decrement (KΔ), paragraph 3; Figure 3A
+  quote: Ospan was not significantly correlated with KΔ under placebo, r (23) = .357, p = .080
+  statistics:
+  - test: Pearson correlation
+    statistic: r(23) = .357
+    p: 0.08
+    n: 25 participants
+  depends_on:
+  - ospan-final-sample
+  criterion: A claim of absence, judged on Pearson's r (M6) of Ospan with KΔ (M3) under placebo.
+    Reproduced when p >= .05, not reproduced when p < .05. The value of r is given beside the paper's
+    .357 either way. Run under each reading of O1.
+- id: fig3b-ospan-kdelta-cabergoline
+  statement: Under cabergoline people with higher Ospan have a larger capacity decrement (r = -.502 between
+    Ospan and KΔ).
+  source: Results, Capacity decrement (KΔ), paragraph 3; Figure 3B
+  quote: but was significantly negatively correlated with it under cabergoline ( Fig. 3b ), r (23) =
+    −.502, p = .011
+  statistics:
+  - test: Pearson correlation
+    statistic: r(23) = -.502
+    p: 0.011
+    n: 25 participants
+  depends_on:
+  - ospan-final-sample
+  expected:
+    quantity: Pearson r, Ospan with KΔ under cabergoline
+    value: -0.502
+    tolerance: 0.0502
+  criterion: Pearson's r (M6) of Ospan with KΔ (M3) under cabergoline. Reproduced when, under one reading
+    of O1, r is within tolerance and p < .05; partially reproduced when r is negative with p < .05 but
+    outside tolerance.
+- id: fig3ab-correlations-differ
+  statement: The correlation of Ospan with KΔ under cabergoline differs from that under placebo.
+  source: Results, Capacity decrement (KΔ), paragraph 3; Figure 3 legend
+  quote: Controlling for their intercorrelation, r (23) = −.243, p = .243, these correlations were
+    significantly different from each other, Z = −2.657, p < .05, 95% CI for the difference (−1.608,
+    −.243)
+  statistics:
+  - test: Z test for correlated correlations (Meng, Rosenthal & Rubin, 1992)
+    statistic: Z = -2.657
+    p: 0.05
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: -1.608
+      high: -0.243
+    n: 25 participants
+  depends_on:
+  - ospan-final-sample
+  criterion: The Z test and confidence interval of Meng et al. (1992), which the paper cites, on the two
+    correlations with Ospan (cabergoline minus placebo, Fisher z), with the correlation of the two KΔ
+    scores as their intercorrelation. Reproduced when p < .05 with a negative difference and an
+    interval that leaves out zero. Z and the interval are given beside the paper's. Run under each
+    reading of O1.
+- id: fig3c-ospan-kdeltadd
+  statement: People with higher Ospan show a larger increase of the capacity decrement under cabergoline (r
+    = -.543 between Ospan and KΔDD).
+  source: Results, Capacity decrement (KΔ), paragraph 3; Figure 3C
+  quote: the drug-difference score for KΔ (cabergoline minus placebo; KΔDD) was negatively correlated with
+    Ospan, r (23) = −.543, p = .005
+  statistics:
+  - test: Pearson correlation
+    statistic: r(23) = -.543
+    p: 0.005
+    n: 25 participants
+  depends_on:
+  - ospan-final-sample
+  expected:
+    quantity: Pearson r, Ospan with KΔDD
+    value: -0.543
+    tolerance: 0.0543
+  criterion: Pearson's r (M6) of Ospan with KΔDD (M3). Reproduced when, under one reading of O1, r is
+    within tolerance and p < .05; partially reproduced when r is negative with p < .05 but outside
+    tolerance.
+- id: fig4-partial-correlations
+  statement: The correlation of Ospan with KΔDD shrinks when K in Condition 3 under cabergoline or in
+    Condition 3+2 under placebo is held constant, is unchanged for Condition 3 under placebo, and
+    grows for Condition 3+2 under cabergoline.
+  source: Results, Capacity decrement (KΔ), paragraph 5
+  quote: was substantially reduced after controlling for K Condition 3 cabergoline, partial- r (22) =
+    −.492, p = .015. And it was also reduced after controlling for K Condition 3+2 placebo, partial- r
+    (22) = −.513, p = .010. In contrast, the zero-order correlation between Ospan and KΔDD was
+    basically unaffected after controlling for K Condition 3 placebo, partial- r (22) = −.542, p =
+    .006, and was even substantially increased by controlling for K Condition 3+2 cabergoline, partial-
+    r (22) = −.606, p = .002
+  statistics:
+  - about: Ospan with KΔDD, given K in Condition 3 cabergoline
+    test: partial correlation
+    statistic: partial r(22) = -.492
+    p: 0.015
+    n: 25 participants
+  - about: Ospan with KΔDD, given K in Condition 3+2 placebo
+    test: partial correlation
+    statistic: partial r(22) = -.513
+    p: 0.01
+    n: 25 participants
+  - about: Ospan with KΔDD, given K in Condition 3 placebo
+    test: partial correlation
+    statistic: partial r(22) = -.542
+    p: 0.006
+    n: 25 participants
+  - about: Ospan with KΔDD, given K in Condition 3+2 cabergoline
+    test: partial correlation
+    statistic: partial r(22) = -.606
+    p: 0.002
+    n: 25 participants
+  depends_on:
+  - ospan-final-sample
+  - fig3c-ospan-kdeltadd
+  expected:
+  - quantity: partial r given K in Condition 3 cabergoline
+    value: -0.492
+    tolerance: 0.0492
+  - quantity: partial r given K in Condition 3+2 placebo
+    value: -0.513
+    tolerance: 0.0513
+  - quantity: partial r given K in Condition 3 placebo
+    value: -0.542
+    tolerance: 0.0542
+  - quantity: partial r given K in Condition 3+2 cabergoline
+    value: -0.606
+    tolerance: 0.0606
+  criterion: Partial correlations of Ospan with KΔDD, one K cell held constant at a time. The paper tests
+    no difference between them, so the pattern is judged by size. Reproduced when, under one reading of
+    O1, all four are within tolerance and their sizes rank as printed (3 cabergoline, 3+2 placebo, 3
+    placebo, 3+2 cabergoline, from smallest to largest), with the first two below the size of the
+    zero-order r and the last above it; partially reproduced when all are within tolerance but the
+    order differs.
+- id: fa-in-subsample
+  statement: Five of the 25 people made no FA-in error under either drug, which leaves 20 for the FA-in
+    analyses.
+  source: Results, Distractor-location encoding, paragraph 1
+  quote: Five individuals did not commit any FA-in errors under either placebo or cabergoline. We
+    therefore selected a subsample of individuals who committed at least one FA-in error under placebo
+    or cabergoline, or both ( N = 20)
+  depends_on:
+  - ospan-final-sample
+  expected:
+    quantity: people with at least one FA-in error under either drug
+    value: 20
+    tolerance: 0
+  criterion: FA-in errors by M5 in the sample of M1. The count is exact, so its tolerance is zero. An
+    unanswered probe is not a "yes" and does not count as an error, except under reading (b) of O1. The
+    number of negative probes at a distractor location per person and session is reported beside the
+    paper's 13. Run under each reading of O1.
+- id: fa-in-no-drug-effect
+  statement: The FA-in error rate does not differ between placebo (.171) and cabergoline (.154).
+  source: Results, Distractor-location encoding, paragraph 2
+  quote: FA-in error rates did not differ between drug conditions, t (19) = .418, p = .681 (placebo M =
+    .171, SE = .032; cabergoline M = .154, SE = .027)
+  statistics:
+  - test: paired t test
+    statistic: t(19) = .418
+    p: 0.681
+    n: 20 participants
+  depends_on:
+  - fa-in-subsample
+  criterion: A claim of absence, judged on a paired t test of the FA-in error rates of the 20 people (M5),
+    the test its 19 degrees of freedom show. Reproduced when p >= .05, not reproduced when p < .05.
+    The two mean rates are given beside the paper's under each reading of O3, and the notes say which
+    reading matches them. O1 applies to unanswered probes too.
+- id: fig5a-fa-in-cabergoline-kdeltadd
+  statement: People with a larger increase of the capacity decrement under cabergoline make more FA-in
+    errors under cabergoline (r = -.535 with KΔDD).
+  source: Results, Distractor-location encoding, paragraph 2; Figure 5A; Table 3
+  quote: FA-in error rates under cabergoline were significantly negatively correlated with KΔDD, r (18) =
+    −.535, p = .015
+  statistics:
+  - about: as printed in the legend of Figure 5
+    test: Pearson correlation
+    statistic: r(18) = -.535
+    p: 0.015
+    n: 20 participants
+  - about: the same correlation as printed in the Results
+    test: Pearson correlation
+    statistic: r(18) = -.535
+    p: 0.019
+    n: 20 participants
+  depends_on:
+  - fa-in-subsample
+  expected:
+    quantity: Pearson r, FA-in error rate under cabergoline with KΔDD
+    value: -0.535
+    tolerance: 0.0535
+  criterion: Pearson's r (M6) of the FA-in error rate under cabergoline (M5) with KΔDD (M3) in the 20
+    people. The quote is from the legend, whose p is the one that r gives. Reproduced when, under one
+    reading of O1 and O3, r is within tolerance and p < .05; partially reproduced when r is negative
+    with p < .05 but outside tolerance.
+- id: fig5b-fa-in-placebo-kdeltadd
+  statement: The FA-in error rate under placebo is not significantly correlated with KΔDD (r = .363).
+  source: Figure 5B legend; Table 3
+  quote: FA-in errors under placebo were not significantly correlated with KΔDD, r (18) = .363, p = .116
+  statistics:
+  - test: Pearson correlation
+    statistic: r(18) = .363
+    p: 0.116
+    n: 20 participants
+  depends_on:
+  - fa-in-subsample
+  criterion: A claim of absence, judged on Pearson's r (M6) of the FA-in error rate under placebo with
+    KΔDD in the 20 people. Reproduced when p >= .05, not reproduced when p < .05. The value of r is
+    given beside the paper's .363 either way. Run under each reading of O1 and O3.
+- id: fig5ab-correlations-differ
+  statement: The correlation of KΔDD with FA-in errors under cabergoline differs from that with FA-in
+    errors under placebo.
+  source: Results, Distractor-location encoding, paragraph 2; Figure 5 legend
+  quote: Controlling for their intercorrelation, r (18) = .107, p = .653, these correlations were
+    significantly different from each other, Z = −3.224, p < .05, 95% CI for the difference (−1.571,
+    −.382)
+  statistics:
+  - test: Z test for correlated correlations (Meng, Rosenthal & Rubin, 1992)
+    statistic: Z = -3.224
+    p: 0.05
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: -1.571
+      high: -0.382
+    n: 20 participants
+  depends_on:
+  - fa-in-subsample
+  criterion: The test of fig3ab-correlations-differ on the correlations of KΔDD with the two FA-in error
+    rates (cabergoline minus placebo), with the correlation of the two rates as their
+    intercorrelation. Judged with N = 20, the number of people used. Reproduced when p < .05 with a
+    negative difference and an interval that leaves out zero. The result with N = 25, which comes
+    nearer the printed Z (O5), is shown. Run under each reading of O1 and O3.
+- id: table3-ospan-fa-in
+  statement: Ospan is not significantly correlated with FA-in errors under cabergoline or placebo.
+  source: Results, Distractor-location encoding, paragraph 3; Table 3
+  quote: Ospan was not significantly correlated with FA-in errors under cabergoline or placebo
+  depends_on:
+  - fa-in-subsample
+  criterion: A claim of absence, judged on Pearson's r (M6) of Ospan with each FA-in error rate in the 20
+    people. Reproduced when both have p >= .05, not reproduced when either has p < .05. The values are
+    given beside those of Table 3 (.245 cabergoline, -.214 placebo). Run under each reading of O1 and
+    O3.
+- id: table3-ospan-kdeltadd-subsample
+  statement: In the 20 people with FA-in errors, higher Ospan still goes with a larger increase of the
+    capacity decrement under cabergoline (r = -.519), and Ospan alone explains 27% of the variance in
+    KΔDD.
+  source: Table 3; Table 4, models 1.1 and 2.1
+  inferred: Numbers from Tables 3 and 4; no sentence of the Results states this correlation in the
+    subsample.
+  statistics:
+  - about: Ospan with KΔDD
+    test: Pearson correlation
+    statistic: r = -.519
+    p: 0.05
+    p_relation: "<"
+    n: 20 participants
+  - about: regression of KΔDD on z-scored Ospan
+    test: linear regression, model 1.1
+    statistic: F(1, 18) = 6.63, B = -.26, t = -2.58
+    p: 0.02
+    n: 20 participants
+  depends_on:
+  - fa-in-subsample
+  expected:
+  - quantity: Pearson r, Ospan with KΔDD, 20 people
+    value: -0.519
+    tolerance: 0.0519
+  - quantity: R squared of KΔDD on Ospan
+    value: 0.27
+    tolerance: 0.027
+  criterion: Pearson's r and the simple regression of KΔDD on Ospan in the 20 people. Reproduced when, under
+    one reading of O1, both values are within tolerance and p < .05; partially reproduced when r is
+    negative with p < .05 but a value is outside tolerance.
+- id: table4-fa-in-cabergoline-unique
+  statement: FA-in errors under cabergoline explain a further 18 to 22% of the variance in KΔDD beyond
+    Ospan and FA-in errors under placebo.
+  source: Results, Distractor-location encoding, paragraph 3; Table 4, models 1.3 and 2.2
+  quote: FA-in errors under cabergoline accounted for significant unique variance in KΔDD, over-and-above
+    variance accounted for by Ospan and FA-in errors under placebo (yielding incremental prediction of
+    approximately 18%–22%)
+  statistics:
+  - about: FA-in cabergoline added to Ospan and FA-in placebo (model 1.3)
+    test: hierarchical regression, F for change in R squared
+    statistic: F(1, 16) = 8.03, R squared change = .22
+    p: 0.01
+    n: 20 participants
+  - about: FA-in cabergoline added to Ospan (model 2.2)
+    test: hierarchical regression, F for change in R squared
+    statistic: F(1, 17) = 5.44, R squared change = .18
+    p: 0.03
+    n: 20 participants
+  depends_on:
+  - fa-in-subsample
+  expected:
+  - quantity: R squared change, FA-in cabergoline added to Ospan and FA-in placebo
+    value: 0.22
+    tolerance: 0.022
+  - quantity: R squared change, FA-in cabergoline added to Ospan
+    value: 0.18
+    tolerance: 0.018
+  criterion: Hierarchical linear regressions of KΔDD in the 20 people, in the order of Table 4 (1.1 Ospan,
+    1.2 adds FA-in placebo, 1.3 adds FA-in cabergoline; 2.1 Ospan, 2.2 adds FA-in cabergoline, 2.3
+    adds FA-in placebo). Reproduced when, under one reading of O1 and O3, both changes are within
+    tolerance with p < .05; partially reproduced when both have p < .05 but a value is outside
+    tolerance, or only one has p < .05.
+- id: table4-fa-in-placebo-not-unique
+  statement: FA-in errors under placebo explain no significant further variance in KΔDD beyond Ospan or
+    FA-in errors under cabergoline.
+  source: Results, Distractor-location encoding, paragraph 3; Table 4, models 1.2 and 2.3
+  quote: FA-in errors under placebo did not account for significant unique variance in KΔDD, while
+    controlling for Ospan or FA-in errors under cabergoline
+  statistics:
+  - about: FA-in placebo added to Ospan (model 1.2)
+    test: hierarchical regression, F for change in R squared
+    statistic: F(1, 17) = 1.70, R squared change = .07
+    p: 0.21
+    n: 20 participants
+  - about: FA-in placebo added to Ospan and FA-in cabergoline (model 2.3)
+    test: hierarchical regression, F for change in R squared
+    statistic: F(1, 16) = 4.03, R squared change = .11
+    p: 0.06
+    n: 20 participants
+  depends_on:
+  - fa-in-subsample
+  criterion: A claim of absence, judged on models 1.2 and 2.3 of the regressions in
+    table4-fa-in-cabergoline-unique. Reproduced when the change in R squared has p >= .05 in both, not
+    reproduced when either has p < .05. The changes are given beside the paper's either way. Run under
+    each reading of O1 and O3.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text. The two values the checker does not find (-.243 and -.382) are in the text
+    as the upper bounds of the two confidence intervals. Most of the printed tests on K, KΔ and KΔDD were
+    recomputed from the means, standard errors and correlations of Tables 1 and 2.
+  - omnibus-ancova-condition-by-drug, criterion. It left the scale of Ospan to be chosen from the data by
+    the printed F, and fell back on z-scored Ospan. Tables 1 and 2 settle it. Raw Ospan gives F = 4.46
+    and a smallest other p of .803 (printed 4.475 and > .802); z-scored Ospan gives F = 0.20 and a
+    main effect of condition with p < .001, so the fallback could never have been reproduced. Now
+    judged on raw Ospan, as an assumption, with z-scored Ospan shown.
+  - Header O2. It said the omnibus effect "may" rest on raw Ospan; the recomputed values are now given.
+  - Header, slips. Added which effects the printed p > .802 fits, and that the Bonferroni-corrected p <
+    .001 for Condition 3 against 3+2 does not follow from Tables 1 and 2 (near .003). No criterion
+    changes, as both are below .05.
+  - dprime-same-results, criterion. Said that the list of nine tests is this file's reading of "in all
+    respects", and added the readings of O1, which change the hit and false alarm rates.
+  - fa-in-subsample, criterion. Added how unanswered probes count, under the readings of O1, as the other
+    FA-in claims already did.
+  - Open. The text says normalized Ospan, but the printed drug effect on KΔ and the omnibus Condition x
+    Drug interaction fit only raw Ospan, while the printed F < 1 for filtering fits only z-scored Ospan.
+    Only the authors can say what was run.
+  - Open. The treatment of unanswered trials (O1), the denominator of the FA-in rate (O3), the correction
+    for d' (O4) and the N of the second Meng test (O5) are not stated in the paper. The readings stand.
+  - Open. The standard errors of KΔ in the low Ospan group are misprinted and the right ones are not
+    known, so 10% tolerances stand there.
+  - Open. No PDF or figure image was supplied, so the figures were not seen.
