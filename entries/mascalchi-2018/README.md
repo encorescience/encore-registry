@@ -34,3 +34,6 @@ through the diffusivity of the ventricles, image checksums, the identity of each
 of the two sessions by ventricle size, the tensor fit against dipy, and the registration against a known movement.
 
 The notebook reads 0.6 GB from OpenNeuro and 53 MB of network weights from GitHub, and takes about 45 minutes on four cores.
+
+`earlier_findings.ipynb` was added after the attempt, by the step that compares it with `mascalchi-2018-01`. It checks the
+findings of that attempt that this one does not report, and tests no claim.

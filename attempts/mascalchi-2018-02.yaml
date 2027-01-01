@@ -410,3 +410,122 @@ findings:
   about: paper
   statement: The manually edited segmentations and the in-house histogram scripts are not shared. The
     patients' medians, the peak heights and the standardised response mean depend on the masks.
+- kind: other
+  about: data
+  severity: major
+  found: on_prompt
+  statement: The diffusion images of the two visits differ in both groups, which matters for any longitudinal use, and
+    nothing documents it. At the first visit a median of 11.1% of voxels in a central block are exactly zero in some weighted
+    volume (0.07% at the second), and the MD of CSF is higher in 23 of 25 subjects, by 0.21 x 10^-3 mm2/s on average.
+  notebook: earlier_findings.ipynb
+  output: finding-visits-differ
+- kind: format_error
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: The 50 T1w.json sidecars are one identical file that is not valid UTF-8 (byte 0xb0), so it is not valid JSON.
+    The archive answers its address with an error 500.
+  notebook: earlier_findings.ipynb
+  output: finding-sidecars
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: The follow-up diffusion images of two controls do not cover the bottom of the cerebellum. They miss 10.3%
+    (sub-control07) and 3.6% (sub-control03) of the brainstem and cerebellum segmented on the T1 image, against 0.0% and
+    0.6% at baseline.
+  notebook: earlier_findings.ipynb
+  output: finding-field-of-view
+- kind: paper_inconsistency
+  about: paper
+  found: on_prompt
+  statement: The abstract gives the peak heights of MD, AD and RD a unit of 10^-3 mm2/s/year. The height of a normalized
+    histogram is a fraction of voxels.
+  notebook: earlier_findings.ipynb
+  output: finding-abstract-unit
+reconciliation:
+  earlier: mascalchi-2018-01
+  date: 2027-01-01
+  blind: false
+  blind_note: The author run, which made every outcome, number and finding, saw nothing of mascalchi-2018-01. The later run
+    author-revise-2 did. The transcripts of mascalchi-2018-01 were still at the top of transcripts/mascalchi-2018, so it was
+    given that attempt's verifier-2 report as its own, and it also read its verifier-1 and author-revise-1 reports, with
+    outcomes and numbers (rate-bc-md-median partially reproduced, srm-bc-md-median reproduced at 1.17 and 1.25). It noticed
+    and changed nothing. The commit of that run adds only its transcript and report. No verifier has reviewed
+    mascalchi-2018-02.
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 of mascalchi-2018-02 reports the same missing triplets, disease duration, IACRS and ICARS, and the same
+      two blocked claims.
+  - finding: 2
+    status: still_present
+    now: 8
+    note: Not reported blind. Zeros in the central block are 11.1% against 0.07% of voxels (medians), CSF over tissue is 0.35
+      against 0.42, and the MD of CSF is higher at the first visit in 23 of 25 subjects (earlier_findings.ipynb, finding 2).
+  - finding: 3
+    status: still_present
+    now: 2
+    note: Finding 2 of mascalchi-2018-02 reports the same 11 of 15 directions in sub-SCA206 ses-02, and adds that they are
+      the first 11 of the shared table.
+  - finding: 4
+    status: still_present
+    now: 3
+    note: Finding 3 of mascalchi-2018-02 gives the same intervals (3.40 +/- 0.56 years in SCA2, 1.64 to 4.61 in controls)
+      and adds the controls' mean age. It does not mention the intervals that several subjects share.
+  - finding: 5
+    status: still_present
+    now: 9
+    note: The 50 T1w.json files are still one file with the byte 0xb0, and the archive answers 500 (earlier_findings.ipynb,
+      finding 5). Finding 5 of mascalchi-2018-02 reports only the last part, that the diffusion images have no sidecar.
+  - finding: 6
+    status: still_present
+    now: 10
+    note: Not reported blind. At follow-up 10.3% (sub-control07) and 3.6% (sub-control03) of the region lie below the image.
+      For sub-control16 the check gives 0.3% where the earlier attempt had 4%, so that subject is not confirmed
+      (earlier_findings.ipynb, finding 6).
+  - finding: 7
+    status: still_present
+    now: 7
+    note: Finding 7 of mascalchi-2018-02 also reports that the hand-edited masks are not shared and that results depend on
+      them. It names the medians, peak heights and response mean, where the earlier one names the longitudinal results.
+  - finding: 8
+    status: still_present
+    now: 6
+    note: Finding 6 of mascalchi-2018-02 reports the same open question on voxels without a diffusion value. There it decides
+      the cerebrum claim, where in the earlier attempt it decided the peak locations and the response mean.
+  - finding: 9
+    status: still_present
+    now: 6
+    note: Finding 6 of mascalchi-2018-02 also names the family of the correction and the formula of the response mean. It does
+      not name the noise level given to RESTORE, which its record lists among the details the paper leaves open.
+  - finding: 10
+    status: still_present
+    now: 11
+    note: Not reported blind. The publisher's abstract still prints 0.07/0.06/0.07 x 10^-3 mm2/s/year for the peak heights
+      (earlier_findings.ipynb, finding 10).
+  outcomes:
+  - claim: rate-bc-md-median
+    earlier: partially_reproduced
+    cause: reading
+    note: The group test holds in both, and only the patients' rate differs, 0.0288 (0.0241 with voxels without a value left
+      out) against 0.0188, with a limit of 0.024. In a check on the 18 patient examinations with those voxels counted, the
+      earlier attempt's motion-corrected volumes raised this attempt's rate from 0.0188 to 0.0261, while the tensor fit
+      changed nothing and the earlier region labels did not raise it (0.0141). With those voxels left out the earlier rate
+      sits on the limit (0.0240 when run again), so there any of these choices can move it across.
+    choice: How was each diffusion volume aligned to the b0 image, by mutual information inside the brain mask (sca2.py, the
+      earlier attempt) or by the correlation ratio over the whole image, FLIRT's default (sca2dti.py, this attempt)?
+    confidence: medium
+  - claim: srm-bc-md-median
+    earlier: reproduced
+    cause: reading
+    note: The earlier value is 1.17 (change) and 1.25 (rate) with voxels without a value left out, and 1.34 and 1.43 with them
+      counted, which would not be reproduced; this attempt has 1.56 and 1.53, and 1.41 and 1.35 with them left out. In a check
+      on the patients, exchanging the region labels alone reversed each outcome, the earlier pipeline giving 1.68 and 1.76 and
+      this one 1.08 and 1.06, the first just inside the tolerance. Over all exchanges of labels, motion correction and
+      registration the value ran from 0.90 to 2.03, so neither outcome is firm.
+    choice: Which region counts as brainstem and cerebellum without the hand-edited masks, the labels of SynthSeg 2.0 robust
+      (the earlier attempt, a median of 147 ml in patients at baseline) or of SynthSeg 1.0 (this attempt, 113 ml), and are
+      voxels without a diffusion value left out (earlier) or counted as 0 (this attempt)?
+    confidence: medium
