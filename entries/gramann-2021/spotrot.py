@@ -12,6 +12,10 @@ import os
 for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_k, "1")
 os.environ.setdefault("OPENBLAS_L2_SIZE", "2048")   # OpenMathLib/OpenBLAS#6021
+# The clusters change with rounding, so every machine takes the same code path (AVX2, no AVX-512).
+for _k, _v in (("OPENBLAS_CORETYPE", "Haswell"), ("NPY_DISABLE_CPU_FEATURES", "X86_V4 AVX512_ICL AVX512_SPR"),
+               ("NUMBA_CPU_NAME", "haswell"), ("NUMBA_CPU_FEATURES", "+avx2,+fma,+bmi,+bmi2")):
+    os.environ.setdefault(_k, _v)
 import gzip
 import io
 import itertools
@@ -31,6 +35,7 @@ import requests
 import scipy.io as sio
 import scipy.signal as sg
 import scipy.stats as ss
+from scipy.ndimage import label
 from scipy.optimize import least_squares, minimize
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
@@ -353,31 +358,63 @@ def lead_field(S, H, r):
     return np.einsum("ek,nkc->nec", S, v, optimize=True)
 
 
+def electrode_matrix(E, H):
+    """Average-referenced map from the potentials of the boundary elements to the electrodes."""
+    W, _ = project(E, H["skin"], H["tris"])
+    S = W @ H["sol"][:len(H["skin"])] * H["mult"][None]
+    return S - S.mean(0)
+
+
 def fit_dipoles(A, E, H):
     """One equivalent dipole per column of the mixing matrix A: grid search, then simplex search of the
     position with free moment. Like DIPFIT the position may leave the brain, as the paper's eye and neck clusters
-    do; a soft bound keeps it near the head. Returns MNI positions (mm) and residual variances."""
-    W, _ = project(E, H["skin"], H["tris"])
-    S = W @ H["sol"][:len(H["skin"])] * H["mult"][None]
-    S = S - S.mean(0)
+    do; a soft bound keeps it near the head. The bound's penalty steers the search only and is not part of the
+    residual variance returned. Returns MNI positions (mm), residual variances and the share of fits it touched."""
+    S = electrode_matrix(E, H)
     M = A - A.mean(0)
     M = M / np.linalg.norm(M, axis=0)
     g, ex = H["grid"], []
     for i in range(0, len(g), 500):
         Q = np.linalg.qr(lead_field(S, H, g[i:i + 500]))[0]
         ex.append((np.einsum("nec,em->ncm", Q, M, optimize=True) ** 2).sum(1))
-    ex, pos, rv = np.concatenate(ex), [], []
+    ex, pos, rv, hit = np.concatenate(ex), [], [], []
+    pen = lambda r: max(0, np.linalg.norm((r - [0, -15, 0]) / [110, 130, 110]) - 1) * 10
     for j in range(M.shape[1]):
-        def cost(r):
+        def resid(r):
             q = np.linalg.qr(lead_field(S, H, r)[0])[0]
-            pen = max(0, np.linalg.norm((r - [0, -15, 0]) / [110, 130, 110]) - 1) * 10
-            return 1 - ((q.T @ M[:, j]) ** 2).sum() + pen
+            return 1 - ((q.T @ M[:, j]) ** 2).sum()
+
+        def cost(r):
+            return resid(r) + pen(r)
         p0 = g[ex[:, j].argmax()]
         o = minimize(cost, p0, method="Nelder-Mead", options=dict(
             initial_simplex=p0 + np.r_[np.zeros((1, 3)), np.eye(3) * 6], xatol=0.5, fatol=1e-5, maxiter=120))
         pos.append(o.x)
-        rv.append(o.fun)
-    return np.array(pos), np.array(rv)
+        rv.append(resid(o.x))
+        hit.append(pen(o.x) > 0)
+    return np.array(pos), np.array(rv), float(np.mean(hit))
+
+
+def dipole_recovery(s, H, n=40, noise=0.1, rng_seed=0):
+    """Check of fit_dipoles: n dipoles at random places inside the brain with random moments, seen by the electrodes
+    of participant s with noise (share of the map's variance), are fitted again. Returns the location errors in mm
+    and the residual variances. The same head model makes and fits the maps, so it tests the search and the
+    electrode handling, not the model."""
+    rng = np.random.default_rng(rng_seed)
+    _, P, neck = electrodes(s)
+    E, _ = coregister(P, neck, H)
+    g = H["grid"]
+    r = g[rng.choice(len(g), n, replace=False)] + rng.uniform(-4, 4, (n, 3))
+    m = rng.normal(size=(n, 3))
+    A = np.einsum("nec,nc->en", lead_field(electrode_matrix(E, H), H, r), m)
+    A /= A.std(0)
+    A += rng.normal(size=A.shape) * np.sqrt(noise / (1 - noise))
+    pos, rv, _ = fit_dipoles(A, E, H)
+    return np.linalg.norm(pos - r, axis=1), rv
+
+
+def _recovery_job(a):
+    return dipole_recovery(*a)
 
 
 def mni2tal(p):
@@ -657,7 +694,7 @@ def eeg_subject(args):
     act /= sd[:, None]
     A = A * sd
     E, dist = coregister(P, neck, H)
-    pos, rv = fit_dipoles(A, E, H)
+    pos, rv, hit = fit_dipoles(A, E, H)
     t.append(time.time())
     clean = keep[:int(len(keep) // 250 * 250)].reshape(-1, 250)
     clean = clean[(clean[:, -1] - clean[:, 0]) == 249]
@@ -669,7 +706,7 @@ def eeg_subject(args):
     ersp = np.zeros((70, 2, NF_CLUST, 50), "f4")
     ofs = [0, lens[0]]
     for ci, c in enumerate(CONDS):
-        d = T[(T.c == c) & np.isfinite(T["on"]) & np.isfinite(T["off"])].iloc[::2]   # every second trial
+        d = T[(T.c == c) & np.isfinite(T["on"]) & np.isfinite(T["off"])].iloc[::2]   # every second trial, for time
         seg = act[:, ofs[ci]:ofs[ci] + lens[ci]]
         for k in range(70):
             M = spectrograms(seg[k], d.t0.values, (d.on - d.t0).values, (d.off - d.t0).values, tout, mon, moff,
@@ -677,7 +714,7 @@ def eeg_subject(args):
             ersp[k, ci] = 10 * np.log10(M[:, 5:] / M[:, :5].mean(1, keepdims=True))
     t.append(time.time())
     log.update(bad=int(bad.sum()), bad_body=int(bads[0].sum()), bad_joy=int(bads[1].sum()), rank=rank,
-               frames=len(idx), it1=it1, it2=it2, grad=gn, coreg_mm=dist, rv_median=float(np.median(rv)),
+               frames=len(idx), outside=hit, it1=it1, it2=it2, grad=gn, coreg_mm=dist, rv_median=float(np.median(rv)),
                brain70=int((lab[:, 0] > 0.7).sum()),
                **{n: round(b - a, 1) for n, a, b in zip(("t_read", "t_ica", "t_dip", "t_ersp"), t, t[1:])})
     return dict(s=s, log=log, act=act.astype("f2"), ofs=ofs, lens=lens, A=A.astype("f4"), pos=pos, rv=rv, lab=lab,
@@ -837,23 +874,31 @@ def _kmeans_job(a):
     return [cluster_table(kmeans_labels(F, sd), pos, sub, rv).sort_values("dist").iloc[0].values for sd in seeds]
 
 
-def repeated_clustering(F, pos, sub, rv, n, rng_seed, pool):
-    """BP's repeated clustering and ranking: in each solution the cluster nearest the ROI is scored, each measure
-    divided by its maximum, with weights 2, -3, -1, -1, -3, -1 (Methods). Returns scores and seeds."""
-    seeds = np.random.default_rng(rng_seed).integers(0, 2 ** 31 - 1, n)
-    Q = np.array(sum(pool.map(_kmeans_job, [(F, pos, sub, rv, x) for x in np.array_split(seeds, 40)]), []))
+def solution_scores(Q):
+    """BP's ranking of solutions: each measure of the cluster nearest the ROI divided by its maximum over the
+    solutions, with weights 2, -3, -1, -1, -3, -1 (Methods)."""
     D = Q[:, 1:10]
     x = D - np.median(D, 0)
     maha = np.einsum("ij,jk,ik->i", x, np.linalg.pinv(np.cov(D.T)), x)
     M = np.c_[D[:, 0], D[:, 2], D[:, 3], D[:, 4], D[:, 8], maha]
-    return (M / M.max(0) * np.array([2, -3, -1, -1, -3, -1])).sum(1), seeds, Q
+    return (M / M.max(0) * np.array([2, -3, -1, -1, -3, -1])).sum(1)
+
+
+def repeated_clustering(F, pos, sub, rv, n, rng_seed, pool):
+    """BP's repeated clustering: n solutions, of each the cluster nearest the ROI. Returns scores, seeds and the
+    measures of that cluster."""
+    seeds = np.random.default_rng(rng_seed).integers(0, 2 ** 31 - 1, n)
+    Q = np.array(sum(pool.map(_kmeans_job, [(F, pos, sub, rv, x) for x in np.array_split(seeds, 40)]), []))
+    return solution_scores(Q), seeds, Q
 
 
 # ---------------------------------------------------------------- ERSPs of a cluster (M5)
 
 def epoch_sets(d, pre="r500", avg=None):
-    """Masks of the baseline and ERSP epochs of one condition. avg: |component activity| averaged over time,
-    trials x components of the cluster, and the trials' mean time course for the ranking."""
+    """Masks of the baseline and ERSP epochs of one condition. avg: |component activity| averaged over the epoch's
+    time, trials x components of the cluster. The worst 10% go by the ranks of the Mahalanobis distance (weight
+    3), the SD across components (1) and the mean (1), as Supplement, Methods III says. A participant with one
+    component has no SD across components; the other two measures then decide."""
     moved = (d[pre] > 5) | (d["rmov"] > 5)
     base = (~moved & np.isfinite(d.on)).values
     ok = (~moved & ~d.first_off & np.isfinite(d.on) & np.isfinite(d.off)).values.copy()
@@ -863,7 +908,7 @@ def epoch_sets(d, pre="r500", avg=None):
         z = x - x.mean(0)
         maha = np.einsum("ij,jk,ik->i", z, np.linalg.pinv(np.atleast_2d(np.cov(x.T))), z)
         rank = 3 * ss.rankdata(maha) + ss.rankdata(x.std(1)) + ss.rankdata(x.mean(1))
-        ok[i[np.argsort(rank)[len(i) - int(round(0.1 * len(i))):]]] = False
+        ok[i[np.argsort(rank, kind="stable")[len(i) - int(round(0.1 * len(i))):]]] = False
     return base, ok
 
 
@@ -879,19 +924,19 @@ def cluster_ersp(a):
         fin = np.isfinite(on) & np.isfinite(off)
         on, off = np.where(fin, on, 1.0), np.where(fin, off, 4.0)
         seg = r["act"][comps, r["ofs"][ci]:r["ofs"][ci] + r["lens"][ci]].astype("f4")
-        # the epoch's |activity|: mean over time per component and, for a single component, over 13 one-second bins
         n = int(13 * FS)
-        av = []
+        av, bins = [], []                       # |activity|: mean over the epoch per component, and in 1 s bins
         for o in d.t0:
             i = max(0, int((o - 1) * FS))
             x = np.abs(seg[:, i:i + n])
             x = np.pad(x, ((0, 0), (0, n - x.shape[1])))
-            av.append(x.mean(0).reshape(13, -1).mean(1))
-        av = np.array(av)
+            av.append(x.mean(1))
+            bins.append(x.mean(0).reshape(13, -1).mean(1))
+        av, bins = np.array(av), np.array(bins)
         S = {sh: [spectrograms(x, d.t0.values, on, off, tout, mon, moff, NF, sh) for x in seg]
              for sh in {v.get("shift", 0.0) for v in variants}}
         for v in variants:
-            base, ok = epoch_sets(d, v.get("pre", "r500"), av)
+            base, ok = epoch_sets(d, v.get("pre", "r500"), bins if v.get("rank") == "time" else av)
             if v.get("base") == "ersp":
                 base = ok
             e = [(p[ok].mean(0), p[base][:, :, :nb].mean((0, 2))[:, None]) for p in S[v.get("shift", 0.0)]]
@@ -930,6 +975,32 @@ def perm_p(D, rng, n=2000, boot=False):
             s = np.abs(t(w @ Z, Z2.mean(0)[None]))
         cnt += (s >= obs - 1e-12).sum(0)
     return (cnt / (n + 1)).reshape(D.shape[1:])
+
+
+def cluster_mask(D, rng, alpha=0.01, n=2000):
+    """Not the paper's test; shown beside it because FDR needs many bins at the smallest p when participants are
+    few. Cluster-based permutation test (Maris and Oostenveld 2007): neighbouring bins with an uncorrected
+    two-sided p < 0.05 and the same sign, mass = summed |t|, against the largest mass under sign flips."""
+    N = len(D)
+    X = D.reshape(N, -1).astype("f8")
+    q = (X * X).mean(0)
+    t = lambda w: (lambda m: m / np.sqrt(np.maximum(q - m * m, 1e-12) / (N - 1)))(w @ X).reshape(D.shape[1:])
+    thr = ss.t.ppf(0.975, N - 1)
+
+    def masses(T):
+        out = []
+        for sgn in (1, -1):
+            L, k = label(sgn * T > thr)
+            out.append((L, np.bincount(L.ravel(), np.abs(T).ravel(), k + 1)[1:]))
+        return out
+    obs = masses(t(np.full(N, 1 / N)))
+    null = np.array([max([m.max() for _, m in masses(t(rng.choice([-1.0, 1.0], N) / N)) if len(m)], default=0.0)
+                     for _ in range(n)])
+    M = np.zeros(D.shape[1:], bool)
+    for L, m in obs:
+        p = np.array([(1 + (null >= x).sum()) / (n + 1) for x in m])
+        M |= np.isin(L, 1 + np.flatnonzero(p < alpha))
+    return M
 
 
 # ---------------------------------------------------------------- velocity binning and RSA (M6)
@@ -997,7 +1068,7 @@ EDGES = {"theta": (4, 7), "alpha": (8, 12), "alpha_b": (7, 12.5), "alphabeta": (
          "hibeta_b": (20, 30), "10-60": (10, 60)}
 
 
-def ersp_maps(P, claim, k=0, boot=False, bp_avg=False, q=0.01):
+def ersp_maps(P, claim, k=0, boot=False, bp_avg=False, q=0.01, n=2000, clust=False):
     """Group ERSPs in dB with masks of bins significant over participants (paired test, 2000 draws, FDR 0.01 over
     3 to 100 Hz and sphere onset to movement offset). P: participants x (physR, joyR) x frequency x time, power
     relative to baseline, baseline columns left out (bp_avg: participants x condition x (power, baseline) x ...)."""
@@ -1009,10 +1080,12 @@ def ersp_maps(P, claim, k=0, boot=False, bp_avg=False, q=0.01):
     else:
         Y, g = 10 * np.log10(P), 10 * np.log10(P.mean(0))
     for name, D, m in (("physR", Y[:, 0], g[0]), ("joyR", Y[:, 1], g[1]), ("diff", Y[:, 1] - Y[:, 0], g[1] - g[0])):
-        p = perm_p(D, rng, boot=boot)                                  # diff is joyR minus physR, as in Figure 3
+        p = perm_p(D, rng, n, boot)                                    # diff is joyR minus physR, as in Figure 3
         r = np.sort(p.ravel())
         out[name] = (m, fdr_mask(p, q))
         out["p_" + name], out["minq_" + name] = p, float((r * len(r) / np.arange(1, len(r) + 1)).min())
+        if clust:                                                      # own generator: the tests above stay as they are
+            out["clust_" + name] = (m, cluster_mask(D, np.random.default_rng(seed(claim, k + 1))))
     return out
 
 
@@ -1088,7 +1161,8 @@ def amp_rho(Q):
 STORE = {}                                       # components of all participants, shared with forked workers
 MAX_DIST = 17.2                                  # claims file: square root of the RSC spread of 296
 VARIANTS = [dict(name="main"), dict(name="pre200", pre="r200"), dict(name="shift", shift=0.1),
-            dict(name="base_ersp", base="ersp"), dict(name="avg_bp", avg="bp")]   # the open points of M5
+            dict(name="base_ersp", base="ersp"), dict(name="avg_bp", avg="bp"),       # the open points of M5
+            dict(name="rank_time", rank="time")]   # ranking over 1 s bins of the mean over components
 
 
 def eeg_trials(B, reading="cond"):
@@ -1123,41 +1197,72 @@ def nearest(tab, name):
     return tab.assign(d=np.linalg.norm(tab[["x", "y", "z"]] - np.array(LEGEND[name]), axis=1)).sort_values("d")
 
 
-def pick(tab, ranked, name):
-    """The cluster used downstream. RSC: the cluster the ranking scored. Others: the qualifying cluster (14 or more
-    participants, M4) nearest to the legend's centroid. Assumption: when that one lies more than 17.2 units away,
-    so that it is another source, the nearest cluster with at least 10 participants is analysed in its place."""
-    t = nearest(tab, name)
-    if name == "rsc":
-        return t[t.k == ranked].iloc[0]
-    q = t[t.n_sub >= 14]
-    return q.iloc[0] if len(q) and q.iloc[0].d <= MAX_DIST else t[t.n_sub >= 10].iloc[0]
+def count_clean(tab, L, lab, sub):
+    """tab with a column n_clean, the participants a cluster keeps after ICLabel cleaning."""
+    return tab.assign(n_clean=[len(np.unique(sub[members(L, k, lab, "rsc")])) for k in tab.k])
 
 
-def members(L, k, lab, name):
-    """Components of a cluster after ICLabel cleaning. Assumption: "brain and other, threshold 0.7" (Methods) is
-    read as leaving out components that ICLabel gives an artefact class with more than 0.7. The eye and neck
-    clusters are artefacts themselves and are not cleaned."""
+def pick_all(tab, ranked, strict=False):
+    """The clusters used downstream, {name: row}. RSC: the cluster the ranking scored. The other four get a
+    cluster each, closest pair first, since the paper's are five different clusters. Participants are
+    counted as the analyses use them, after ICLabel cleaning for parietal and occipital cortex; the paper's
+    clusters all keep 14 or more then (Methods, Cluster cleaning with IClabel). A cluster with at least 14 within
+    17.2 units of the legend's centroid comes first. Assumption: where there is none, the nearest cluster with at
+    least 10 is analysed in its place. strict=True is the plain rule of M4, by which the fig1e claims are judged:
+    nearest cluster with 14 participants before cleaning, shared clusters allowed."""
+    out = {"rsc": nearest(tab, "rsc").query("k == @ranked").iloc[0]}
+    names = [n for n in LEGEND if n != "rsc"]
+    if strict:
+        return out | {n: nearest(tab, n).query("n_sub >= 14").iloc[0] for n in names}
+    t = tab[tab.k != ranked].reset_index(drop=True)
+    D = np.array([np.linalg.norm(t[["x", "y", "z"]] - np.array(LEGEND[n]), axis=1) for n in names])
+    N = np.array([t.n_clean if n in ("parietal", "occipital") else t.n_sub for n in names])
+    cost = D + 1e3 * ~((N >= 14) & (D <= MAX_DIST)) + 1e6 * (N < 10)
+    for _ in names:
+        a, b = np.unravel_index(cost.argmin(), cost.shape)
+        out[names[a]] = nearest(t.iloc[[b]], names[a]).iloc[0]
+        cost[a], cost[:, b] = np.inf, np.inf
+    return {n: out[n] for n in LEGEND}
+
+
+def members(L, k, lab, name, rule="sum"):
+    """Components of a cluster after ICLabel cleaning. The Methods keep the classes "brain" and "other" with a
+    threshold of 0.7. rule "sum", the main one, is the authors' toolbox (BP, bemobil_clean_with_iclabel.m): kept
+    when the summed score of the two classes is above 0.7. Variants: "either", one of the two is above 0.7;
+    "artefact", dropped only when one artefact class is above 0.7. The eye and neck clusters are artefacts
+    themselves and are not cleaned (assumption: the Methods count them after the cleaning, with 14 and 16
+    participants, which this rule would empty)."""
     i = L == k
-    return i & ~(lab[:, 1:6].max(1) > 0.7) if name in ("rsc", "parietal", "occipital") else i
+    if name not in ("rsc", "parietal", "occipital"):
+        return i
+    return i & {"sum": lab[:, 0] + lab[:, 6] > 0.7, "either": lab[:, [0, 6]].max(1) > 0.7,
+                "artefact": ~(lab[:, 1:6].max(1) > 0.7)}[rule]
 
 
 def _group_job(a):
-    s, comps, full, d, mot, mon, moff, tout = a
+    s, comps, variants, d, mot, mon, moff, tout = a
     r = STORE[s]
-    e = cluster_ersp((r, list(comps), d, mon, moff, tout, VARIANTS if full else VARIANTS[:1]))
+    e = cluster_ersp((r, list(comps), d, mon, moff, tout, variants))
     w = velocity_bins((r, list(comps), d, mot))
     return (s, comps), (e[1], e[2], w[1], w[2])
 
 
 def _ersp_job(a):
-    key, P, claim, k, boot, bp_avg = a
-    return key, ersp_maps(P, claim, k, boot, bp_avg)
+    key, P, claim, k, kw = a
+    return key, ersp_maps(P, claim, k, **kw)
 
 
 def _rsa_job(a):
     key, W, claim, k = a
     return key, rsa(W, claim, k)
+
+
+def _null_job(a):
+    """RSA of a cluster with the velocity bins shuffled within each participant, condition and band: what the
+    grading rule of M6 finds when amplitude does not depend on velocity. Fewer draws than the claims use."""
+    key, W, claim, k = a
+    rng = np.random.default_rng(seed(claim, k))
+    return key, rsa(rng.permuted(W, axis=-1), claim, k + 1, nperm=1000, nshuf=100)
 
 
 # ---------------------------------------------------------------- criteria of the claims file, as code
