@@ -1,0 +1,425 @@
+schema_version: 3
+id: direito-2021-01
+datasets:
+  - archive: openneuro
+    id: ds004142
+    version: 1.0.1
+    doi: 10.18112/openneuro.ds004142.v1.0.1
+    relation: primary
+paper: doi:10.3389/fnhum.2020.578119
+date: '2027-01-01'
+entry: direito-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53134473955
+outcomes:
+  - claim: fig2-target-identified
+    outcome: reproduced
+    notebook: reproduce_direito_2021.ipynb
+    output: claim:fig2-target-identified
+    assumed: true
+    notes: Primary reading (smoothed, spike predictors, AR(2)), voxels above t = 5 in both hemispheres
+      in 10 of 10 participants, inside the atlas outline of V5 (reading a, fewest 1 voxel) and in the
+      lateral occipito-temporal patch (reading b, fewest 38). Reading b gives 10 of 10 in all eight readings
+      of the map. Reading a gives 10 in six and 9 in the two with AR(2) and no spike predictors, which
+      would be partially reproduced. Peak t of the unsmoothed map is 9.7 to 22.7. Same outcome under all
+      five alignment seeds (10, 10, 10, 10, 10 of 10). Question for the paper's authors, which rule defined
+      a spike, and was a correction for serial correlation used?
+    deviations:
+      - Turbo-BrainVoyager 3.2 and BrainVoyager 21.2 (Methods) cannot run here. Their steps are rebuilt
+        in Python (slice timing, rigid motion correction to the first localizer volume, removal of a linear
+        trend and 2 Fourier cycles, 8 mm smoothing, GLM with a two-gamma response and six motion parameters),
+        with parameters from Methods, Data Processing and Statistical Analysis.
+      - Brains are aligned to MNI152 with a 12-parameter affine (ANTs), where the paper used Talairach
+        space.
+      - The alignment samples at random. One seed serves all claims, crc32 of this claim's key modulo
+        2^31, as the software takes a 31-bit seed; the four others add 1000 to 4000.
+      - The atlas outline is the Juelich V5 map at 25% probability, a standard threshold.
+      - Assumed spike rule, one predictor per volume with framewise displacement above 0.5 mm. Methods,
+        Statistical Analysis includes spike predictors and gives no rule.
+      - Assumed serial correlation correction AR(2). The paper is silent; the BrainVoyager User's Guide
+        gives AR(2) as the default since QX 2.4, and the paper used BrainVoyager 21.2 (Methods).
+      - sub-06 is analysed on its complete volumes, about 191 to 193 of 275 per imagery run, because its
+        files are truncated.
+  - claim: text-target-volume
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The criterion tests the authors' own masks. Version 1.0.1 holds no mask, region or derived
+      file (cell finding-no-masks-thresholds), and the paper links none. A rebuilt mask cannot test the
+      volume, as its size is set from it.
+  - claim: text-threshold-tau
+    outcome: not_reproduced
+    notebook: reproduce_direito_2021.ipynb
+    output: claim:text-threshold-tau
+    measured:
+      - 0.41
+      - 0.15
+      - 0.64
+    notes: First reading (motion correction only, voxels above t = 5, all SS, blocks as timed), mean 0.41
+      (SD 0.15), lowest 0.15, highest 0.64. The mean is in its range and the two extremes are not. None
+      of 16 readings matches all three values; the means run from 0.23 to 0.50, and the lowest value is
+      at most 0.15, and at most 0.20 over four other box sizes. Mean, lowest and highest under the five
+      seeds are 0.41, 0.15, 0.64; 0.41, 0.15, 0.64; 0.42, 0.15, 0.72; 0.43, 0.15, 0.72; 0.42, 0.15, 0.72,
+      not reproduced in all. The thresholds the authors used are not in the dataset, and the difference
+      may come from the rebuilt region. Question for the paper's authors, what was the box's size and
+      rule, and which baseline and volumes set tau? The individual thresholds would settle the claim.
+    deviations:
+      - The target region is rebuilt as the voxels above t = 5 in a box at the localizer peak on each
+        side (criterion, M2 readings a and b), in place of a box drawn by hand (Methods, Neurofeedback
+        Target Delineation).
+      - Rebuilt pipeline, see fig2-target-identified.
+  - claim: table1-condition-clusters
+    outcome: partially_reproduced
+    notebook: reproduce_direito_2021.ipynb
+    output: claim:table1-condition-clusters
+    assumed: true
+    seed_sensitive: true
+    notes: 11 of 15 Table 1 clusters have a surviving cluster within 8 mm (rule a), 13 by named region
+      (rule b, which would be reproduced). Over eight readings of the map rule a gives 10 to 13 and rule
+      b 13 or 14. Not found by rule a are right and left middle frontal, left precuneus/cuneus and left
+      middle temporal; no voxel within 8 mm of the two middle frontal positions is covered in all ten
+      participants. 48% of covered positions lie within 8 mm of a cluster, so about 7 of 15 are expected
+      by chance. The map has 22 clusters of 10 voxels or more, F threshold 6.9. Rule a under the five
+      seeds gives 11, 11, 12, 11, 12, so the claim is reproduced under two. Without sub-06 the count is
+      12. Table 1's peaks were not judged.
+    deviations:
+      - Assumed matching rule a. It uses the positions the paper prints, and large clusters overlap a
+        broad region easily (rule b).
+      - Assumed spike rule, one predictor per volume with framewise displacement above 0.5 mm. Methods,
+        Statistical Analysis includes spike predictors and gives no rule.
+      - Assumed serial correlation correction AR(2). The paper is silent; the BrainVoyager User's Guide
+        gives AR(2) as the default since QX 2.4, and the paper used BrainVoyager 21.2 (Methods).
+      - The map is made on a 3 mm grid. The 1 mm reading of the 10-voxel rule (10 mm3) is approximated
+        by keeping every 3 mm voxel.
+      - The two runs are averaged per participant and condition, as F(2,18) in Figure 3 needs.
+      - Coordinates moved to MNI, see fig2-target-identified.
+      - sub-06 is analysed on its complete volumes, about 191 to 193 of 275 per imagery run, because its
+        files are truncated.
+  - claim: fig3-reward-salience-clusters
+    outcome: reproduced
+    notebook: reproduce_direito_2021.ipynb
+    output: claim:fig3-reward-salience-clusters
+    assumed: true
+    notes: 5 of 5 under rule a in all eight readings of the map. Peak F within 8 mm is 13.5 (left striatum),
+      10.9 (left putamen), 12.3 (right thalamus/putamen), 13.6 (left IFG/insula) and 63.8 (right precentral),
+      threshold 6.9. The right precentral cluster has 171 voxels in the inferior frontal gyrus or anterior
+      insula. Under rule b the left striatal cluster is missed in six of eight readings, which would be
+      partially reproduced. Same outcome under all five alignment seeds (5, 5, 5, 5, 5).
+    deviations:
+      - Assumed matching rule a, see table1-condition-clusters.
+      - Rebuilt pipeline, see fig2-target-identified.
+      - sub-06 is analysed on its complete volumes, about 191 to 193 of 275 per imagery run, because its
+        files are truncated.
+  - claim: text-target-no-condition-difference
+    outcome: reproduced
+    notebook: reproduce_direito_2021.ipynb
+    output: claim:text-target-no-condition-difference
+    notes: Primary F(2,18) = 0.462, p = 0.637 (paper 0.527, 0.599). In 20 readings p is at least 0.175.
+      2OMI is -0.017% and 4OMI +0.024% against SI. 2OMI against 4OMI alone has p of at least 0.098. F
+      under the five seeds 0.46, 0.46, 0.44, 0.43, 0.44 (p 0.64 to 0.65), reproduced in all.
+    deviations:
+      - Target region rebuilt, see text-threshold-tau.
+      - Rebuilt pipeline, see fig2-target-identified.
+      - sub-06 is analysed on its complete volumes, about 191 to 193 of 275 per imagery run, because its
+        files are truncated.
+  - claim: fig4-success-declines
+    outcome: partially_reproduced
+    notebook: reproduce_direito_2021.ipynb
+    output: claim:fig4-success-declines
+    notes: Group mean t for training, NF1, NF2 and transfer is 1.22, 0.88, -0.18, 0.14 (paper about 1.6,
+      1.1, 0.5, 0.3). The transfer mean is above NF2 and below training in all 16 readings. Slope -0.43
+      per run, p = 0.13. Without sub-06 1.53, 1.01, -0.13, 0.40. Under the five seeds training is 1.22
+      to 1.25, NF1 0.86 to 0.88, NF2 -0.21 to -0.18 and transfer 0.07 to 0.14, partially reproduced in
+      all.
+    deviations:
+      - Target region rebuilt, see text-threshold-tau.
+      - Rebuilt pipeline, see fig2-target-identified.
+      - sub-06 is analysed on its complete volumes, about 191 to 193 of 275 per imagery run, because its
+        files are truncated.
+  - claim: text-four-of-ten-modulate
+    outcome: reproduced
+    notebook: reproduce_direito_2021.ipynb
+    output: claim:text-four-of-ten-modulate
+    measured: 4
+    assumed: true
+    notes: 4 participants (01, 07, 09, 10) with NF1 and NF2 in one GLM (reading a), one-sided and two-sided.
+      In the primary reading significant in both runs 3, in either 5, NF1 5, NF2 3. Over 32 method choices,
+      24 give exactly 4 for some way of combining the runs; the 8 with smoothed data and no serial correlation
+      correction give only 3 or 5. Same outcome under all five alignment seeds (4, 4, 4, 4, 4). Question
+      for the paper's authors, how did the two runs make one verdict, was the test one-sided, was the
+      region's data smoothed, and was serial correlation corrected?
+    deviations:
+      - Target region rebuilt, see text-threshold-tau.
+      - Assumed serial correlation correction AR(2). The paper is silent; the BrainVoyager User's Guide
+        gives AR(2) as the default since QX 2.4, and the paper used BrainVoyager 21.2 (Methods).
+      - Assumed smoothed data for the target region, as Methods, Data Processing describes one offline
+        pipeline; unsmoothed data also give 4.
+      - Assumed a one-sided test, as the contrast is written with ">"; two-sided also gives 4.
+      - sub-06 is analysed on its complete volumes, about 191 to 193 of 275 per imagery run, because its
+        files are truncated.
+  - claim: fig5-response-shape
+    outcome: partially_reproduced
+    notebook: reproduce_direito_2021.ipynb
+    output: claim:fig5-response-shape
+    notes: Over participants 01, 07, 09 and 10, 4OMI peaks at 10 s (0.135%) and its last four volumes
+      average 0.086, above onset (-0.145). 2OMI peaks at 22 s (0.130%), the last volume of the block,
+      so it fails. The same in all 32 readings and under all five seeds (2OMI fails, 4OMI holds).
+    deviations:
+      - Target region rebuilt, see text-threshold-tau.
+      - Rebuilt pipeline, see fig2-target-identified.
+  - claim: fig5-peak-4omi-higher
+    outcome: reproduced
+    notebook: reproduce_direito_2021.ipynb
+    output: claim:fig5-peak-4omi-higher
+    assumed: true
+    notes: Peaks 0.135% for 4OMI and 0.130% for 2OMI (paper about 0.27 and 0.18%); 4OMI higher in 2 of
+      4 participants. 4OMI is higher in 24 of 32 readings, by up to 0.060%; in the 8 with smoothed data
+      and no AR(2), 2OMI is higher by 0.004 to 0.007%. The difference under the five seeds is +0.0052,
+      +0.0052, +0.0006, +0.0006, +0.0006, reproduced in all, by a very small margin. The 2OMI maximum
+      is a late rise; up to 14 s the peaks are 0.135 and 0.040%. Question for the paper's authors, which
+      four participants enter Figure 5, and was their region's data smoothed?
+    deviations:
+      - Target region rebuilt, see text-threshold-tau.
+      - Assumed serial correlation correction AR(2). The paper is silent; the BrainVoyager User's Guide
+        gives AR(2) as the default since QX 2.4, and the paper used BrainVoyager 21.2 (Methods). It decides
+        which participants enter the curves.
+      - Rebuilt pipeline, see fig2-target-identified.
+  - claim: fig6-threshold-unrelated-to-success
+    outcome: not_reproduced
+    notebook: reproduce_direito_2021.ipynb
+    output: claim:fig6-threshold-unrelated-to-success
+    assumed: true
+    seed_sensitive: true
+    notes: Primary reading r = -0.320 (p = 0.37) in NF1 and -0.633 (p = 0.049) in NF2 (paper 0.032 and
+      0.229). The NF2 correlation is just past the limit of 0.63 for ten participants. 5 of 128 combinations
+      of readings have a significant correlation. r in NF1 and NF2 under the five seeds is -0.32, -0.63;
+      -0.32, -0.63; -0.22, -0.59; -0.22, -0.59; -0.22, -0.59, so the claim is reproduced under three.
+      The thresholds are rebuilt and do not match the paper's (text-threshold-tau). Weak evidence against
+      the claim. Question for the paper's authors, the same as for text-threshold-tau and text-four-of-ten-modulate;
+      the individual thresholds and t-values would settle it.
+    deviations:
+      - Thresholds and target region rebuilt, see text-threshold-tau.
+      - Assumed the first reading of tau (motion correction only, as tau was set during the session) and
+        the primary reading of the modulation t (smoothed, spike predictors, AR(2)). Both were fixed before
+        this outcome was known; 123 of 128 combinations would reproduce the claim.
+      - sub-06 is analysed on its complete volumes, about 191 to 193 of 275 per imagery run, because its
+        files are truncated.
+  - claim: fig7ab-putamen-active
+    outcome: reproduced
+    notebook: reproduce_direito_2021.ipynb
+    output: claim:fig7ab-putamen-active
+    notes: All 8 readings are above zero for both conditions and sides. Cluster means over the block are
+      left 0.026 and 0.075%, right 0.022 and 0.076% (2OMI, 4OMI); peaks are 0.138 to 0.277%. Over participants
+      the 2OMI mean (spheres) does not differ from zero (p = 0.43 and 0.44). The 2OMI means (left, right)
+      under the five seeds are 0.026, 0.022; 0.027, 0.021; 0.028, 0.021; 0.028, 0.020; 0.027, 0.022, reproduced
+      in all.
+    deviations:
+      - Regions are this attempt's clusters and 8 mm spheres at Table 1's coordinates (the criterion's
+        readings), moved from Talairach to MNI with the inverse of the Lancaster et al. (2007) transform.
+      - Rebuilt pipeline, see fig2-target-identified.
+      - sub-06 is analysed on its complete volumes, about 191 to 193 of 275 per imagery run, because its
+        files are truncated.
+  - claim: fig7ab-putamen-4omi-greater
+    outcome: reproduced
+    notebook: reproduce_direito_2021.ipynb
+    output: claim:fig7ab-putamen-4omi-greater
+    notes: 4OMI exceeds 2OMI on both sides in all 8 readings, by 0.042 to 0.111%. Paired t-tests in the
+      clusters have p of 0.002 to 0.017, which are optimistic, as the clusters were selected by a test
+      of the same conditions. Cluster mean differences (left, right) under the five seeds are 0.049, 0.054;
+      0.048, 0.053; 0.048, 0.054; 0.048, 0.053; 0.048, 0.054, reproduced in all.
+    deviations:
+      - Regions are this attempt's clusters and 8 mm spheres at Table 1's coordinates (the criterion's
+        readings), moved from Talairach to MNI with the inverse of the Lancaster et al. (2007) transform.
+      - Rebuilt pipeline, see fig2-target-identified.
+      - sub-06 is analysed on its complete volumes, about 191 to 193 of 275 per imagery run, because its
+        files are truncated.
+  - claim: fig7cd-insula-4omi-greater
+    outcome: partially_reproduced
+    notebook: reproduce_direito_2021.ipynb
+    output: claim:fig7cd-insula-4omi-greater
+    assumed: true
+    notes: Activity is above zero and 4OMI exceeds 2OMI on both sides in all 16 readings. The difference
+      averaged over sides is 0.054% in the insular clusters and 0.051% in the putamen, so it is not smaller.
+      12 readings agree, and 4 (spheres, with the right side's frontal and insular part) give a smaller
+      difference and would be reproduced. Insula and putamen under the five seeds are 0.054, 0.051; 0.054,
+      0.051; 0.054, 0.051; 0.059, 0.051; 0.055, 0.051, partially reproduced in all. Question for the paper's
+      authors, how was the response of these regions measured when it was called less evident?
+    deviations:
+      - Assumed regions, the clusters found here, because the legend of Figure 7 says the regions are
+        the clusters of the ANOVA. Spheres are the other reading.
+      - Regions are this attempt's clusters and 8 mm spheres at Table 1's coordinates (the criterion's
+        readings), moved from Talairach to MNI with the inverse of the Lancaster et al. (2007) transform.
+      - sub-06 is analysed on its complete volumes, about 191 to 193 of 275 per imagery run, because its
+        files are truncated.
+  - claim: fig7ef-dmn-deactivation
+    outcome: reproduced
+    notebook: reproduce_direito_2021.ipynb
+    output: claim:fig7ef-dmn-deactivation
+    notes: Both regions are below zero in all 8 readings. Block means are -0.117 to -0.186% (right posterior
+      cingulate) and -0.049 to -0.082% (left middle temporal). The 4OMI mean of the middle temporal region
+      does not differ from zero over participants (p = 0.064). The values nearest zero in the two regions
+      under the five seeds are -0.117, -0.049; -0.118, -0.046; -0.121, -0.041; -0.127, -0.041; -0.123,
+      -0.045, reproduced in all.
+    deviations:
+      - Regions are this attempt's clusters and 8 mm spheres at Table 1's coordinates (the criterion's
+        readings), moved from Talairach to MNI with the inverse of the Lancaster et al. (2007) transform.
+      - No cluster was found within 8 mm of the middle temporal position, so its region is the sphere
+        in every reading.
+      - sub-06 is analysed on its complete volumes, about 191 to 193 of 275 per imagery run, because its
+        files are truncated.
+  - claim: fig8-positive-stronger
+    outcome: reproduced
+    notebook: reproduce_direito_2021.ipynb
+    output: claim:fig8-positive-stronger
+    notes: Positive exceeds negative in 4 of 4 regions in all 16 readings, from 77 positive cues (9 participants)
+      and 242 negative cues (10). The curves differ already before the cue, as valence was chosen from
+      the preceding signal, so this is not evidence of a response to the cue alone. Same outcome under
+      all five alignment seeds (4, 4, 4, 4, 4 of 4).
+    deviations:
+      - Regions are this attempt's clusters and 8 mm spheres at Table 1's coordinates (the criterion's
+        readings), moved from Talairach to MNI with the inverse of the Lancaster et al. (2007) transform.
+      - The cues logged at the scan are used (criterion, M6).
+      - sub-06 has no positive cue in a motion-imagery block within its recorded volumes.
+  - claim: fig9-valence-betas
+    outcome: partially_reproduced
+    notebook: reproduce_direito_2021.ipynb
+    output: claim:fig9-valence-betas
+    assumed: true
+    notes: Primary reading (clusters, feedback events only, paired t-test, n = 9), positive higher in
+      6 of 6 and significant in 3 (right putamen p = 0.029, right insula 0.026, left middle temporal 0.034;
+      left putamen and left insula 0.056, right posterior cingulate 0.185). Significant regions under
+      the five seeds are 3, 3, 5, 4, 5, partially reproduced in all. The fixed-effects test reproduces
+      the claim in 2 of 8 readings with AR(2), and with the clusters and no AR(2). With all cues no reading
+      reproduces it, even in part. Question for the paper's authors, what do the asterisks of Figure 9
+      mark, by which test, and do cues in static-imagery blocks enter?
+    deviations:
+      - Assumed events, cues in motion-imagery blocks, because Figure 8's panels are labelled "in motion
+        conditions" and Figure 9 complements it. The criterion names all cues as the other reading.
+      - Assumed a paired t-test over participants, as the paper describes one positive and one negative
+        beta per participant (Results, Interpreting the Valence of the Feedback, paragraph 2).
+      - Assumed regions, the clusters found here, because the legend of Figure 7 says the regions are
+        the clusters of the ANOVA. Spheres are the other reading.
+      - Assumed serial correlation correction AR(2). The paper is silent; the BrainVoyager User's Guide
+        gives AR(2) as the default since QX 2.4, and the paper used BrainVoyager 21.2 (Methods).
+      - sub-06 has no positive cue in its recorded volumes, so n = 9.
+  - claim: text-ventral-striatum-valence
+    outcome: reproduced
+    notebook: reproduce_direito_2021.ipynb
+    output: claim:text-ventral-striatum-valence
+    assumed: true
+    notes: The cue response is higher for positive cues in all 8 readings. Betas 0.15 and -0.39%, paired
+      p = 0.045, n = 9 (sphere p = 0.032). With these cues the paired test is significant in all 8 readings
+      with AR(2) and in none of 8 without; with all cues in none. Fixed effects in the cluster give p
+      = 0.094. p under the five seeds is 0.045, 0.026, 0.022, 0.033, 0.021, reproduced in all. The curves
+      differ before the cue, as for fig8-positive-stronger. Question for the paper's authors, which analysis
+      supports the statement on the ventral striatum?
+    deviations:
+      - Assumed events, cues in motion-imagery blocks, because Figure 8's panels are labelled "in motion
+        conditions" and Figure 9 complements it. The criterion names all cues as the other reading.
+      - Assumed a paired t-test, see fig9-valence-betas.
+      - Assumed serial correlation correction AR(2). The paper is silent; the BrainVoyager User's Guide
+        gives AR(2) as the default since QX 2.4, and the paper used BrainVoyager 21.2 (Methods).
+      - Regions are this attempt's clusters and 8 mm spheres at Table 1's coordinates (the criterion's
+        readings), moved from Talairach to MNI with the inverse of the Lancaster et al. (2007) transform.
+  - claim: text-worse-than-previous-study
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the t-values of Sousa et al. (2016), doi:10.1371/journal.pone.0155961. That article prints
+      none, and its data availability statement says the data cannot be made public. The success rates
+      are 40% here (4 of 10) against the 85% and 75% the paper quotes, and do not settle the claim.
+  - claim: text-debriefing-distracting
+    outcome: blocked
+    blocked_by: data_missing
+    notes: No debriefing report is in the dataset (cell finding-no-masks-thresholds lists its files other
+      than images and events), and the paper links none.
+findings:
+  - kind: format_error
+    about: data
+    severity: major
+    statement: All five functional files of sub-06 are cut off. Their gzip streams have no end and hold
+      192.9 of 200 volumes (localizer) and 190.7, 191.2, 193.1 and 191.8 of 275 (imagery runs). The checksums
+      match the archive's, so the files were deposited this way. About 30% of each imagery run is missing,
+      and readers that need the whole file fail.
+    notebook: reproduce_direito_2021.ipynb
+    output: finding-sub06-truncated
+    versions:
+      - 1.0.0
+      - 1.0.1
+  - kind: data_missing
+    about: data
+    severity: major
+    statement: The target regions drawn by hand, the individual feedback thresholds and any derived data
+      are not in the dataset. The analysis of the target region cannot be repeated exactly, and the region's
+      volume cannot be tested.
+    notebook: reproduce_direito_2021.ipynb
+    output: finding-no-masks-thresholds
+    versions:
+      - 1.0.0
+      - 1.0.1
+  - kind: metadata_insufficient
+    about: data
+    severity: major
+    statement: No events.json describes the event labels. two_directions stands for the condition the
+      paper calls four directions (two axes of motion), and vertical for its two directions, so read literally
+      the labels swap the paper's conditions. Feedback runs use other names for the same conditions (CrossMoving,
+      VerticalMoving).
+    notebook: reproduce_direito_2021.ipynb
+    output: finding-condition-names
+    versions:
+      - 1.0.0
+      - 1.0.1
+  - kind: metadata_insufficient
+    about: data
+    severity: minor
+    statement: The event files of the two feedback runs list only the one-second cues, not the 22 s blocks.
+      Blocks must be rebuilt from the names and times of the cues.
+    notebook: reproduce_direito_2021.ipynb
+    output: finding-cues-only
+    versions:
+      - 1.0.0
+      - 1.0.1
+  - kind: metadata_error
+    about: data
+    severity: minor
+    statement: The sidecars of sub-01's two feedback runs name the protocols MTRun1 and MTRun2, where
+      all other participants have MTRun2 and MTRun3. The auditory response to the cue times shows that
+      both are feedback runs.
+    notebook: reproduce_direito_2021.ipynb
+    output: finding-sub01-protocol-name
+    versions:
+      - 1.0.0
+      - 1.0.1
+  - kind: methods_unavailable
+    about: paper
+    statement: Target region and threshold. What were the box's size and rule, was the region's data smoothed
+      in the offline analysis, and which baseline and which volumes set tau? (text-threshold-tau, fig6-threshold-unrelated-to-success,
+      fig5-peak-4omi-higher)
+  - kind: methods_unavailable
+    about: paper
+    statement: Test of modulation. How did NF1 and NF2 make one verdict per participant, was the test
+      one-sided, which rule defined the spike predictors, and was serial correlation corrected? Assumed
+      here are one GLM, one-sided, framewise displacement above 0.5 mm, and AR(2). (fig2-target-identified,
+      text-four-of-ten-modulate, fig5-peak-4omi-higher, fig6-threshold-unrelated-to-success, table1-condition-clusters)
+  - kind: methods_unavailable
+    about: paper
+    statement: Feedback events. What do the asterisks of Figure 9 mark and by which test, do cues in static-imagery
+      blocks enter, and which analysis supports the statement on the left ventral striatum? (fig9-valence-betas,
+      text-ventral-striatum-valence)
+  - kind: methods_unavailable
+    about: paper
+    statement: Insula and putamen. How was the block response measured when the insular pattern was called
+      less evident? (fig7cd-insula-4omi-greater)
+  - kind: paper_inconsistency
+    about: paper
+    statement: The ANOVA of the target region is described as comparing two conditions, but F(2, 18) needs
+      three. Methods give the imagery contrast as 2OMS + 4OMS > baseline, though imagery runs have no
+      such blocks, and the legend of Figure 6 has "<" where the text has ">". Table 1 calls z-score a
+      column whose values fit the F scale of Figure 3.
