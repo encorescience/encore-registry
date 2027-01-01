@@ -35,7 +35,8 @@
 # - M1, preprocessing (Motion correction; Registration). Slicewise 2D motion correction with Neptune
 #   1.211227 and AFNI 22.0.05 (3dWarpDrive, 3dAllineate), weighted by a Gaussian cord mask, target
 #   the temporal median image, no temporal median filter, output slicewise X and Y traces. A "not
-#   cord" mask (around cord and CSF) and a cord mask are drawn by hand in functional space. SCT
+#   cord" mask (around cord and CSF) and a cord mask (without the top and bottom slices) are drawn by
+#   hand in functional space. SCT
 #   5.3.0 segments the T2 image (sct_deepseg_sc), registers it to PAM50 (sct_register_to_template)
 #   and registers the functional data to PAM50 (sct_register_multimodal). Warps are applied only
 #   after the subject-level model. No smoothing in the main analysis.
@@ -51,11 +52,12 @@
 #   absolute force of each hand divided by that participant's MVC, convolved with the same HRF,
 #   demeaned.
 # - M4, subject level (Subject-level analysis). FSL 6.0.3 FEAT, both task regressors and M2, FILM
-#   prewhitening, high-pass 100 s. Contrasts R > 0, L > 0, R > L, L > R. COPEs warped to PAM50 and
-#   averaged over S1 and S2.
+#   prewhitening, high-pass 100 s, all input regressors demeaned. Contrasts
+#   R > 0, L > 0, R > L, L > R. COPEs warped to PAM50 and averaged over S1 and S2.
 # - M5, group level (Group-level analysis; legend of Figure 2). Within the consensus region of the
 #   registered subject results, FSL randomise, one-sample t-test, threshold-free cluster enhancement
-#   (TFCE), 5000 permutations, FWE-corrected p < 0.05. Voxels that pass are the active voxels.
+#   (TFCE), 5000 permutations, FWE-corrected p < 0.05, one-tailed (legend of Figure S2).
+#   Voxels that pass are the active voxels.
 # - M6, regions (Assessing the distribution of group-level activation), all from the template. Left
 #   and right hemicords leaving out a 3-voxel midline; dorsal and ventral halves with a gap between
 #   them (Discussion, distribution in other ROIs, paragraph 2); segments C5 to C8, the
@@ -71,7 +73,10 @@
 #   (--T2). The paper names neither.
 # - O3, dorsal and ventral masks: where the line lies and how wide the gap is. (a) a horizontal
 #   line through the central canal of the template, slice by slice; (b) the middle of the cord mask's
-#   front to back extent in each slice. Each with a gap of 3 voxels, as for the hemicords.
+#   front to back extent in each slice. Each with a gap of 1 template voxel. The text gives no
+#   width, but the mask drawings at the top of Figures S2B and S11B show a straight horizontal gap
+#   one voxel row high, with 8 rows ventral and 7 dorsal of it, where the hemicord drawing of Figure
+#   S2A shows its 3-voxel midline at the same scale. A gap of 3 voxels is a variant that does not decide.
 # - O4, which subjects form the samples of 14, 18 and 22. (a) the first n in the dataset's
 #   order, nested; (b) random nested subsets, judged on the median over draws of the seeded generator.
 # - O5, the hand-drawn masks cannot be repeated exactly. If the dataset holds the authors' masks they
@@ -99,7 +104,7 @@ schema_version: 2
 paper: doi:10.1002/hbm.26458
 claims:
 - id: ideal-mvc-regressor-correlation
-  statement: The Ideal and %MVC task regressors are strongly correlated across participants and
+  statement: The Ideal and %MVC task regressors are correlated across participants and
     scans, with a Pearson correlation of 0.81 +/- 0.03 for right and 0.81 +/- 0.02 for left grasps.
   source: Materials and Methods, Modeling the hand-grasping task
   quote: The Pearson correlation between the Ideal and %MVC regressors across participants and scans is
@@ -249,7 +254,7 @@ claims:
     The largest negative t and the number of voxels are reported either way. Settings are those
     of group-activation-hand-grasp.
 - id: laterality-index-ideal
-  statement: With the Ideal regressor activation is almost wholly in the hemicord ipsilateral to the
+  statement: With the Ideal regressor activation is primarily in the hemicord ipsilateral to the
     grasping hand, with laterality indices of 0.977 (R > 0), 0.957 (L > 0), 1.00 (R > L) and 1.00 (L >
     R).
   source: Results, Distribution of motor activation, paragraph 1; Figure 4A; Supplementary Figure S2A
@@ -276,7 +281,7 @@ claims:
     tolerance. A map without active voxels has no LI and counts as outside. Open details as in
     group-activation-hand-grasp.
 - id: laterality-index-mvc
-  statement: With the %MVC regressor activation is almost wholly ipsilateral too, with laterality indices
+  statement: With the %MVC regressor activation is primarily ipsilateral too, with laterality indices
     of 0.994 (R > 0), 0.996 (L > 0), 1.00 (R > L) and 1.00 (L > R).
   source: Results, Distribution of motor activation, paragraph 1; Figure 4A; Supplementary Figure S2A
   quote: The %MVC model laterality indices are 0.994, 0.996, 1.00, and 1.00 for R > 0, L > 0, R > L, and L >
@@ -311,7 +316,7 @@ claims:
     reproduced when two or more pairs are higher and at least one is lower. The paper gives no test of
     the difference.
 - id: tsnr-drop-c8
-  statement: Group average temporal signal-to-noise is similar across C5 to C7 and drops in C8, in gray
+  statement: Group average temporal signal-to-noise decreases substantially in the C8 segment, in gray
     matter (20.14, 20.18, 20.07 and 17.80 for C5 to C8) and in white matter (18.30, 18.65, 18.64 and
     16.92).
   source: Figure 3 and its legend; Results, Motor activation in the spinal cord
@@ -429,7 +434,8 @@ claims:
   criterion: Active voxels in the C8 mask (M6), for R > 0 and L > 0. The increase can be read as (a) the
     percent of all active voxels, the measure of Figure 4C, or (b) the number of active voxels.
     Reproduced when C8 is higher with %MVC than with Ideal for both contrasts under one reading, and C8
-    has the smallest share of the four segments in at least one contrast of each model ("minimal").
+    has the smallest share of the four segments in at least one contrast of each model (a boundary set by
+    the reader for "minimal", which the paper does not define).
     Partially reproduced when the increase holds for one contrast. The C8 mask is cut by the field of
     view (Figure 4 legend), so its coverage in the group mask is reported. Open details as in
     group-activation-hand-grasp.
@@ -584,7 +590,8 @@ claims:
     The paper gives no number for "low" or "not as impactful". The choice of smaller samples is open (O4).
 - id: two-runs-versus-more-subjects
   statement: Doubling the runs per participant can add more active voxels than nearly doubling the
-    participants, as in C7, where 14 participants with two runs give more active voxels than 26 with one.
+    participants. The paper's example is C7, for R > 0 in its text, where 14 participants with two runs give
+    more active voxels than 26 with one.
   source: Results, Quantity of fMRI data and spatial smoothing, paragraph 2; Figure 6C and 6F;
     Supplementary Figure S6
   quote: it is sometimes more impactful on the number of active voxels to collect double the amount of fMRI
@@ -644,8 +651,8 @@ claims:
     a variant.
 - id: unit-mvc-dice
   statement: Activation for right grasps with a %MVC regressor scaled to unit amplitude overlaps closely
-    with that of the %MVC model (Dice coefficient 0.89) and little with that of the Ideal model (0.32),
-    which itself overlaps little with the %MVC model (0.34).
+    with that of the %MVC model (Dice coefficient 0.89) and much less with that of the Ideal model (0.32),
+    whose overlap with the %MVC model is similarly low (0.34).
   source: Discussion, Differences in idealized vs. participant-specific models of motor activation,
     paragraph 3
   quote: For R > 0, the Unit %MVC–%MVC DSC is 0.89 while the Unit %MVC–Ideal DSC is 0.32 (the %MVC–Ideal DSC is
@@ -667,7 +674,9 @@ claims:
     "scaled to unit amplitude" to match the Ideal regressor; how is not stated. The readings are (a) the
     normalized force divided by its maximum in the scan, before convolution; (b) the normalized force
     divided by the mean achieved level of the grasps in the scan (the middle 10 s), before convolution; (c)
-    the convolved %MVC regressor divided by its maximum. Each is applied per hand and scan. Reproduced
+    the convolved %MVC regressor divided by its maximum. Each is applied per hand and scan, which the paper
+    does not state; it says only that the scaling removes differences between individuals and should not
+    change the significance of subject-level maps. Reproduced
     when all three values are within tolerance under one reading. Partially reproduced when the
     coefficient of Unit %MVC with %MVC is at least twice each of the other two but a value is outside
     tolerance (a boundary set by the reader). Other open details as in group-activation-hand-grasp.
@@ -703,3 +712,34 @@ claims:
     S11B. Reproduced when all four are within tolerance under one reading. Partially reproduced when a
     value is outside tolerance but the ventral-dorsal index is within 0.1 of 0 for both hands. Open
     details are the dorsal and ventral masks (O3) and the scaling (unit-mvc-dice).
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header O3 (used by ventral-dorsal-index-ideal, ventral-dorsal-index-mvc and
+    unit-mvc-ventral-dorsal-equal), the dorsal-ventral gap is now 1 voxel and not 3. The 3 voxels were
+    carried over from the hemicords without a source, and the mask drawings of Figures S2B and S11B show
+    a gap one voxel row high.
+  - Header M1, added that the hand-drawn cord mask leaves out the top and bottom slices (Registration).
+  - Header M4, added that all input regressors were demeaned (Subject-level analysis).
+  - Header M5, added that the group test is one-tailed (legend of Figure S2).
+  - ideal-mvc-regressor-correlation, statement, removed "strongly", which the paper does not say.
+  - laterality-index-ideal and laterality-index-mvc, statements, "almost wholly" became "primarily", the
+    paper's word ("primarily constrained to the ipsilateral hemicord").
+  - tsnr-drop-c8, statement, now gives the paper's finding, a substantial decrease at C8. That C5 to C7
+    are similar is not stated in the paper; the values are unchanged.
+  - c8-increase-mvc, criterion, the boundary used for "minimal" is now marked as the reader's.
+  - two-runs-versus-more-subjects, statement, now names the contrast the text gives for its example (R > 0).
+  - unit-mvc-dice, statement, "little" overlap became "much less", as the paper only compares the
+    coefficients. Criterion, scaling per hand and scan is now marked as not stated by the paper.
+  - Open, mvc-decrease-after-aih. Text and Table S2 exchange the hands (recomputed from the table, left 5.35
+    +/- 9.13 and right 4.95 +/- 9.51). The paper does not settle which is right; both readings stay.
+  - Open, ventral-dorsal-index-mvc. The R > L index is 0.202 in the text, but the bars of Figure S2B (50 and
+    37%) give 0.15. The text's value stays, and 0.15 is within its tolerance.
+  - Open, two-runs-versus-more-subjects. The text says R > 0 but cites panels of L > 0. The bars of Figure S6
+    were measured and agree with what the criterion says of its four readings.
+  - Open, the main figures were not supplied, so nothing printed only in Figures 2 to 7 could be checked.
+  - Open, the paper does not name the HRF, the TFCE setting, the subjects of the smaller samples, or the
+    correction of the AIH test. The readings in O1, O2, O4 and aih-minimal-effect are the reader's.
