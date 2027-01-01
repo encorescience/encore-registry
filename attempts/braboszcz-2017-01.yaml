@@ -1,0 +1,867 @@
+schema_version: 3
+id: braboszcz-2017-01
+datasets:
+- archive: openneuro
+  id: ds003969
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds003969.v1.0.0
+  relation: primary
+paper: doi:10.1371/journal.pone.0170647
+date: 2027-01-01
+entry: braboszcz-2017
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53118839476
+inputs:
+- what: The names of the 64 analysed subjects with their lifetime hours of meditation and age (mw_medit_combined_parieto_occip_Gamma_correl_exp.csv),
+    and the record of kept electrodes, rejected time spans, ICA weights and removed components in the EEGLAB .set
+    files of EEG_datasets.tar.gz. No sample of the authors' preprocessed EEG is used.
+  source: https://doi.org/10.5281/zenodo.57911
+- what: 'Reference values only, compared with this entry''s and deciding no outcome: the authors'' power per electrode
+    (three .mat files), chanlocs.mat, median_gamma_power.csv and boxplot_gamma.csv.'
+  source: https://doi.org/10.5281/zenodo.57911
+outcomes:
+- claim: zenodo-subject-link
+  outcome: partially_reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:zenodo-subject-link
+  notes: 63 of the 64 named subjects are in the dataset; HYT26 is not. All 63 ages agree. The authors' gamma map
+    of a subject correlates with the map from that subject's raw file at a median of 0.966 (minimum 0.754, 60 of
+    63 above 0.9) and at a median of -0.02 with other subjects' files, and the own file is the best match for all
+    63. The link holds for every subject that is present, so the dependent claims are tested on 15 Himalayan yoga
+    meditators instead of 16.
+  deviations:
+  - The thresholds of this link claim are the author's.
+- claim: table1-age
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:table1-age
+  measured:
+  - 45.44
+  - 47.93
+  - 40.12
+  - 46.75
+  notes: Mean ages are 45.44 (CTR), 47.93 (HYT, 15 subjects), 40.12 (ISY) and 46.75 (VIP), all within tolerance.
+    No pair differs; the smallest rank-sum p is 0.158, above the paper's 0.1. With the authors' table, which has
+    the missing HYT26, HYT is 48.62 and the smallest p 0.127.
+  deviations:
+  - HYT26 is not in the dataset, so the main reading has 15 HYT subjects; the 64 of the authors' table are a second
+    reading.
+- claim: table1-meditation-experience
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:table1-meditation-experience
+  measured:
+  - 15475
+  - 2626
+  - 9202
+  notes: Mean lifetime hours are 15475 (HYT), 2626 (ISY) and 9202 (VIP). HYT and VIP exceed ISY (rank-sum p 7.6e-05
+    and 0.00097) and do not differ from each other (p 0.11). Without HYT26 the means and tests agree (HYT 15521,
+    p 0.00013 and 0.13). The hours are the authors' own estimates from their Zenodo table. The dataset has years
+    of practice and no column of lifetime hours, so this claim checks the authors' table and not the dataset.
+  deviations:
+  - Lifetime hours come from the authors' Zenodo table.
+- claim: table2-depth-ratings
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:table2-depth-ratings
+  measured:
+  - 6.31
+  - 7.55
+  - 6.03
+  - 6.8
+  - 7.07
+  - 5.0
+  notes: After meditation the means are 6.31, 7.55 and 6.03 (HYT, ISY, VIP; paper 6.3, 7.5, 6.0), and the habitual
+    ratings 6.80, 7.07 and 5.00 (paper 6.9, 7.0, 5.1), all within tolerance under the three ways of treating missing
+    entries.
+  deviations:
+  - Three VIP ratings (VIP12, VIP15, VIP16) are missing from VIP.xls and were taken from VIP-2.xls, which agrees
+    with it elsewhere.
+  - Habitual ratings written as '-' (HYT20, ISY4) or '4 to 10' (VIP5) are left out; the range as its midpoint is
+    shown.
+- claim: depth-not-different-from-habitual
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:depth-not-different-from-habitual
+  notes: 'No group differs: HYT p 0.273, VIP p 0.183, and ISY p 0.093 with the experiment 0.35 points deeper, inside
+    the range the criterion takes as a trend (the paper prints 0.05). The other two treatments of missing entries
+    give the same outcome.'
+  deviations:
+  - 15 pairs per group, for the missing habitual ratings; three VIP ratings from VIP-2.xls.
+- claim: habitual-depth-between-groups
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:habitual-depth-between-groups
+  notes: ISY and HYT each report a deeper habitual state than VIP (p 0.0025 and 0.0107) and do not differ from each
+    other (p 0.494; paper 0.6). The HYT p is just above the paper's bound of 0.01.
+  deviations:
+  - 15 subjects per group, for entries that are not numbers.
+- claim: experiment-depth-isha-over-vipassana
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:experiment-depth-isha-over-vipassana
+  notes: ISY exceeds VIP (7.55 against 6.03, p 0.0079) and HYT differs from neither (p 0.0765 against ISY, 0.559
+    against VIP). Without the three ratings taken from VIP-2.xls, ISY against VIP has p 0.025.
+  deviations:
+  - Three VIP ratings from VIP-2.xls.
+- claim: thought-density-lower-after-meditation
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:thought-density-lower-after-meditation
+  measured:
+  - 4.5
+  - 6.62
+  - 4.32
+  - 7.22
+  - 4.29
+  - 6.11
+  notes: 'Thought density is lower after meditation in all three groups: HYT 4.50 against 6.62 (p 0.0095), ISY 4.32
+    against 7.22 (p 0.0046), VIP 4.29 against 6.11 (p 0.0158, 14 subjects). All six means are within tolerance.
+    The VIP p is larger than the paper''s 0.01.'
+  deviations:
+  - Two VIP subjects lack a rating and are left out.
+- claim: thought-density-control-no-difference
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:thought-density-control-no-difference
+  measured:
+  - 4.72
+  - 6.21
+  notes: 'Controls rate 4.72 after meditation against 6.21 after mind wandering, p 0.109, both means within tolerance.
+    The difference has the direction seen in the meditators: 9 subjects are lower, 5 equal and 2 higher, so the
+    absence of a significant difference is not evidence that there is none.'
+- claim: relaxation-higher-after-meditation
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:relaxation-higher-after-meditation
+  notes: 'ISY and VIP score higher after meditation (items pooled: 3.46 against 2.79, p 0.00039, and 3.20 against
+    2.52, p 0.00018), while HYT (p 0.44) and CTR (p 1) do not differ. Sums per subject give the same outcome with
+    larger p values (ISY 0.024, VIP 0.023). Only the pooled items give p values near the paper''s (below 0.0005
+    and 0.001). Pooling treats the four items of a subject as independent.'
+  deviations:
+  - How items are combined is open. Items pooled over subjects are put first, since only they give p values of the
+    size the paper prints; sums are shown.
+- claim: relaxation-between-groups
+  outcome: partially_reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:relaxation-between-groups
+  notes: 'With items pooled, three of the five comparisons hold: ISY over CTR (p 1.1e-07), VIP over CTR (p 0.00019)
+    and ISY over HYT (p 0.0062). VIP over HYT (3.20 against 2.97, p 0.27) and ISY over VIP (3.46 against 3.20, p
+    0.083; as a change p 0.84) do not. With sums per subject only the two comparisons with CTR hold, which would
+    be not reproduced. The pooled reading is assumed, since the paper''s p values (below 0.0001 for ISY against
+    HYT) are of its size. Question for the authors: how were the relaxation items combined?'
+  deviations:
+  - 'Assumed: the items of all subjects are pooled as separate observations, as only this reading gives p values
+    of the paper''s size.'
+  assumed: true
+- claim: hindrance-within-groups
+  outcome: partially_reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:hindrance-within-groups
+  notes: 'In the post-session sheets hindrance is lower after meditation in ISY (pooled 0.85 against 1.81, p 1.6e-06)
+    and VIP (1.10 against 1.82, p 9e-05) and unchanged in CTR (p 0.94), as in the paper. In HYT it is also lower
+    (1.06 against 1.39, p 0.049), where the paper reports it higher. Sums give the same outcome. With the HYT values
+    of the analysis sheets in HT.xls, in which the hindrance items are reversed, HYT is higher (2.94 against 2.19,
+    p 0.00011; sums 14.69 against 10.94) and the whole claim holds. So the paper''s HYT effect has the sign the
+    reversed items give. The post-session sheets are taken as the record because the four groups'' sheets there
+    share one coding. Question for the authors: were the HYT items reversed back before the test?'
+  deviations:
+  - 'Assumed: the post-session sheets hold the ratings as given. The analysis sheets of HT.xls, with reversed items,
+    are shown as a variant.'
+  - Items pooled over subjects, as in relaxation-higher-after-meditation; sums are shown.
+  assumed: true
+- claim: himalayan-drowsiness-mind-wandering
+  outcome: not_reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:himalayan-drowsiness-mind-wandering
+  notes: 'In the post-session sheets none of the eight comparisons is significant. HYT drowsiness is 0.56 after
+    meditation against 0.50 after mind wandering (p 0.763), and wandering 1.31 against 1.94 (p 0.227), the opposite
+    direction. As a matter of means only three of eight hold. With the HYT values of the analysis sheets of HT.xls,
+    seven of eight are significant and all eight hold as means. In this comparison only the HYT values are reversed,
+    and their drowsiness column for mind wandering holds another item (4 minus "Receptive to observing" in 15 of
+    16 subjects). The effect the paper discusses therefore matches an error in those sheets. Question for the authors:
+    which sheet was used?'
+  deviations:
+  - 'Assumed: the post-session sheets hold the ratings as given, as in hindrance-within-groups.'
+  assumed: true
+- claim: fig3-bands-differ-in-meditation
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:fig3-bands-differ-in-meditation
+  notes: At Oz, all gamma bins (60 to 110 Hz) and 4 of 5 alpha bins (80%) are significant for at least one pair
+    of groups. In gamma every meditator group differs from CTR in all bins and no two meditator groups differ. In
+    alpha the differences are between VIP and the others (40 to 60% of the bins) and HYT and ISY (20%). If VIP must
+    differ from all three groups at once, only 40% of the alpha bins are significant, which would be partially reproduced.
+    The gamma difference also extends below the paper's range, from 27 Hz to 59 Hz. Reading (a), any pair, is assumed,
+    as the paper says "between groups" without naming pairs. All five seeds agree.
+  deviations:
+  - 'Assumed: a bin counts when any of the six pairs of groups differs; the paper names none.'
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+  assumed: true
+- claim: no-med-imw-difference-within-groups
+  outcome: not_reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:no-med-imw-difference-within-groups
+  notes: 'In CTR, gamma is lower in meditation than in mind wandering over 10 left and medial frontal electrodes
+    (cluster p 0.039, 0.0365 to 0.0405 over five seeds; largest difference -2.30 dB at Fp2). No other group or band
+    has a significant cluster. The result is near the threshold: with the mean of the log power the same cluster
+    has p 0.054, and with 0.025 in each tail nothing is significant, so those readings would be reproduced. The
+    claims file puts the log of the mean first, as the order of the paper''s text, and it decides here. The authors''
+    deposited single-condition spectra are however the mean of the log (median difference 0.050 dB, against 0.257
+    for the other), so the paper''s own test may have been the one that just misses 0.05. Question for the authors:
+    was the log taken before or after averaging over epochs?'
+  deviations:
+  - 'Assumed: the log is taken after the mean over epochs, the order of Data processing, last paragraph, and a cluster
+    counts at p < 0.05. Both alternatives are shown and reverse the outcome.'
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+  assumed: true
+- claim: gamma-trait-anova-parieto-occipital
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:gamma-trait-anova-parieto-occipital
+  notes: 'Welch F(3,32.1) = 4.75, p 0.0075, effect size 0.45 (paper F(3,33) = 3, p 0.03, 0.39). Group means are
+    30.11 dB (CTR), 33.88 (HYT), 34.29 (ISY) and 33.74 (VIP). Every electrode set, order of averaging and kind of
+    spectrum gives p between 0.0019 and 0.016, and so does the analysis that uses the dataset alone (p 0.0097).
+    With the saturated epochs kept the effect disappears (p 0.94), through one control. The outcome rests on leaving
+    out 1 s epochs over 2 mV, a rule of this attempt. It is assumed because sub-054''s med2 saturates: for this
+    subject the authors'' deposited gamma is 32.2 dB, this entry''s 29.8 dB with the rule and 71.1 dB without it.'
+  deviations:
+  - 'Assumed: 1 s epochs over 2 mV are left out (see notes).'
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+  assumed: true
+- claim: gamma-trait-anova-frontal-none
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:gamma-trait-anova-frontal-none
+  notes: Welch F(3,32.6) = 1.63, p 0.20 (paper F = 1, p 0.36), and p 0.107 or more under every reading. The frontal
+    means still order as the posterior ones, with CTR about 3 dB below the meditators (31.21 against 34.22, 33.93
+    and 34.01 dB), so the absence of a significant effect is not evidence that there is none.
+  deviations:
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+- claim: fig4a-gamma-trait-topography
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:fig4a-gamma-trait-topography
+  notes: 'Each meditator group has a significant cluster of higher gamma that covers at least half of the 20 parieto-occipital
+    electrodes: HYT p 0.0225 (16 of 20), ISY p 0.0105 (20), VIP p 0.0250 (17). Over five seeds the p values stay
+    between 0.0060 and 0.0300. The same test on the authors'' deposited power gives p 0.0275, 0.0130 and 0.0285.
+    The dataset alone, without the authors'' record, gives it too (19, 20 and 10 of 20). The outcome rests on leaving
+    out 1 s epochs over 2 mV, a rule of this attempt. It is assumed because sub-054''s med2 saturates: for this
+    subject the authors'' deposited gamma is 32.2 dB, this entry''s 29.8 dB with the rule and 71.1 dB without it.'
+  deviations:
+  - 'Assumed: 1 s epochs over 2 mV are left out; with them no contrast is significant.'
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+  assumed: true
+- claim: fig4a-isha-central-frontal
+  outcome: partially_reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:fig4a-isha-central-frontal
+  notes: 'ISY has the frontal (11) and central (3) electrodes the paper reports, but HYT and VIP have frontal ones
+    too (8 and 7), so the increase is not specific to ISY. All five seeds agree. On the authors'' own deposited
+    power the same test (printed in the section above) gives 8 frontal and fronto-central electrodes in ISY and
+    none in HYT and VIP, as in Figure 4A. The extra electrodes here therefore come from small differences in the
+    computed power, not from the test. The outcome rests on leaving out 1 s epochs over 2 mV, a rule of this attempt.
+    It is assumed because sub-054''s med2 saturates: for this subject the authors'' deposited gamma is 32.2 dB,
+    this entry''s 29.8 dB with the rule and 71.1 dB without it.'
+  deviations:
+  - 'Assumed: 1 s epochs over 2 mV are left out; with them no electrode is significant.'
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+  assumed: true
+- claim: fig4c-gamma-distribution
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:fig4c-gamma-distribution
+  notes: 'The median of every meditator group lies above most controls: 15 of 16 for HYT, 14 for ISY and 13 for
+    VIP. Medians are 30.6 dB (CTR), 34.3, 34.0 and 33.2. All 21 readings agree, MED alone among them. Absolute levels
+    differ from the figure''s (about 27, 31, 31.5 and 30.7) with the scaling of the spectrum. The authors'' data
+    file for this plot holds the values of MED alone, though the legend says MED and IMW combined.'
+  deviations:
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+- claim: gamma-mixed-anova-group
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:gamma-mixed-anova-group
+  notes: 'The group effect is present over parieto-occipital electrodes (F(3,59) = 3.10, p 0.034; paper F(3,60)
+    = 3, p 0.02) and absent over frontal ones (F(3,59) = 1.77, p 0.163; paper p 0.1). All readings of the electrodes,
+    the averaging and the ANOVA (classical or bwtrim) agree, except the one that keeps the saturated epochs (p 0.473).
+    The outcome rests on leaving out 1 s epochs over 2 mV, a rule of this attempt. It is assumed because sub-054''s
+    med2 saturates: for this subject the authors'' deposited gamma is 32.2 dB, this entry''s 29.8 dB with the rule
+    and 71.1 dB without it.'
+  deviations:
+  - 'Assumed: 1 s epochs over 2 mV are left out (see notes).'
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+  assumed: true
+- claim: gamma-mixed-anova-condition
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:gamma-mixed-anova-condition
+  notes: 'None of the four effects is significant: posterior condition p 0.219 and interaction 0.779, frontal condition
+    0.843 and interaction 0.229. With the mean of the log power the posterior condition effect has p 0.086, the
+    marginal level the paper reports (0.07). Its direction, which the paper does not give, is higher gamma in meditation
+    (+0.60 dB).'
+  deviations:
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+- claim: fig4b-gamma-during-meditation
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:fig4b-gamma-during-meditation
+  notes: 'During meditation all three groups exceed CTR in one cluster each (HYT p 0.013, ISY 0.009, VIP 0.0205)
+    that includes frontal (13, 10 and 12), midline (10 in each) and occipital electrodes (8 in each). All five seeds
+    agree, as does the dataset alone. The outcome rests on leaving out 1 s epochs over 2 mV, a rule of this attempt.
+    It is assumed because sub-054''s med2 saturates: for this subject the authors'' deposited gamma is 32.2 dB,
+    this entry''s 29.8 dB with the rule and 71.1 dB without it.'
+  deviations:
+  - 'Assumed: 1 s epochs over 2 mV are left out; with them no contrast is significant.'
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+  assumed: true
+- claim: gamma-imw-trend
+  outcome: partially_reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:gamma-imw-trend
+  notes: 'During mind wandering each meditator group has higher gamma than CTR in an occipital cluster with p 0.0290
+    (HYT), 0.0355 (ISY) and 0.0445 (VIP), 0.029 to 0.049 over five seeds. This is stronger than the trend the paper
+    reports. The paper''s bounds (0.06 for HYT, 0.08 for the others) are close to twice these values (0.058, 0.071,
+    0.089), which is what a two-tailed p over both tails would give; then the claim would be reproduced. The smaller
+    p is assumed because the same convention is used for Figure 4A. Question for the authors: are the printed cluster
+    p values one tail''s or both tails''?'
+  deviations:
+  - 'Assumed: the p of a cluster is the share of resamples in its own tail. Doubled for two tails, all three are
+    trends.'
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+  assumed: true
+- claim: gamma-breath-focus-condition-effect
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:gamma-breath-focus-condition-effect
+  notes: Meditators have less gamma in meditation than in breath focus (F(1,44) = 8.14, p 0.007; paper F(1,45) =
+    7, p 0.01), by 1.00 dB (HYT 1.05, ISY 1.36, VIP 0.60), with no group effect (p 0.889) and no interaction (p
+    0.666). All 15 readings agree.
+  deviations:
+  - The parieto-occipital electrodes are used, as R_code_ANOVA.r runs this test on the variable Posterior (claims
+    file).
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+- claim: gamma-lower-than-breath-focus-hyt-isy
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:gamma-lower-than-breath-focus-hyt-isy
+  notes: Gamma is lower in meditation than in breath focus in HYT (p 0.0120, 35 electrodes, with 5 central and 6
+    occipital) and ISY (p 0.0225, 35 electrodes, with 20 frontal or fronto-central and 5 central). VIP has no cluster.
+    All readings and seeds agree.
+  deviations:
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+- claim: gamma-low-ratio-hyt-over-ctr
+  outcome: partially_reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:gamma-low-ratio-hyt-over-ctr
+  notes: 'In meditation HYT exceeds CTR under every reading (main reading p 0.0034, corrected 0.010; the paper gives
+    below 0.005). In mind wandering the main reading, over all electrodes, has p 0.0969 (corrected 0.291). The ratio
+    is significant in both conditions in 17 of 64 readings, all of them over the parieto-occipital electrodes, and
+    in none over all 64. The paper does not name the electrodes, so the first reading the claims file lists is assumed.
+    Question for the authors: over which electrodes, and with which power, was the ratio taken, and what test has
+    15 degrees of freedom?'
+  deviations:
+  - 'Assumed: linear band means at 60-110 and 2-11 Hz, the ratio averaged over all 64 electrodes, an unpaired t
+    test, three comparisons: the first reading of each choice in the criterion, except that a paired test was not
+    possible as the pairs are not known.'
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+  assumed: true
+- claim: gamma-low-ratio-no-other-difference
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:gamma-low-ratio-no-other-difference
+  notes: No other pair differs in the main reading; the smallest uncorrected p is 0.0391 (HYT over VIP in mind wandering),
+    0.053 for ISY over CTR in meditation. In 16 of 64 readings ISY exceeds CTR in meditation after correction, all
+    of them with power in dB over the parieto-occipital electrodes (uncorrected p 0.0038 to 0.0064).
+  deviations:
+  - 'Assumed: the reading of gamma-low-ratio-hyt-over-ctr.'
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+  assumed: true
+- claim: gamma-low-ratio-no-state-effect
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:gamma-low-ratio-no-state-effect
+  notes: 'No group''s ratio differs between meditation and mind wandering: uncorrected p 0.343 (CTR), 0.990 (HYT),
+    0.094 (ISY) and 0.109 (VIP), and no reading of 32 has a corrected p below 0.05.'
+  deviations:
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+- claim: fig5d-muscle-components-no-difference
+  outcome: not_reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:fig5d-muscle-components-no-difference
+  notes: 'The rule used here picks 30 muscle components from 24 subjects (13 left, 17 right), the paper''s counts
+    being 30 from 24 (12 and 18). Their spectra differ between meditation and mind wandering (cluster over frequency,
+    p 0.012, 0.008 to 0.015 over five seeds) and between CTR and HYT in meditation (p 0.030, 0.030 to 0.041). Of
+    12 readings 10 find a difference; correcting by the largest t instead gives none (p 0.059 and 0.063). HYT has
+    only 5 components. Clusters over neighbouring frequencies are assumed, as M6''s correction is cluster-based.
+    Question for the authors: which components were in the cluster, and which test was made?'
+  deviations:
+  - 'Assumed: temporal muscle components are those the authors flagged for removal whose mean power at 60-110 Hz
+    exceeds that at 5-20 Hz and whose map peaks over the temporal scalp, one per side and subject. It stands for
+    ''spectrum dominated by high frequency activity'' and the choice by eye.'
+  - 'Assumed: the test is made at each frequency and corrected by clusters over neighbouring frequencies, the correction
+    of Statistics, paragraph 2, as no electrodes are there to cluster over.'
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+  assumed: true
+- claim: muscle-components-no-gamma-correlation
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:muscle-components-no-gamma-correlation
+  notes: 'Skipped r is 0.38, CI -0.02 to 0.66 (lower bound -0.07 to -0.02 over five seeds), 24 subjects, so the
+    CI includes 0. The paper has -0.12, CI -0.5 to 0.33. The absence is not well supported: the sign is opposite,
+    the CI only just includes 0, and 6 of 10 readings, such as all electrodes with the components'' 2-110 Hz power
+    (r 0.54, CI 0.33 to 0.75), find a positive correlation. The components'' gamma power over parieto-occipital
+    electrodes is assumed as the first reading listed. Question for the authors: which band and electrodes were
+    used?'
+  deviations:
+  - 'Assumed: 60-110 Hz power of the components and the parieto-occipital electrodes, the first readings of the
+    criterion.'
+  - The muscle components are chosen as in fig5d-muscle-components-no-difference.
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+  assumed: true
+- claim: fig5c-eye-components-no-group-difference
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:fig5c-eye-components-no-group-difference
+  notes: 49 eye components (CTR 14, HYT 11, ISY 11, VIP 13; the paper 14, 14, 11, 14). No pair of groups differs
+    in meditation; the smallest p is 0.113 (HYT against VIP; 0.096 to 0.116 over five seeds). All 12 readings of
+    the test, the spectrum and the Corrmap threshold agree.
+  deviations:
+  - Corrmap's threshold is not given; 0.8 is used and 0.7 and 0.9 are shown. The components are those the authors
+    flagged for removal.
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+- claim: eye-components-control-imw-higher
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:eye-components-control-imw-higher
+  notes: In CTR the eye components have more power in mind wandering at 32 to 46 Hz (p 0.0235) and 54 to 110 Hz
+    (p 0.0005), which is most of the paper's 25 to 110 Hz. Mean power over 25-110 Hz is not needed for this but
+    agrees (+2.03 dB, p 0.0005). HYT and ISY have no cluster. VIP has one at 2 to 3 Hz with p 0.079 (0.0645 to 0.081
+    over five seeds), which in other readings falls below 0.05 and would make the outcome partially reproduced.
+    The paper's VIP trend at 11 to 17 Hz is not seen (+0.32 dB, p 0.268).
+  deviations:
+  - 'Assumed: the test is made at each frequency and corrected by clusters over neighbouring frequencies, as in
+    fig5d-muscle-components-no-difference.'
+  - Eye components as in fig5c-eye-components-no-group-difference.
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+  assumed: true
+- claim: fig5e-eye-components-correlate-with-gamma
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:fig5e-eye-components-correlate-with-gamma
+  measured: 0.44
+  notes: Skipped r is 0.44, CI 0.17 to 0.67, over 35 meditators with one outlier removed (paper 0.33, CI 0.10 to
+    0.56, 39 by its counts). r is within tolerance and the CI excludes 0 under all eight readings and all seeds.
+  deviations:
+  - 35 meditators have an eye component here, against 39 by the paper's counts.
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+- claim: fig5f-eye-components-not-with-experience
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:fig5f-eye-components-not-with-experience
+  notes: Skipped r is 0.12, CI -0.21 to 0.40, over 35 meditators (paper -0.006, CI -0.29 to 0.30). The CI includes
+    0 under all readings and seeds.
+  deviations:
+  - 35 meditators have an eye component here, against 39 by the paper's counts.
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+- claim: fig4d-gamma-correlates-with-experience
+  outcome: not_reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:fig4d-gamma-correlates-with-experience
+  measured: 0.06
+  notes: 'Over the 47 meditators in the dataset skipped r is 0.06, CI -0.24 to 0.36, with HYT20 removed as an outlier
+    (paper 0.33, CI 0.06 to 0.53). No reading gives a CI that excludes 0: 11 of 24 have r within tolerance (0.14
+    to 0.25) and would be partially reproduced, 13 do not. The power itself agrees with the authors'' (r 0.994 over
+    subjects). The authors'' own table gives 0.33 (0.08 to 0.54) for the 48 with HYT7 and ISY6 removed, 0.17 (-0.18
+    to 0.46) without HYT26, and 0.16 with no outlier removed. So the paper''s correlation rests on the removal of
+    two subjects and on one subject the dataset lacks. Putting the authors'' value for HYT26 back does not restore
+    it here (r 0.06). Question for the authors: which subjects were removed, and why does the legend speak of one?'
+  deviations:
+  - 47 meditators, as HYT26 is not in the dataset.
+  - 'Assumed: the electrodes marked in all three maps of Figure 4A, and epochs of both conditions pooled, which
+    is how the authors'' deposited combined power was made (median difference 0.066 dB, against 0.472 for the mean
+    of the logs). Both choices are shown with the others.'
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+  assumed: true
+- claim: gamma-experience-imw-only
+  outcome: partially_reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:gamma-experience-imw-only
+  measured: 0.17
+  notes: For mind wandering alone r is 0.17, CI -0.14 to 0.45, within the tolerance of 0.24 around 0.31, but the
+    CI includes 0. 14 of 15 readings agree; only the analysis without the authors' record gives r 0.33, CI 0.06
+    to 0.56. All five seeds agree.
+  deviations:
+  - 47 meditators, as HYT26 is not in the dataset.
+  - 'Assumed: the authors'' record of rejected epochs and components stands for the paper''s visual steps; the automatic
+    stand-in gives reproduced.'
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+  assumed: true
+- claim: gamma-experience-med-only-none
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:gamma-experience-med-only-none
+  notes: For meditation alone r is 0.17, CI -0.14 to 0.43 (paper 0.15, CI -0.12 to 0.42). The CI includes 0 under
+    all 15 readings and all seeds. It does for the other conditions too, so this entry does not find the contrast
+    between conditions that the paper draws.
+  deviations:
+  - 47 meditators, as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+- claim: alpha-mixed-anova
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:alpha-mixed-anova
+  notes: 'The group effect holds (F(3,59) = 3.29, p 0.027; paper F(3,60) = 3, p 0.02) with no effect of condition
+    (p 0.243) and no interaction (p 0.735). Ten of 11 readings agree, the dataset alone among them (p 0.042). Keeping
+    the saturated epochs removes the group effect. The outcome rests on leaving out 1 s epochs over 2 mV, a rule
+    of this attempt. It is assumed because sub-054''s med2 saturates: for this subject the authors'' deposited gamma
+    is 32.2 dB, this entry''s 29.8 dB with the rule and 71.1 dB without it.'
+  deviations:
+  - 'Assumed: 1 s epochs over 2 mV are left out (see notes).'
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+  assumed: true
+- claim: fig6a-vipassana-alpha-meditation
+  outcome: partially_reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:fig6a-vipassana-alpha-meditation
+  notes: VIP has higher alpha power than CTR (p 0.0100), ISY (p 0.0070) and HYT (p 0.0025), at 58, 63 and 64 of
+    the 64 electrodes, so not at every site against CTR and ISY. The paper's stricter levels (0.01, 0.01, 0.005)
+    are met, with CTR at the limit (0.0055 to 0.016 over five seeds). Few electrodes reach an uncorrected p of 0.01
+    against CTR (1) and ISY (14). The authors' own deposited alpha power gives 62, 63 and 64 electrodes under the
+    same test.
+  deviations:
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+- claim: fig6b-alpha-distribution
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:fig6b-alpha-distribution
+  measured: 2
+  notes: Two VIP meditators, VIP4 and VIP13, are not above most of the others, within one of the paper's three.
+    All readings agree.
+  deviations:
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+- claim: vipassana-alpha-mind-wandering
+  outcome: partially_reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:vipassana-alpha-mind-wandering
+  notes: 'All three contrasts are significant in mind wandering: VIP over CTR p 0.0285 (27 electrodes, 21 of them
+    frontal or fronto-central), over ISY p 0.0215 (32, with 23 frontal or fronto-central and 6 central), and over
+    HYT p 0.0085. The last covers 54 of 64 electrodes where the paper says all. All readings and seeds agree on
+    the outcome.'
+  deviations:
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+- claim: vipassana-alpha-no-state-effect
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:vipassana-alpha-no-state-effect
+  notes: No cluster differs between meditation and mind wandering in VIP; the largest difference at an electrode
+    is +0.46 dB. All readings agree.
+  deviations:
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+- claim: himalayan-lower-high-alpha
+  outcome: reproduced
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:himalayan-lower-high-alpha
+  notes: HYT has lower 10-11 Hz power in meditation than in mind wandering (cluster p 0.0245, 21 posterior electrodes)
+    and than in breath focus (p 0.0195, 19 electrodes), under every reading of the spectrum. It is not lower than
+    in the other groups, reading (c), which alone would be not reproduced. Reading (a) is assumed, as state-related
+    means a difference between conditions elsewhere in the paper. This supports the abstract against the Results,
+    which report no difference between the periods in any group.
+  deviations:
+  - 'Assumed: the decrease is relative to mind wandering within HYT, the meaning of state-related in the paper.'
+  - 63 of the paper's 64 subjects (15 HYT, 16 in each other group), as HYT26 is not in the dataset.
+  - The electrodes, time spans and components the paper removes by eye (Data processing and artifact rejection)
+    are taken from the authors' EEGLAB files on Zenodo and applied to the raw files. Removed electrodes are interpolated
+    by spherical splines. 1 s epochs over 2 mV are left out.
+  - The filter's ripple and attenuation (0.0025 dB, 40 dB) and the right mastoid's channel (EXG6, from a note in
+    participants.tsv) are not in the paper.
+  assumed: true
+findings:
+- kind: metadata_error
+  severity: critical
+  statement: In several questionnaire sheets of sourcedata the five hindrance items (difficulty to relax, awareness
+    wandering, drowsy, bored, relieved) hold 4 minus the rating of the post-session sheets, under the same headers
+    and without a note, while the relaxation items are unchanged. This holds for HT.xls "meditation" and "thinking",
+    CTR-2.xls "med" (all but awareness wandering) and "think", SNY-2.ods and VIP-2.xls. CTR.xls "med" and SNY.xls
+    "meditation" are not reversed, so files of the same layout differ in sign. In HT.xls "thinking" the drowsiness
+    column instead holds 4 minus the item "Receptive to observing" in 15 of 16 subjects. An analysis that takes
+    these sheets as given gets the opposite sign for hindrance. A note on which sheets are reversed, and a corrected
+    drowsiness column, would settle it.
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: finding-hindrance-items-reversed
+- kind: other
+  about: data
+  severity: major
+  statement: Fp1 is flat at the amplifier's rail (about -259,000 uV, SD below 1 uV within a second) in two sampled
+    seconds of each of the 392 recordings, so it holds no EEG. PO4 is at the rail in 34 recordings, O2 in 10, P10
+    in 6, PO8 in 4, and seven other electrodes in 2 each. Neither the channel tables nor the README mark them. After
+    re-referencing Fp1 shows the inverted reference and looks like EEG.
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: finding-fp1-at-the-rail
+- kind: other
+  about: data
+  severity: major
+  statement: In sub-054 med2, 16% of the samples of the 63 electrodes other than Fp1 are at the amplifier's rail,
+    with jumps between the rails, in 109 of 605 seconds. Its think2 has none. The subject is a control of the paper's
+    64, and the group difference in gamma disappears when these seconds are kept.
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: finding-sub-054-saturation
+- kind: data_missing
+  severity: major
+  statement: The dataset holds 24 of the 27 Himalayan yoga, 31 of the 32 control and 19 of the 20 Vipassana subjects
+    the paper collected. One of the missing ones, HYT26 (HT26 in the sheets), is among the 64 the paper analyses;
+    its questionnaires are in sourcedata and its EEG is not. In the authors' own table the correlation of Figure
+    4D is 0.33 with this subject and 0.17, with a confidence interval that includes 0, without it.
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: finding-subject-missing
+- kind: identifier_missing
+  severity: major
+  statement: The questionnaire sheets and the paper's data use codes such as HT13 and SNY4, and the BIDS files use
+    sub-001 to sub-098. No file maps one to the other, and nothing marks the 64 subjects the paper analyses. The
+    mapping can be rebuilt from the file order of code/prepare_for_bids.m, and the list of 64 only from the authors'
+    Zenodo record. An original-ID column and an analysed flag in participants.tsv would settle both.
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: finding-original-ids-missing
+- kind: metadata_error
+  severity: minor
+  statement: participants.json describes the groups as CTR, HTR, SNY and VIP, while participants.tsv uses ctr, htr,
+    sny, vip and an undescribed fifth group, tm (4 subjects). first_session has the values thinking and thought
+    for what appears to be one category. All recordings have the TaskName "mixed".
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: finding-metadata-labels
+- kind: metadata_insufficient
+  severity: minor
+  statement: The external channels EXG1 to EXG8 are typed MISC without a description. The paper's reference, the
+    right mastoid, can be identified as EXG6 only from a note on sub-031 in participants.tsv.
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: finding-external-channels
+- kind: metadata_error
+  severity: minor
+  statement: In CTR.xls, sheet "med", the rows labelled CTR31 and CTR32 hold the ratings of CTR32 and CTR33 in the
+    post-session sheet, and a CTR19 row holds that subject's ratings after thinking. In sheet "think" the row labelled
+    CTR31 holds those of CTR33.
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: finding-ctr-sheet-ids
+- kind: other
+  about: data
+  severity: minor
+  statement: Among the analysed subjects participants.tsv gives 6 women in CTR and 3 in HYT (of 15), where the paper
+    states 5 and 2. ISY (2) and VIP (5) agree.
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: finding-women-counts
+- kind: data_missing
+  severity: minor
+  statement: The dataset has years of practice but no lifetime hours of meditation, the measure of experience the
+    paper uses in Table 1 and in Figures 4D and 5F. The values are only in the authors' Zenodo record.
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:table1-meditation-experience
+- kind: other
+  about: paper
+  statement: The paper reports that hindrance, and in the Discussion drowsiness and mind wandering, rose in the
+    Himalayan yoga group after meditation. The post-session ratings show the opposite or no change. The reported
+    pattern appears when this group's values are taken from the analysis sheets of HT.xls, where these items are
+    reversed and the drowsiness column for mind wandering holds another item. Were these values reversed back before
+    the tests?
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:hindrance-within-groups
+- kind: other
+  about: paper
+  statement: The correlation of gamma power with experience (Figure 4D, r 0.33) depends on removing two subjects,
+    HYT7 and ISY6, as bivariate outliers. In the authors' own table the correlation of all 48 is 0.16. The legend
+    speaks of one outlier.
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:fig4d-gamma-correlates-with-experience
+- kind: paper_inconsistency
+  statement: The file behind the plot of Figure 4C (boxplot_gamma.csv on Zenodo) equals the authors' values for
+    meditation alone to within 0.00005 dB and differs from their combined values by up to 6.07 dB, while the legend
+    and the text say that meditation and mind wandering are combined.
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:fig4c-gamma-distribution
+- kind: methods_unavailable
+  statement: Was the logarithm taken before or after averaging over epochs? The text has it last. The authors' deposited
+    single-condition spectra match the mean of the logs, and their combined ones the log of the mean. For controls,
+    gamma in meditation against mind wandering has a cluster p of 0.039 with one and 0.054 with the other.
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:no-med-imw-difference-within-groups
+- kind: methods_unavailable
+  statement: Are the printed cluster p values those of one tail or of both? For mind wandering alone this decides
+    whether the three contrasts are significant or a trend.
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:gamma-imw-trend
+- kind: methods_unavailable
+  statement: 'How were the questionnaire items combined: summed per subject, or pooled over subjects as separate
+    observations? Only pooling gives p values of the size printed, and it treats a subject''s items as independent.'
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:relaxation-between-groups
+- kind: methods_unavailable
+  statement: For the ratio of 60-110 to 2-11 Hz power, over which electrodes was it taken, was it a ratio of power
+    or of dB, and which t test has 15 degrees of freedom for two groups of 16? The effect in mind wandering is significant
+    only over parieto-occipital electrodes.
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:gamma-low-ratio-hyt-over-ctr
+- kind: methods_unavailable
+  statement: Which independent components made up the temporal muscle cluster, which Corrmap thresholds were used,
+    which test compared their spectra, and which band and electrodes entered the correlation with the EEG? With
+    a rule that gives the paper's counts (30 components, 24 subjects) the spectra differ between conditions.
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:fig5d-muscle-components-no-difference
+- kind: methods_unavailable
+  statement: How were the seconds in which sub-054 (CTR32) saturates during meditation treated? They are inside
+    the time spans the authors' file keeps, and the main group effect on gamma is absent unless they are left out.
+  notebook: reproduce_braboszcz_2017.ipynb
+  output: claim:gamma-trait-anova-parieto-occipital
