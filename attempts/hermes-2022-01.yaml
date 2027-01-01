@@ -50,39 +50,27 @@ outcomes:
   - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
     code's buttord picks is a variant, with the same times.
 - claim: fig2de-csf-maximum
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_hermes_2022.ipynb
   output: claim:fig2de-csf-maximum
   notes: Subarachnoid voxel R2 73.2, local maximum at 0.20 s, inside reading (b) (0.244 s) and outside
     (a) (0.1 s). Lateral ventricle voxel R2 82.7; its highest point is at 0 s, but [SIGN] classes it a
     local minimum at 0.20 s, as its steepest fall (3.31% per 50 ms) is slightly larger than its steepest
-    rise (3.21). One of two voxels meets the criterion, under reading (b). The paper names no rule for
-    the measured curves of Figure 2; by the highest point alone the ventricle voxel would agree with it.
+    rise (3.21). One of two voxels meets the criterion, under reading (b). The paper names no computable
+    rule for the measured curves of Figure 2; by the highest point alone the ventricle voxel would agree with it.
     With the heartbeats drawn again (1000 draws) the rule calls the ventricle voxel a maximum in 43% of
     draws under the claim's seed (426, 388, 418, 416 and 433 draws of 1000 over the five), while its highest
-    point is at 0 s in at least 95% of them. The rule does not decide this voxel, and the failure depends
-    on the rule. The deposited response at both voxels equals the one computed here. Taken strictly, one
-    voxel of two meets the criterion under (b) and none under (a), which would be not reproduced. Both
-    voxels meet it together in 36.7% of the draws under (b) and 18.5% under (a). A change to not reproduced
-    is proposed.
+    point is at 0 s in at least 95% of them. The rule does not decide this voxel, and the failure
+    under (b) depends on the rule. The deposited response at both voxels equals the one computed here.
+    The criterion asks for both voxels and names no partial outcome. One of two meets it under (b) and
+    none under (a), with either filter. Both voxels meet it together in 36.7% of the draws under (b) and
+    18.5% under (a), under the claim's own seed only; these joint shares were not computed for the other
+    seeds. The failure under (a) does not depend on the type of the ventricle voxel, as the subarachnoid
+    maximum at 0.20 s is outside 0.1 s. The outcome means that the criterion is not met; it does not show
+    that the paper's description of the ventricle voxel is wrong.
   deviations:
   - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
     code's buttord picks is a variant, with the same result.
-  - Assumed, that a voxel with its peak at time zero and an undecided type shows the effect in part. The
-    criterion has no partial outcome for this claim; partially reproduced is used because one of the two
-    voxels meets it and the other peaks where the paper says.
-  assumed: true
-  proposed:
-    outcome: not_reproduced
-    reason: The criterion asks for both voxels to be local maxima by the rule at about time zero and names
-      no partial outcome. One of two meets it under reading (b), within 20% of the cycle, and none under
-      reading (a), within 0.1 s, with the filter of the Methods and with that of the code. Both voxels
-      meet it together in 36.7% of 1000 draws of the heartbeats under (b) and in 18.5% under (a). The
-      partial outcome rests on an assumption of this attempt, that a peak at time zero with an undecided
-      type counts as the effect in part, which goes beyond the criterion, and the verifier did not accept
-      it in two rounds. Against the change, the rule does not decide the type of the ventricle voxel,
-      whose highest point is at the PPG peak as the paper says, and the paper names no rule for Figure
-      2. The analysis is in the cell claim:fig2de-csf-maximum and the conclusion under it.
 - claim: fig2fgh-arteries-early-minimum
   outcome: reproduced
   notebook: reproduce_hermes_2022.ipynb
@@ -1375,3 +1363,24 @@ verifications:
     outcome: reproduced
     reason: Agreed. The assumption is stated and reasonable.
     response: No change.
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The one change of outcome proposed after round 2, for fig2de-csf-maximum, and the analysis
+    behind it. Nothing else was reviewed. Its report is transcripts/hermes-2022/verifier-3-report.md.
+    The cell numbers in its reason are those of the executed notebook of the second revision.
+  results:
+  - claim: fig2de-csf-maximum
+    agrees: true
+    outcome: not_reproduced
+    reason: The criterion needs both voxels to be local maxima by [SIGN] at about time zero, and it names
+      no partial outcome. One of two voxels meets it under reading (b) and none under (a), with either
+      filter (cell 17). The failure under (b) rests on a near tie. The ventricle voxel does peak where
+      the paper says. The outcome means that the criterion is not met. It does not show that the paper's
+      description of this voxel is wrong. The failure under (a) does not depend on the ventricle voxel's
+      type.
+    response: The outcome is changed from partially_reproduced to not_reproduced, and the assumption behind
+      the partial outcome is removed. The notes and the conclusion keep the points on how firm the outcome
+      is. They now say that the joint shares (36.7% and 18.5%) come from the claim's own seed only, and
+      that the paper names no computable rule for Figure 2. The joint shares were not computed for the
+      other four seeds.

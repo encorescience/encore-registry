@@ -9,7 +9,7 @@ response to a heartbeat is computed here from the raw scans.
 |---|---|
 | Reliable voxels near vessels, CSF and some gray matter in every scan (`fig2a-reliable-voxels`) | Reproduced |
 | Sinus voxels have a minimum near the PPG peak (`fig2bc-sinus-minimum`) | Reproduced |
-| CSF voxels have a maximum near the PPG peak (`fig2de-csf-maximum`) | Partially reproduced, on an assumption; a change to not reproduced is proposed |
+| CSF voxels have a maximum near the PPG peak (`fig2de-csf-maximum`) | Not reproduced |
 | Artery voxels have a minimum 0.1 to 0.2 s before that of the sinus; before the PPG peak, as the paper words it, 0.05 to 0.15 s (`fig2fgh-arteries-early-minimum`) | Reproduced, on an assumption (the sinus minimum as the reference) |
 | Distant posterior gray matter has little pulsation (`fig2i-distant-gray-matter-small`) | Reproduced |
 | Group map: sinus, ventricles, ACA, MCA above R2 30 (`fig2j-group-reliability-map`) | Reproduced |
