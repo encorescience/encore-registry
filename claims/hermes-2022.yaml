@@ -18,7 +18,8 @@
 # every figure, and starts from intermediate files under derivatives/ (coregistration matrices,
 # segmentations, SPM deformation fields). It lacks the processing of the resting-state scans
 # before the averaged cardiac response (bb09 loads a finished average), the carotid flow curve of
-# Figure 3d, and the signal equation calculation.
+# Figure 3d, and the signal equation calculation of the Results (a legacy script,
+# legacy/literature/Bianciardi_Test_OurScans.m, has a gradient echo equation with 3 T tissue values).
 #
 # Data the paper used.
 #   SMS data. Five healthy subjects (24 to 63 years, two male), one (subject 1) scanned twice
@@ -69,10 +70,12 @@
 #     frontal and superior parietal. Both hemispheres; a zone is the mean of its areas' curves.
 #     The venogram threshold 800 is in the scanner's own units.
 #   [MODEL] Statistical modeling of cardiac averaged responses, bb04_SVD.m and
-#     bb05_SVD_AllSubs_Fig5_SuppFig4.m. Each voxel's odd and even [CYCLE] response is divided by
-#     its largest absolute value and multiplied by its R2 (0 to 1); SVD of the odd responses,
-#     each voxel's mean removed (the mean removal is in the code only). Components are resampled to
-#     128 points. A second SVD over the other four subjects' components gives two canonical
+#     bb05_SVD_AllSubs_Fig5_SuppFig4.m. Each voxel's odd and even [RESPONSE]
+#     is divided by its largest absolute value over the whole -0.5 to 2 s window and multiplied by
+#     its R2 (0 to 1), then cut to -0.5 to 1.5 cycles at the native 50 ms samples. SVD of the odd
+#     responses, each voxel's mean removed (the mean removal is in the code only). Only the
+#     components are then resampled to 128 points, and the canonical ones are brought back to the
+#     native samples for the fit. A second SVD over the other four subjects' components gives two canonical
 #     components, fitted by regression without intercept to each voxel's odd response. Session 1 of
 #     the five subjects enters the second SVD; subject 1's session 2 is predicted from the
 #     components without subject 1. Open between text and code is how many components per subject
@@ -88,9 +91,10 @@ schema_version: 2
 paper: doi:10.1002/hbm.26128
 claims:
 - id: fig2a-reliable-voxels
-  statement: Within every subject, cardiac aligned fMRI responses are highly reliable (even against odd
-    heartbeats, R2 above 50%) in voxels near arteries, veins and CSF spaces, from a single 3.5 min scan.
-  source: Abstract; Results, Regions with reliable cardiac aligned responses, paragraph 1; Figure 2a
+  statement: Within subjects, cardiac aligned fMRI responses are highly reliable (even against odd
+    heartbeats, R2 above 50%) in voxels near arteries, veins and CSF spaces and in certain gray matter
+    regions, from a single 3.5 min scan.
+  source: Abstract; Materials and Methods, opening paragraph; Results, Regions with reliable cardiac aligned responses, paragraph 1; Figure 2a
   quote: Several brain regions have reliable responses at the frequency of the cardiac cycle in an individual
     subject
   criterion: '[PEAKS], [RESPONSE], [R2], threshold 50 (Methods, Calculation of cardiac aligned responses).
@@ -213,8 +217,8 @@ claims:
     [SIGN] at about time zero, under the readings of fig3d-sagittal-sinus-minimum, (a) within 0.1 cycle
     and (b) within 20% of the cycle.'
 - id: fig3d-shapes-consistent
-  statement: The response shapes of the anterior cingulate, lateral ventricles and sagittal sinus are the
-    same across subjects.
+  statement: The response shapes of the anterior cingulate, lateral ventricles and sagittal sinus are highly
+    robust across subjects.
   source: Results, Regional characterization of the cardiac aligned response shape, paragraph 1; Figure 3d
   quote: These response shapes are highly robust across the subjects
   depends_on:
@@ -241,7 +245,7 @@ claims:
     al. (2011); its values are in neither the paper nor the code. How it was placed in time against the
     PPG peak is open and the paper does not say. Readings (a) the placement drawn in Figure 3d; (b) the
     literature''s systolic onset set with a cardiac trigger to finger PPG delay of 0.158 to 0.201 s
-    (Supplemental Figure 2). Reproduced when the steepest fall of the mean anterior cingulate curve and
+    (Supplemental Figure 2), a placement built by this file, which the paper does not use. Reproduced when the steepest fall of the mean anterior cingulate curve and
     the steepest rise of the flow curve are within 0.1 cycle. That tolerance is this file''s, from the
     smallest shift the paper calls earlier.'
 - id: fig4d-decrease-with-distance
@@ -290,7 +294,9 @@ claims:
   quote: the gray matter areas close to the main inputs of the three arteries also show similar response
     waveforms, with local minima before the PPG peak (time zero)
   criterion: '[RESPONSE], [REGIONS], [CYCLE]. Zone 1 curves averaged over the six datasets. Reproduced when
-    the three are local minima by [SIGN] at times below zero; partially reproduced for two. Figure 4C''s
+    the three are local minima by [SIGN] at times below zero; partially reproduced for two. The paper
+    gives no measure of "similar"; the correlations between the three curves are reported and do not
+    decide. Figure 4C''s
     code draws each area and hemisphere apart; these curves are a variant.'
 - id: fig5a-components-consistent
   statement: The shapes of the first two principal components are highly consistent across subjects, which
@@ -301,7 +307,8 @@ claims:
   criterion: '[MODEL], the five subjects'' first sessions. The paper gives no measure of consistency. Judged
     by the share of variance of the subjects'' components that the two canonical components explain
     (squared singular values of the second SVD), against the paper''s own criterion for enough components,
-    over 70% (Methods, Statistical modeling). Reproduced when it exceeds 70% under [MODEL] readings (i)
+    over 70% (Methods, Statistical modeling). The paper applies that limit to the voxel responses and not
+    to this consistency, so the outcome rests on an assumption. Reproduced when it exceeds 70% under [MODEL] readings (i)
     and (ii). Absolute correlations between subjects, for component 1 and component 2, are reported, as
     the sign of a component is arbitrary.'
 - id: fig5b-two-components-variance
@@ -339,7 +346,9 @@ claims:
   criterion: '[MODEL]. Relative RMSE is the error of the model (fitted to odd responses) against the even
     responses over the error of odd against even (Methods). Following the code, responses are those scaled
     by R2, and voxels whose even response sums to zero are left out, which drops every voxel with R2 of 0
-    or less because the code sets those R2 to 0. Reproduced when both ends of the range are within
+    or less because the code sets those R2 to 0. A voxel with no signal gives NaN, which that test does not
+    drop, so the code keeps it in the denominator; the share without such voxels is a variant, and their
+    number is reported. Reproduced when both ends of the range are within
     tolerance. Partially reproduced when every subject''s share lies between 41.85 and 91.3% but an end is
     missed. Open are (1) the components in the second SVD, [MODEL] (i) or (ii); (2) which datasets the
     range covers, (a) the five subjects'' first sessions, as in Figure 5d, or (b) all six datasets, as the
@@ -374,10 +383,10 @@ claims:
     tolerance: 2
     unit: '% of cardiac cycle'
   criterion: 'Times as in fig6a-arterial-minima-earlier. What is subtracted is open. Readings of the
-    arterial side (a) anterior cingulate; (b) insula; (c) both pooled; or (d) the spread of all plotted
-    local minimum voxels, 10th to 90th percentile of the group map (the percentiles are this file''s).
-    Reproduced when any reading gives 18 to 22%. Partially reproduced when the sinus is later under every
-    one of (a) to (c) and a reading gives 10 to 30%, since the paper says about.'
+    arterial side (a) anterior cingulate; (b) insula; (c) both pooled. Reproduced when
+    any reading gives 18 to 22%. Partially reproduced when the sinus is later under all three and a
+    reading gives 10 to 30%, since the paper says about (the wider range is this file''s). The spread of
+    all plotted local minimum voxels is a variant and does not decide, as the paper names no such measure.'
 - id: fig6b-ventricle-maxima-earlier
   statement: Across the group, the ventricles have the earliest local maxima, before the PPG peak, and the
     subarachnoid cisterns and spaces have later maxima, after the peak.
@@ -405,10 +414,11 @@ claims:
     value: 20
     tolerance: 2
     unit: '% of cardiac cycle'
-  criterion: 'Times as in fig6b-ventricle-maxima-earlier. Readings (a) subarachnoid median minus ventricle
-    median; (b) the spread of all plotted local maximum voxels, 10th to 90th percentile (the percentiles
-    are this file''s). Reproduced when either gives 18 to 22%. Partially reproduced when the subarachnoid
-    space is later and a reading gives 10 to 30%.'
+  criterion: 'Times as in fig6b-ventricle-maxima-earlier. The difference is the subarachnoid median minus
+    the ventricle median, under the assignment readings (a) and (b) there. Reproduced when either gives 18
+    to 22%. Partially reproduced when the subarachnoid space is later and either gives 10 to 30% (the wider
+    range is this file''s). The spread of all plotted local maximum voxels is a variant and does not
+    decide, as the paper names no such measure.'
 - id: fig7ab-individual-minima
   statement: Individual subjects also show early local minima near the three main cerebral arteries and later
     local minima around the superior sagittal sinus.
@@ -439,7 +449,9 @@ claims:
     tolerance: 20
     unit: ms
   criterion: 'Voxels as in fig7ab-individual-minima, times in seconds by multiplying the cycle fraction by
-    the subject''s mean cycle length (bb08). Which voxels are arteries and veins is open, as the figure
+    the subject''s mean cycle length (bb08). For the curves of Figure 7c the code uses the canonical
+    components of all five subjects, while the times that colour them come from the components without the
+    subject; the latter are used here and the former are a variant. Which voxels are arteries and veins is open, as the figure
     colours voxels by time. Readings (a) zone 1 of the three arteries against the venogram mask, medians;
     (b) local minimum voxels before the PPG peak (red) against those after it (blue), medians. The claim
     is reproduced when both subjects are within tolerance under either. Partially reproduced when arteries
@@ -473,7 +485,7 @@ claims:
 - id: suppfig4b-two-weight-groups
   statement: The weights of highly reliable voxels on the two canonical components fall into two groups, low
     PC1 with high PC2 (minima, vascular) and high PC1 with low PC2 (maxima, CSF), in every dataset.
-  source: Supplemental Figure 4B and its legend; Discussion, Physiological basis of the cardiac-gated MR
+  source: Supplemental Figure 4B and its legend (printed there as D); Discussion, Physiological basis of the cardiac-gated MR
     signal, paragraph 4
   quote: the relative weights on these components differentiate the local minima in the vascular spaces from
     local maxima in the CSF
@@ -588,9 +600,13 @@ claims:
     27.5 ms, FA 77, TR 2000 ms), with no recording. The equation is the spoiled gradient echo signal the
     paper cites (Hornak, 1996), proportional to sin(FA) (1 - exp(-TR/T1)) / (1 - cos(FA) exp(-TR/T1))
     exp(-TE/T2*). Sensitivity is taken as the relative signal change for a small relative change in T1 or
-    T2*. The T1 and T2* values are in neither the paper nor the code. Readings, published 3 T values for
-    (a) gray matter, (b) blood and (c) CSF. Reproduced when SMS has the larger T1 sensitivity and the
-    smaller T2* sensitivity under all three.'
+    T2*, as responses are in percent modulation; the paper does not define it, so the absolute signal
+    change is a second reading. The paper does not give its T1 and T2* values. The code''s only 3 T values
+    are in a legacy script (legacy/literature/Bianciardi_Test_OurScans.m), T1 1.3, 1.7 and 4.4 s and T2*
+    0.015, 0.049 and 0.3 s for gray matter, arterial blood and CSF; whether the calculation used them is
+    not said. Tissue readings (a) gray matter, (b) blood and (c) CSF, with those values, and other
+    published 3 T values as a variant. Reproduced when SMS has the larger T1 sensitivity and the smaller
+    T2* sensitivity under all of them. "Slightly" has no measure; the ratio is reported.'
 - id: waveform-not-sinusoidal
   statement: The cardiac aligned responses are not sinusoidal. In the anterior cingulate and sagittal sinus the
     signal falls steeply when the pulse arrives and then rises slowly.
@@ -621,7 +637,8 @@ claims:
     shown; (b) the whole recording.'
 - id: suppfig2-ecg-ppg-delay
   statement: The delay from the ECG peak to the PPG peak varies little from beat to beat. The mean delay has a
-    95% confidence interval of 0.157 to 0.159 in one subject and 0.200 to 0.202 in the other.
+    95% confidence interval of 0.157 to 0.159 s in one subject and 0.200 to 0.202 s in the other (the
+    legend prints ms).
   source: Supplemental Figure 2B and its legend; Methods, Cardiac cycle measurements using PPG, paragraph 2
   quote: Histograms of the differences (Δ) between the peaks detected in the ECG and PPG were highly consistent
     across hear beats, with 95% confidence intervals of the average difference ranging from 0.157-0.159 ms and
@@ -650,7 +667,8 @@ claims:
     value: 0.201
     tolerance: 0.001
     unit: s
-  criterion: 'PPG by [PEAKS]; ECG low-pass filtered at 5 Hz and peaks found the same way (physioGet.m), peaks
+  criterion: 'PPG by [PEAKS]; ECG low-pass filtered at 5 Hz and peaks found the same way (physioGet.m, which
+    passes the ECG through the filter twice), peaks
     paired in order, with the last ECG peak of subject 1 session 2 dropped (bb11_plotECGandHRV_SuppFig2_3.m).
     The legend''s unit ms is a misprint, as the figure''s axis runs 0 to 0.4 s. Tolerances are the
     half-width of the paper''s intervals. Reproduced when both means are within tolerance. Partially
@@ -660,8 +678,8 @@ claims:
     the Methods and by buttord in the code, shifts nothing with a two-way filter but can change peak
     positions, so both are run.'
 - id: suppfig3-heart-rate-variability
-  statement: Heart rate variability over 20 s intervals (RMSSD) was within a normal range in all scans, and
-    typically below the 50 ms slice duration, with averages near 27, 37, 49, 58, 62 and 19 ms.
+  statement: Heart rate variability over 20 s intervals (RMSSD) was within a normal range in all scans, with
+    averages near 27, 37, 49, 58, 62 and 19 ms.
   source: Supplemental Figure 3C and 3D and legend; Methods, Cardiac cycle measurements using PPG, paragraph 3
   quote: The average RMSSD for each subject +/- one standard deviation shows values within a normal range
   expected:
@@ -694,11 +712,12 @@ claims:
     bars of Supplemental Figure 3D, good to about 1 ms. Reproduced when all six are within tolerance.
     Partially reproduced when four or five are. The normal range is not printed; the legend cites Shaffer
     and Ginsberg (2017), and the comparison with it is reported. In the figure four of six averages are
-    below 50 ms and two (subjects 4 and 5) are above, so the Methods'' condition of typically below 50 ms
-    holds for most scans and not for all.'
+    below 50 ms and two (subjects 4 and 5) are above, so the Methods'' condition for no further
+    correction, typically below 50 ms, holds for most scans and not for all. The paper states it as a
+    condition and not as a result.'
 - id: suppfig5a-fewer-reliable-voxels
   statement: With less data, fewer voxels have reliable responses (R2 above 50). The measure plotted rises from
-    about 0.03 at 30 s through 0.09, 0.44 and 0.74 (60, 120, 180 s) to 0.89 at 220 s.
+    about 0.04 at 30 s through 0.09, 0.44 and 0.74 (60, 120, 180 s) to 0.89 at 220 s.
   source: Results, Cardiac-gated resting state, paragraph 3; Supplemental Figure 5A
   quote: Acquisition of fewer measurement time points per slice using an SMS sequence would also result in less
     reliable characterization of the cardiac pulsations
@@ -723,8 +742,8 @@ claims:
     computes, for six datasets, where 220 s is 1 by construction.'
 - id: suppfig5c-spatial-pattern-correlation
   statement: The spatial pattern of R2 from part of a scan correlates with that of a separate full scan, and
-    from 120 s on the correlation is nearly that of 220 s (Spearman's rho about 0.48, 0.57, 0.72, 0.75 and
-    0.76 at 30, 60, 120, 180 and 220 s).
+    from 120 s on the correlation is nearly that of 220 s (Spearman's rho about 0.48, 0.56, 0.72, 0.75 and
+    0.77 at 30, 60, 120, 180 and 220 s).
   source: Supplemental Figure 5C and legend
   quote: with shorter scan durations, similar spatial patterns of reliable cardiac pulsations will be found when
     scanning for 120 seconds or longer
@@ -735,7 +754,7 @@ claims:
     value: 0.48
     tolerance: 0.08
   - quantity: Spearman's rho, 60 s (read from the figure)
-    value: 0.57
+    value: 0.56
     tolerance: 0.09
   - quantity: Spearman's rho, 120 s (read from the figure)
     value: 0.72
@@ -744,7 +763,7 @@ claims:
     value: 0.75
     tolerance: 0.07
   - quantity: Spearman's rho, 220 s (read from the figure)
-    value: 0.76
+    value: 0.77
     tolerance: 0.08
   criterion: 'Subsets of run 1 as in suppfig5a-fewer-reliable-voxels against the full run 2, for the four
     datasets with two runs (subjects 3, 4, 5 and subject 1 session 2), both R2 maps resliced to T1 space
@@ -764,3 +783,51 @@ claims:
     coefficient of variation of the intervals below 0.3 in every scan. Both limits are this file''s, so the
     outcome rests on an assumption. Reproduced when both hold, partially reproduced when one does. The
     range of intervals in each scan is reported.'
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the supplement (legends and figures) and the code at the commit named
+    above. Main Figures 1 to 9 were not supplied and not seen. The three quotes and three values the
+    checker does not find in the main text are in the supplement's legends, word for word.
+  - Opening comment, [MODEL], the scaling and the SVD were said to run on the response resampled to 128
+    points; bb04_SVD.m scales over the whole -0.5 to 2 s window, runs the SVD on the native samples and
+    resamples only the components. Corrected.
+  - Opening comment, the code was said to lack anything on the signal equation; a legacy script has a
+    gradient echo equation with 3 T tissue values. Added.
+  - fig2a-reliable-voxels, "within every subject" said more than the paper's "within subjects"; reworded,
+    and the gray matter regions the criterion tests were added, with their source in the Methods.
+  - fig3d-shapes-consistent, "the same" said more than the paper's "highly robust"; reworded.
+  - fig3d-opposite-carotid-flow, reading (b) is now marked as built by this file.
+  - fig4c-early-minima-three-arteries, "similar" had no measure and this was not said; now named as open,
+    with the correlations reported.
+  - fig5a-components-consistent, the 70% limit is borrowed from another use in the Methods; now marked as
+    an assumption.
+  - fig5d-model-beats-retest, the code keeps voxels without signal (NaN) in the denominator, which can
+    change the percentage; added, with a variant.
+  - fig6a-artery-vein-separation and fig6b-csf-separation, the reading by 10th to 90th percentile spread is
+    not in the paper and could alone have decided the claim; now a variant that does not decide.
+  - fig7c-arteries-200ms-earlier, the curves of Figure 7c use other canonical components than the times that
+    colour them (bb08); added as a variant.
+  - suppfig4b-two-weight-groups, source, the legend prints panel B as D; noted.
+  - signal-equation-t1-sensitivity, the criterion said the code has no T1 and T2* values; corrected, with the
+    values. Sensitivity is not defined in the paper, so relative and absolute change are both readings.
+  - suppfig2-ecg-ppg-delay, the statement gave no unit; seconds added. The second filter pass on the ECG in
+    physioGet.m was not mentioned; added.
+  - suppfig3-heart-rate-variability, "typically below 50 ms" is a condition in the Methods and not a result;
+    taken out of the statement and explained in the criterion.
+  - suppfig5a-fewer-reliable-voxels, the bar at 30 s measures 0.04 in the figure's pixels, not 0.03;
+    corrected in the statement.
+  - suppfig5c-spatial-pattern-correlation, the bars at 60 and 220 s measure 0.56 and 0.77, not 0.57 and 0.76;
+    corrected in the statement and the expected values.
+  - Not settled, values and placements shown only in main Figures 1 to 9 (such as the flow curve of Figure
+    3d) could not be checked, as no image of them was supplied.
+  - Not settled, signal-equation-t1-sensitivity, the paper gives neither the tissue values nor the definition
+    of sensitivity, and the two definitions may give different outcomes. The relative one is best supported.
+  - Not settled, suppfig5a-fewer-reliable-voxels, the legend and axis say percentage of voxels and the code
+    plots a fraction relative to a full scan; the three readings stand.
+  - Not settled, the paper judges several findings by eye or without a measure (fig3d-shapes-consistent,
+    fig8-individual-differences, suppfig4b-two-weight-groups, suppfig6-respiration-stable). Their limits
+    are this file's, as their criteria say, so the outcomes rest on assumptions.
