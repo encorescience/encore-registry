@@ -39,18 +39,22 @@ G and O1 to O9 are the shared methods and open details of claims/cavanagh-2018.y
 
 from __future__ import annotations
 
+import ctypes
+import glob
 import io
 import os
 import zlib
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
 
-# One thread per process, and the same machine code everywhere: OpenBLAS, numba and numpy otherwise
-# pick their kernels by the processor, the rounding differs, and the ICA of a few recordings then ends in
-# another solution. Needs a processor with AVX2.
+# One thread per process and one instruction set: OpenBLAS, numba and numpy otherwise pick their kernels by
+# the processor, and the rounding differs. Runs on one machine then repeat digit for digit. Different machines
+# still do not agree: the ICA of some recordings can end in another solution, for a cause that was not found.
+# Needs a processor with AVX2. The names numpy gives its groups of instructions change between versions (these
+# are of 2.5) and an unknown name is ignored, so `machine_code` reports what is in force.
 for _k, _v in {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "NUMBA_NUM_THREADS": "1",
                "OPENBLAS_CORETYPE": "Haswell", "NUMBA_CPU_NAME": "haswell", "NUMBA_CPU_FEATURES": "+avx2,+fma,+bmi,+bmi2",
-               "NPY_DISABLE_CPU_FEATURES": "AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR"}.items():
+               "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR"}.items():
     os.environ.setdefault(_k, _v)
 
 import numpy as np
@@ -76,6 +80,24 @@ CLASS_T = np.arange(250, 1001, 10)             # ms, 76 samples at 100 Hz (G)
 BLINK = ["veog", "template"]                   # the two readings of O1
 CHECKS = ["band", "start1", "start2"]          # further removals, as checks (see above)
 PAPER = "cavanagh-2018"
+
+
+def machine_code():
+    """The instruction groups numpy may use beyond its baseline, and the kernels of its OpenBLAS."""
+    from numpy._core import _multiarray_umath as m
+    on = [k for k in m.__cpu_dispatch__ if m.__cpu_features__[k]]
+    lib = ctypes.CDLL(glob.glob(os.path.join(np.__path__[0] + ".libs", "libscipy_openblas64*"))[0])
+    config = lib.scipy_openblas_get_config64_
+    config.restype = ctypes.c_char_p
+    return dict(numpy=on, openblas=config().decode().split()[-2], numba=os.environ["NUMBA_CPU_NAME"])
+
+
+def fingerprint(arrays):
+    """Checksum of the exact bytes of some arrays: equal in two runs only when every digit is."""
+    c = 0
+    for a in arrays:
+        c = zlib.crc32(np.ascontiguousarray(a).tobytes(), c)
+    return f"{c:08x}"
 
 
 def rng_for(claim, offset=0, second=0):
@@ -325,7 +347,8 @@ def _firls_even(order, bands, desired):
     dw = np.concatenate([np.full(6000, np.sqrt(hi - lo)) for lo, hi in bands])
     d = np.concatenate([np.full(6000, v) for v in desired])
     basis = 2 * np.cos(np.pi * w[:, None] * (np.arange(n) + .5))
-    h = np.linalg.lstsq(basis * dw[:, None], d * dw, rcond=None)[0]
+    q, r = np.linalg.qr(basis * dw[:, None])       # np.linalg.lstsq crashes with the kernels fixed above
+    h = np.linalg.solve(r, q.T @ (d * dw))          # on some processors with AVX-512
     return np.concatenate([h[::-1], h])
 
 

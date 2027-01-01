@@ -13,7 +13,7 @@ task. All 35 claims could be tested.
 | Years since diagnosis correlate with levodopa dose | Reproduced |
 | Late standard ERP larger in PD, ON and OFF | Partially reproduced |
 | Novel ERP larger ON, a trend OFF | Reproduced |
-| PD larger at frontal midline sites in every condition | Partially reproduced (assumption) |
+| PD larger at frontal midline sites in every condition | Partially reproduced |
 | P3a tends to be larger in PD, not significantly | Reproduced |
 | A 1 Hz high-pass reverses the P3a trend | Partially reproduced |
 | No EEG contrast differs between ON and OFF | Reproduced |
@@ -21,10 +21,10 @@ task. All 35 claims could be tested.
 | ON, the novel ERP gets larger, 700 to 900 ms | Partially reproduced |
 | PD change over trials larger than controls' | Not reproduced (assumption) |
 | Group difference over frontal midline after a Laplacian | Reproduced |
-| OFF, change correlates with years since diagnosis | Not reproduced (assumption) |
+| OFF, change correlates with years since diagnosis | Not reproduced (assumption); proposed: partially reproduced |
 | ON, no correlation with years since diagnosis | Reproduced |
-| OFF correlation specific to frontal midline | Not reproduced (assumption) |
-| No change over trials for standards and targets | Reproduced (assumption) |
+| OFF correlation specific to frontal midline | Not reproduced (assumption); proposed: partially reproduced |
+| No change over trials for standards and targets | Reproduced (assumption); proposed: not reproduced |
 | Phase consistency to novels at 2 to 4 Hz | Reproduced |
 | Controls' phase consistency declines | Reproduced |
 | PD phase consistency does not change | Reproduced |
@@ -34,21 +34,30 @@ task. All 35 claims could be tested.
 | Change differs in both P3b-like and novelty-P3-like factors | Reproduced (assumption) |
 | Highest accuracy 82%, OFF, novel sounds | Reproduced |
 | Novel sounds classify best, alike ON and OFF | Partially reproduced |
-| Classifier confidence follows years since diagnosis, ON only | Reproduced (assumption) (seed) |
+| Classifier confidence follows years since diagnosis, ON only | Reproduced (assumption) |
 | Thirds classify less well, their difference worst | Reproduced (assumption) |
-| Accuracy rises from the first to the last third | Reproduced (assumption) (seed) |
+| Accuracy rises from the first to the last third | Reproduced |
 | OFF, confidence and years: correlation grows over thirds | Reproduced (assumption) |
-| ON, the same correlation falls over thirds | Partially reproduced (assumption) (seed) |
+| ON, the same correlation falls over thirds | Partially reproduced (assumption) (seed); proposed: reproduced |
 | About 30 of 3000 features are enough | Reproduced (assumption) (seed) |
-| Delta band holds the most discriminating features | Reproduced (assumption) |
-| Midline areas heavily represented | Partially reproduced (assumption) (seed) |
+| Delta band holds the most discriminating features | Reproduced (assumption) (seed) |
+| Midline areas heavily represented | Partially reproduced (assumption) (seed); proposed: reproduced |
 
 "Assumption" marks an outcome that rests on a choice the paper leaves open and that other readings
-would change; "seed" marks one that is not the same under all five seeds.
+would change; "seed" marks one that is not the same under all five seeds. "Proposed" is the outcome the
+criterion gives in the latest run, where it differs from the one agreed in verification; a further round
+decides.
+
+The numbers depend on the machine. With the instruction set fixed, runs on one machine repeat digit for
+digit, but on another machine the ICA of some recordings ends in another solution, and outcomes close to
+a threshold can change. The five proposed changes come from this. The change is well supported for
+"No change over trials for standards and targets". For the ON correlation over thirds and the midline
+features it holds under the claim's own seed and not under most others.
 
 "Reproduced" for the two claims on the change over novel trials after a Laplacian and in the PCA
-factors means that a group difference exists. Its direction is opposite to the paper's words: the ERP
-at Fz rises over the task in controls and falls in PD.
+factors means that a group difference exists. Its direction is opposite to the paper's words: the
+change of the ERP at Fz over the task is lower in PD. ON medication the ERP falls; in controls it
+tends to rise, which is not significant by itself (p = 0.164).
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.

@@ -21,7 +21,7 @@ import oddball  # noqa: F401  (first: it fixes the threads and the machine code 
 
 import numba
 import numpy as np
-from scipy import ndimage, signal, stats
+from scipy import linalg, ndimage, signal, stats
 from scipy.special import eval_legendre
 
 ALPHA = .05
@@ -167,10 +167,13 @@ def temporal_pca(rows, n_keep=7):
     """Scaled promax loadings (time x factor) of rows (observations x time), and explained variance."""
     x = signal.detrend(rows.astype(float), axis=1)
     x -= x.mean(1, keepdims=True)
-    ev, vec = np.linalg.eigh(np.cov(x.T))
+    c = x - x.mean(0)                     # covariance and eigenvectors with scipy's OpenBLAS: numpy's own copy
+    c = linalg.blas.dgemm(1 / (len(x) - 1), c, c, trans_a=True)     # crashes on large matrices of doubles on
+    ev, vec = linalg.eigh((c + c.T) / 2)                            # some processors with the kernels fixed in oddball
     ev, vec = ev[::-1], vec[:, ::-1][:, :n_keep]
     b = _varimax(vec)
-    q = np.linalg.lstsq(b, b * np.abs(b)**3, rcond=None)[0]
+    q_, r_ = np.linalg.qr(b)
+    q = np.linalg.solve(r_, q_.T @ (b * np.abs(b)**3))
     q = q * np.sqrt(np.diag(np.linalg.inv(q.T @ q)))
     load = b @ q
     load = load * np.sign(load[np.abs(load).argmax(0), np.arange(n_keep)])
