@@ -580,13 +580,23 @@ def test_every_attempt_has_a_page_under_its_paper_naming_the_dataset_versions_it
     semenov = (out / "papers" / "semenov-2026" / "index.html").read_text()
     assert '<details class="panel timeline-panel"><summary><h2>Attempts <span class="count">7</span></h2>' in semenov
     assert '<span class="muted small">7 current</span></summary>' in semenov and "timeline-panel\" open" not in semenov
-    assert "1 current, 1 replaced</span></summary>" in (out / "papers" / "kim-2022" / "index.html").read_text()
-    # An attempt on two datasets names both, each with its version.
     kim = (out / "papers" / "kim-2022" / "index.html").read_text()
+    earlier = len(site.paper_attempts(data, next(q for q in site.papers_of(data) if q["key"] == "kim-2022"))) - 1
+    assert earlier and f"1 current, {earlier} replaced</span></summary>" in kim
+    # An attempt on two datasets names both, each with its version.
     assert "DANDI:000489</a></th><td>version" in kim and "DANDI:000448</a></th><td>version" in kim
     # A dataset of the paper that no attempt used is in the table too, and why is on request.
-    assert 'DANDI:000548</a></th><td><span class="muted">not used by an attempt</span>' in kim
-    assert '<details class="sets-why"><summary>3 datasets the attempt could not use, and why</summary>' in kim
+    unused = left_out = 0
+    for q in site.papers_of(data):
+        page = (out / "papers" / q["key"] / "index.html").read_text()
+        used = {x["key"] for a in q["attempts"] for x in site.attempt_sets(data, a)}
+        n = len(set(q["datasets"]) - used) if q["attempts"] else 0
+        assert not n or page.count('<span class="muted">not used by an attempt</span>') == n, q["key"]
+        why = sum(len(a.get("missing_datasets") or []) for a in q["attempts"])
+        assert not why or (f'<details class="sets-why"><summary>{why} dataset{"" if why == 1 else "s"} the attempt could not use, '
+                           "and why</summary>") in page, q["key"]
+        unused, left_out = unused + bool(n), left_out + (why > 1)
+    assert unused and left_out
     # Where an earlier attempt's page was, under its dataset, leads to its page under the paper.
     for dandiset in site.current_attempts(data):
         for a in site.earlier_attempts(data, dandiset):
