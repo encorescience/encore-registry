@@ -1,0 +1,1165 @@
+# Claims for Lopez-Caballero et al. (2023), European Journal of Neuroscience,
+# doi:10.1111/ejn.16107, "Is source-resolved magnetoencephalographic mismatch negativity a viable
+# biomarker for early psychosis?". Data in OPENNEURO:ds004837.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2027-01-01, protocol as stated in docs/protocol.md. The dataset's data and files were not
+# opened.
+#
+# Text read: the full text as served by PubMed Central (PMC10837325, JATS flattened), with its
+# Method, Tables 1 to 4 and figure legends. No PDF or figure image was supplied, so values shown
+# only in the plots are not given here.
+# NOT READ: the supplement (Figure S1 and Tables S1 to S4), which is cited but not supplied. Figure
+# S1 shows the A1 values of Figure 4b before the log transform. Tables S1 to S4 hold the grey
+# matter volumes and their tests. Only the two volume claims rest on it (volumes-no-difference-fesz
+# and volumes-no-difference-fep). The main text states their result, test threshold and correction,
+# but not the test's name or the means.
+# Code: the paper links none, so none was read. The analyses used MaxFilter, EEGLAB, Brainstorm,
+# DUNEuro, FreeSurfer, the HCP pipelines and SPSS 26. Of these only the version of SPSS is given.
+#
+# Data the paper used: 32 healthy controls (C) and 35 first-episode psychosis patients (FEP), of
+# whom 27 have a schizophrenia spectrum diagnosis (FEsz: schizophrenia 17, schizoaffective 1,
+# schizophreniform 3, psychotic disorder NOS 6) and 8 an affective one (FEAff: bipolar 5, major
+# depression 3). The main analyses use 26 FEsz and 26 C, after leaving out one FEsz and six C for
+# matching. One passive oddball recording each, 1600 tones at 330 ms onset asynchrony: 1280
+# standards (1 kHz, 50 ms), 160 pitch deviants (1.2 kHz, 50 ms) and 160 duration deviants (1 kHz,
+# 100 ms). MEG with 306 channels (102 magnetometers, 204 planar gradiometers) at 1000 Hz. MRI: T1w,
+# T2w and 10 min of resting BOLD. Clinical data: PANSS, WASI Vocabulary and Matrix Reasoning, MCCB,
+# global functioning (role, social), SES, parental SES, chlorpromazine-equivalent dose, and days
+# from psychosis onset and from medication to scan.
+#
+# SHARED METHODS, referred to by the criteria.
+#
+# [MMN source values] From Method, "MEG acquisition and processing" and "MEG source localization":
+# temporal SSS and movement correction in MaxFilter; high-pass 0.5 Hz (12 dB/oct); bad sensors and
+# segments removed by eye; one AMICA component removed for each of blinks, horizontal eye movements
+# and ECG; low-pass 20 Hz (24 dB/oct); epochs of -50 to 300 ms, baseline corrected; epochs beyond
+# +-2.5 pT dropped; averages for standard, pitch deviant and duration deviant; MMN is deviant
+# average minus standard average. Sources on the individual cortex, 15,000 vertices per hemisphere;
+# overlapping spheres; noise covariance from -50 to 0 ms of all trials; minimum norm with loose
+# orientation 0.4 and depth weighting; dSPM normalisation. The dSPM values of the vertices of an
+# HCP-MMP parcel (A1, MBelt, LBelt, PBelt) are averaged, then averaged over 70 to 170 ms for pitch
+# MMN (pMMN) and 110 to 210 ms for duration MMN (dMMN). A log10 transform is applied to the source
+# values before the group tests (Results, MEG sources data, paragraph 2; legends of Figures 4, 5).
+#
+# [Group tests] From Method, "Statistical analysis": for pMMN and dMMN separately, a repeated
+# measures ANOVA with hemisphere within and group between subjects (the group effect has 1 and n - 2
+# degrees of freedom), and independent-samples t tests per hemisphere. The t tests are taken as
+# two-sided with pooled variance: the printed degrees of freedom are n - 2 and the printed p values
+# are two-sided. Significance is p < 0.05. Cohen's d has no formula in the paper; the printed values
+# equal t x sqrt(1/n1 + 1/n2), the mean difference over the pooled standard deviation.
+#
+# [Open details] Details that neither the paper nor any linked code fixes and that could change a
+# result, with the readings its text allows. Each is run, and a choice among them is an assumption.
+#   O1 Sensors entering the inverse. (a) all 306 channels, as acquired ("one per sensor"); (b) the
+#      102 magnetometers, the sensors of Figure 2 and of the 2.5 pT limit, which is a magnetometer
+#      unit.
+#   O2 Where the subtraction is made. (a) at the sensors, then the inverse of the difference
+#      ("pMMN and dMMN were obtained by subtracting the standard average from each of the deviant
+#      averages", stated before the source step); (b) in source space, as the inverse was applied to
+#      "the standard, pitch deviant and duration deviant averages". The two agree for signed
+#      currents and differ when the orientations of a vertex are combined into a magnitude.
+#   O3 Value of a vertex under the loose constraint. (a) the magnitude (norm) over the three
+#      orientations; (b) the signed component normal to the cortex. The paper names neither. A log10
+#      needs positive values, which favours (a) with O2 (a).
+#   O4 Order of the log10. (a) on each participant's window mean (Figure 4b is called a
+#      "transformation of original dSPM values" of mean amplitudes); (b) on the source values before
+#      averaging over the window.
+#   O5 Values at or below zero, which have no log10. The paper mentions none and no offset, and its
+#      degrees of freedom show that no participant was dropped from the A1 tests. If a combination
+#      of O1 to O4 gives such values, that combination cannot be the paper's as printed; show the
+#      untransformed test in its place and say so.
+#   O6 Members of the 26 and 26. The paper does not list who was left out. (a) the subsample as the
+#      dataset's own documentation marks it; (b) if it is not marked, subsets of 26 and 26 whose
+#      age, gender, parental SES, WASI and MCCB values give the means of Table 2 (below); (c) if neither
+#      can be had, all FEsz and all C. Reading (c) is not the paper's sample.
+#   Regularisation, depth-weighting parameters, dSPM scaling by the number of averages, and the
+#   Brainstorm version are also not given. Use the software's defaults, say so, and name this as an
+#   assumption. Scaling changes the sizes in Table 3 more than it changes a test on log10 values.
+#   Bad segments, bad sensors and AMICA components were chosen by eye with no rule given.
+#   The individual HCP-MMP parcels were made with T1w, T2w and resting BOLD images. For one patient
+#   with only a T1w image the paper used the Brainstorm-DUNEuro MRI parcellation routine, so this is
+#   the paper's own fallback where the other images are missing.
+#
+# Table 2, to identify the samples (mean and SD; FEP, C of the full sample; then FEsz, C of the
+# matched one): age 22.7 (3.7), 24.4 (4.9); 22.7 (3.8), 24.7 (5.0). Men/women 26/9, 18/14; 20/6,
+# 15/11. Parental SES 42.5 (14.4), 47.1 (9.7); 40.4 (13.2), 44.8 (8.7). WASI Vocabulary 49.6 (7.8),
+# 51.8 (5.1); 49.0 (8.4), 51.1 (5.1). WASI Reasoning 51.7 (8.9), 59.0 (5.6); 51.6 (9.2), 58.8 (6.2).
+# MCCB 33.2 (13.9), 51.9 (8.0); 32.1 (15.4), 51.1 (8.0).
+#
+# Inconsistencies inside the paper:
+#   - The dMMN t tests per hemisphere for 26 and 26 are printed with 56 degrees of freedom, in the
+#     abstract and the Results. That does not fit 52 participants. The printed d values (0.61, 0.28)
+#     follow from t with 26 and 26, so 50 is taken and 56 is read as a misprint.
+#   - The Discussion gives pMMN effect sizes of .03 and .04 where the Results give .33 and .43. The
+#     Results are followed. The Discussion's estimate of about 200 individuals per group rests on
+#     those effect sizes and is not made a claim.
+#   - Table 3 prints the same right PBelt values for dMMN as for pMMN in both groups (0.28 +- 0.17
+#     and 0.32 +- 0.17), which looks like a copying error.
+#   - The text says duration of illness is the only clinical measure correlated with A1 dMMN.
+#     Table 4 also has PANSS total with right A1 in FEsz (rho = .419, p = .033).
+#
+# Tolerances are 10% of the reported value unless a criterion gives another reason.
+schema_version: 2
+paper: doi:10.1111/ejn.16107
+claims:
+- id: table2-groups-matched
+  statement: >-
+    Patients and controls do not differ in age, gender, parental socioeconomic status or
+    premorbid IQ (WASI Vocabulary), in the full sample and in the matched subsample.
+  source: >-
+    Method, Participants, paragraph 3; Table 2
+  quote: >-
+    Groups were matched for age, gender, parental socioeconomic status ... and premorbid IQ as
+    measured with the vocabulary subtest of the Wechsler Abbreviated Scale of Intelligence
+    (WASI)
+  statistics:
+  - about: age, FEP against C
+    test: independent-samples t test
+    statistic: t(65) = 1.57
+    p: 0.12
+    n: 35 FEP and 32 C
+  - about: gender, FEP against C
+    test: Pearson chi-square
+    statistic: X2 = 2.41
+    p: 0.12
+    n: 35 FEP and 32 C
+  - about: parental SES, FEP against C
+    test: independent-samples t test
+    statistic: t(65) = 1.54
+    p: 0.12
+    n: 35 FEP and 32 C
+  - about: WASI Vocabulary, FEP against C
+    test: independent-samples t test
+    statistic: t(65) = 1.35
+    p: 0.18
+    n: 35 FEP and 32 C
+  - about: age, FEsz against C
+    test: independent-samples t test
+    statistic: t(50) = 1.59
+    p: 0.11
+    n: 26 FEsz and 26 C
+  - about: gender, FEsz against C
+    test: Pearson chi-square
+    statistic: X2 = 2.18
+    p: 0.13
+    n: 26 FEsz and 26 C
+  - about: parental SES, FEsz against C
+    test: independent-samples t test
+    statistic: t(50) = 1.39
+    p: 0.16
+    n: 26 FEsz and 26 C
+  - about: WASI Vocabulary, FEsz against C
+    test: independent-samples t test
+    statistic: t(50) = 1.07
+    p: 0.29
+    n: 26 FEsz and 26 C
+  criterion: >-
+    A claim of absence, judged on the tests of Table 2 (legend) at p < 0.05, the level the table
+    highlights: independent-samples Student's t tests for age, parental SES and WASI Vocabulary,
+    and a Pearson chi-square for gender, without continuity correction (the printed 2.18 follows
+    from 20/6 and 15/11 only without it). Reproduced when none of the eight is significant, not
+    reproduced when any is. Group means are shown beside those of Table 2. For the matched
+    sample the members are open (O6); a subset chosen by reading (b) is matched by construction
+    and cannot test this claim, so then only the full sample is judged.
+- id: table2-patients-lower-ses-cognition
+  statement: >-
+    Patients have lower socioeconomic status, WASI Matrix Reasoning scores and overall cognitive
+    ability (MCCB) than controls.
+  source: >-
+    Method, Participants, paragraph 4; Table 2
+  quote: >-
+    FEP individuals had significantly lower SES, WASI Matrix Reasoning subtest t-scores and
+    current cognitive ability as assessed with the MATRICS Consensus Cognitive Battery
+  statistics:
+  - about: SES, FEP against C
+    test: independent-samples t test
+    statistic: t(65) = 5.54
+    p: 0.001
+    p_relation: "<"
+    n: 35 FEP and 32 C
+  - about: WASI Reasoning, FEP against C
+    test: independent-samples t test
+    statistic: t(65) = 4.00
+    p: 0.001
+    p_relation: "<"
+    n: 35 FEP and 32 C
+  - about: MCCB, FEP against C
+    test: independent-samples t test
+    statistic: t(65) = 6.78
+    p: 0.001
+    p_relation: "<"
+    n: 35 FEP and 32 C
+  - about: SES, FEsz against C
+    test: independent-samples t test
+    statistic: t(50) = 4.36
+    p: 0.001
+    p_relation: "<"
+    n: 26 FEsz and 26 C
+  - about: WASI Reasoning, FEsz against C
+    test: independent-samples t test
+    statistic: t(50) = 3.29
+    p: 0.002
+    n: 26 FEsz and 26 C
+  - about: MCCB, FEsz against C
+    test: independent-samples t test
+    statistic: t(50) = 5.60
+    p: 0.001
+    p_relation: "<"
+    n: 26 FEsz and 26 C
+  criterion: >-
+    Independent-samples Student's t tests (Table 2, legend) on SES, WASI Reasoning t score and
+    MCCB composite t score, FEP against C. Reproduced when all three are lower in FEP at p <
+    0.05, partially reproduced when one or two are. The quoted sentence is about FEP; the same
+    tests on FEsz against C (members open, O6) are shown beside it.
+- id: cpz-no-correlation
+  statement: >-
+    The chlorpromazine-equivalent dose does not correlate with any neuroimaging measure in any
+    condition.
+  source: >-
+    Method, Participants, paragraph 4
+  quote: >-
+    chlorpromazine-equivalent dose (CPZmed) did not correlate with any neuroimaging measure in
+    any condition (p values > .4)
+  statistics:
+  - test: Spearman correlation
+    p: 0.4
+    p_relation: ">"
+    n: medicated patients (33 FEP or 24 FEsz in Table 4)
+  criterion: >-
+    A claim of absence. Spearman correlations (Method, Statistical analysis; Table 4) of the
+    dose with A1 source values, in medicated patients (note a of Table 4). Reproduced when none
+    has p < 0.05, not reproduced when any has; whether all exceed 0.4 is reported. [MMN source
+    values] and [Group tests] in the opening comment, with the readings O1 to O6. The paper does
+    not list the neuroimaging measures. At the least they are the log10 dMMN values of left and
+    right A1 in FEP and FEsz, which Table 4 prints and on which the claim is judged. The wider
+    reading (pMMN, the other three parcels and grey matter volumes) is shown as a variant.
+- id: fig2-mmn-in-both-groups
+  statement: >-
+    Both controls and FEsz patients show sizable MMN fields to pitch and to duration deviants,
+    with low activity before the stimulus.
+  source: >-
+    Results, MEG sensor data, paragraph 1; Figure 2
+  quote: >-
+    Sizable MMN to pitch and duration deviants were observed in both groups.
+  criterion: >-
+    Sensor-level pMMN and dMMN ([MMN source values], up to the subtraction), averaged over the
+    participants of each group for the 102 magnetometers (Figure 2, legend). The paper gives no
+    measure or test of sizable. As a standard summary of a butterfly plot, take the root mean
+    square over the 102 magnetometers of the group average. Reproduced when, in both groups and
+    for both deviants, its mean over the MMN window of the Method (70 to 170 ms, 110 to 210 ms)
+    exceeds its maximum in the baseline (-50 to 0 ms); partially reproduced when that holds for
+    two or three of the four averages. This measure is an assumption. Members of the groups are
+    open (O6).
+- id: fig2-mmn-peak-latencies
+  statement: >-
+    pMMN peaks at about 110 ms and dMMN at about 160 ms after sound onset, the 50 ms shift
+    expected from the later onset of duration deviance.
+  source: >-
+    Results, MEG sensor data, paragraph 1; Figure 2
+  quote: >-
+    pMMN and dMMN peaking at approximately 110 and 160 ms, respectively, as in previous reports
+    using the same experimental paradigm
+  expected:
+  - quantity: peak latency of pMMN, grand average
+    value: 110
+    tolerance: 11
+    unit: ms
+  - quantity: peak latency of dMMN, grand average
+    value: 160
+    tolerance: 16
+    unit: ms
+  criterion: >-
+    From the grand-average butterfly plot over the 102 magnetometers (Method, Statistical
+    analysis; Figure 2), 0 to 300 ms. The paper does not say how the peak is read. The readings
+    are (a) the maximum of the root mean square over the magnetometers, and (b) the largest
+    absolute value of any magnetometer. The average can be (i) over all participants of both
+    groups or (ii) per group, as Figure 2 is drawn, where both groups must fit. Reproduced when
+    both latencies are within tolerance under one reading. Partially reproduced when dMMN peaks
+    later than pMMN but a latency is out of tolerance under every reading. Members are open
+    (O6).
+- id: fig3-sources-in-auditory-cortex
+  statement: >-
+    pMMN and dMMN sources lie mainly in bilateral auditory cortex in both groups, strongest in
+    its core, belt and parabelt areas (A1, MBelt, LBelt, PBelt).
+  source: >-
+    Results, MEG sources data, paragraph 1; Figure 3
+  quote: >-
+    MMN sources were primarily located in bilateral auditory cortex (Figure 3) in both groups,
+    with the strongest source activity observed in its sensory subdivisions (core, belt and
+    parabelt areas, delineated as A1, MBelt, LBelt and PBelt HCP-MMP parcels in Figure 3).
+  criterion: >-
+    Group-averaged dSPM maps on the MNI-ICBM152 surface with 10 mm smoothing (Method, MEG source
+    localization, paragraph 2), averaged over 70 to 170 ms for pMMN and 110 to 210 ms for dMMN
+    (Figure 3, legend), for each group and hemisphere, eight maps in all. [MMN source values]
+    and [Group tests] in the opening comment, with the readings O1 to O6. The paper names no
+    test. The readings of strongest are (a) the vertex with the largest value lies in one of the
+    four parcels; (b) the HCP-MMP parcel with the largest mean value is one of the four.
+    Reproduced when this holds in all eight maps, partially reproduced when it holds in at least
+    four, not reproduced below that.
+- id: sources-same-location
+  statement: >-
+    The location of the MMN sources does not differ between the groups or between pitch and
+    duration deviants.
+  source: >-
+    Discussion, paragraph 1; Figure 3
+  quote: >-
+    MEG sources of pMMN and dMMN were localized primarily in the auditory cortex core (A1), and
+    in lateral belt and parabelt areas, with no differences in location between groups or
+    conditions.
+  criterion: >-
+    The paper reports no test of location, so this rests on the maps of
+    fig3-sources-in-auditory-cortex. Using the same maps and the same two readings of strongest,
+    reproduced when, within each hemisphere, the location found (vertex or parcel) lies within
+    the four auditory parcels for both groups and both deviants; not reproduced when a group or
+    deviant has it elsewhere. The distances between the peak vertices are reported. The measure
+    is an assumption.
+  depends_on:
+  - fig3-sources-in-auditory-cortex
+- id: no-frontal-sources
+  statement: >-
+    No MMN generator is seen in the inferior frontal gyri.
+  source: >-
+    Discussion, paragraph 2; Figure 3
+  quote: >-
+    Some reports also indicate frontal generators ... specifically in the inferior frontal gyri
+    (IFG) ... which we did not observe.
+  criterion: >-
+    The paper states this from the maps of Figure 3 and gives no threshold, test or list of
+    inferior frontal parcels. Using the maps of fig3-sources-in-auditory-cortex, reproduced
+    when, in all eight maps, the mean dSPM value of the inferior frontal parcels is below that
+    of each of the four auditory parcels; not reproduced when it is as high as one of them in
+    any map. The readings of the gyrus are (a) HCP-MMP areas 44 and 45; (b) those with the
+    neighbouring inferior frontal areas 47l, p47r, IFSa, IFSp, IFJa and IFJp. The comparison is
+    an assumption.
+- id: a1-largest-source-activity
+  statement: >-
+    Among the four auditory parcels, A1 has the largest MMN source activity.
+  source: >-
+    Results, MEG sources data, paragraph 2; Table 3
+  quote: >-
+    we focused on A1 as the parcel with the largest source activity values in our solution
+  criterion: >-
+    Mean dSPM per parcel in the matched sample (Table 3). [MMN source values] and [Group tests]
+    in the opening comment, with the readings O1 to O6. The paper does not say over what the
+    parcels are ranked. Table 3 itself has A1 first only on the average over both deviants, both
+    hemispheres and both groups (0.37, against 0.35 for LBelt); in the right hemisphere LBelt
+    equals or exceeds A1. So the claim is judged on that overall average. Reproduced when A1 has
+    the largest of the four, not reproduced otherwise. The ranking per hemisphere, deviant and
+    group is shown.
+- id: table3-a1-means
+  statement: >-
+    Mean MMN source activity in A1 is 0.27 to 0.33 for pMMN in both groups; for dMMN it is 0.30
+    (left) and 0.46 (right) in FEsz against 0.47 and 0.51 in controls.
+  source: >-
+    Table 3, rows Left A1 and Right A1
+  inferred: >-
+    Numbers from Table 3; no sentence states them.
+  expected:
+  - quantity: mean pMMN in left A1, FEsz
+    value: 0.28
+    tolerance: 0.039
+    unit: dSPM
+  - quantity: mean dMMN in left A1, FEsz
+    value: 0.3
+    tolerance: 0.029
+    unit: dSPM
+  - quantity: mean pMMN in left A1, C
+    value: 0.32
+    tolerance: 0.031
+    unit: dSPM
+  - quantity: mean dMMN in left A1, C
+    value: 0.47
+    tolerance: 0.063
+    unit: dSPM
+  - quantity: mean pMMN in right A1, FEsz
+    value: 0.27
+    tolerance: 0.029
+    unit: dSPM
+  - quantity: mean dMMN in right A1, FEsz
+    value: 0.46
+    tolerance: 0.065
+    unit: dSPM
+  - quantity: mean pMMN in right A1, C
+    value: 0.33
+    tolerance: 0.037
+    unit: dSPM
+  - quantity: mean dMMN in right A1, C
+    value: 0.51
+    tolerance: 0.063
+    unit: dSPM
+  criterion: >-
+    Table 3, legend. Means over the 26 participants of each group. [MMN source values] and
+    [Group tests] in the opening comment, with the readings O1 to O6. The tolerance is the
+    standard error of the mean from the table's own standard deviation (SD / sqrt(26)), as the
+    SD describes the spread between participants and not the uncertainty of the mean. The
+    readings of the values are (a) original dSPM, as the table's legend says (averaged dSPM
+    source values); (b) log10 dSPM, the scale of the analyses. Reproduced when all eight means
+    are within tolerance under one reading, partially reproduced when at least four are.
+- id: table3-belt-means
+  statement: >-
+    Mean MMN source activity in the belt and parabelt parcels ranges from 0.20 to 0.51, and is
+    lower in FEsz than in controls or equal to it in each parcel, hemisphere and deviant.
+  source: >-
+    Table 3, rows MBelt, LBelt and PBelt
+  inferred: >-
+    Numbers from Table 3, and their order read from it; no sentence states them.
+  expected:
+  - quantity: mean pMMN in left MBelt, FEsz
+    value: 0.2
+    tolerance: 0.02
+    unit: dSPM
+  - quantity: mean dMMN in left MBelt, FEsz
+    value: 0.22
+    tolerance: 0.02
+    unit: dSPM
+  - quantity: mean pMMN in left MBelt, C
+    value: 0.26
+    tolerance: 0.031
+    unit: dSPM
+  - quantity: mean dMMN in left MBelt, C
+    value: 0.29
+    tolerance: 0.035
+    unit: dSPM
+  - quantity: mean pMMN in right MBelt, FEsz
+    value: 0.28
+    tolerance: 0.035
+    unit: dSPM
+  - quantity: mean dMMN in right MBelt, FEsz
+    value: 0.38
+    tolerance: 0.044
+    unit: dSPM
+  - quantity: mean pMMN in right MBelt, C
+    value: 0.32
+    tolerance: 0.031
+    unit: dSPM
+  - quantity: mean dMMN in right MBelt, C
+    value: 0.44
+    tolerance: 0.035
+    unit: dSPM
+  - quantity: mean pMMN in left LBelt, FEsz
+    value: 0.26
+    tolerance: 0.031
+    unit: dSPM
+  - quantity: mean dMMN in left LBelt, FEsz
+    value: 0.28
+    tolerance: 0.025
+    unit: dSPM
+  - quantity: mean pMMN in left LBelt, C
+    value: 0.27
+    tolerance: 0.024
+    unit: dSPM
+  - quantity: mean dMMN in left LBelt, C
+    value: 0.41
+    tolerance: 0.051
+    unit: dSPM
+  - quantity: mean pMMN in right LBelt, FEsz
+    value: 0.28
+    tolerance: 0.035
+    unit: dSPM
+  - quantity: mean dMMN in right LBelt, FEsz
+    value: 0.47
+    tolerance: 0.067
+    unit: dSPM
+  - quantity: mean pMMN in right LBelt, C
+    value: 0.34
+    tolerance: 0.039
+    unit: dSPM
+  - quantity: mean dMMN in right LBelt, C
+    value: 0.51
+    tolerance: 0.061
+    unit: dSPM
+  - quantity: mean pMMN in left PBelt, FEsz
+    value: 0.28
+    tolerance: 0.035
+    unit: dSPM
+  - quantity: mean dMMN in left PBelt, FEsz
+    value: 0.3
+    tolerance: 0.027
+    unit: dSPM
+  - quantity: mean pMMN in left PBelt, C
+    value: 0.28
+    tolerance: 0.035
+    unit: dSPM
+  - quantity: mean dMMN in left PBelt, C
+    value: 0.43
+    tolerance: 0.051
+    unit: dSPM
+  - quantity: mean pMMN in right PBelt, FEsz
+    value: 0.28
+    tolerance: 0.033
+    unit: dSPM
+  - quantity: mean pMMN in right PBelt, C
+    value: 0.32
+    tolerance: 0.033
+    unit: dSPM
+  criterion: >-
+    Table 3, legend. Means over the 26 participants of each group. [MMN source values] and
+    [Group tests] in the opening comment, with the readings O1 to O6. The tolerance is the
+    standard error of the mean from the table's own standard deviation (SD / sqrt(26)), as the
+    SD describes the spread between participants and not the uncertainty of the mean. The
+    readings of the values are (a) original dSPM, as the table's legend says (averaged dSPM
+    source values); (b) log10 dSPM, the scale of the analyses. The right PBelt dMMN values (0.28
+    and 0.32) repeat the pMMN ones and look like a copying error, so they are left out of the
+    expected values and only reported. Reproduced when all 22 means are within tolerance under
+    one reading, partially reproduced when at least 11 are.
+- id: a1-pmmn-group-trend
+  statement: >-
+    pMMN source activity in A1 does not differ significantly between FEsz and controls over both
+    hemispheres, though the reduction approaches significance.
+  source: >-
+    Results, MEG sources data, paragraph 3
+  quote: >-
+    In pMMN, groups did not differ in A1 source activity when including both hemispheres in the
+    model, although differences approached statistical significance (F(1,50) = 3.31; p = .07;
+    ηp2 = .06).
+  statistics:
+  - test: repeated measures ANOVA, group effect
+    statistic: F(1,50) = 3.31
+    p: 0.07
+    n: 26 FEsz and 26 C
+  criterion: >-
+    A claim of absence, judged on the group effect of the paper's ANOVA on log10 pMMN values of
+    A1. [MMN source values] and [Group tests] in the opening comment, with the readings O1 to
+    O6. Reproduced when p >= 0.05, not reproduced when p < 0.05. The direction, F, p and partial
+    eta squared (paper 0.06) are reported, as is whether p is below 0.1, since the paper speaks
+    of a trend without defining it.
+- id: fig4b-a1-pmmn-per-hemisphere
+  statement: >-
+    pMMN values in A1 do not differ between FEsz and controls in the left or the right
+    hemisphere.
+  source: >-
+    Results, MEG sources data, paragraph 3; Figure 4b
+  quote: >-
+    Neither left (t(50) = 1.20; p = .23; d = .33), nor right (t(50) = 1.57; p = .12; d = .43) A1
+    pMMN values differed between groups.
+  statistics:
+  - about: left A1
+    test: independent-samples t test
+    statistic: t(50) = 1.20
+    p: 0.23
+    n: 26 FEsz and 26 C
+  - about: right A1
+    test: independent-samples t test
+    statistic: t(50) = 1.57
+    p: 0.12
+    n: 26 FEsz and 26 C
+  criterion: >-
+    A claim of absence, judged on the two t tests on log10 pMMN values. [MMN source values] and
+    [Group tests] in the opening comment, with the readings O1 to O6. Reproduced when neither
+    has p < 0.05, not reproduced when either has. Cohen's d is reported beside the paper's 0.33
+    (left) and 0.43 (right).
+- id: a1-dmmn-reduced
+  statement: >-
+    dMMN source activity in A1 is reduced in FEsz relative to controls over both hemispheres.
+  source: >-
+    Results, MEG sources data, paragraph 4
+  quote: >-
+    In dMMN, A1 activity was reduced in FEsz (F(1,50) = 4.11; p = .04; ηp2 = .07), independent
+    of hemisphere
+  statistics:
+  - test: repeated measures ANOVA, group effect
+    statistic: F(1,50) = 4.11
+    p: 0.04
+    n: 26 FEsz and 26 C
+  criterion: >-
+    Group effect of the paper's ANOVA on log10 dMMN values of A1. [MMN source values] and [Group
+    tests] in the opening comment, with the readings O1 to O6. Reproduced when p < 0.05 with the
+    lower mean in FEsz; not reproduced otherwise. F and partial eta squared (paper 0.07) are
+    reported.
+- id: a1-dmmn-no-interaction
+  statement: >-
+    The dMMN reduction in A1 does not depend on hemisphere (no hemisphere by group interaction).
+  source: >-
+    Results, MEG sources data, paragraph 4
+  quote: >-
+    independent of hemisphere (hemisphere by group interaction: F(1,50) = .82; p = .36; ηp2 =
+    .01)
+  statistics:
+  - test: repeated measures ANOVA, hemisphere by group interaction
+    statistic: F(1,50) = .82
+    p: 0.36
+    n: 26 FEsz and 26 C
+  criterion: >-
+    A claim of absence, judged on the interaction of the ANOVA of a1-dmmn-reduced. [MMN source
+    values] and [Group tests] in the opening comment, with the readings O1 to O6. Reproduced
+    when p >= 0.05, not reproduced when p < 0.05. F and partial eta squared (paper 0.01) are
+    reported.
+- id: fig4b-a1-dmmn-left-reduced
+  statement: >-
+    dMMN in left A1 is reduced in FEsz relative to controls, with a moderate effect size (d =
+    0.61).
+  source: >-
+    Results, MEG sources data, paragraph 4; Figure 4b
+  quote: >-
+    left (t(56) = 2.23; p = .03; d = .61) but not right (t(56) = 1.02; p = .31; d = .28) A1
+    activity was reduced in the FEsz group
+  statistics:
+  - test: independent-samples t test
+    statistic: t(56) = 2.23
+    p: 0.03
+    n: 26 FEsz and 26 C
+  expected:
+  - quantity: Cohen's d, left A1 dMMN, C minus FEsz
+    value: 0.61
+    tolerance: 0.061
+  criterion: >-
+    t test on log10 dMMN values of left A1. [MMN source values] and [Group tests] in the opening
+    comment, with the readings O1 to O6. The printed 56 degrees of freedom are read as 50
+    (opening comment). Reproduced when FEsz is lower at p < 0.05 and d is within tolerance;
+    partially reproduced when FEsz is lower at p < 0.05 and d is not; not reproduced otherwise.
+- id: fig4b-a1-dmmn-right-not-reduced
+  statement: >-
+    dMMN in right A1 does not differ between FEsz and controls.
+  source: >-
+    Results, MEG sources data, paragraph 4; Figure 4b
+  quote: >-
+    left (t(56) = 2.23; p = .03; d = .61) but not right (t(56) = 1.02; p = .31; d = .28) A1
+    activity was reduced in the FEsz group
+  statistics:
+  - test: independent-samples t test
+    statistic: t(56) = 1.02
+    p: 0.31
+    n: 26 FEsz and 26 C
+  criterion: >-
+    A claim of absence, judged on the t test on log10 dMMN values of right A1. [MMN source
+    values] and [Group tests] in the opening comment, with the readings O1 to O6. The printed 56
+    degrees of freedom are read as 50 (opening comment). Reproduced when p >= 0.05, not
+    reproduced when p < 0.05. Cohen's d is reported beside the paper's 0.28.
+- id: belt-pmmn-no-difference
+  statement: >-
+    pMMN source activity in MBelt, LBelt and PBelt does not differ between FEsz and controls.
+  source: >-
+    Results, MEG sources data, paragraph 5
+  quote: >-
+    Significant MMN reductions in FEsz were not observed in any of the other auditory cortex
+    parcels where source activity was identified, neither for pMMN (MBelt: F(1,50) = 2.31; p =
+    .13; ηp2 = .04; LBelt: F(1,50) = 2.44; p = .12; ηp2 = .04; PBelt: F(1,50) = 2.45; p = .12;
+    ηp2 = .04)
+  statistics:
+  - about: MBelt
+    test: repeated measures ANOVA, group effect
+    statistic: F(1,50) = 2.31
+    p: 0.13
+    n: 26 FEsz and 26 C
+  - about: LBelt
+    test: repeated measures ANOVA, group effect
+    statistic: F(1,50) = 2.44
+    p: 0.12
+    n: 26 FEsz and 26 C
+  - about: PBelt
+    test: repeated measures ANOVA, group effect
+    statistic: F(1,50) = 2.45
+    p: 0.12
+    n: 26 FEsz and 26 C
+  criterion: >-
+    A claim of absence, judged on the group effect of the paper's ANOVA on pMMN values, one per
+    parcel. [MMN source values] and [Group tests] in the opening comment, with the readings O1
+    to O6. The log10 transform is described for source data from all conditions and groups, in a
+    passage about A1; it is taken to cover the other parcels, and the test on untransformed
+    values is shown as a variant. Reproduced when none of the three has p < 0.05, not reproduced
+    when any has. F and partial eta squared are reported.
+- id: belt-dmmn-no-difference
+  statement: >-
+    dMMN source activity in MBelt, LBelt and PBelt does not differ significantly between FEsz
+    and controls, though the reductions approach significance.
+  source: >-
+    Results, MEG sources data, paragraph 5
+  quote: >-
+    Significant MMN reductions in FEsz were not observed in any of the other auditory cortex
+    parcels where source activity was identified ... nor for dMMN (MBelt: F(1,50) = 3.39; p =
+    .07; ηp2 = .06; LBelt: F(1,50) = 3.43; p = .07; ηp2 = .06; PBelt: F(1,50) = 3.48; p = .06;
+    ηp2 = .06), although with group differences approached statistical significance for the
+    latter
+  statistics:
+  - about: MBelt
+    test: repeated measures ANOVA, group effect
+    statistic: F(1,50) = 3.39
+    p: 0.07
+    n: 26 FEsz and 26 C
+  - about: LBelt
+    test: repeated measures ANOVA, group effect
+    statistic: F(1,50) = 3.43
+    p: 0.07
+    n: 26 FEsz and 26 C
+  - about: PBelt
+    test: repeated measures ANOVA, group effect
+    statistic: F(1,50) = 3.48
+    p: 0.06
+    n: 26 FEsz and 26 C
+  criterion: >-
+    A claim of absence, judged on the group effect of the paper's ANOVA on dMMN values, one per
+    parcel. [MMN source values] and [Group tests] in the opening comment, with the readings O1
+    to O6. The log10 transform is described for source data from all conditions and groups, in a
+    passage about A1; it is taken to cover the other parcels, and the test on untransformed
+    values is shown as a variant. Reproduced when none of the three has p < 0.05, not reproduced
+    when any has. F and partial eta squared are reported.
+- id: fig5-affective-like-controls
+  statement: >-
+    First-episode patients with affective psychosis have A1 MMN values close to those of
+    controls, with small effect sizes for pMMN (left 0.13, right 0.29) and negligible ones for
+    dMMN (left 0.01, right 0.11).
+  source: >-
+    Results, Differences between FEsz and FEAff, paragraph 1; Figure 5
+  quote: >-
+    Effect sizes when comparing C and FEAff group means were small for pMMN (left: d = .13;
+    right: d = .29) and negligible for dMMN (left: d = .01; right: d = .11).
+  expected:
+  - quantity: absolute Cohen's d, C against FEAff, left A1 pMMN
+    value: 0.13
+    tolerance: 0.05
+  - quantity: absolute Cohen's d, C against FEAff, right A1 pMMN
+    value: 0.29
+    tolerance: 0.05
+  - quantity: absolute Cohen's d, C against FEAff, left A1 dMMN
+    value: 0.01
+    tolerance: 0.05
+  - quantity: absolute Cohen's d, C against FEAff, right A1 dMMN
+    value: 0.11
+    tolerance: 0.05
+  criterion: >-
+    Samples of Figure 5: 32 C, 27 FEsz and 8 FEAff. [MMN source values] in the opening comment,
+    with the readings O1 to O5; log10 values (Figure 5, legend). Cohen's d as in [Group tests];
+    the paper computed no test here because the affective group is small. The paper does not
+    give the direction of these differences, so absolute values are compared. The tolerance is
+    0.05 for each, as 10% of values this near zero is about the rounding of the printed numbers.
+    Reproduced when all four are within tolerance. Partially reproduced when they are not, but
+    in each hemisphere and deviant FEAff is closer to C than FEsz is to FEAff (the pattern of
+    the printed effect sizes). Not reproduced otherwise.
+- id: fig5-fesz-below-affective
+  statement: >-
+    FEsz patients have smaller A1 MMN values than both affective psychosis patients and
+    controls, in both hemispheres and for both deviants; the effect sizes against affective
+    patients are 0.57 (left) and 0.84 (right) for pMMN, 0.76 (left) and 0.27 (right) for dMMN.
+  source: >-
+    Results, Differences between FEsz and FEAff, paragraph 1; Figure 5
+  quote: >-
+    we observed almost identical group means for affective psychosis individuals and controls,
+    with only the FEsz group means being smaller ... The same comparison between FEAff and FEsz
+    groups yielded overall much larger effect sizes for both pMMN (left: d = .57; right: d =
+    .84) and dMMN (left: d = .76; right: d = .27).
+  expected:
+  - quantity: Cohen's d, FEAff minus FEsz, left A1 pMMN
+    value: 0.57
+    tolerance: 0.057
+  - quantity: Cohen's d, FEAff minus FEsz, right A1 pMMN
+    value: 0.84
+    tolerance: 0.084
+  - quantity: Cohen's d, FEAff minus FEsz, left A1 dMMN
+    value: 0.76
+    tolerance: 0.076
+  - quantity: Cohen's d, FEAff minus FEsz, right A1 dMMN
+    value: 0.27
+    tolerance: 0.027
+  criterion: >-
+    Samples of Figure 5: 32 C, 27 FEsz and 8 FEAff. [MMN source values] in the opening comment,
+    with the readings O1 to O5; log10 values (Figure 5, legend). Cohen's d as in [Group tests];
+    the paper computed no test here because the affective group is small. Reproduced when the
+    FEsz mean is the lowest of the three groups in all four comparisons and all four d are
+    within tolerance. Partially reproduced when the FEsz mean is the lowest in all four and a d
+    is out of tolerance. Not reproduced otherwise.
+- id: fep-a1-pmmn-trend
+  statement: >-
+    In the full sample, pMMN in A1 does not differ significantly between all first-episode
+    patients and controls, overall or in either hemisphere.
+  source: >-
+    Results, Differences between FEsz and FEAff, paragraph 2
+  quote: >-
+    A1 pMMN reduction in FEP group only approached statistical significance (F(1,65) = 3.50; p =
+    .06; ηp2 = .05), and comparisons at each hemisphere for this condition revealed no specific
+    MMN reduction in either left-hemisphere (t(65) = 1.27; p = .20; d = .31) or right-hemisphere
+    (t(65) = 1.66; p = .09; d = .40) A1.
+  statistics:
+  - about: both hemispheres
+    test: repeated measures ANOVA, group effect
+    statistic: F(1,65) = 3.50
+    p: 0.06
+    n: 35 FEP and 32 C
+  - about: left A1
+    test: independent-samples t test
+    statistic: t(65) = 1.27
+    p: 0.2
+    n: 35 FEP and 32 C
+  - about: right A1
+    test: independent-samples t test
+    statistic: t(65) = 1.66
+    p: 0.09
+    n: 35 FEP and 32 C
+  criterion: >-
+    A claim of absence, judged on the group effect of the ANOVA and the two t tests on log10
+    pMMN values. [MMN source values] and [Group tests] in the opening comment, with the readings
+    O1 to O5. Reproduced when none has p < 0.05, not reproduced when any has. Effect sizes are
+    reported.
+- id: fep-a1-dmmn-reduced
+  statement: >-
+    In the full sample, dMMN in A1 is reduced in first-episode patients relative to controls.
+  source: >-
+    Results, Differences between FEsz and FEAff, paragraph 2
+  quote: >-
+    A1 dMMN was overall reduced in FEP (F(1,65) = 4.87; p = .03; ηp2 = .07).
+  statistics:
+  - test: repeated measures ANOVA, group effect
+    statistic: F(1,65) = 4.87
+    p: 0.03
+    n: 35 FEP and 32 C
+  criterion: >-
+    Group effect of the ANOVA on log10 dMMN values. [MMN source values] and [Group tests] in the
+    opening comment, with the readings O1 to O5. Reproduced when p < 0.05 with the lower mean in
+    FEP; not reproduced otherwise. F and partial eta squared (paper 0.07) are reported.
+- id: fep-a1-dmmn-left-reduced
+  statement: >-
+    In the full sample, dMMN in left A1 is reduced in first-episode patients (d = 0.53).
+  source: >-
+    Results, Differences between FEsz and FEAff, paragraph 2
+  quote: >-
+    When testing each hemisphere individually, only left A1 showed a diminished MMN signal in
+    FEP (left: t(65) = 2.19; p = .03; d = .53. Right t(65) = 1.34; p = .18; d = .32).
+  statistics:
+  - test: independent-samples t test
+    statistic: t(65) = 2.19
+    p: 0.03
+    n: 35 FEP and 32 C
+  expected:
+  - quantity: Cohen's d, left A1 dMMN, C minus FEP
+    value: 0.53
+    tolerance: 0.053
+  criterion: >-
+    t test on log10 dMMN values of left A1. [MMN source values] and [Group tests] in the opening
+    comment, with the readings O1 to O5. Reproduced when FEP is lower at p < 0.05 and d is
+    within tolerance; partially reproduced when FEP is lower at p < 0.05 and d is not; not
+    reproduced otherwise.
+- id: fep-a1-dmmn-right-not-reduced
+  statement: >-
+    In the full sample, dMMN in right A1 does not differ between first-episode patients and
+    controls.
+  source: >-
+    Results, Differences between FEsz and FEAff, paragraph 2
+  quote: >-
+    When testing each hemisphere individually, only left A1 showed a diminished MMN signal in
+    FEP (left: t(65) = 2.19; p = .03; d = .53. Right t(65) = 1.34; p = .18; d = .32).
+  statistics:
+  - test: independent-samples t test
+    statistic: t(65) = 1.34
+    p: 0.18
+    n: 35 FEP and 32 C
+  criterion: >-
+    A claim of absence, judged on the t test on log10 dMMN values of right A1. [MMN source
+    values] and [Group tests] in the opening comment, with the readings O1 to O5. Reproduced
+    when p >= 0.05, not reproduced when p < 0.05. Cohen's d is reported beside the paper's 0.32.
+- id: dmmn-effect-above-scalp-meta-analysis
+  statement: >-
+    The effect size of the left A1 dMMN reduction in FEsz (d = 0.61) is larger than the one
+    reported by a meta-analysis of scalp dMMN (d = 0.47).
+  source: >-
+    Discussion, paragraphs 1 and 7
+  quote: >-
+    The effect size of left A1 dMMN reduction in FEsz found in our sample (d = .61) was larger
+    than those reported in meta-analyses for its scalp-recorded counterpart (d = .47; Haigh et
+    al., 2017)
+  criterion: >-
+    The d of fig4b-a1-dmmn-left-reduced compared with 0.47, the value the paper quotes from
+    Haigh et al. (2017). Reproduced when it is larger, with FEsz lower than C; not reproduced
+    otherwise. The paper tests no difference between the two; the 95% confidence interval of d
+    is reported.
+  depends_on:
+  - fig4b-a1-dmmn-left-reduced
+- id: dmmn-overlap-with-controls
+  statement: >-
+    For most FEsz patients the dMMN amplitude overlaps with that of controls, so that it does
+    not serve as a diagnostic marker.
+  source: >-
+    Discussion, paragraph 7; Figure 4b
+  quote: >-
+    such effect size may still be insufficient to consider source-solved dMMN of clinical
+    utility as a diagnostic biomarker, as for most FEsz individuals MMN amplitude overlapped
+    with that of controls
+  criterion: >-
+    log10 dMMN values of left A1, the measure whose effect size the sentence discusses. [MMN
+    source values] and [Group tests] in the opening comment, with the readings O1 to O6. The
+    paper gives no measure of overlap. The readings are (a) the share of FEsz values inside the
+    range of the control values; (b) the overlapping coefficient of two normal distributions
+    separated by the observed d, 2 x Phi(-|d| / 2). Reproduced when the share is above one half
+    under both, not reproduced when it is under neither; when they differ, the one the paper
+    best supports is (a), as it counts individuals.
+  depends_on:
+  - fig4b-a1-dmmn-left-reduced
+- id: volumes-no-difference-fesz
+  statement: >-
+    Grey matter volumes of A1, MBelt, LBelt and PBelt do not differ between FEsz patients and
+    controls after correction for multiple comparisons.
+  source: >-
+    Results, MRI volumetric data, paragraph 1; Tables S1 to S4 (not read)
+  quote: >-
+    There were no auditory cortex parcels (A1, MBelt, LBelt and PBelt) where grey matter volumes
+    significantly differed between groups (p's > .05) when correcting for multiple comparisons
+    (Benjamini-Hochberg's FDR correction), either with FEsz or with FEP groups.
+  statistics:
+  - test: group comparison, test not named in the main text
+    p: 0.05
+    p_relation: ">"
+    corrected: Benjamini-Hochberg FDR
+    n: FEsz and C; structural data were missing for two FEsz
+  criterion: >-
+    A claim of absence. Volumes per parcel and hemisphere from the HCP-MMP atlas and FreeSurfer
+    (Method, MRI acquisition and processing, paragraph 2), without the patients whose structural
+    data were missing or replaced (same section, paragraph 3; note b of Table 4). The main text
+    does not name the test, and Tables S1 to S4, which may, were not supplied. The only tests of
+    two groups in the Method are (a) independent-samples t tests per hemisphere and (b) the
+    ANOVA with hemisphere and group. Take (a), one per parcel and hemisphere, as the main test,
+    as an assumption, and show (b). The family of the correction is not stated; all eight tests
+    of this comparison are corrected together, and the uncorrected p values are shown.
+    Adjustment for intracranial volume is not mentioned, so none is made. Reproduced when no
+    corrected p is below 0.05, not reproduced when any is. Members are open (O6).
+- id: volumes-no-difference-fep
+  statement: >-
+    Grey matter volumes of A1, MBelt, LBelt and PBelt do not differ between all first-episode
+    patients and controls after correction for multiple comparisons.
+  source: >-
+    Results, MRI volumetric data, paragraph 1; Tables S1 to S4 (not read)
+  quote: >-
+    There were no auditory cortex parcels (A1, MBelt, LBelt and PBelt) where grey matter volumes
+    significantly differed between groups (p's > .05) when correcting for multiple comparisons
+    (Benjamini-Hochberg's FDR correction), either with FEsz or with FEP groups.
+  statistics:
+  - test: group comparison, test not named in the main text
+    p: 0.05
+    p_relation: ">"
+    corrected: Benjamini-Hochberg FDR
+    n: FEP and C; structural data were missing for three FEP
+  criterion: >-
+    A claim of absence. Volumes per parcel and hemisphere from the HCP-MMP atlas and FreeSurfer
+    (Method, MRI acquisition and processing, paragraph 2), without the patients whose structural
+    data were missing or replaced (same section, paragraph 3; note b of Table 4). The main text
+    does not name the test, and Tables S1 to S4, which may, were not supplied. The only tests of
+    two groups in the Method are (a) independent-samples t tests per hemisphere and (b) the
+    ANOVA with hemisphere and group. Take (a), one per parcel and hemisphere, as the main test,
+    as an assumption, and show (b). The family of the correction is not stated; all eight tests
+    of this comparison are corrected together, and the uncorrected p values are shown.
+    Adjustment for intracranial volume is not mentioned, so none is made. Reproduced when no
+    corrected p is below 0.05, not reproduced when any is.
+- id: table4-dmmn-volume-no-correlation
+  statement: >-
+    dMMN source activity in A1 does not correlate with grey matter volume in A1.
+  source: >-
+    Results, Exploratory correlations with MRI volumes and clinical data, paragraph 1; Table 4
+  quote: >-
+    There were no significant correlations of MEG dMMN and grey matter volumes in A1 (p's >
+    0.05), as shown in Table 4.
+  statistics:
+  - about: left A1 dMMN with left A1 volume, FEP
+    test: Spearman correlation
+    statistic: rho = -.084
+    p: 0.649
+    n: 32 FEP
+  - about: right A1 dMMN with left A1 volume, FEP
+    test: Spearman correlation
+    statistic: rho = .099
+    p: 0.59
+    n: 32 FEP
+  - about: left A1 dMMN with left A1 volume, FEsz
+    test: Spearman correlation
+    statistic: rho = .018
+    p: 0.933
+    n: 24 FEsz
+  - about: right A1 dMMN with left A1 volume, FEsz
+    test: Spearman correlation
+    statistic: rho = .033
+    p: 0.878
+    n: 24 FEsz
+  - about: left A1 dMMN with right A1 volume, FEP
+    test: Spearman correlation
+    statistic: rho = -.020
+    p: 0.914
+    n: 32 FEP
+  - about: right A1 dMMN with right A1 volume, FEP
+    test: Spearman correlation
+    statistic: rho = .155
+    p: 0.396
+    n: 32 FEP
+  - about: left A1 dMMN with right A1 volume, FEsz
+    test: Spearman correlation
+    statistic: rho = .111
+    p: 0.604
+    n: 24 FEsz
+  - about: right A1 dMMN with right A1 volume, FEsz
+    test: Spearman correlation
+    statistic: rho = .044
+    p: 0.838
+    n: 24 FEsz
+  criterion: >-
+    A claim of absence, judged on the eight correlations of Table 4 (left and right dMMN with
+    left and right A1 volume, in FEP and in FEsz), uncorrected. Spearman correlations (Method,
+    Statistical analysis) with log10 dMMN values of A1 (Table 4, legend). [MMN source values]
+    and [Group tests] in the opening comment, with the readings O1 to O6. Volumes as in
+    volumes-no-difference-fesz. Reproduced when none has p < 0.05, not reproduced when any has.
+- id: table4-right-a1-duration-of-illness
+  statement: >-
+    dMMN in right A1 correlates negatively with the duration of illness in FEsz and in FEP
+    patients, so that longer illness goes with smaller MMN (uncorrected).
+  source: >-
+    Results, Exploratory correlations with MRI volumes and clinical data, paragraph 1; Table 4
+  quote: >-
+    dMMN activity in right A1 was negatively correlated with duration of illness (number of days
+    from the first psychosis-related hospitalization/ER visit/treatment to scan), both in FEsz
+    and FEP groups (Table 4).
+  statistics:
+  - about: FEP
+    test: Spearman correlation
+    statistic: rho = -.408
+    p: 0.015
+    n: 35 FEP
+  - about: FEsz
+    test: Spearman correlation
+    statistic: rho = -.447
+    p: 0.022
+    n: 26 FEsz
+  expected:
+  - quantity: Spearman rho, right A1 dMMN with days from psychosis onset to scan, FEP
+    value: -0.408
+    tolerance: 0.0408
+  - quantity: Spearman rho, right A1 dMMN with days from psychosis onset to scan, FEsz
+    value: -0.447
+    tolerance: 0.0447
+  criterion: >-
+    Spearman correlations (Method, Statistical analysis) with log10 dMMN values of A1 (Table 4,
+    legend). [MMN source values] and [Group tests] in the opening comment, with the readings O1
+    to O6. Uncorrected p values, as in Table 4. Reproduced when both correlations are negative
+    at p < 0.05 and within tolerance; partially reproduced when both are negative and at least
+    one has p < 0.05; not reproduced otherwise. The left A1 values (-.110 and -.233, not
+    significant in the paper) are shown.
+- id: table4-duration-correlation-not-fdr
+  statement: >-
+    The correlation of right A1 dMMN with duration of illness does not survive correction for
+    multiple comparisons.
+  source: >-
+    Results, Exploratory correlations with MRI volumes and clinical data, paragraph 1; Table 4
+  quote: >-
+    However, such correlation did not survive Benjamini-Hochberg's FDR correction.
+  criterion: >-
+    A claim of absence, judged on the paper's correction (Benjamini-Hochberg, at 0.05) of the
+    correlations of table4-right-a1-duration-of-illness. The family is not stated. The readings
+    are (a) the eight correlations of one column of Table 4 (one group and hemisphere); (b) the
+    sixteen of one group; (c) all 32 of the table. With the printed p values the correlation
+    fails under each. Judged on (c), as the table's note speaks of the whole table (no p value
+    survived), with (a) and (b) shown. Reproduced when neither the FEP nor the FEsz correlation
+    survives, not reproduced when one does.
+  depends_on:
+  - table4-right-a1-duration-of-illness
+- id: table4-other-clinical-no-correlation
+  statement: >-
+    Apart from duration of illness, dMMN in A1 does not correlate with most clinical measures.
+  source: >-
+    Results, Exploratory correlations with MRI volumes and clinical data, paragraph 1; Table 4
+  quote: >-
+    A1 dMMN source activity did not correlate with most clinical measures
+  statistics:
+  - about: left A1 dMMN with PANSS total, FEP
+    test: Spearman correlation
+    statistic: rho = -.160
+    p: 0.36
+    n: 35 FEP
+  - about: right A1 dMMN with PANSS total, FEP
+    test: Spearman correlation
+    statistic: rho = .096
+    p: 0.582
+    n: 35 FEP
+  - about: left A1 dMMN with PANSS total, FEsz
+    test: Spearman correlation
+    statistic: rho = .080
+    p: 0.699
+    n: 26 FEsz
+  - about: right A1 dMMN with PANSS total, FEsz
+    test: Spearman correlation
+    statistic: rho = .419
+    p: 0.033
+    n: 26 FEsz
+  - about: left A1 dMMN with PANSS positive, FEP
+    test: Spearman correlation
+    statistic: rho = -.166
+    p: 0.339
+    n: 35 FEP
+  - about: right A1 dMMN with PANSS positive, FEP
+    test: Spearman correlation
+    statistic: rho = -.024
+    p: 0.89
+    n: 35 FEP
+  - about: left A1 dMMN with PANSS positive, FEsz
+    test: Spearman correlation
+    statistic: rho = .087
+    p: 0.673
+    n: 26 FEsz
+  - about: right A1 dMMN with PANSS positive, FEsz
+    test: Spearman correlation
+    statistic: rho = .156
+    p: 0.447
+    n: 26 FEsz
+  - about: left A1 dMMN with PANSS negative, FEP
+    test: Spearman correlation
+    statistic: rho = -.178
+    p: 0.307
+    n: 35 FEP
+  - about: right A1 dMMN with PANSS negative, FEP
+    test: Spearman correlation
+    statistic: rho = -.005
+    p: 0.977
+    n: 35 FEP
+  - about: left A1 dMMN with PANSS negative, FEsz
+    test: Spearman correlation
+    statistic: rho = -.045
+    p: 0.828
+    n: 26 FEsz
+  - about: right A1 dMMN with PANSS negative, FEsz
+    test: Spearman correlation
+    statistic: rho = .209
+    p: 0.306
+    n: 26 FEsz
+  - about: left A1 dMMN with days from medication to scan, FEP
+    test: Spearman correlation
+    statistic: rho = .117
+    p: 0.517
+    n: 33 FEP
+  - about: right A1 dMMN with days from medication to scan, FEP
+    test: Spearman correlation
+    statistic: rho = -.279
+    p: 0.116
+    n: 33 FEP
+  - about: left A1 dMMN with days from medication to scan, FEsz
+    test: Spearman correlation
+    statistic: rho = -.065
+    p: 0.762
+    n: 24 FEsz
+  - about: right A1 dMMN with days from medication to scan, FEsz
+    test: Spearman correlation
+    statistic: rho = -.323
+    p: 0.124
+    n: 24 FEsz
+  - about: left A1 dMMN with chlorpromazine-equivalent dose, FEP
+    test: Spearman correlation
+    statistic: rho = -.051
+    p: 0.78
+    n: 33 FEP
+  - about: right A1 dMMN with chlorpromazine-equivalent dose, FEP
+    test: Spearman correlation
+    statistic: rho = .068
+    p: 0.707
+    n: 33 FEP
+  - about: left A1 dMMN with chlorpromazine-equivalent dose, FEsz
+    test: Spearman correlation
+    statistic: rho = -.011
+    p: 0.958
+    n: 24 FEsz
+  - about: right A1 dMMN with chlorpromazine-equivalent dose, FEsz
+    test: Spearman correlation
+    statistic: rho = .066
+    p: 0.761
+    n: 24 FEsz
+  criterion: >-
+    Spearman correlations (Method, Statistical analysis) with log10 dMMN values of A1 (Table 4,
+    legend). [MMN source values] and [Group tests] in the opening comment, with the readings O1
+    to O6. The twenty correlations of Table 4 for PANSS total, positive and negative, days from
+    medication to scan and dose, by hemisphere and group; the last two in medicated patients
+    only (note a). Uncorrected p < 0.05. The paper says most, and its own table has one
+    significant value among the twenty (PANSS total with right A1 in FEsz), so a single one does
+    not refute the claim. Reproduced when more than half are not significant, not reproduced
+    otherwise; every significant one is named. The Method also lists WASI, MCCB and global
+    functioning among the correlations, but no result is printed for them; they are shown if the
+    data allow and do not count.
