@@ -33,13 +33,15 @@
 #      all its trials that day. For the behavioural tests the code keeps the outlier trials of O; for
 #      every group model of brain maps it leaves them out. The Methods do not say, so the code is
 #      followed in both places. Rotation performance is the mean of the two rotation contexts' values.
-#   O. Outlier trials. Methods, Mass-univariate analysis: trials in which the cursor moved further than
-#      1.5 line lengths (168 pixels). The code measures displacement from the screen centre, where the
-#      cursor starts. Main result: any sample with Euclidean displacement above 168 pixels, all 17
-#      trials. Variant, as the code has it: the square root of the MEAN of the squared x and y
-#      displacements above 168 (so about 238 pixels Euclidean), in trials 1 to 15 only. If the main
-#      rule leaves a block with no valid trial for a direction (the code stops with an error there),
-#      the paper gives no rule; that block and direction is then left out of training and test.
+#   O. Outlier trials. Methods, Mass-univariate analysis: trials in which the cursor moved further
+#      than 1.5 line lengths (168 pixels). The code measures displacement from the screen centre,
+#      where the cursor starts, (400, 300) on day 2 and (500, 375) on day 1, although the Methods
+#      give 800 x 600 pixels for both days; the day 1 values matter only to fig4b. Main result: any
+#      sample with Euclidean displacement above 168 pixels, all 17 trials. Variant, as the code has
+#      it: the square root of the MEAN of the squared x and y displacements above 168 (so about 238
+#      pixels Euclidean), in trials 1 to 15 only. If the main rule leaves a block with no valid
+#      trial for a direction (the code stops with an error there), the paper gives no rule; that
+#      block and direction is then left out of training and test.
 #   P. Preprocessing. Methods, MR imaging and pre-processing; Step2_fmri02_Preprocess.m. SPM12 realign
 #      and unwarp without field map, slice timing to the middle of the TR, unified segmentation of the
 #      coregistered T1 image. Univariate images are normalized to 2 mm and smoothed at 8 mm FWHM;
@@ -63,23 +65,31 @@
 #      OPEN: the TFCE program and its parameters. E = 0.5 and H = 2, the values of the reference the
 #      Methods cite (Smith and Nichols, 2009), with no variance smoothing, are used as the standard
 #      choice. OPEN, for models with covariates: how permutation treats them. Readings (a)
-#      Freedman-Lane, (b) Draper-Stoneman (permute the tested regressor only). The random seed is open
-#      and is a standard choice.
-#   R. Regions. OPEN: the paper names no atlas and no rule for saying that a region is "found", and gives
-#      no coordinates. Atlas readings: (a) Harvard-Oxford cortical and subcortical maximum-probability
-#      maps with the AAL cerebellum, the atlas that ships with CONN, which the paper uses, and whose
-#      names the paper's match (occipital pole, superior and inferior lateral occipital cortex, frontal
-#      pole, temporal pole); (b) AAL. Presence readings: (i) at least one significant voxel in the
-#      region, (ii) at least one local maximum of the significant map in the region. Best supported are
-#      (a) and (i), as the figures label coloured areas. Either hemisphere counts, since the text gives
-#      no side. Region definitions under (a): OP occipital pole; LOC lateral occipital cortex; S1
-#      postcentral gyrus; M1 precentral gyrus; SMA juxtapositional lobule; SPL superior parietal
-#      lobule; SMG supramarginal gyrus; PPA (the paper's posterior parietal area) SPL, SMG, angular
-#      gyrus and precuneus; ACC anterior cingulate; SFG superior frontal gyrus; DLPFC middle frontal
-#      gyrus; IFG inferior frontal gyrus; MTG middle temporal gyrus; temporal area superior, middle or
-#      inferior temporal gyrus (the labels of Figure 7); TP temporal pole; BG caudate, putamen and
-#      pallidum. PM (premotor) has no label of its own in either atlas: readings (1) the precentral
-#      gyrus, as Figure 5 pools the motor areas, (2) lateral area 6 of the Juelich atlas.
+#      Freedman-Lane, (b) Draper-Stoneman (permute the tested regressor only). Where the constant is
+#      tested (one-sample tests, and the constant beside a covariate) reordering participants cannot
+#      change it, so the permutations are sign flips, of the maps in a one-sample test and, with a
+#      covariate, of the residuals of the model without the constant (the Freedman-Lane form, the only
+#      reading there). The random seed is open and is a standard choice.
+#   R. Regions. OPEN: the paper names no atlas and no rule for saying that a region is "found", and
+#      gives no coordinates. Atlas readings: (a) Harvard-Oxford cortical and subcortical
+#      maximum-probability maps with the AAL cerebellum, the atlas that ships with CONN, which the
+#      paper uses, and whose names the paper's match (occipital pole, superior and inferior lateral
+#      occipital cortex, frontal pole, temporal pole); (b) AAL, only for regions it has: it has no
+#      occipital pole, lateral occipital cortex or frontal pole, so (a) serves for those under both
+#      readings. Presence readings: (i) at least one significant voxel in the region, (ii) at least
+#      one local maximum of the significant map in the region. Best supported are (a) and (i), as
+#      the figures label coloured areas. Either hemisphere counts, since the text gives no side. The
+#      paper does not define its region names by atlas labels; the definitions that follow are this
+#      file's, under (a): OP occipital pole; LOC lateral occipital cortex; S1 postcentral gyrus; M1
+#      precentral gyrus; SMA juxtapositional lobule; SPL superior parietal lobule; SMG supramarginal
+#      gyrus; PPA (the paper's posterior parietal area) SPL, SMG, angular gyrus and precuneus; ACC
+#      anterior cingulate; SFG superior frontal gyrus; DLPFC middle frontal gyrus; IFG inferior
+#      frontal gyrus; MTG middle temporal gyrus; temporal area superior, middle or inferior temporal
+#      gyrus (Figure 7 labels the superior and inferior, Figures 8 and 10 the middle); TP temporal
+#      pole; BG caudate, putamen and pallidum. PM (premotor) has no label of its own in either
+#      atlas: readings (1) the precentral gyrus, as Figure 5 pools the motor areas, (2) lateral area
+#      6 of the Juelich atlas. Figures 7 and 10 label it PMv, ventral premotor area; where in PM the
+#      significant voxels lie is reported.
 #
 # JUDGING LISTS OF REGIONS. The paper's lists are prose. Unless a criterion says otherwise, such a claim
 # is reproduced when every listed region is found, partially reproduced when at least half are, and not
@@ -262,11 +272,18 @@ claims:
     p_relation: "<"
     corrected: family-wise error over the whole brain
     n: 22 participants
+  depends_on:
+  - fig5a-erasing-activation
   criterion: >-
     As fig5a-erasing-activation, on the contrast of the single preparation regressor of G1 (all
     contexts together), with the code's context-switch modulator as a variant. Regions as in R (LOC,
-    S1, M1, PM, SMA, PPA, ACC, OP), judged by the counting rule of the header. The share of its
-    significant voxels that are also significant during erasing is reported.
+    S1, M1, PM, SMA, PPA, ACC, OP), judged by the counting rule of the header. "Largely coincided" has
+    no measure in the paper. Readings (a) the share of the significant preparation voxels that are also
+    significant during erasing (+90 context, the one Figure 5A shows), (b) the share of the listed
+    regions found in preparation that are also found during erasing. It holds when the share is above
+    one half (cut-off set here). Reproduced when all regions are found and it holds, partially
+    reproduced when at least half are found and it holds, or all are found and it does not, not
+    reproduced otherwise.
 - id: fig5b-preparation-versus-erasing
   statement: >-
     Compared with erasing, significant activation during preparation was substantially reduced or
@@ -284,14 +301,16 @@ claims:
     significant voxels in the region, (b) the largest t in the region. The erasing map is that of the
     +90 context, the one Figure 5A shows; the other two are variants. Reproduced when the measure is
     lower in preparation in DLPFC, BG and cerebellum and higher in OP, partially reproduced when that
-    holds for OP and at least one of the three, or for all three and not OP.
+    holds for OP and at least one of the three, or for all three and not OP. The Discussion (The
+    indication of interplay, paragraph 6) goes further and says BG, cerebellum and DLPFC were not
+    activated in preparation; whether each is found (R) there is reported and not judged.
 - id: fig6-visual-direction-occipital
   statement: >-
     Visual direction, independent of movement direction and context, was decoded from the occipital
     area (occipital pole and lateral occipital cortex).
   source: >-
     Results, Decoding results for visual, movement, and task-context representations, paragraph 1;
-    Figure 6
+    Figure 6; Discussion, The indication of interplay, paragraph 2 (names OP and LOC)
   quote: >-
     we found that the visual directions (i.e., visual representation) were decoded from the occipital
     area (p FWE < 0.05, corrected for the whole brain, n = 22, one-sided, TFCE)
@@ -372,9 +391,10 @@ claims:
     against mirror), each split into five folds as in fig8-rotation-contexts-decoded
     (Step3_mvpa05_TaskContext_CV01). Group model as in T with a constant and the absolute difference
     between mean rotation and mean mirror performance (S), not centred; the test is on the constant,
-    one-sided (Methods, decoding analysis 3; Step3_mvpa05_TaskContext_CV03). Reproduced when no voxel
+    one-sided (Methods, decoding analysis 3; Step3_mvpa05_TaskContext_CV03), with the sign flips of T.
+    Reproduced when no voxel
     has pFWE < 0.05, not reproduced when any does. The largest t, its TFCE p and the t-test without the
-    covariate are reported. The covariate readings of T apply.
+    covariate are reported.
 - id: fig9-preparation-rotation-vs-mirror-op
   statement: >-
     From preparation-period activity, rotation and mirror contexts were distinguishable in the
@@ -457,7 +477,8 @@ claims:
   criterion: >-
     Per participant, one accuracy-minus-chance value in the ROI from the erasing decoding of
     rotation-vs-mirror-no-whole-brain-result, then the two-regressor model of the same claim (Results,
-    paragraph 4), covariate not centred. No code for this step is published. Open are (1) the ROI
+    paragraph 4), covariate not centred. The p is the parametric one with 20 degrees of freedom, which
+    gives the paper's p from its t. No code for this step is published. Open are (1) the ROI
     threshold, as Figure 9 shows two, readings (a) OP voxels with pFWE < 0.05, (b) OP voxels with FDR
     < 0.05; (2) the ROI value, readings (a) the mean over the ROI of the normalized and 8 mm smoothed
     map used in the group analyses, (b) the mean of the normalized map before smoothing. Reproduced
@@ -594,6 +615,26 @@ claims:
     Reproduced when both regions have significant voxels in the decoding map and neither has any in the
     negative-correlation map; partially reproduced when this pattern holds in one of the two regions;
     not reproduced otherwise.
+- id: rotation-decoding-regions-mostly-correlated
+  statement: >-
+    Most of the areas that distinguished the two rotation contexts also showed a negative correlation
+    between mean rotation performance and the accuracy of decoding the two contexts.
+  source: >-
+    Discussion, Differentiating rotation from mirror structure and distinguishing rotations angles,
+    paragraph 3; Figures 8 and 10A
+  quote: >-
+    most of these areas also display negative correlations between the mean performance of rotation
+    contexts and the decoding accuracy of the two rotation contexts
+  depends_on:
+  - fig8-rotation-contexts-decoded
+  - fig10a-rotation-performance-negative-correlation
+  criterion: >-
+    The paper compares the two figures and reports no measure. Both maps at pFWE < 0.05. Readings (a)
+    regions, the share of the eleven regions of fig8-rotation-contexts-decoded found (R) in the decoding
+    map that are also found in the negative-correlation map; (b) voxels, the share of the significant
+    decoding voxels that are also significant in the negative-correlation map. Best supported is (a), as
+    the sentence counts areas. Reproduced when the share is above one half, the plain meaning of "most",
+    not reproduced otherwise. If the decoding map has no significant voxel, the claim is not reproduced.
 - id: four-direction-decoding-not-correlated-rotation
   statement: >-
     In the regions of Figure 10A, the accuracy of decoding the four directions within a rotation context
@@ -704,7 +745,8 @@ claims:
   criterion: >-
     The paper compares the figures and reports no measure or test of overlap. All maps at pFWE < 0.05.
     Readings (a) voxels, the share of the voxels significant in any of Figures 8, 9, 10A or 10B that are
-    also significant in Figure 6 or 7; (b) regions, the share of the regions (R) found in any of the
+    also significant in Figure 6 or 7, with the FDR < 0.05 voxels that Figure 9 also shows added as a
+    variant; (b) regions, the share of the regions (R) found in any of the
     first maps that are also found in Figure 6 or 7. Reproduced when the share is above one half, the
     plain meaning of the abstract's "largely overlapped" (cut-off set here). The share per figure is
     reported.
@@ -728,3 +770,24 @@ claims:
     both in the movement-direction map of Figure 7 and in the erasing map of Figure 5A (the +90 context,
     the one shown). Regions M1, PM, SMA, PPA, BG and cerebellum, judged by the counting rule of the
     header.
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header O. Added the screen centres the code uses, (400, 300) on day 2 and (500, 375) on day 1, because the second does not fit the 800 x 600 pixels the Methods give for both days.
+  - Header T, and rotation-vs-mirror-no-whole-brain-result, criterion. The two covariate readings were applied to a test of the constant, which reordering participants cannot change. Sign flips are now named for every test of a constant, and the two readings are kept for the regressions on performance.
+  - Header R. AAL has no occipital pole, lateral occipital cortex or frontal pole, so that reading could not be run for them. The Harvard-Oxford labels now serve for those regions under both readings.
+  - Header R. Said that the mapping of region names to atlas labels is this file's, since the paper defines none.
+  - Header R. Figure 7 labels only the superior and inferior temporal gyri, not the middle one as the file implied. Corrected. Added that Figures 7 and 10 label the premotor area PMv.
+  - fig5b-preparation-activation, criterion and depends_on. The statement says activation largely coincided with erasing, but the criterion did not judge it. Added two readings and a cut-off marked as set here, and the dependence on fig5a-erasing-activation.
+  - fig5b-preparation-versus-erasing, criterion. Added the stronger wording of the Discussion (no activation of BG, cerebellum and DLPFC in preparation), reported and not judged.
+  - fig6-visual-direction-occipital, source. Added the Discussion paragraph, as the quoted sentence says only "occipital area" and the statement names OP and LOC.
+  - roi-op-rotation-vs-mirror-erasing, criterion. Added the 20 degrees of freedom (22 participants, two regressors), which give the printed p from the printed t here and in the cerebellum claim.
+  - context-regions-overlap-visual-movement, criterion. Added the FDR voxels of Figure 9 as a variant, because the paper's sentence refers to the whole figure.
+  - rotation-decoding-regions-mostly-correlated. New claim. The Discussion states this finding and the file had only its exception, the posterior parietal area.
+  - Not settled. The TFCE program and parameters, the FDR method, the atlas, the rule for calling a region found and the ROI extraction are in neither the paper nor its code. They stay open, with readings or standard choices named.
+  - Not settled. The cut-offs marked "set here" for lists of regions, overlap and trajectories are not the paper's, which gives none.
+  - Not settled. The figures were not available, only their legends, so region labels could not be checked against the maps.
+  - Not settled, fig10b-mirror-performance-negative-correlation. The Discussion also names the cerebellum among the areas of this correlation, and the Results list does not. The claim follows the Results.
