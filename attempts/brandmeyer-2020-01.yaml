@@ -1,0 +1,775 @@
+schema_version: 3
+id: brandmeyer-2020-01
+datasets:
+- archive: openneuro
+  id: ds004350
+  version: 2.0.0
+  doi: 10.18112/openneuro.ds004350.v2.0.0
+  relation: primary
+paper: doi:10.3389/fnhum.2020.00246
+date: 2027-01-01
+entry: brandmeyer-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53147279014
+outcomes:
+- claim: training-theta-group-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The eight days of training recordings (1 min baselines and six 5 min blocks a day) are not in ds004350, which holds
+    only the three tasks of the executive functioning battery. The paper's data statement names ds001787, which is another
+    study (meditation interrupted about every two minutes, PubMed 27815577). A search of Zenodo found no public copy.
+- claim: training-theta-session-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the training recordings, which are not in the dataset nor found elsewhere (see training-theta-group-difference).
+- claim: training-theta-increase-vs-sham
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the training recordings, which are not in the dataset nor found elsewhere (see training-theta-group-difference).
+- claim: fig5a-nf-theta-rises-over-days
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the training recordings, which are not in the dataset nor found elsewhere (see training-theta-group-difference).
+- claim: fig5a-sham-no-theta-trend
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the training recordings, which are not in the dataset nor found elsewhere (see training-theta-group-difference).
+- claim: nonresponders-quarter
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the training recordings, which are not in the dataset nor found elsewhere (see training-theta-group-difference).
+- claim: fig5b-responders-theta-rises
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the training recordings, which are not in the dataset nor found elsewhere (see training-theta-group-difference).
+- claim: fig6-nf-spectra-pre-post
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the training recordings, which are not in the dataset nor found elsewhere (see training-theta-group-difference).
+- claim: fig6-sham-spectra-no-change
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the training recordings, which are not in the dataset nor found elsewhere (see training-theta-group-difference).
+- claim: strategy-self-report
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The daily answers of the participants about their strategies are not in the dataset (participants.tsv holds only
+    the group), nor found elsewhere.
+- claim: fig7-nback-rt-group-session-interaction
+  outcome: not_reproduced
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: claim:fig7-nback-rt-group-session-interaction
+  assumed: true
+  notes: On participant means (142 values) the group by session interaction has F(1, 108) = 2.47, p = 0.119. The change is
+    -0.023 log10 ms in NF and +0.003 in sham, the paper's direction. Other readings, log of the mean p = 0.095; single trials
+    F(1, 7041) = 20.8, p < 0.0001, which takes trials of a participant as independent; copied recordings in, p = 0.115; without
+    sub-011's 2-back before training, which the README says was excluded, 0.100; with what is left of sub-012's own 2-back
+    in place of its copy, 0.099. Without the 1500 ms limit p = 0.054 (mean of logs) and 0.011 (log of the mean), which is
+    no support, as it includes artefacts of up to 22 s next to gaps in the events table (0.083 and 0.070 without letters followed
+    by a gap). The GLM's error term leaves out how much participants differ in their change; a t-test of participants' changes
+    between groups gives p = 0.18 (10 NF, 12 sham). Question for the authors, was the GLM run on participant means or single
+    trials, and were responses after 1500 ms dropped? The Results say only "GLM analyses on the n-back task reaction times",
+    and Table 1 is for correct responses.
+  deviations:
+  - Assumed that the GLM was run on one mean log reaction time per participant, condition and session, the unit Table 1 shows
+    for correct responses (claims file, O1 a). The paper does not state the unit for reaction times.
+  - Hits answered after 1500 ms are not counted, taking the response window from the Methods (N-back Task, "If no spacebar
+    was pressed within 1500 ms of the stimulus presentation, a new stimulus was presented"). The paper does not say whether
+    later responses were dropped.
+  - The 2-back recordings before training of sub-007 and sub-012 are left out, as they are copies of sub-006's and sub-009's.
+    The paper's 242 error degrees of freedom are those of 24 complete participants.
+- claim: fig7-nback-rt-means
+  outcome: partially_reproduced
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: claim:fig7-nback-rt-means
+  measured:
+  - 2.8165
+  - 2.796
+  - 2.806
+  - 2.809
+  notes: Means (NF pre, NF post, sham pre, sham post) are 2.8165, 2.7960, 2.8060 and 2.8090; all but sham pre (paper 2.786)
+    are within 0.0075 (mean of logs; with the log of the mean none of the four is). All four differences have the paper's
+    sign under every reading. GLM contrasts give p = 0.27 (groups, pre), 0.27 (groups, post), 0.054 (NF) and 0.80 (sham) against
+    the paper's .004, .04, .07 and .03; t-tests give 0.52, 0.51, 0.14 and 0.82. No reading puts all four means within tolerance
+    or all four contrasts on the paper's side of 0.05 (single trials without the limit, or without sub-011's 2-back before
+    training, give three of four contrasts). Question for the authors, which test gives the p-values printed in Figure 7?
+  deviations:
+  - The test behind the p-values of Figure 7 is not named; contrasts of the GLM and t-tests on participant means are both
+    run.
+  - Hits answered after 1500 ms are not counted, taking the response window from the Methods (N-back Task, "If no spacebar
+    was pressed within 1500 ms of the stimulus presentation, a new stimulus was presented"). The paper does not say whether
+    later responses were dropped.
+  - The 2-back recordings before training of sub-007 and sub-012 are left out, as they are copies of sub-006's and sub-009's.
+    The paper's 242 error degrees of freedom are those of 24 complete participants.
+- claim: nback-2back-rt-group-difference
+  outcome: not_reproduced
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: claim:nback-2back-rt-group-difference
+  assumed: true
+  notes: (a) Group by session in the 2-back, F(1, 20) = 4.10, p = 0.056 (log of the mean p = 0.101), with a change of -0.037
+    log10 ms in NF and -0.002 in sham. (b) After training NF is faster by 0.011, p = 0.37 (GLM) and 0.62 (t-test). The result
+    is borderline and depends on the recordings used. Copied recordings in, p = 0.066; without sub-011's recording before
+    training, 0.056; with the surviving half of sub-012's own 2-back in place of its copy, 0.038 (0.072 with the log of the
+    mean), which would reproduce the claim. Without the 1500 ms limit (a) has p = 0.030 (0.084 with the log of the mean),
+    and without the letters before a gap in the events table, where the artefacts are, still F(1, 20) = 4.81, p = 0.040 (0.072
+    with the log of the mean). So the outcome rests on the 1500 ms response window of the Methods; with later presses counted,
+    the mean of logs would reproduce the claim. Single trials, not the unit of the criterion, give p = 0.013. The same question
+    for the authors as in fig7-nback-rt-group-session-interaction.
+  deviations:
+  - Assumed that hits after the 1500 ms response window of the Methods (N-back Task) are not counted; the paper does not say.
+  - The 2-back recordings before training of sub-007 and sub-012 are left out, as they are copies of sub-006's and sub-009's.
+    The paper's 242 error degrees of freedom are those of 24 complete participants.
+- claim: table1-nback-correct-condition
+  outcome: reproduced
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: claim:table1-nback-correct-condition
+  notes: F(2, 238) = 105.2, p < 0.0001 (paper 127.36). Mean correct responses 273.7, 247.4 and 226.1 for 1, 2 and 3-back,
+    in this order in 38 of 46 participant sessions. With the copied recordings in, F(2, 242) = 102.2; per 280 letters with
+    copies, 126.6.
+  deviations:
+  - The 2-back recordings before training of sub-007 and sub-012 are left out, as they are copies of sub-006's and sub-009's.
+    The paper's 242 error degrees of freedom are those of 24 complete participants.
+- claim: table1-nback-correct-session
+  outcome: reproduced
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: claim:table1-nback-correct-session
+  notes: F(1, 238) = 4.75, p = 0.030 (paper 8.60, p = .0037). More correct responses after training, by 13.9 of 840 on average,
+    in 18 of 22 participants. Without sub-011's 2-back before training p = 0.043; per 280 letters with the copies F = 8.38.
+    Above 0.05 in one variant, with sub-012's own half recording scaled up to 280 letters (p = 0.060; 0.009 when all recordings
+    are put on 280 letters).
+  deviations:
+  - The 2-back recordings before training of sub-007 and sub-012 are left out, as they are copies of sub-006's and sub-009's.
+    The paper's 242 error degrees of freedom are those of 24 complete participants.
+- claim: table1-nback-correct-response-type
+  outcome: reproduced
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: claim:table1-nback-correct-response-type
+  notes: Response type F(1, 238) = 12146, p < 0.0001; condition by response F(2, 238) = 16.3, p < 0.0001 (paper 17.82). The
+    paper's F for response type is 900.74 with 2 degrees of freedom printed; no variant run gives it (rates 499.5, the others
+    11888 or more), so the measure the paper used is uncertain.
+  deviations:
+  - The 2-back recordings before training of sub-007 and sub-012 are left out, as they are copies of sub-006's and sub-009's.
+    The paper's 242 error degrees of freedom are those of 24 complete participants.
+- claim: table1-nback-correct-no-group-effect
+  outcome: reproduced
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: claim:table1-nback-correct-no-group-effect
+  assumed: true
+  notes: No group term has p < 0.05. Group p = 0.91, group by session F(1, 238) = 1.41, p = 0.24, smallest group by response
+    p = 0.066. The outcome depends on leaving the copies out. With them in, as deposited and as the authors very likely had
+    them, group by response has p = 0.037, which would be partially reproduced. With sub-012's own 2-back in place of its
+    copy it has p = 0.052 (counts) and 0.049 (per 280 letters); without sub-011's 2-back before training, 0.069. It also depends
+    on the measure. With hit and true negative rates in place of numbers, without the copies, group by response has F = 9.16,
+    p = 0.0027, again partially reproduced; the claim and its criterion are about numbers. Group by session has p of 0.19
+    or more in every variant. Against participants as the error term group has F(1, 22) = 0.003. Mean number correct per cell,
+    NF 122.4 to 126.6, sham 123.8 to 125.2. Questions for the authors, were the 2-back recordings filed under sub-007 and
+    sub-012 counted, and how were the correct responses of Table 1 scaled?
+  deviations:
+  - The 2-back recordings before training of sub-007 and sub-012 are left out, as they are copies of sub-006's and sub-009's.
+    The paper's 242 error degrees of freedom are those of 24 complete participants.
+  - Assumed that sub-007 and sub-012 have no 2-back value before training, and that what is left of sub-012's own 2-back does
+    not replace its copy. A copy is not a second participant, and the remainder is about half a recording. The paper does
+    not mention the copies; with them in the outcome would be partially reproduced.
+- claim: sart-no-behavioural-change
+  outcome: reproduced
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: claim:sart-no-behavioural-change
+  notes: Correct responses, session p = 0.73, group by session p = 0.83 (partial eta2 0.002 and 0.001). Reaction times, session
+    p = 0.31, group by session p = 0.090 (0.046 and 0.125); sham slower by 0.029 log10 ms, NF faster by 0.008. Same with correct
+    rates (p = 0.87 and 0.83), without the two recordings with odd digit counts, and without the three participants whose
+    task speed changed (p = 0.15 for the interaction), and without sub-018's recording before training, which the README says
+    was excluded (p = 0.14).
+  deviations:
+  - The factors are not listed in the paper; those of the n-back GLM are used (claims file, O4).
+  - Files hold 300 digits (112 to 600 in four recordings) at 1.07 to 1.48 s, where the paper states 250 digits and 2 s.
+- claim: localglobal-no-behavioural-change
+  outcome: not_reproduced
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: claim:localglobal-no-behavioural-change
+  notes: Number correct, group by session F(1, 154) = 12.2, p = 0.0006 (partial eta2 0.074), session p = 0.30. Log reaction
+    times, session F(1, 154) = 8.89, p = 0.0033 (0.055), group by session p = 0.068. The count effect largely measures missing
+    trials (sub-014 and sub-022 before training, sub-004 after, sub-012 in both), so the outcome is not evidence of a training
+    effect on accuracy. For correct rates the interaction has p = 0.67 and session p = 0.040; without the four participants
+    with missing trials 0.15 and 0.12, and the count has p = 0.087. Reaction times without them have p = 0.0034 (session)
+    and 0.026 (interaction), so the criterion fails there too. The session effect of reaction times is absent with the log
+    of the mean (session p = 0.74, group by session 0.23; 0.66 and 0.0042 without the four), an average dominated by very
+    slow responses (65 of 34643 above 5 s, up to 75.8 s), and present with reaction times of 150 to 1500 ms under either average
+    (p < 0.0001). The count interaction decides the outcome whichever is used. Rates with every participant's reaction times
+    would give partially reproduced. With one value per participant no effect is significant (p = 0.16 or more; 0.13 or more
+    without the four). Attended level alone gives p = 0.023 (count interaction) and 0.042 (reaction time, session). The paper
+    does not say how recordings with missing trials were treated.
+  deviations:
+  - Files hold 800 trials per recording (318 to 539 in the short ones), where the paper states 200.
+- claim: fig8-nf-gamma-increase-2back
+  outcome: not_reproduced
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: claim:fig8-nf-gamma-increase-2back
+  notes: No electrode increases at FDR-corrected p < 0.01 or 0.05 under any time range, with or without component removal,
+    with the copied recordings in, or with sub-012's own 2-back (sub-011 is a sham participant). Gamma falls at 31 of 64 electrodes
+    (p < 0.05), by 2.6 dB at Fz, 3.4 at AFz and 3.3 at C5; 1 or 2 of 10 participants go up at each named electrode. At 0.01
+    none changes with 10 participants; with the copies in (12), 10 electrodes fall. Without the three participants whose component
+    maps do not fit, the fall stays near 2 dB but is not significant (n = 7). Power falls at all frequencies above about 15
+    Hz, more at higher ones (temporal electrodes 2.5 dB in 30-45 Hz, 4.3 dB in 65-95 Hz), which looks like muscle activity
+    or recording noise and should not be read as a neural effect; its cause is not established. NF gamma also falls on average
+    in the SART (0.71 dB) and the local-global task (0.62 dB), so a difference between the days' recordings is neither shown
+    nor excluded. The pre and post labels agree with the recording dates in the source files of the 3-back (sub-012's first
+    date is unset). Questions for the authors, is the change in Figure 8 pre minus post or post minus pre, and which time
+    range and spectral estimate were used?
+  deviations:
+  - The 2-back recordings before training of sub-007 and sub-012 are left out, as they are copies of sub-006's and sub-009's.
+    The paper's 242 error degrees of freedom are those of 24 complete participants.
+  - Electrodes, data segments and ICA components were removed by eye in the paper (Executive Functioning Data Processing).
+    The authors' own lists in the dataset (code/sinfo_*_020717.m) are used. Components are subtracted from their listed scalp
+    maps and the data covariance, without a new ICA. Where the maps are missing or do not fit the channels (20 of 144 recordings,
+    3 of them 2-back) only a blink component is removed.
+  - High-pass elliptic filter of order 6 at 1 Hz and average reference as in the Methods; its ripple and attenuation are not
+    stated (0.1 and 40 dB here) and do not bear on 30-45 Hz.
+  - Not given by the paper and set to standard choices, 1 s Hann windows with half overlap, 10*log10 of mean power averaged
+    over 30-45 Hz, spherical spline interpolation of removed electrodes, a paired t statistic over every sign flip (1024 for
+    10 participants, 4096 for 12), and Benjamini-Hochberg correction over 64 electrodes.
+  - The time range is not given; the whole recording, 0 to 1.5 s epochs and correct trials are all run and agree.
+- claim: fig8-sham-gamma-no-change-2back
+  outcome: reproduced
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: claim:fig8-sham-gamma-no-change-2back
+  notes: No electrode is significant in any time range (smallest corrected p 0.99; 0.81 without component removal, 0.98 without
+    sub-011's recording before training). Mean changes at the named electrodes are -0.6 to +1.0 dB, with 95% half widths of
+    0.9 to 3.1 dB.
+  deviations:
+  - Electrodes, data segments and ICA components were removed by eye in the paper (Executive Functioning Data Processing).
+    The authors' own lists in the dataset (code/sinfo_*_020717.m) are used. Components are subtracted from their listed scalp
+    maps and the data covariance, without a new ICA. Where the maps are missing or do not fit the channels (20 of 144 recordings,
+    3 of them 2-back) only a blink component is removed.
+  - High-pass elliptic filter of order 6 at 1 Hz and average reference as in the Methods; its ripple and attenuation are not
+    stated (0.1 and 40 dB here) and do not bear on 30-45 Hz.
+  - Not given by the paper and set to standard choices, 1 s Hann windows with half overlap, 10*log10 of mean power averaged
+    over 30-45 Hz, spherical spline interpolation of removed electrodes, a paired t statistic over every sign flip (1024 for
+    10 participants, 4096 for 12), and Benjamini-Hochberg correction over 64 electrodes.
+  - The time range is not given; all three readings agree.
+- claim: gamma-no-group-interaction-2back
+  outcome: reproduced
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: claim:gamma-no-group-interaction-2back
+  assumed: true
+  notes: No electrode is significant in any time range (smallest corrected p 0.071, 0.074 and 0.085; over five seeds 0.057
+    to 0.088, no electrode under any). The result is near the threshold, with 24 electrodes at uncorrected p < 0.05 and NF
+    gamma falling 2.1 to 3.8 dB more than sham at the named electrodes. Without sub-011 the range is 0.059 to 0.075. The outcome
+    rests on the treatment of the two copied recordings. With them in, as deposited and as the authors very likely had them,
+    10 or 11 electrodes are significant under the claim's seed. With sub-012's own 2-back in place of its copy 11 to 15 are,
+    and none without component removal. Either would be not reproduced, so the absence is weakly supported. Question for the
+    authors, were the 2-back recordings filed under sub-007 and sub-012 in the analysis?
+  deviations:
+  - The 2-back recordings before training of sub-007 and sub-012 are left out, as they are copies of sub-006's and sub-009's.
+    The paper's 242 error degrees of freedom are those of 24 complete participants.
+  - Assumed that sub-007 and sub-012 are left out, and that what is left of sub-012's own 2-back (184 s in sourcedata, with
+    no list of bad electrodes, segments or components) does not replace its copy. A copy is not a second participant. The
+    paper does not mention either problem; the outcome changes under both alternatives.
+  - Electrodes, data segments and ICA components were removed by eye in the paper (Executive Functioning Data Processing).
+    The authors' own lists in the dataset (code/sinfo_*_020717.m) are used. Components are subtracted from their listed scalp
+    maps and the data covariance, without a new ICA. Where the maps are missing or do not fit the channels (20 of 144 recordings,
+    3 of them 2-back) only a blink component is removed.
+  - High-pass elliptic filter of order 6 at 1 Hz and average reference as in the Methods; its ripple and attenuation are not
+    stated (0.1 and 40 dB here) and do not bear on 30-45 Hz.
+  - Not given by the paper and set to standard choices, 1 s Hann windows with half overlap, 10*log10 of mean power averaged
+    over 30-45 Hz, spherical spline interpolation of removed electrodes, a paired t statistic over every sign flip (1024 for
+    10 participants, 4096 for 12), and Benjamini-Hochberg correction over 64 electrodes.
+  - 20000 shuffles of group labels on post minus pre, unpaired t.
+- claim: sart-localglobal-eeg-no-change
+  outcome: reproduced
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: claim:sart-localglobal-eeg-no-change
+  assumed: true
+  notes: Gamma, no electrode is significant in either task, for NF, sham or the interaction, in either time range or under
+    any of five seeds (smallest corrected p 0.099, local-global interaction, 0.090 to 0.173 over seeds), nor in the SART without
+    sub-018's recording before training (0.75 or more). In theta, low alpha and beta none either after component removal;
+    without it low alpha changes at two electrodes in sham in the local-global task. Question for the authors, which EEG measure
+    and contrast were tested in these tasks? The paper says only that differences "were absent".
+  deviations:
+  - Assumed that the test is that of Figure 8 (30-45 Hz power by permutation), the only EEG test the paper describes for the
+    battery; the paper names no measure for these tasks.
+  - Epochs of reading (b) are 0 to 1 s from the stimulus, as the paper gives no limits and SART digits can follow at 1.07
+    s.
+  - Electrodes, data segments and ICA components were removed by eye in the paper (Executive Functioning Data Processing).
+    The authors' own lists in the dataset (code/sinfo_*_020717.m) are used. Components are subtracted from their listed scalp
+    maps and the data covariance, without a new ICA. Where the maps are missing or do not fit the channels (20 of 144 recordings,
+    3 of them 2-back) only a blink component is removed.
+  - High-pass elliptic filter of order 6 at 1 Hz and average reference as in the Methods; its ripple and attenuation are not
+    stated (0.1 and 40 dB here) and do not bear on 30-45 Hz.
+  - Not given by the paper and set to standard choices, 1 s Hann windows with half overlap, 10*log10 of mean power averaged
+    over 30-45 Hz, spherical spline interpolation of removed electrodes, a paired t statistic over every sign flip (1024 for
+    10 participants, 4096 for 12), and Benjamini-Hochberg correction over 64 electrodes.
+findings:
+- kind: metadata_error
+  statement: Two 2-back recordings before training are filed under two participants each. The file of sub-007 (ses-pre, NB2)
+    is sub-006's recording, and that of sub-012 is sub-009's, with the same signals and events. The source BDF headers show
+    whose they are; the file under sub-007 (CH) is dated 15.03.16 15:32, between sub-006's other tasks, while sub-007's session
+    was on 12.01.16 and its own 2-back file is the 0-record "(bad)" one. About half of sub-012's own 2-back recording remains
+    in sourcedata, in two files of 184 s and 77 s (cell finding-own-2back). Signals were compared in 2.0.0; in the older snapshots
+    only the onsets of the events were, and they are the same. All four are in the neurofeedback group.
+  severity: critical
+  versions:
+  - 1.0.0
+  - 1.1.1
+  - 1.1.2
+  - 2.0.0
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: finding-copied-recordings
+- kind: data_missing
+  statement: The recordings of the eight days of neurofeedback training, the main experiment of the paper, are not in the
+    dataset, nor are the daily answers about strategies. Ten of 23 claims cannot be tested.
+  severity: major
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: finding-task-differences
+- kind: data_missing
+  statement: Trials are missing or extra in ten recordings, and the README does not say so. sub-012 has 318 to 320 of 800
+    local-global trials in both sessions, 112 SART digits and 185 3-back letters before training; sub-014 (513) and sub-022
+    (400) have short local-global recordings before training; sub-004 has 539 local-global trials and 201 2-back letters after
+    training, with gaps; sub-024 has 600 SART digits before training, twice the usual number. They make the count of correct
+    local-global responses differ between groups and sessions.
+  severity: major
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: finding-trial-counts
+- kind: metadata_error
+  statement: In the n-back events the response_type "miss" is also on the letter after a missed target. 1909 of the 4674 letters
+    labelled miss are not targets and were correctly left unanswered; each of them directly follows a missed target. Counting
+    misses or correct rejections from this column gives wrong numbers; the stimulus column and the responses give the right
+    ones. The conversion script code/bids_script.m does this (lines 261 to 267 label both the letter and the one before it).
+  severity: major
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: finding-miss-label
+- kind: metadata_error
+  statement: events.json gives response_time in milliseconds for every task, but it is in seconds in the SART and local-global
+    events. It also describes the response_type "incorrect" as a correct response.
+  severity: minor
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: finding-descriptions
+- kind: metadata_error
+  statement: The README says the signals were average referenced and high-pass filtered at 1 Hz, and that run 2 of the n-back
+    of sub-11 and the SART of sub-18 in session 1 were excluded. In the 144 recordings of the 2-back, SART and local-global
+    tasks the stored signals have median channel offsets of 1900 microvolts or more and a mean over channels of 197 microvolts
+    or more, so they were neither filtered nor re-referenced, except sub-011's 2-back before training, which was processed
+    before it was saved (1 and 4 microvolts). Of the 1-back and 3-back, the files of sub-010 and sub-011 before training were
+    checked and are the same. Both recordings are there, complete and equal to their source files.
+  severity: minor
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: finding-descriptions
+- kind: other
+  statement: The tasks in the files differ from the paper and the README. The SART has 300 digits (stated 250) about 1.08
+    s apart in 43 recordings and 1.48 s in 5 (stated 2 s), and its speed changed between sessions in sub-005, sub-008 and
+    sub-022. The local-global task has 800 trials (stated 200).
+  about: data
+  severity: minor
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: finding-task-differences
+- kind: metadata_insufficient
+  statement: The lists of bad channels, bad segments and rejected components in code/sinfo_*_020717.m are not described anywhere,
+    though they allow the paper's manual cleaning to be repeated. In 12 of the 144 recordings looked at the component maps
+    have a different number of channels than the list leaves, and in 8 there are none.
+  severity: minor
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: finding-cleaning-lists
+- kind: other
+  statement: The Data Availability Statement says the data are in OpenNeuro ds001787. That dataset is another study by the
+    authors (meditation interrupted about every two minutes). ds004350 holds part of this paper's data.
+  about: paper
+- kind: methods_unavailable
+  statement: For the n-back reaction times the paper does not say whether the GLM was run on participant means or single trials,
+    whether responses after 1500 ms were dropped, or which test gives the p-values of Figure 7. The group by session interaction
+    is p = 0.119 on participant means and p < 0.0001 on single trials. Could the authors say which was used?
+- kind: methods_unavailable
+  statement: For the gamma analysis of Figure 8 the paper does not give the time range, the spectral estimate, the permutation
+    statistic, or the direction of the change in the maps. Here gamma falls after training in the neurofeedback group under
+    every reading, where the text reports an increase. Could the authors say what was computed, in which direction the change
+    is shown, and whether the 2-back recordings filed under sub-007 and sub-012, on which the cleaning lists for these participants
+    were made, were used?
+- kind: methods_unavailable
+  statement: The paper says that EEG differences in the SART and local-global tasks were absent, without naming the measure
+    or the contrast. Could the authors say what was tested?
+- kind: paper_inconsistency
+  statement: Table 1 prints 2 degrees of freedom for response type, a factor with two levels (hit and true negative), which
+    does not fit the table's 242 error degrees of freedom. Its F of 900.74 was not obtained under any variant here (499.5
+    to 15178).
+- kind: format_error
+  statement: Three source files named .bdf are MATLAB files (GE1_NB2_1BDFdata, GE1_SART1 and MA1_SART), so a BDF reader fails
+    on them. The first holds 184 s of sub-012's own 2-back before training (110 letters, 31 of 34 targets answered), which
+    the folder of sub-012 lacks. With the 77 s BDF file GE1_NB2_1 it gives 148 letters.
+  severity: minor
+  notebook: reproduce_brandmeyer_2020.ipynb
+  output: finding-own-2back
+- kind: other
+  statement: The authors' cleaning lists for the 2-back before training of sub-007 and sub-012 were made on the copied recordings.
+    Sub-012's list has the same seven bad segments as sub-009's, and one of its six component maps equals sub-009's only one;
+    the other five do not match it (|r| of 0.28 or less). Both of sub-007's component maps match maps of sub-006 (|r| of 0.99),
+    though its list has no bad segments and sub-006's has five. The paper's 24 complete participants therefore very likely
+    count sub-006 and sub-009 twice in the 2-back.
+  about: paper
+- kind: methods_unavailable
+  statement: Table 1 does not say how the number of correct responses was scaled, and the paper does not mention that the
+    2-back recordings before training of sub-007 and sub-012 are copies. The group by response type term has p = 0.066 on
+    counts without the copies, 0.037 with them, and 0.0027 on rates without them. Could the authors say which measure was
+    used and whether the two files were counted?
+verifications:
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'The first executed notebook with the conclusion cells and the summary removed, the helper module and the claims
+    file, with the paper''s full text. The verifier tested the helpers on synthetic data and read the archive''s file list,
+    README, participants table, cleaning lists, task scripts and file headers. Its report is transcripts/brandmeyer-2020/verifier-1-report.md.
+    Problems it tied to no single claim: 6 (2-back event timing unsettled, which weakens readings (b) and (c)) is now said
+    in the notebook; 9 (sub-012''s own 2-back is described incompletely) is corrected, with the file read and used for a variant;
+    11 (O8 and the header of the claims file, where it found no misreading of the paper that changes a criterion) needs no
+    question to a reader.'
+  results:
+  - claim: training-theta-group-difference
+    agrees: true
+    outcome: blocked
+    reason: data_missing. The file list (1325 files) holds only LG, NB1-3 and SART recordings, with no training or baseline
+      files in sub-*, sourcedata or code. ds001787 (v1.1.1) has one task, "meditation", and three sessions. No part is testable.
+    response: No change.
+  - claim: training-theta-session-difference
+    agrees: true
+    outcome: blocked
+    reason: data_missing. The file list (1325 files) holds only LG, NB1-3 and SART recordings, with no training or baseline
+      files in sub-*, sourcedata or code. ds001787 (v1.1.1) has one task, "meditation", and three sessions. No part is testable.
+    response: No change.
+  - claim: training-theta-increase-vs-sham
+    agrees: true
+    outcome: blocked
+    reason: data_missing. The file list (1325 files) holds only LG, NB1-3 and SART recordings, with no training or baseline
+      files in sub-*, sourcedata or code. ds001787 (v1.1.1) has one task, "meditation", and three sessions. No part is testable.
+    response: No change.
+  - claim: fig5a-nf-theta-rises-over-days
+    agrees: true
+    outcome: blocked
+    reason: data_missing. The file list (1325 files) holds only LG, NB1-3 and SART recordings, with no training or baseline
+      files in sub-*, sourcedata or code. ds001787 (v1.1.1) has one task, "meditation", and three sessions. No part is testable.
+    response: No change.
+  - claim: fig5a-sham-no-theta-trend
+    agrees: true
+    outcome: blocked
+    reason: data_missing. The file list (1325 files) holds only LG, NB1-3 and SART recordings, with no training or baseline
+      files in sub-*, sourcedata or code. ds001787 (v1.1.1) has one task, "meditation", and three sessions. No part is testable.
+    response: No change.
+  - claim: nonresponders-quarter
+    agrees: true
+    outcome: blocked
+    reason: data_missing. The file list (1325 files) holds only LG, NB1-3 and SART recordings, with no training or baseline
+      files in sub-*, sourcedata or code. ds001787 (v1.1.1) has one task, "meditation", and three sessions. No part is testable.
+    response: No change.
+  - claim: fig5b-responders-theta-rises
+    agrees: true
+    outcome: blocked
+    reason: data_missing. The file list (1325 files) holds only LG, NB1-3 and SART recordings, with no training or baseline
+      files in sub-*, sourcedata or code. ds001787 (v1.1.1) has one task, "meditation", and three sessions. No part is testable.
+    response: No change.
+  - claim: fig6-nf-spectra-pre-post
+    agrees: true
+    outcome: blocked
+    reason: data_missing. The file list (1325 files) holds only LG, NB1-3 and SART recordings, with no training or baseline
+      files in sub-*, sourcedata or code. ds001787 (v1.1.1) has one task, "meditation", and three sessions. No part is testable.
+    response: No change.
+  - claim: fig6-sham-spectra-no-change
+    agrees: true
+    outcome: blocked
+    reason: data_missing. The file list (1325 files) holds only LG, NB1-3 and SART recordings, with no training or baseline
+      files in sub-*, sourcedata or code. ds001787 (v1.1.1) has one task, "meditation", and three sessions. No part is testable.
+    response: No change.
+  - claim: strategy-self-report
+    agrees: true
+    outcome: blocked
+    reason: data_missing. participants.tsv holds only id and group; there is no questionnaire file.
+    response: No change.
+  - claim: fig7-nback-rt-group-session-interaction
+    agrees: true
+    outcome: not_reproduced
+    reason: Under the best-supported reading, O1(a) with the 1500 ms limit, F(1,108) = 2.47, p = .119 (log of mean p = .095).
+      The direction matches (NF -0.023, sham +0.003). Single trials give p < .0001, but the criterion prefers (a) when readings
+      disagree. (Problem 3) The GLM error term ignores between-person variation in change; this is the paper's own method,
+      so it is not an error by the analyst. In the verifier's simulation with no group effect, group by session was significant
+      in 22% of runs when participants varied in their change, and in 8% when they did not. (Problem 5) The no limit variants
+      contain artefacts, with "reaction times" up to 22 s next to gaps in the events, and should not count as support. (Problem
+      4) A variant without sub-011's pre 2-back is needed.
+    response: The result now says that the error term leaves out variation between participants, gives the participant-level
+      test (p = 0.177) next to it, and no longer counts the no-limit results as support. Variants without sub-011's 2-back
+      before training (p = 0.100) and with sub-012's own 2-back (p = 0.099) are added. Outcome unchanged.
+  - claim: fig7-nback-rt-means
+    agrees: true
+    outcome: partially_reproduced
+    reason: All four signs agree in every reading. At best 3 of 4 means are within tolerance; sham pre is 2.806 against 2.786.
+      No combination puts all four contrasts on the paper's side of .05.
+    response: 'The two added variants give the same: 3 of 4 means, 4 of 4 signs, and no reading with all four contrasts. Outcome
+      unchanged.'
+  - claim: nback-2back-rt-group-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: Borderline. With the 1500 ms limit, the interaction has p = .056 (log of mean .101), and NF vs sham after training
+      has p = .37 (GLM) and .62 (t-test). It falls below .05 only on single trials (.013) or with no limit (.030). (Problem
+      4) The p = .056 is close enough to .05 that a variant without sub-011's pre 2-back is needed. (Problem 5) The significant
+      no-limit results should not count as support.
+    response: Without sub-011's recording p = 0.056. Recovering sub-012's own 2-back (Problem 9) adds a variant the verifier
+      did not see, p = 0.038 (0.072 with the log of the mean), which would reproduce the claim. It does not decide, as the
+      recording is about half complete and not among the dataset's sub-012 files. The result and notes now call the outcome
+      borderline and give this. Outcome unchanged.
+  - claim: table1-nback-correct-condition
+    agrees: true
+    outcome: reproduced
+    reason: F(2,238) = 105.2, p < .0001; correct responses fall 273.7 > 247.4 > 226.1.
+    response: No change to the result. The added variants agree.
+  - claim: table1-nback-correct-session
+    agrees: true
+    outcome: reproduced
+    reason: F(1,238) = 4.75, p = .030, more correct after training. All variants have p < .05.
+    response: Without sub-011 p = 0.043. One added variant is above 0.05, sub-012's own half recording scaled up to 280 letters
+      (p = 0.060), so the result no longer says that every variant is below it. Outcome unchanged.
+  - claim: table1-nback-correct-response-type
+    agrees: true
+    outcome: reproduced
+    reason: Response F = 12146 and condition by response F = 16.3, both p < .001. The response F is about 13 times the paper's
+      900.74. (Problem 10) The paper probably scaled the responses differently; rates give 499.5. The notebook should say
+      that the measure is uncertain.
+    response: The result and the notes now say that the measure behind the paper's F is uncertain. Outcome unchanged.
+  - claim: table1-nback-correct-no-group-effect
+    agrees: true
+    outcome: reproduced
+    reason: Depends on the exclusion. None of the eight group terms has p < .05; the smallest is group by response, .066.
+      With the two copied recordings kept, group by response has p = .037, which would be partially_reproduced. (Problem 1)
+      The exclusion is justified, but the paper's 242 error df need all 288 cells, so the authors evidently had a value in
+      the two affected cells, probably from these copies. The conclusion should state this dependence.
+    response: The result, the summary, the README and the notes now open with this dependence. The authors' cleaning lists,
+      compared in the finding's cell, support the verifier's inference that they had the copies. Without sub-011 the smallest
+      p is 0.069. Outcome unchanged.
+  - claim: sart-no-behavioural-change
+    agrees: true
+    outcome: reproduced
+    reason: Session and group by session, counts p = .73 and .83; RT p = .31 and .090. (Problem 4) The README says sub-018's
+      pre SART was excluded, and it is used without comment or a variant.
+    response: A variant without that recording is added (counts p = 0.72 and 0.83, reaction times 0.24 and 0.14). Outcome
+      unchanged.
+  - claim: localglobal-no-behavioural-change
+    agrees: true
+    outcome: not_reproduced
+    reason: Group by session on counts has p = .0006 (O4 b .023), and session on RT has p = .003. The count effect comes largely
+      from missing trials. Without those four participants it is .087, but RT group by session becomes .026, so the criterion
+      fails either way. (Problem 2) On correct rate, group by session has p = .67 and session has p = .040. "Not reproduced"
+      should not be presented as a training effect on accuracy; combining rate with full-sample RT (.068) would give partially_reproduced.
+      (Problem 3) Participant-level tests are not significant (.158 and .379). It asked for group by session on correct rate
+      without subs 4, 12, 14 and 22.
+    response: The rate without the four participants is added (group by session p = 0.15, session p = 0.12), with participant-level
+      tests for counts, rates and reaction times, all not significant. The result now opens by saying that it is not evidence
+      of a training effect on accuracy, and states the reading that would give partially reproduced. Outcome unchanged.
+  - claim: fig8-nf-gamma-increase-2back
+    agrees: true
+    outcome: not_reproduced
+    reason: No electrode increases under any reading. Gamma decreases at 31 of 64 electrodes at FDR .05, including AFz, Fz
+      and four of the five named left electrodes. (Problem 7) Component removal has a fallback in 20 of 144 recordings, three
+      of them 2-back recordings, all in NF; without component removal NF still shows 20 decreases and no increase. Without
+      subs 18, 19 and 24, the change stays near -2 dB. (Problem 8) The decrease is not explained. It could be muscle or recording-noise
+      differences between days and should not be read as a neural effect. It asked for levels per participant, a spectrum
+      up to 100 Hz, a split by temporal and central electrodes, and a check of the component maps' channel order.
+    response: All are added. Power falls at all frequencies above about 15 Hz and more at higher ones, so the fall is not
+      specific to gamma, and the result says it should not be read as neural. The temporal fall is larger than the central
+      one, but not significantly (p = 0.16), and the changes do not go with those in the other two tasks, so the cause stays
+      open. The blink component's map fits the channel order in all 124 recordings whose maps fit. Without subs 18, 19 and
+      24 the decrease is not significant (n = 7). Outcome unchanged.
+  - claim: fig8-sham-gamma-no-change-2back
+    agrees: true
+    outcome: reproduced
+    reason: No significant electrode in any time range; smallest corrected p is at least .99, or .81 without component removal.
+    response: Variants without sub-011, a sham participant, are added (smallest corrected p 0.98). Outcome unchanged.
+  - claim: gamma-no-group-interaction-2back
+    agrees: true
+    outcome: reproduced
+    reason: Depends on the exclusion. No significant electrode in (a), (b) or (c); smallest corrected p is .057 to .088 across
+      seeds. With the copies kept, 10 to 11 electrodes are significant in the main run, which would be not_reproduced. (Problem
+      1) The conclusion should state this dependence. (Problem 4) About .07 is close enough to .05 that a variant without
+      sub-011 is needed.
+    response: Without sub-011 no electrode is significant (0.059 to 0.075). Sub-012's own 2-back, recovered for Problem 9
+      and not seen by the verifier, makes 11 to 15 electrodes significant. The result, summary, README and notes now say that
+      the outcome rests on the treatment of the copies and that the absence is weakly supported, and the outcome is marked
+      as resting on an assumption. Outcome unchanged; round 2 should look at this choice.
+  - claim: sart-localglobal-eeg-no-change
+    agrees: true
+    outcome: reproduced
+    reason: On the claims file's assumption. Gamma shows no significant electrode in either task, group test or interaction;
+      smallest corrected p is .09.
+    response: SART gamma without sub-018's recording before training is added (smallest corrected p 0.75 or more). Outcome
+      unchanged.
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the revision after round 1 with its conclusions, the attempt record, the README,
+    the claims file and the paper's full text. The verifier did not re-run anything. Its report is transcripts/brandmeyer-2020/verifier-2-report.md.
+    Points it tied to no single claim. Finding 15 was wrong on sub-012's component maps (one of six matches) and is corrected.
+    The statements that the signals are unfiltered (only seven files had been printed), that post was recorded after pre (only
+    the 3-back dates were read) and that the cleaning lists are much like the paper's (they reach 18 electrodes and 11 components)
+    are limited to what is shown, and the offsets of all 144 recordings of three tasks are now printed. Finding 4 now shows
+    that each mislabelled letter follows a missed target and prints the lines of the script, finding 5's label text is printed,
+    and finding 8 has a cell of its own. The plot of the event alignment dropped sub-024 after training (293 ms) and now draws
+    every recording. Two details missing from the record's round 1 reasons are added. It found no misreading of the paper
+    in the claims file that changes a criterion, so no question is put to a reader; O8 still says that the removed electrodes
+    and components are not listed, which the dataset contradicts and the notebook states. It could not check the values read
+    from the images of Figures 7 and 8, as only the text was supplied.
+  results:
+  - claim: training-theta-group-difference
+    agrees: true
+    outcome: blocked
+    reason: The verifier agrees with all 23 outcomes. Blocked, data_missing; no assumption.
+    response: No change.
+  - claim: training-theta-session-difference
+    agrees: true
+    outcome: blocked
+    reason: The verifier agrees with all 23 outcomes. Blocked, data_missing; no assumption.
+    response: No change.
+  - claim: training-theta-increase-vs-sham
+    agrees: true
+    outcome: blocked
+    reason: The verifier agrees with all 23 outcomes. Blocked, data_missing; no assumption.
+    response: No change.
+  - claim: fig5a-nf-theta-rises-over-days
+    agrees: true
+    outcome: blocked
+    reason: The verifier agrees with all 23 outcomes. Blocked, data_missing; no assumption.
+    response: No change.
+  - claim: fig5a-sham-no-theta-trend
+    agrees: true
+    outcome: blocked
+    reason: The verifier agrees with all 23 outcomes. Blocked, data_missing; no assumption.
+    response: No change.
+  - claim: nonresponders-quarter
+    agrees: true
+    outcome: blocked
+    reason: The verifier agrees with all 23 outcomes. Blocked, data_missing; no assumption.
+    response: No change.
+  - claim: fig5b-responders-theta-rises
+    agrees: true
+    outcome: blocked
+    reason: The verifier agrees with all 23 outcomes. Blocked, data_missing; no assumption.
+    response: No change.
+  - claim: fig6-nf-spectra-pre-post
+    agrees: true
+    outcome: blocked
+    reason: The verifier agrees with all 23 outcomes. Blocked, data_missing; no assumption.
+    response: No change.
+  - claim: fig6-sham-spectra-no-change
+    agrees: true
+    outcome: blocked
+    reason: The verifier agrees with all 23 outcomes. Blocked, data_missing; no assumption.
+    response: No change.
+  - claim: strategy-self-report
+    agrees: true
+    outcome: blocked
+    reason: The verifier agrees with all 23 outcomes. Blocked, data_missing; no assumption.
+    response: No change.
+  - claim: fig7-nback-rt-group-session-interaction
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees. It rests on participant means and the 1500 ms limit, which are stated and reasonable.
+    response: The gap-free result with the mean of logs (p = 0.083) is now given beside that with the log of the mean (0.070).
+      Outcome unchanged.
+  - claim: fig7-nback-rt-means
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. No assumption is flagged, and no reading changes the outcome. The sentence that three of the four group
+      means are within 0.0075 is true for the mean of logs; with the log of the mean, none is.
+    response: The result and the notes now say so. Outcome unchanged.
+  - claim: nback-2back-rt-group-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees, borderline. The 1500 ms limit is stated and reasonable, but one contrary number is left out. The no-limit
+      result without letters before a gap is F = 4.81, p = .040, so removing the gap artefacts does not remove the significance.
+      The outcome stands because of the 1500 ms response window, and the text should say so. The outcome remains sensitive
+      to how sub-012 is handled, which is disclosed.
+    response: The result, the summary and the notes now give p = 0.040 and say that the outcome rests on the response window;
+      the sentence that set the no-limit result aside as artefact is gone. The plot gives the number of participants in each
+      panel. Outcome unchanged.
+  - claim: table1-nback-correct-condition
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. No assumption needed.
+    response: No change.
+  - claim: table1-nback-correct-session
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. No assumption needed.
+    response: No change.
+  - claim: table1-nback-correct-response-type
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. No assumption needed.
+    response: No change.
+  - claim: table1-nback-correct-no-group-effect
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, but it should be assumed true. It rests on leaving out the copies, the same choice that is flagged for
+      the gamma interaction; with them in, p = .037, which is partially reproduced. It also depends on the measure. With hit
+      and true negative rates and no copies, group by response has p = .0027, and neither text mentions it. Counts decide
+      under the criterion, but the notebook itself calls the paper's measure uncertain. The variant with the copies in is
+      not drawn.
+    response: The outcome is marked as resting on an assumption, with a deviation that says why. The result, summary, README
+      and notes give the dependence on the measure (p = 0.0027), and the plot now draws the variants with the copies and with
+      rates. A finding puts both questions to the authors. Outcome unchanged.
+  - claim: sart-no-behavioural-change
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. No assumption needed. The left panel of the plot is hard to read, as two NF points near +220 and -335
+      flatten the rest, and the title explains only sub-024, not sub-012 (112 digits before, 336 after). Correct rate would
+      show the result.
+    response: The plot now marks these two participants at the edge of the axis with their values, explains both, and has
+      a panel for the correct rate. Outcome unchanged.
+  - claim: localglobal-no-behavioural-change
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees. No assumption needed. The text rightly says it is not evidence of a training effect on accuracy. That
+      the reaction time effect does not come from missing trials is supported, but the session effect disappears with the
+      log of the mean (p = .74), and that is not mentioned. The count interaction still decides the outcome.
+    response: The result, summary and notes now give p = 0.74. Two variants are added to show what it means. The session effect
+      is there with reaction times of 150 to 1500 ms under either average (p < 0.0001), as the log of the mean is dominated
+      by very slow responses (up to 75.8 s); without the four participants with missing trials the log of the mean gives session
+      p = 0.66 and group by session p = 0.0042. Outcome unchanged.
+  - claim: fig8-nf-gamma-increase-2back
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees. No variant shows an increase. The NF result "without sub-011" is not a test, as sub-011 is in the sham
+      group and those rows repeat the main ones. That the fall is "not a fixed difference between the days' recordings either"
+      is too strong. It rests on r = .25 and .06 across both groups, while NF gamma also falls on average in the SART (-0.71
+      dB) and local-global task (-0.62 dB).
+    response: The rows without sub-011 are removed from this table, and the text says why. The text now says that a difference
+      between the days' recordings is neither shown nor excluded, with the two mean falls. Outcome unchanged.
+  - claim: fig8-sham-gamma-no-change-2back
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. All time ranges agree.
+    response: No change.
+  - claim: gamma-no-group-interaction-2back
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, weakly supported. Stated and reasonable. The verifier accepts leaving out both files. A copy is not a
+      second participant, and sub-012's own recording is 184 s long, has no cleaning list, and gives no significant electrode
+      without component removal. "Reproduced" here means only that no electrode passed at n = 10 and 12; the smallest corrected
+      p is .057 to .088, and both alternatives give "not reproduced". The conclusion says this. The plot misleads. It shows
+      seven named electrodes with uncorrected 1.96 SE bars, of which four exclude zero, so a reader would see a group difference
+      where the outcome is none significant; the deciding test is not drawn, nor the result with the copies in.
+    response: The plot is replaced. It draws the deciding test, all 64 ranked p-values against the FDR line, with the copies
+      left out, with them in, and with sub-012's own 2-back. Outcome unchanged.
+  - claim: sart-localglobal-eeg-no-change
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The assumption that the Figure 8 test applies is stated and reasonable.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: Critical is right. The data are filed under the wrong participants and nothing in those participants' files says
+      so. It changes two outcomes. Both pairs have the same onsets and codes and a 0 uV difference over 2 s at Cz, and the
+      source files have identical checksums. The 184 s and 77 s remains of sub-012's own 2-back are shown in another cell,
+      which the finding should name too. In the three older versions only the onsets were compared, not the signals.
+    response: The finding now names that cell and says what was compared in the older versions. Severity unchanged.

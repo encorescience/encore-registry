@@ -1,610 +1,389 @@
-# 001888 · recorder · run 39245401272
+# hristova-2025 · recorder · run 53200613345
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-python tools/readme_row.py 001888 --write; git diff; ls claims/001888 transcripts/001888; cat attempts/001888-hristova-2025-01.yaml
-```
-
-```
-<persisted-output>
-Output too large (46.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/41f5d397-0093-4cd6-a6a3-f1b53220a6ed/tool-results/bdcltphpu.txt
-
-Preview (first 2KB):
-diff --git a/README.md b/README.md
-index 844b950..6ddf675 100644
---- a/README.md
-+++ b/README.md
-@@ -102,6 +102,7 @@ please [open an issue](https://github.com/catalystneuro/reproduction-registry/is
- | [001699](https://dandiarchive.org/dandiset/001699) | [Moore et al. 2025](https://doi.org/10.1101/2025.01.09.632139) | 14 | 7 | 5 | 1 | [`001699-moore-2025`](entries/001699-moore-2025) |
- | [001878](https://dandiarchive.org/dandiset/001878) | [Sun et al. 2021](https://doi.org/10.22002/d1.1991) | 4 (+1) | 2 (+1) | 0 | 0 | [`001878-sun-2021`](entries/001878-sun-2021) |
- | [001712](https://dandiarchive.org/dandiset/001712) | [Davatolhagh et al. 2025](https://doi.org/10.1101/2025.09.12.675910) | 3 | 2 | 2 | 11 | [`001712-davatolhagh-2025`](entries/001712-davatolhagh-2025) |
-+| [001888](https://dandiarchive.org/dandiset/001888) | [Hristova et al. 2025](https://doi.org/10.1111/epi.18606) | 13 | 9 | 2 | 10 | [`001888-hristova-2025`](entries/001888-hristova-2025) |
- 
- Counts are of claims that rest on the dandiset, including those that take
- names for its own codes from elsewhere. Claims that also use data from
-claims/001888:
-10.1111-epi.18606.yaml
-
-transcripts/001888:
-[... 33 more lines not kept]
+for f in $(git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5) docs/pilot-notes/knierim-2000-02.md; do echo "=== $f"; cat $f; done; ls summaries | tail -5; ls transcripts/hristova-2025 attempts/hristova* docs/pilot-notes/hristova* summaries/hristova*; python tools/readme_row.py hristova-2025; python - <<'E'
+import json
+d=json.load(open('targets/dandisets.json'))
+def w(x):
+    if isinstance(x,dict):
+        if '001888' in json.dumps({k:v for k,v in x.items() if not isinstance(v,(dict,list))}): print(json.dumps(x,indent=1)[:5000])
+        for k,v in x.items():
+            if '001888' in k: print(k,json.dumps(v)[:5000])
+            w(v)
+    elif isinstance(x,list):
+        for v in x: w(v)
+w(d)
+E
 ```
 
 **Agent calls Bash**
 
 ```bash
-git diff --stat; grep -n "^| \[001888\|^| Dandiset\|^| ---" README.md | head; sed -n 80,100p README.md; cat attempts/001888-hristova-2025-01.yaml
-```
-
-```
-<persisted-output>
-Output too large (49.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/41f5d397-0093-4cd6-a6a3-f1b53220a6ed/tool-results/bx8zi9aw3.txt
-
-Preview (first 2KB):
- README.md | 1 +
- 1 file changed, 1 insertion(+)
-49:| Dandiset | Paper | Reproduced | Partially | Not reproduced | Blocked | Entry |
-105:| [001888](https://dandiarchive.org/dandiset/001888) | [Hristova et al. 2025](https://doi.org/10.1111/epi.18606) | 13 | 9 | 2 | 10 | [`001888-hristova-2025`](entries/001888-hristova-2025) |
-| [000226](https://dandiarchive.org/dandiset/000226) | [Severson et al. 2017](https://doi.org/10.1016/j.neuron.2017.03.045) | 12 (+2) | 2 (+1) | 0 | 11 | [`000226-severson-2017`](entries/000226-severson-2017) |
-| [000232](https://dandiarchive.org/dandiset/000232) | [Chang et al. 2023](https://doi.org/10.1101/2023.08.21.554194) | 19 | 7 | 2 | 1 | [`000232-chang-2023`](entries/000232-chang-2023) |
-| [000239](https://dandiarchive.org/dandiset/000239) | [Xu et al. 2022](https://doi.org/10.1038/s41586-022-04478-7) | 20 | 5 | 3 | 11 | [`000239-xu-2022`](entries/000239-xu-2022) |
-| [000350](https://dandiarchive.org/dandiset/000350) | [Mu et al. 2019](https://doi.org/10.1016/j.cell.2019.05.050) | 2 | 3 | 4 | 10 | [`000350-mu-2019`](entries/000350-mu-2019) |
-| [000409](https://dandiarchive.org/dandiset/000409) | [Ibl et al. 2025](https://doi.org/10.1038/s41586-025-09235-0) | 17 | 3 | 3 | 7 | [`000409-ibl-2025`](entries/000409-ibl-2025) |
-| [000552](https://dandiarchive.org/dandiset/000552) | [Huszar et al. 2022](https://doi.org/10.1038/s41593-022-01138-x) | 5 | 4 | 3 | 23 | [`000552-huszar-2022`](entries/000552-huszar-2022) |
-| [000568](https://dandiarchive.org/dandiset/000568) | [Valero et al. 2022](https://doi.org/10.1126/science.abm1891) | 4 | 6 | 6 | 6 | [`000568-valero-2022`](entries/000568-valero-2022) |
-| [000559](https://dandiarchive.org/dandiset/000559) | [Markowitz et al. 2023](https://doi.org/10.1038/s
-[... 2 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n "^### " docs/pilot-notes.md | tail -6; python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-it=d if isinstance(d,list) else d.get('dandisets',d)
-import sys
-for e in (it if isinstance(it,list) else it.values()):
-  if '001888' in json.dumps(e): print(json.dumps(e,indent=1))
-"
-```
-
-```
-<persisted-output>
-Output too large (172.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/41f5d397-0093-4cd6-a6a3-f1b53220a6ed/tool-results/bknpdnkw1.txt
-
-Preview (first 2KB):
-3803:### 001538, Zhai et al. 2025
-3902:### 001550, Pagan et al. 2025
-4011:### 001692, Bouabid et al. 2026
-4116:### 001699, Moore et al. 2025
-4228:### 001878, Sun et al. 2021
-4320:### 001712, Davatolhagh et al. 2025
-[
- {
-  "dandiset": "000003",
-  "name": "Physiological Properties and Behavioral Correlates of Hippocampal Granule Cells and Mossy Cells",
-  "published_version": "0.260218.2052",
-  "asset_count": 101,
-  "size_gb": 2559.25,
-  "data_standards": [
-   "Neurodata Without Borders (NWB)"
-  ],
-[... 59 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-for e in d:
-  if e['dandiset']=='001888': print(json.dumps(e,indent=1))
-" > $TMPDIR/t.txt 2>&1; wc -l docs/pilot-notes.md attempts/001888-hristova-2025-01.yaml transcripts/001888/*report.md claims/001888/*.yaml > $TMPDIR/w.txt
-```
-
-```
-(Bash completed with no output)
+wc -c attempts/hristova-2025-02.yaml claims/hristova-2025.yaml transcripts/hristova-2025/*.md; cat claims/hristova-2025.yaml
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "docs/pilot-notes.md",
- "offset": 3900
+ "file_path": "attempts/hristova-2025-02.yaml"
 }
-```
-
-```
-File content (287.2KB) exceeds maximum allowed size (256KB). Use offset and limit parameters to read specific portions of the file, or search for specific content instead of reading the whole file.
-```
-
-**Agent calls Bash**
-
-```bash
-cat $TMPDIR/t.txt $TMPDIR/w.txt; awk 'NR>=3902' docs/pilot-notes.md | wc -c
-```
-
-```
-Traceback (most recent call last):
-  File "<string>", line 4, in <module>
-    if e['dandiset']=='001888': print(json.dumps(e,indent=1))
-       ~^^^^^^^^^^^^
-TypeError: string indices must be integers, not 'str'
-  4418 docs/pilot-notes.md
-   869 attempts/001888-hristova-2025-01.yaml
-    69 transcripts/001888/author-report.md
-    34 transcripts/001888/author-revise-1-report.md
-    18 transcripts/001888/author-revise-2-report.md
-    69 transcripts/001888/verifier-1-report.md
-    49 transcripts/001888/verifier-2-report.md
-   339 claims/001888/10.1111-epi.18606.yaml
-  5865 total
-37161
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "docs/pilot-notes.md",
- "offset": 3902
-}
-```
-
-```
-File content (287.2KB) exceeds maximum allowed size (256KB). Use offset and limit parameters to read specific portions of the file, or search for specific content instead of reading the whole file.
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n -B2 -A30 '"dandiset": "001888"' targets/dandisets.json
-```
-
-```
-6290-  },
-6291-  {
-6292:   "dandiset": "001888",
-6293-   "name": "EEG recordings from a Grin2b+/- rat model of GRIN2B neurodevelopmental disorder: absence seizures and sleep-wake abnormalities",
-6294-   "published_version": null,
-6295-   "asset_count": 17,
-6296-   "size_gb": 21.3,
-6297-   "data_standards": [
-6298-    "Neurodata Without Borders (NWB)"
-6299-   ],
-6300-   "species": [
-6301-    "Rattus norvegicus - Norway rat"
-6302-   ],
-6303-   "approaches": [
-6304-    "electrophysiological approach"
-6305-   ],
-6306-   "papers": [
-6307-    {
-6308-     "doi": "10.1111/epi.18606",
-6309-     "title": "Absence seizures and sleep-wake abnormalities in a rat model of GRIN2B neurodevelopmental disorder",
-[... 13 more lines not kept]
-```
-
-**Agent**
-
-README row is written (13 / 9 / 2 / 10). Now reading the prior pilot-notes subsections and the run reports.
-
-**Agent calls Bash**
-
-```bash
-sed -n '3902,4418p' docs/pilot-notes.md
 ```
 
 ```
 <persisted-output>
-Output too large (36.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/41f5d397-0093-4cd6-a6a3-f1b53220a6ed/tool-results/bcla6kxkl.txt
+Output too large (39.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/d8bcbcd9-082e-4e1a-9f9e-df26f93e9388/tool-results/bw209td5a.txt
 
 Preview (first 2KB):
-### 001550, Pagan et al. 2025
+=== docs/pilot-notes/abramson-2023-01.md
+# abramson-2023, Abramson et al. 2023
 
-Eleven claims reproduced and two partially on the dandiset, none not
-reproduced or blocked. With outside data, counted apart: two reproduced and
-one not reproduced. Seven claims on the paper's neural data and RNNs in its
-GitHub repositories: two reproduced, one not reproduced and four blocked.
-Round 1 gave its own outcome for each claim from the notebook with its
-conclusions removed and agreed with all 23, giving `other` as the reason for
-the three blocks the author gave as `not_runnable`; the author kept
-`not_runnable` and round 2 accepted it. Round 1 also found that the port of
-`ExtDataFigure5ag.m` took the full-space angle, which the code computes first
-and overwrites, and not the projected, folded angle the code plots; with the
-plotted angle `choice-axes-parallel` went from a mean of 40.34 to 4.73
-degrees, still outside 1.44 to 1.76, and its criterion was corrected after
-round 1 and again after round 2. Round 2 agreed with all 23 and nothing was
-proposed, so there was no third round. The paper studies rats that weigh
+Ten claims reproduced on the dataset, three partially and three not
+reproduced; none is blocked. Seven outcomes rest on an assumption, the rule for
+keeping cells, which the paper leaves open: all 12 combinations of its readings
+were run, and where they differ the one whose counts are closest to the paper's
+444 and 235 cells (acb) decides, as the claims file directs. Both verification
+rounds agreed with all 16 outcomes and nothing was proposed after the second,
+so there was no third round. It pins version 288013. The paper, Abramson,
+Kraus, White, Hasselmo, Morris and Derdikman, "Flexible coding of time or
+distance in hippocampal cells" (eLife 12:e83930), re-analyses CA1 recordings of
+Kraus et al. (2013) from six rats running on a treadmill for a fixed time or a
+fixed distance, and reports that distance cells are the majority in
+fixed-distance sessions (67%) and time cells in fixed-time sessions (68%). The
+claims were written from the version of record and the authors' code, without
 [... 14 more lines not kept]
 ```
 
+```
+1	schema_version: 3
+2	id: hristova-2025-02
+3	datasets:
+4	- archive: dandi
+5	  id: 001888
+6	  version: 0.261119.1736
+7	  doi: 10.48324/dandi.001888/0.261119.1736
+8	  relation: primary
+9	paper: doi:10.1111/epi.18606
+10	date: 2027-01-01
+11	entry: hristova-2025
+12	provenance:
+13	  kind: agent
+14	  accountable:
+15	    name: CatalystNeuro
+16	  agent:
+17	    harness: Claude Code
+18	    model: claude-opus-5-6
+19	    protocol: pilot-21
+20	  runner:
+[... 1287 more lines not kept]
+```
+
+```
+<persisted-output>
+Output too large (39.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/d8bcbcd9-082e-4e1a-9f9e-df26f93e9388/tool-results/b2ftcruyr.txt
+
+Preview (first 2KB):
+ 80956 attempts/hristova-2025-02.yaml
+ 39289 claims/hristova-2025.yaml
+  5848 transcripts/hristova-2025/author-report.md
+  2366 transcripts/hristova-2025/author-revise-1-report.md
+191214 transcripts/hristova-2025/author-revise-1.md
+  2382 transcripts/hristova-2025/author-revise-2-report.md
+ 79708 transcripts/hristova-2025/author-revise-2.md
+304371 transcripts/hristova-2025/author.md
+  4392 transcripts/hristova-2025/reconcile-report.md
+114972 transcripts/hristova-2025/reconcile.md
+ 11074 transcripts/hristova-2025/verifier-1-report.md
+ 36481 transcripts/hristova-2025/verifier-1.md
+  8995 transcripts/hristova-2025/verifier-2-report.md
+ 36393 transcripts/hristova-2025/verifier-2.md
+918441 total
+# Claims for Hristova, Fasol et al. (2025), Epilepsia 66:4996-5013, on dandiset 001888.
+[... 16 more lines not kept]
+```
+
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/41f5d397-0093-4cd6-a6a3-f1b53220a6ed/tool-results/bcla6kxkl.txt",
- "offset": 200
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/d8bcbcd9-082e-4e1a-9f9e-df26f93e9388/tool-results/bw209td5a.txt",
+ "allow_large": true
 }
 ```
 
 ```
-200	a shuffle test of the hotspot procedure, which were added. Round 2 found
-201	statements the outputs did not support, among them fig2d values kept from the
-202	first run, a README run time of about fifteen minutes, and that the AND
-203	exclusion keeps most stimulation responses, and these were corrected. Untracked
-204	files in the repository root that the author did not create were left alone.
-205	The author's points on the protocol: a count above the reported value, which
-206	"partially reproduced" does not cover; a tolerance for means reported as mean ±
-207	SD across sites; no rule whether to simplify or block a method too heavy for
-208	the time limit; code with evident bugs; whether code read for parameters is an
-209	input; whether to infer labels from the data or take them from outside the
-210	dandiset; per-slice summary data classed as `data: elsewhere`; a clock check
-211	for continuous sessions, where the contrast at locomotion initiations is weak
-212	(ratio 1.28 for UG28); fitting the time limit by using 15 of the control mice's
-213	114 sessions; and getting the paper when bioRxiv blocked downloads.
-214	
-215	### 001699, Moore et al. 2025
-216	
-217	Fourteen claims reproduced, seven partially, five not reproduced and one
-218	blocked on the dandiset. Round 1 gave its own outcome for each claim from the
-219	notebook with its conclusions removed and agreed with 24 of the 27; it would
-[... 299 more lines not kept]
+1	=== docs/pilot-notes/abramson-2023-01.md
+2	# abramson-2023, Abramson et al. 2023
+3	
+4	Ten claims reproduced on the dataset, three partially and three not
+5	reproduced; none is blocked. Seven outcomes rest on an assumption, the rule for
+6	keeping cells, which the paper leaves open: all 12 combinations of its readings
+7	were run, and where they differ the one whose counts are closest to the paper's
+8	444 and 235 cells (acb) decides, as the claims file directs. Both verification
+9	rounds agreed with all 16 outcomes and nothing was proposed after the second,
+10	so there was no third round. It pins version 288013. The paper, Abramson,
+11	Kraus, White, Hasselmo, Morris and Derdikman, "Flexible coding of time or
+12	distance in hippocampal cells" (eLife 12:e83930), re-analyses CA1 recordings of
+13	Kraus et al. (2013) from six rats running on a treadmill for a fixed time or a
+14	fixed distance, and reports that distance cells are the majority in
+15	fixed-distance sessions (67%) and time cells in fixed-time sessions (68%). The
+16	claims were written from the version of record and the authors' code, without
+17	the figure images, so counts printed only in figures are not held to a value.
+18	Every claim could be tested, but on 15 of the paper's 18 sessions, and rat
+19	BK49's own dependence on session type could not. Cell type depends on session
+20	type in every reading (chi-square 28.2, p = 1.1e-07 in the adopted one, against
+[... 582 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "claims/hristova-2025.yaml",
+ "allow_large": true
+}
+```
+
+```
+1	# Claims for Hristova, Fasol et al. (2025), Epilepsia 66:4996-5013, on dandiset 001888.
+2	# Source: the open-access full text (CC BY, PMC12779324) and its Supporting Information
+3	# (Supplementary Methods, Tables S1-S2, legends of Figures S1-S12).
+4	#
+5	# When these criteria were written, the author had seen the data check only: the file list, the
+6	# subject metadata, the recording lengths and baseline windows, the codes present in the sleep
+7	# scores and the per-epoch SWD file, the number and total duration of SWD events per animal and
+8	# day, the minutes of each stored sleep state per animal and day (without SWD epochs removed),
+9	# the ranges of the stored spectra, the raw values, and the clock checks. No bout, hourly,
+10	# spectral-band or SWD-onset measure had been seen. A first execution of the notebook ran the
+11	# claim cells; their outputs were not read before this file was revised after the data check
+12	# (genotype taken from the files, where an earlier draft took it from the conversion
+13	# repository; SWD epochs taken from the events, where an earlier draft took the scorer's
+14	# flags), and no criterion was changed after any claim output was read, with one exception: after
+15	# the first verification round, the NREM rule of figs5b-transition-percent was corrected to the
+16	# Supplementary Methods (see that claim). Its first rule gave 36.3%, outside tolerance; the
+17	# corrected rule gives 22.9%, inside it.
+18	#
+19	# The dandiset holds the 73 to 99 h EEG/EMG recordings of 17 rats (two 24-h baseline windows
+20	# each), not the western blots, the development measures, the visual scoring or the pharmacology recordings. The files give 14
+[... 793 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat transcripts/001888/author-report.md transcripts/001888/verifier-1-report.md
+cd transcripts/hristova-2025; cat author-report.md author-revise-1-report.md author-revise-2-report.md
 ```
 
 ```
-I've finished steps 1 to 5 and run the handover (step 6) for dandiset 001888; the entry passes `tools/entry.py all` with 0 errors. Of 34 claims, 12 are reproduced, 9 partially reproduced, 3 not reproduced and 10 blocked. I used the open-access full text and supplement (CC BY, PMC12779324), saved under `paper/`. The dandiset has no published version, so I pinned the draft as modified 2026-07-31 09:37 UTC; the notebook stops if the draft changes.
+The blind attempt on `hristova-2025` is written, checked, run from a clean environment and handed over. Of 34 claims, 18 are reproduced, 4 partially reproduced, 4 not reproduced and 8 blocked.
 
-## 1. Outcomes per claim
+It used DANDI:001888 version 0.261119.1736 and protocol pilot-21. The files are `entries/hristova-2025/`, `attempts/hristova-2025-02.yaml` and `executed/hristova-2025/handover/`. I have not verified or committed anything.
 
-| Claim | Outcome |
-|---|---|
-| fig2b-swd-hourly | reproduced (genotype p = 0.0045, hour p = 0.069) |
-| fig2c-swd-number | reproduced (p = 0.047) |
-| fig2c-swd-mean-duration | partially reproduced (only one WT rat has SWDs, p = 0.16) |
-| fig2c-swd-total-duration | reproduced (p = 0.033) |
-| disc-het-swd-minutes | partially reproduced (Het 57.8 min matches; WT 1.37 min is not under 1 min) |
-| figs5a-swd-light-dark | reproduced |
-| figs8-swd-sex | reproduced |
-| fig2d-swd-spectrum-peak | reproduced (all 15 rats checked, including the WT) |
-| fig3d-rem-hourly, fig3g-rem-total | reproduced, both at p = 0.048 |
-| fig3g-rem-bouts | reproduced (p = 0.001) |
-| fig3g-rem-bout-duration, fig3h-nrem-bouts, fig3i-wake-total, fig3i-wake-bouts | partially reproduced (right direction, not significant) |
-| fig3h-nrem-total, fig4a-rem-spectrum | reproduced (both are "no difference" claims, tested with two WT rats) |
-| fig4b-nrem-beta, fig4c-wake-power | not reproduced (effect goes the other way) |
-| fig5a-swd-state-distribution | partially reproduced (wake 94.2% matches; NREM and REM shares do not) |
-[... 118 more lines not kept]
+## 1. Outcomes
+
+Het is *Grin2b*+/-. "424 as stored" means without my repair of that animal's event times (section 2).
+
+| Claim | Outcome | Main numbers |
+|---|---|---|
+| fig2b-swd-hourly | partially reproduced | Genotype F 57.9; hour p .049 (paper .16). Reproduced with 424 as stored (p .077) |
+| fig2c-swd-number | reproduced | 715 against 31 per day, W 4.5, as in the paper |
+| fig2c-swd-mean-duration | reproduced | 4.58 against 1.38 s, p .0003 |
+| fig2c-swd-total-duration | reproduced | W 5, p .0002 |
+| disc-het-swd-minutes | reproduced | 59.95 min (paper 59.97); WT 0.79 |
+| figs5a-swd-light-dark | reproduced | Phase p .21 |
+| figs8-swd-sex | reproduced | p .57, .97, .98 |
+| fig2d-swd-spectrum-peak | reproduced | 17 of 17 animals, only 3 of them WT |
+| fig2e-swd-delta-power | not reproduced (assumed) | Delta difference -0.009, p 1.0 |
+| fig3d-rem-hourly | reproduced | F 6.77, p .016 |
+[... 110 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat transcripts/001888/author-revise-1-report.md transcripts/001888/verifier-2-report.md transcripts/001888/author-revise-2-report.md
+cd transcripts/hristova-2025; cat verifier-1-report.md reconcile-report.md
 ```
 
 ```
-I changed one outcome: figs5b-transition-percent goes from not reproduced to reproduced. I worked through every point in the round-1 report and recorded each in the `verifications` block of the attempt record. The entry re-runs cleanly with `python tools/entry.py all` (336 s, check passes), and I checked every conclusion against the new outputs. Nothing is committed.
+/bin/bash: line 1: cd: transcripts/hristova-2025: No such file or directory
+**Verifier report, round 1: Hristova et al. 2025, DANDI:001888/0.261119.1736**
 
-**Outcome changes**
-- **figs5b-transition-percent:** now reproduced, measured 22.93% against 24.2 ± 2.42. The Supplementary Methods judge whether an SWD started in NREM using the six epochs before it (wake and REM use only the one epoch before). The claims file had used the one-epoch rule for NREM too, which gave 36.3%. I corrected the criterion, and the claims file and a deviation both say this was done after the analysis had been seen. The verifier itself gave not_reproduced under the old criterion, so round 2 will review this change. The claim's wild-type part still can't be tested.
-- **fig2e and fig5a-het-more-nrem-swds:** still blocked, but the reason is now `data_missing` instead of `other`, as the verifier gave. The paper's other seven wild-type rats are not in the dandiset.
-- **All other outcomes are unchanged.** The verifier agreed with all 34 as they stood.
+My outcomes for the 34 claims are 18 reproduced, 4 partially reproduced, 4 not reproduced and 8 blocked.
 
-**Added outputs**
-- **Two doubtful rats:** every genotype test is also run without GRIN2B-228 (a Grin2b+/- rat with almost no SWDs), without GRIN2B-238 (a wild-type rat with none), and without both. What changes:
-  - Without 228, fig5c would meet its criterion (13 of 13, p = 0.0095).
-  - Without 228, fig3d and fig3g-rem-total lose significance (p = 0.060).
-  - Without 238, fig3d's interaction becomes significant.
-- **How SWDs are taken out of the sleep states:**
-  - Removing only the SWD time keeps fig5f at R = −0.74.
-  - With bouts that SWDs do not split, the wake-bout differences reverse and none of the eight fig5def correlations is significant.
-- **Mixed model check:** a fitted random-intercept model gives the same genotype and interac
+## A. Outcomes
+
+"c" is the cell index in the executed notebook. "As stored" means the GRIN2B-424 SWD event times without the 1.024 factor.
+
+| Claim | Outcome | Reason |
+|---|---|---|
+| fig2b-swd-hourly | partially_reproduced | c19: genotype F = 57.87, p < .0001, Het higher; interaction p = .22. Hour has p = .0485 (type III) and .0002 (type II), and the criterion makes a significant hour effect partial. This is fragile: type III gives p = .077 as stored and .173 without GRIN2B-132. |
+| fig2c-swd-number | reproduced | c21: W = 4.5, p = .00019, the paper's W; 715 against 31 per day. |
+| fig2c-swd-mean-duration | reproduced | c23: 4.58 against 1.38 s, t = -4.31, p = .0003, with 2 WT without SWDs left out. Counting them as 0 s gives t = -5.23, close to the paper's -5.26 with df = 22. |
+| fig2c-swd-total-duration | reproduced | c25: W = 5.0, p = .0002. |
+| disc-het-swd-minutes | reproduced | c27: Het 59.95 min (expected 59.97 ± 6.0), WT 0.79 min. |
+| figs5a-swd-light-dark | reproduced | c29: phase p = .21 (type II .13), genotype p < .0001, Het higher. |
+| figs8-swd-sex | reproduced | c31: sex p = .57, .97 and .98. The paper's model with interaction gives .58, .97 and .98. |
+| fig2d-swd-spectrum-peak | reproduced | c35: f0 and harmonic in 17 of 17 animals, 3 of them WT. With all epochs it is 17 of 18; GRIN2B-401 fails. |
+| fig2e-swd-delta-power | not_reproduced | c37: delta Het-WT = -0.009, Tukey p = 1.0. The interaction (p = .023) comes from beta and gamma, where the paper finds no difference. Only 3 WT enter (paper: 6). |
+[... 134 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat transcripts/hristova-2025/verifier-2-report.md; for f in $(ls summaries/* | tail -4); do echo "== $f"; cat $f; done; ls -la summaries docs/pilot-notes | grep hristova
+```
+
+```
+cat: transcripts/hristova-2025/verifier-2-report.md: No such file or directory
+ls: cannot access 'summaries/*': No such file or directory
+ls: cannot access 'summaries': No such file or directory
+ls: cannot access 'docs/pilot-notes': No such file or directory
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat transcripts/hristova-2025/verifier-2-report.md; ls summaries | wc -l; for f in $(git log --diff-filter=A --name-only --format= -- summaries | head -n 4); do echo "== $f"; cat $f; done; head -qn1 docs/pilot-notes/*-02.md | head -30; git status --short
+```
+
+```
+**Verifier report, round 2: Hristova et al. 2025, DANDI:001888/0.261119.1736**
+
+The claims file has 34 claims. The attempt record has 34 outcomes: 18 reproduced, 4 partially reproduced, 4 not reproduced, 8 blocked. "c" is the 0-based cell index in the notebook handed over this round. I did not download data or re-run the notebook.
+
+## 1. Outcomes and assumptions
+
+**I agree with all 34 outcomes.** Each follows from its criterion and the printed output. The ones that need a comment:
+
+- **fig2b, partially reproduced (c22).** Hour has p = .0484. The outcome depends on two choices: the repair of GRIN2B-424, and keeping GRIN2B-132 as a WT. The second departs from the claims file's written rule. Both are stated.
+- **fig3g-rem-bout-duration and fig3h-nrem-bouts, reproduced (c63, c69).** Both depend on the repair, which is now well supported (c9).
+- **fig5a-het-more-nrem-swds, reproduced (c99).** The criterion gives no outcome thresholds. The record does not say that it used p < .05 in the paper's direction.
+- **figs5b, reproduced (c105).** This covers the Het value only and was not blind. Both are stated.
+- **fig2e, fig4a, fig4b and fig4c, not reproduced (c48, c79, c83, c87).** They are right under the claims file's method, and only under it.
+
+**Assumptions.** Four outcomes have `assumed: true`: fig2e, fig4a, fig4b and fig4c. Channel, bands, slope step, baseline and scale are stated, and the quotes match the Supplementary Methods. They are reasonable as a fixed rule, and variants are shown. Two gaps:
+
+- Keeping GRIN2B-132 as a WT is a departure for every genotype comparison. It appears only in the fig2b notes, never under `deviations`. It changes only fig2b among the claims run without 132; the Figure 5 claims were not run that way.
+- fig5a-het-more uses 7 WT with SWDs, where the paper reports n = 9. The 7 is stated, the difference is not.
+
+**Claims file against the paper.** All its quotes are in the paper's text. These places misread it or are out of date:
+[... 136 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+grep -rhA1 "converted by CatalystNeuro" docs/pilot-notes | head -8
+cat > $TMPDIR/n.py <<'E'
+import textwrap
+P=["""Eighteen claims reproduced on the dataset, four partially and four not reproduced, and eight are blocked for missing data. The four not reproduced, all on spectral power, rest on assumptions. Both verification rounds agreed with all 34 outcomes and nothing was proposed after the second, so there was no third round. It pins version 0.261119.1736. The paper, Hristova, Fasol et al., "Absence seizures and sleep-wake abnormalities in a rat model of GRIN2B neurodevelopmental disorder" (Epilepsia 66:4996-5013), compares EEG of 15 Grin2b+/- (Het) and 9 wild-type (WT) rats and reports more and longer spike-wave discharges (SWDs), less REM sleep and wake, altered spectral power, and fewer SWDs under ethosuximide. The claims on baseline SWDs, sleep and spectra could be tested on all 24 rats; those on western blots, development, the sleep scorer's agreement with visual scores and the systemic and thalamic drug experiments could not. Het have 715.3 SWDs per day against 31.4 in WT (W = 4.5, p = .0002, the paper's W) and spend 59.95 min per day in them against the paper's 59.97. REM sleep is 47.4 min per day in Het and 65.4 in WT (p = .016), in fewer and longer bouts. The lower wake time in Het (821 against 926 min, p = .0019) and their more numerous, shorter wake bouts follow from taking SWD epochs out of wake: with those epochs left in, wake time is the same (p = .97) and the bout result reverses. SWD time correlates with wake time at R = -0.75, and at -0.23 (p = .41) with the epochs left in. `fig2b-swd-hourly` is partial because hour of day has p = .0484, and it would be reproduced without GRIN2B-132 (p = .17), which the claims file leaves out for want of a genotype and this version gives as a WT. `fig5a-swd-state-distribution` is partial because 0.2% of SWDs are in REM sleep against 0.5%, `fig5c-transition-swds` because 14 of 15 Het have an SWD at a wake-NREM transition where the paper has all 15, and `fig5def-no-other-correlations` because two of eight measures correlate with SWD time. The spectral outcomes depend on the channel, the slope step, the baseline and the power scale, which the paper leaves open: among the combinations that could be tested, Figure 2E is reproduced in 1 of 40, 4A in 17 of 64, 4B in 1 of 56 and 4C in 10 of 64. `figs5b-transition-percent` covers the Het value only and was not blind, as its rule had been corrected after the first rule failed on the data. Round 1 found that the notebook wrongly said the paper names S1_Tr_R for the spectra, that a constant offset in the repaired event times of GRIN2B-424 had not been tested, and that other baselines and slope readings were missing; in reply the repair factor was refined from 1.024 to 1.02396 with no offset left, and the spectral claims were run over the combinations above. Round 2 found six statements the numbers did not support, among them that the channel alone decides Figure 4C, which were corrected. Five questions went to a reader in `questions/hristova-2025.yaml`, on GRIN2B-132, the sex test, and the channel, slope step and baseline of the spectra. One clean run failed on a quoting error in a print line, which was fixed; the final clean run took 425 s at first and 371 s in the first revision. The reconciliation with `hristova-2025-01` records the attempt as not blind, because the opening comment of the claims file gives earlier results. Ten outcomes differ from the first attempt, all put down to the changed dataset, which now has six more WT and one more Het: seven moved to reproduced, `fig2b-swd-hourly` from reproduced to partially reproduced, `fig2e-swd-delta-power` from blocked to not reproduced and `fig4a-rem-spectrum` from reproduced to not reproduced, the last with medium confidence. Of the 14 earlier findings eight are fixed, two partly fixed and four still present.""",
+"""The dataset was converted by CatalystNeuro (REPO). The SWD event times of GRIN2B-424 are on another clock than its EEG and sleep scores (critical): they have to be multiplied by 1.02396, an error of 34 min by the end of a day, and the stored durations are 2.3% short. The attempt repaired them; with the times as stored, `fig2b-swd-hourly` would be reproduced, and `fig3g-rem-bout-duration` and `fig3h-nrem-bouts` only partially. The electrodes differ between the paper and the files (major): the paper detects SWDs and scores sleep over primary somatosensory cortex, while the files name M2_anterior_R or M2_anterior_L for scoring and no channel for the SWDs, and the lab's detector, rerun on the raw EEG, matches the stored SWDs better on the named M2 channel than on S1_Tr_R in four of five animals. The stored spectra of seven days are on another scale than the rest (major), as over 5% of their epochs have no signal, which moves the 5th percentile used to normalize them; the description does not mention this. The western blots, the survival, weight and reflex measures, the visual sleep scores and the drug recordings are not in the dandiset (major), which blocks eight claims. The other rated findings are minor. GRIN2B-424 has no per-epoch SWD flags and no SWD spectrum, 375 has flags and hourly counts for one day, 140 and 378 have spectra for one day, and 238 and 375 have no `seizure_events` table, without a note that no SWD was found. The description says that animal 424 will be added in a later version, though its file is in this one. Noise and lost samples are not described per recording: S1_Tr_R passes 3000 uV in 15.9% of the epochs of GRIN2B-139, and 8 to 66% of the epochs of a recording have lost samples. GRIN2B-228 (Het) has 2 SWDs in its two days and none at a wake-NREM transition, where the paper reports such SWDs in all 15 Het. In the lab's code, the sleep scorer takes out a median of 48% by animal of the epochs that SWD events overlap, where the Methods exclude SWD times. In the paper, some statistics in the legend of Figure 5 do not fit each other, such as T = -1.47 with R = -.13 for NREM time, and the legend of Figure 3 denies a net difference in wake while giving p = .014 for it. The questions put to the paper's authors are which channel and band limits the spectra used, whether the line of the slope step was fitted to power or log power, over which frequencies and in which units, which type of sums of squares the mixed models used, which average and scale normalized the power and which Het is missing from Figure 4, and which SWD epochs were taken out for Figures 3 and 5.""",
+"""The author's points on the protocol: the summary of the earlier attempt was left in the checkout, where its file name was seen but the file not opened; the opening comment of the claims file reveals earlier results for `figs5b-transition-percent`; that file describes 17 rats with 2 WT where the version has 24 with 9 WT, although the task says the data are unchanged; its rule to leave out GRIN2B-132 is outdated; its sex criterion says the interaction model cannot be fitted, which it now can; it calls S1_Tr_R the SWD-detection channel, where the data suggest otherwise; "one storage chunk at ZT" is ambiguous, and the first chunk starting at or after each time was taken; the ANOVA type is not fixed for unequal groups, and type III was used with type II shown; no rule says whether to repair a wrong clock before testing, and it was repaired with the stored version shown; and absent recordings count as a major finding, which needs a code cell though there is little to show, so a cell listing what the files hold was added."""]
+import sys
+P[1]=P[1].replace("REPO",sys.argv[1])
+w=lambda s:textwrap.fill(s,79,break_long_words=False,break_on_hyphens=False)
+open("docs/pilot-notes/hristova-2025-02.md","w").write("# hristova-2025, Hristova et al. 2025, second attempt\n\n"+"\n\n".join(map(w,P))+"\n")
+S="""The paper's main seizure and sleep findings held up in this data: Grin2b+/- rats had far more and longer spike-wave discharges than wild types, about an hour a day in total, and less REM sleep. They also spent less time awake, in more and shorter bouts, but only when seizure epochs are not counted as wake. The reported changes in spectral power, higher delta during seizures, higher beta in NREM sleep and lower power in wake, did not reproduce, most likely because the paper does not fully describe its EEG channel and processing. Seizure time was unrelated to most sleep measures, as reported, but not to wake bouts. The GluN2B protein loss and the effects of ethosuximide and memantine could not be tested, as those data are not in the dataset."""
+open("summaries/hristova-2025-02.md","w").write(S+"\n")
+print(len(S.split()))
+E
+python $TMPDIR/n.py "https://github.com/catalystneuro/gonzalez-sulser-lab-to-nwb"
+grep -nEi "—|\brather\b|\*\*" docs/pilot-notes/hristova-2025-02.md summaries/hristova-2025-02.md; wc -w docs/pilot-notes/hristova-2025-02.md docs/pilot-notes/aerts-2018-01.md; git status --short docs summaries
+```
+
+```
+The dataset was converted by CatalystNeuro (catalystneuro/surmeier-lab-to-nwb).
+The control and 6-OHDA patch-clamp recordings of Figures 1 and 3, the
+--
+The dandiset was converted by CatalystNeuro (catalystneuro/higley-lab-to-nwb).
+It holds 4 of the 6 ACh3.0 and jRCaMP1b mice of the paper's code (grabAM05 to
+--
+The dataset was converted by CatalystNeuro (contributors Garrett Flynn and
+Cody Baker). It gives the paper's counts exactly: the mice with sex and
+131
+ 1312 docs/pilot-notes/hristova-2025-02.md
+ 1423 docs/pilot-notes/aerts-2018-01.md
+ 2735 total
+?? docs/pilot-notes/hristova-2025-02.md
+?? summaries/hristova-2025-02.md
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import os
+p=os.environ['TMPDIR']+'/n.py'; s=open(p).read()
+i=s.index('S="""'); j=s.index('"""',i+5)
+s=s[:i]+'''S="""The paper's main seizure and sleep findings held up in this data: Grin2b+/- rats had more and longer spike-wave discharges than wild types, about an hour a day in total, and less REM sleep. They also spent less time awake, in more and shorter bouts, but only when seizure epochs are not counted as wake. The reported spectral changes (higher delta during seizures, higher beta in NREM sleep, lower power in wake) did not reproduce, most likely because the paper does not fully describe its EEG channel and processing. Seizure time was unrelated to most sleep measures, as reported, but not to wake bouts. The GluN2B protein loss and the drug effects on seizures could not be tested, as those data are not in the dataset.'''+s[j:]
+open(p,'w').write(s)
+E
+python $TMPDIR/n.py "catalystneuro/gonzalez-sulser-lab-to-nwb"
+wc -w summaries/hristova-2025-02.md; cat docs/pilot-notes/hristova-2025-02.md
+```
+
+```
+126
+126 summaries/hristova-2025-02.md
+# hristova-2025, Hristova et al. 2025, second attempt
+
+Eighteen claims reproduced on the dataset, four partially and four not
+reproduced, and eight are blocked for missing data. The four not reproduced,
+all on spectral power, rest on assumptions. Both verification rounds agreed
+with all 34 outcomes and nothing was proposed after the second, so there was no
+third round. It pins version 0.261119.1736. The paper, Hristova, Fasol et al.,
+"Absence seizures and sleep-wake abnormalities in a rat model of GRIN2B
+neurodevelopmental disorder" (Epilepsia 66:4996-5013), compares EEG of 15
+Grin2b+/- (Het) and 9 wild-type (WT) rats and reports more and longer
+spike-wave discharges (SWDs), less REM sleep and wake, altered spectral power,
+and fewer SWDs under ethosuximide. The claims on baseline SWDs, sleep and
+spectra could be tested on all 24 rats; those on western blots, development,
+the sleep scorer's agreement with visual scores and the systemic and thalamic
+drug experiments could not. Het have 715.3 SWDs per day against 31.4 in WT (W =
+4.5, p = .0002, the paper's W) and spend 59.95 min per day in them against the
+paper's 59.97. REM sleep is 47.4 min per day in Het and 65.4 in WT (p = .016),
+in fewer and longer bouts. The lower wake time in Het (821 against 926 min, p =
 [... 85 more lines not kept]
 ```
 
-**Agent calls Read**
+**Agent**
 
-```json
-{
- "file_path": "attempts/001888-hristova-2025-01.yaml"
-}
-```
-
-```
-1	schema_version: 1
-2	id: 001888-hristova-2025-01
-3	dandiset: "001888"
-4	dandiset_version: draft
-5	paper: doi:10.1111/epi.18606
-6	date: 2026-10-19
-7	entry: 001888-hristova-2025
-8	provenance:
-9	  kind: agent
-10	  accountable:
-11	    name: CatalystNeuro
-12	  agent:
-13	    harness: Claude Code (GitHub Actions)
-14	    model: claude-opus-5-5
-15	    protocol: pilot-7
-16	outcomes:
-17	- claim: fig2b-swd-hourly
-18	  outcome: reproduced
-19	  notebook: reproduce_hristova_2025.ipynb
-20	  output: claim:fig2b-swd-hourly
-[... 850 more lines not kept]
-```
+The notes are written. The summary is still over the word limit, so I'm shortening it.
 
 **Agent calls Bash**
 
 ```bash
-sed -n 1,60p claims/001888/10.1111-epi.18606.yaml
+cat > summaries/hristova-2025-02.md <<'E'
+The paper's main seizure and sleep findings held up in this data: Grin2b+/- rats had more and longer spike-wave discharges than wild types, and less REM sleep. They also spent less time awake, in more and shorter bouts, but only when seizure epochs are not counted as wake. The reported spectral changes (higher delta during seizures, higher beta in NREM sleep, lower power in wake) did not reproduce, most likely because the paper does not fully describe its EEG channel and processing. Seizure time was unrelated to most sleep measures, as reported, but not to wake bouts. The GluN2B protein loss and the drug effects on seizures could not be tested, as those data are not in the dataset.
+E
+wc -w summaries/hristova-2025-02.md; git status --short docs summaries; git diff --stat
 ```
 
 ```
-# Claims for Hristova, Fasol et al. (2025), Epilepsia 66:4996-5013, on dandiset 001888.
-# Source: the open-access full text (CC BY, PMC12779324) and its Supporting Information
-# (Supplementary Methods, Tables S1-S2, legends of Figures S1-S12).
-#
-# When these criteria were written, the author had seen the data check only: the file list, the
-# subject metadata, the recording lengths and baseline windows, the codes present in the sleep
-# scores and the per-epoch SWD file, the number and total duration of SWD events per animal and
-# day, the minutes of each stored sleep state per animal and day (without SWD epochs removed),
-# the ranges of the stored spectra, the raw values, and the clock checks. No bout, hourly,
-# spectral-band or SWD-onset measure had been seen. A first execution of the notebook ran the
-# claim cells; their outputs were not read before this file was revised after the data check
-# (genotype taken from the files, where an earlier draft took it from the conversion
-# repository; SWD epochs taken from the events, where an earlier draft took the scorer's
-# flags), and no criterion was changed after any claim output was read, with one exception: after
-# the first verification round, the NREM rule of figs5b-transition-percent was corrected to the
-# Supplementary Methods (see that claim). Its first rule gave 36.3%, outside tolerance; the
-# corrected rule gives 22.9%, inside it.
-#
-# The dandiset holds the 73 to 99 h EEG/EMG recordings of 17 rats (two 24-h baseline windows
-# each), not the western blots, the development measures, the visual scoring or the pharmacology recordings. The files give 14
-[... 40 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n -A4 "^- id:\|^  - id:" claims/001888/10.1111-epi.18606.yaml | grep -E "id:|statement" ; grep -n "statement:" -A3 claims/001888/10.1111-epi.18606.yaml | grep -E "fig6b|fig7c|fig4b|fig4c|ETX|ethosux|nRT|beta|wake power"
-```
-
-```
-61:- id: fig2b-swd-hourly
-62-  statement: Grin2b+/- rats have more SWDs than WT across the 24-h day; hour of day has no
-71:- id: fig2c-swd-number
-72-  statement: Grin2b+/- rats have more SWDs over 24 h than WT (Wilcoxon rank-sum, W = 4.5, p =
-77:- id: fig2c-swd-mean-duration
-78-  statement: SWDs are longer on average in Grin2b+/- rats than in WT (two-sample t test, df =
-84:- id: fig2c-swd-total-duration
-85-  statement: The total time in SWDs over 24 h is higher in Grin2b+/- rats than in WT (Wilcoxon
-90:- id: disc-het-swd-minutes
-91-  statement: Over 24 h, Grin2b+/- rats spend on average 59.97 min in SWDs, while WT littermates
-102:- id: figs5a-swd-light-dark
-103-  statement: The number of SWDs does not differ between the light and dark phases, and
-112:- id: figs8-swd-sex
-113-  statement: Sex does not affect the number, mean duration or total duration of SWDs (two-way
-120:- id: fig2d-swd-spectrum-peak
-121-  statement: The EEG spectrum during SWDs has a clear peak in the theta range with a harmonic,
-130:- id: fig2e-swd-delta-power
-131-  statement: Delta power during SWDs is higher in Grin2b+/- rats than in WT (two-way ANOVA
-137:- id: fig3d-rem-hourly
-138-  statement: Grin2b+/- rats have less REM sleep per hour than WT across the day, and the
-[... 56 more lines not kept]
+119 summaries/hristova-2025-02.md
+?? docs/pilot-notes/hristova-2025-02.md
+?? summaries/hristova-2025-02.md
 ```
 
 **Agent**
 
-I've read all the sources. Next I'll write the subsection.
+# hristova-2025, Hristova et al. 2025, second attempt
 
-**Agent calls Bash**
+Eighteen claims reproduced on the dataset, four partially and four not reproduced, and eight are blocked for missing data. The four not reproduced, all on spectral power, rest on assumptions. Both verification rounds agreed with all 34 outcomes and nothing was proposed after the second, so there was no third round. It pins version 0.261119.1736. The paper, Hristova, Fasol et al., "Absence seizures and sleep-wake abnormalities in a rat model of GRIN2B neurodevelopmental disorder" (Epilepsia 66:4996-5013), compares EEG of 15 Grin2b+/- (Het) and 9 wild-type (WT) rats and reports more and longer spike-wave discharges (SWDs), less REM sleep and wake, altered spectral power, and fewer SWDs under ethosuximide. The claims on baseline SWDs, sleep and spectra could be tested on all 24 rats; those on western blots, development, the sleep scorer's agreement with visual scores and the systemic and thalamic drug experiments could not. Het have 715.3 SWDs per day against 31.4 in WT (W = 4.5, p = .0002, the paper's W) and spend 59.95 min per day in them against the paper's 59.97. REM sleep is 47.4 min per day in Het and 65.4 in WT (p = .016), in fewer and longer bouts. The lower wake time in Het (821 against 926 min, p = .0019) and their more numerous, shorter wake bouts follow from taking SWD epochs out of wake: with those epochs left in, wake time is the same (p = .97) and the bout result reverses. SWD time correlates with wake time at R = -0.75, and at -0.23 (p = .41) with the epochs left in. `fig2b-swd-hourly` is partial because hour of day has p = .0484, and it would be reproduced without GRIN2B-132 (p = .17), which the claims file leaves out for want of a genotype and this version gives as a WT. `fig5a-swd-state-distribution` is partial because 0.2% of SWDs are in REM sleep against 0.5%, `fig5c-transition-swds` because 14 of 15 Het have an SWD at a wake-NREM transition where the paper has all 15, and `fig5def-no-other-correlations` because two of eight measures correlate with SWD time. The spectral outcomes depend on the channel, the slope step, the baseline and the power scale, which the paper leaves open: among the combinations that could be tested, Figure 2E is reproduced in 1 of 40, 4A in 17 of 64, 4B in 1 of 56 and 4C in 10 of 64. `figs5b-transition-percent` covers the Het value only and was not blind, as its rule had been corrected after the first rule failed on the data. Round 1 found that the notebook wrongly said the paper names S1_Tr_R for the spectra, that a constant offset in the repaired event times of GRIN2B-424 had not been tested, and that other baselines and slope readings were missing; in reply the repair factor was refined from 1.024 to 1.02396 with no offset left, and the spectral claims were run over the combinations above. Round 2 found six statements the numbers did not support, among them that the channel alone decides Figure 4C, which were corrected. Five questions went to a reader in `questions/hristova-2025.yaml`, on GRIN2B-132, the sex test, and the channel, slope step and baseline of the spectra. One clean run failed on a quoting error in a print line, which was fixed; the final clean run took 425 s at first and 371 s in the first revision. The reconciliation with `hristova-2025-01` records the attempt as not blind, because the opening comment of the claims file gives earlier results. Ten outcomes differ from the first attempt, all put down to the changed dataset, which now has six more WT and one more Het: seven moved to reproduced, `fig2b-swd-hourly` from reproduced to partially reproduced, `fig2e-swd-delta-power` from blocked to not reproduced and `fig4a-rem-spectrum` from reproduced to not reproduced, the last with medium confidence. Of the 14 earlier findings eight are fixed, two partly fixed and four still present.
 
-```bash
-cat >> docs/pilot-notes.md <<'EOF'
+The dataset was converted by CatalystNeuro (catalystneuro/gonzalez-sulser-lab-to-nwb). The SWD event times of GRIN2B-424 are on another clock than its EEG and sleep scores (critical): they have to be multiplied by 1.02396, an error of 34 min by the end of a day, and the stored durations are 2.3% short. The attempt repaired them; with the times as stored, `fig2b-swd-hourly` would be reproduced, and `fig3g-rem-bout-duration` and `fig3h-nrem-bouts` only partially. The electrodes differ between the paper and the files (major): the paper detects SWDs and scores sleep over primary somatosensory cortex, while the files name M2_anterior_R or M2_anterior_L for scoring and no channel for the SWDs, and the lab's detector, rerun on the raw EEG, matches the stored SWDs better on the named M2 channel than on S1_Tr_R in four of five animals. The stored spectra of seven days are on another scale than the rest (major), as over 5% of their epochs have no signal, which moves the 5th percentile used to normalize them; the description does not mention this. The western blots, the survival, weight and reflex measures, the visual sleep scores and the drug recordings are not in the dandiset (major), which blocks eight claims. The other rated findings are minor. GRIN2B-424 has no per-epoch SWD flags and no SWD spectrum, 375 has flags and hourly counts for one day, 140 and 378 have spectra for one day, and 238 and 375 have no `seizure_events` table, without a note that no SWD was found. The description says that animal 424 will be added in a later version, though its file is in this one. Noise and lost samples are not described per recording: S1_Tr_R passes 3000 uV in 15.9% of the epochs of GRIN2B-139, and 8 to 66% of the epochs of a recording have lost samples. GRIN2B-228 (Het) has 2 SWDs in its two days and none at a wake-NREM transition, where the paper reports such SWDs in all 15 Het. In the lab's code, the sleep scorer takes out a median of 48% by animal of the epochs that SWD events overlap, where the Methods exclude SWD times. In the paper, some statistics in the legend of Figure 5 do not fit each other, such as T = -1.47 with R = -.13 for NREM time, and the legend of Figure 3 denies a net difference in wake while giving p = .014 for it. The questions put to the paper's authors are which channel and band limits the spectra used, whether the line of the slope step was fitted to power or log power, over which frequencies and in which units, which type of sums of squares the mixed models used, which average and scale normalized the power and which Het is missing from Figure 4, and which SWD epochs were taken out for Figures 3 and 5.
 
-### 001888, Hristova et al. 2025
+The author's points on the protocol: the summary of the earlier attempt was left in the checkout, where its file name was seen but the file not opened; the opening comment of the claims file reveals earlier results for `figs5b-transition-percent`; that file describes 17 rats with 2 WT where the version has 24 with 9 WT, although the task says the data are unchanged; its rule to leave out GRIN2B-132 is outdated; its sex criterion says the interaction model cannot be fitted, which it now can; it calls S1_Tr_R the SWD-detection channel, where the data suggest otherwise; "one storage chunk at ZT" is ambiguous, and the first chunk starting at or after each time was taken; the ANOVA type is not fixed for unequal groups, and type III was used with type II shown; no rule says whether to repair a wrong clock before testing, and it was repaired with the stored version shown; and absent recordings count as a major finding, which needs a code cell though there is little to show, so a cell listing what the files hold was added.
 
-Thirteen claims reproduced, nine partially, two not reproduced and ten blocked
-on the dandiset. Round 1 had no attempt record and gave its own outcome for
-each claim from the notebook with its conclusion cells and summary removed, and
-agreed with all 34. It found that reading (i) of `figs5b-transition-percent`
-judged an SWD initiated in NREM on the one epoch before it, where the
-Supplementary Methods use the six epochs before, and that rule gives 22.93%
-against 24.2 ± 2.42. The author corrected the criterion, recording that this
-was done after the analysis had been seen, and changed the outcome from not
-reproduced to reproduced (the first rule gave 36.31%); the reason for blocking
-`fig2e-swd-delta-power` and `fig5a-het-more-nrem-swds` went from `other` to
-`data_missing`, as the verifier gave. Round 2 agreed with all 34, including the
-change, and nothing was proposed, so there was no third round. The paper, in
-Epilepsia, records EEG and EMG from Grin2b+/- and wild-type rats, and reports
-that Grin2b+/- rats have more spike-wave discharges (SWDs), mostly in wake and
-at wake-NREM transitions, less REM sleep in fewer and longer bouts, less time
-awake, higher NREM beta power and lower wake power, and that ethosuximide given
-systemically or into the reticular thalamic nucleus reduces SWDs. The number,
-duration, timing, sex dependence and spectrum of SWDs, the amount and bouts of
-each sleep state, the state spectra, the states in which SWDs start and the
-correlations of SWD time with sleep measures were tested; the western blots,
-development measures, scorer validation and the four pharmacology claims are
-blocked as `data_missing`, and fig2e and fig5a-het-more-nrem-swds because only
-one wild-type rat has SWDs. `fig4b-nrem-beta` (Het beta lower by 0.078) and
-`fig4c-wake-power` (Het higher on average, +0.081) are not reproduced. Some
-outcomes rest on weak ground: `fig3d-rem-hourly` and `fig3g-rem-total` give p
-= 0.048 and drop to p = 0.060 without GRIN2B-228, a Grin2b+/- rat with 1 SWD
-per day, without which `fig5c-transition-swds` (13 of 13, p = 0.0095) and
-`fig5def-no-other-correlations` would meet their criteria; and the wake
-results depend on whole SWD epochs being taken out of wake, so that with the
-stored scores the wake bout differences reverse and `fig5f-swd-wake-correlation`
-gives R = -0.06 in place of -0.81.
+---
 
-The dandiset was converted by CatalystNeuro
-(catalystneuro/gonzalez-sulser-lab-to-nwb). It holds 2 of the paper's 9
-analysed wild-type rats (14 or 15 of its 15 Grin2b+/-), so genotype comparisons
-rest on two wild-type rats, one of which (GRIN2B-238) has no SWDs, and it does
-not say which of its rats the paper analysed; GRIN2B-132 has no genotype and
-sex U, which the conversion repository marks as still to be confirmed by the
-lab. The pharmacology and intrathalamic infusion recordings, western blots,
-development measures and the visual scoring used to validate the scorer are
-not in it, and the paper says raw data are available on request. The
-processed tables are misdescribed: the `sleep_states` description gives code 4
-for SWD epochs, but no file holds it; `swd_epoch_counts` holds the scorer's
-flags (6 for an SWD epoch, 4 otherwise) and not counts, and the flags cover a
-median of 51% (0 to 73%) of the epochs SWD events overlap, mostly the last
-epoch of each SWD; in `seizure_totals_by_zt` the per-hour counts are in
-`spike_wave_discharge` while the two count columns hold the day's total in the
-first row; and `sleep_state_power_spectra`, described as a baseline-corrected
-PSD, holds the scorer's mean log10 multitaper amplitude referenced to each
-frequency's 5th percentile. The raw EEG and EMG are stored as unsigned 12-bit
-codes with offset 0, so every channel reads about +8 mV of DC, and signal loss
-is written as 32767, undocumented; 21 to 73% of 5-s epochs per rat in the
-windows read contain such samples (73% for GRIN2B-238). The Methods exclude SWD
-times from the sleep states while the lab's scorer replaces only the flagged
-epochs, and the paper's wake results depend on this. Other findings: the
-dandiset has no published version, and the attempt pinned the draft as
-modified 2026-07-31 09:37 UTC; the assets summary counts 16 files and 16
-subjects where the draft holds 17; the dandiset does not record which EEG and
-EMG channels the lab chose by eye for scoring; the paper does not give its
-band limits, Welch segment length, bout definition or transition rule, and
-neither linked repository holds the statistics or figure code; and the Figure
-5 legend gives statistics that contradict each other (NREM time T = -1.47 with
-R = -0.13 and df = 13, which implies T = -0.47), while the Figure 3 legend
-reports no net wake difference next to a genotype effect on hourly wake time
-(F = 7.14, p = 0.014).
-
-The notebook ran in 278 s in the first clean run and 246 s after round 2. The
-author first opened only GRIN2B-132 and took genotypes from the conversion
-repository, then switched to the genotypes in the other 16 files and to SWD
-epochs taken from the events before reading any claim output, though a first
-run had executed the claim cells; a bug in the SWD peak rule was fixed before
-the conclusions were written and changed fig2d's outcome. Round 1's points led
-to runs without GRIN2B-228, GRIN2B-238 and both for every genotype test, a
-fitted mixed model that matched the split-plot ANOVA, and checks of spectral
-coverage, the slope rejection and a cleaner channel, none changing an outcome
-beyond figs5b. Round 2 found statements the outputs did not support, among
-them that the paper's 59.97 min of SWDs does not fit the scorer's flags, which
-give 60.2 min, and a run time of about six minutes, and these were corrected.
-The author's points on the protocol: no published version, where the protocol
-allows a draft only for repeat attempts; opening one file, which is not enough
-to find metadata held across all files; whether criteria may be revised after a
-run that executed the claim cells; Methods and the lab's code that disagree on
-SWD epochs, where the data show the code's input is incomplete; no minimum group
-size for blocking a claim; claims of no difference tested with two wild-type
-rats; one claim spanning eight tests under a binary absence rule; a variant
-that matches but cannot rescue a claim; trading fidelity to the Methods'
-spectra for speed; and method choices the paper leaves undefined.
-EOF
-git diff --stat
-```
-
-```
-README.md           |  1 +
- docs/pilot-notes.md | 90 +++++++++++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 91 insertions(+)
-```
-
-**Agent**
-
-I added the 001888 row to README.md and appended the subsection to `docs/pilot-notes.md`. Nothing is committed. The README row reads 13 reproduced, 9 partially, 2 not reproduced and 10 blocked. Here is the subsection:
-
-### 001888, Hristova et al. 2025
-
-Thirteen claims reproduced, nine partially, two not reproduced and ten blocked
-on the dandiset. Round 1 had no attempt record and gave its own outcome for
-each claim from the notebook with its conclusion cells and summary removed, and
-agreed with all 34. It found that reading (i) of `figs5b-transition-percent`
-judged an SWD initiated in NREM on the one epoch before it, where the
-Supplementary Methods use the six epochs before, and that rule gives 22.93%
-against 24.2 ± 2.42. The author corrected the criterion, recording that this
-was done after the analysis had been seen, and changed the outcome from not
-reproduced to reproduced (the first rule gave 36.31%); the reason for blocking
-`fig2e-swd-delta-power` and `fig5a-het-more-nrem-swds` went from `other` to
-`data_missing`, as the verifier gave. Round 2 agreed with all 34, including the
-change, and nothing was proposed, so there was no third round. The paper, in
-Epilepsia, records EEG and EMG from Grin2b+/- and wild-type rats, and reports
-that Grin2b+/- rats have more spike-wave discharges (SWDs), mostly in wake and
-at wake-NREM transitions, less REM sleep in fewer and longer bouts, less time
-awake, higher NREM beta power and lower wake power, and that ethosuximide given
-systemically or into the reticular thalamic nucleus reduces SWDs. The number,
-duration, timing, sex dependence and spectrum of SWDs, the amount and bouts of
-each sleep state, the state spectra, the states in which SWDs start and the
-correlations of SWD time with sleep measures were tested; the western blots,
-development measures, scorer validation and the four pharmacology claims are
-blocked as `data_missing`, and fig2e and fig5a-het-more-nrem-swds because only
-one wild-type rat has SWDs. `fig4b-nrem-beta` (Het beta lower by 0.078) and
-`fig4c-wake-power` (Het higher on average, +0.081) are not reproduced. Some
-outcomes rest on weak ground: `fig3d-rem-hourly` and `fig3g-rem-total` give p
-= 0.048 and drop to p = 0.060 without GRIN2B-228, a Grin2b+/- rat with 1 SWD
-per day, without which `fig5c-transition-swds` (13 of 13, p = 0.0095) and
-`fig5def-no-other-correlations` would meet their criteria; and the wake
-results depend on whole SWD epochs being taken out of wake, so that with the
-stored scores the wake bout differences reverse and `fig5f-swd-wake-correlation`
-gives R = -0.06 in place of -0.81.
-
-The dandiset was converted by CatalystNeuro
-(catalystneuro/gonzalez-sulser-lab-to-nwb). It holds 2 of the paper's 9
-analysed wild-type rats (14 or 15 of its 15 Grin2b+/-), so genotype comparisons
-rest on two wild-type rats, one of which (GRIN2B-238) has no SWDs, and it does
-not say which of its rats the paper analysed; GRIN2B-132 has no genotype and
-sex U, which the conversion repository marks as still to be confirmed by the
-lab. The pharmacology and intrathalamic infusion recordings, western blots,
-development measures and the visual scoring used to validate the scorer are
-not in it, and the paper says raw data are available on request. The
-processed tables are misdescribed: the `sleep_states` description gives code 4
-for SWD epochs, but no file holds it; `swd_epoch_counts` holds the scorer's
-flags (6 for an SWD epoch, 4 otherwise) and not counts, and the flags cover a
-median of 51% (0 to 73%) of the epochs SWD events overlap, mostly the last
-epoch of each SWD; in `seizure_totals_by_zt` the per-hour counts are in
-`spike_wave_discharge` while the two count columns hold the day's total in the
-first row; and `sleep_state_power_spectra`, described as a baseline-corrected
-PSD, holds the scorer's mean log10 multitaper amplitude referenced to each
-frequency's 5th percentile. The raw EEG and EMG are stored as unsigned 12-bit
-codes with offset 0, so every channel reads about +8 mV of DC, and signal loss
-is written as 32767, undocumented; 21 to 73% of 5-s epochs per rat in the
-windows read contain such samples (73% for GRIN2B-238). The Methods exclude SWD
-times from the sleep states while the lab's scorer replaces only the flagged
-epochs, and the paper's wake results depend on this. Other findings: the
-dandiset has no published version, and the attempt pinned the draft as
-modified 2026-07-31 09:37 UTC; the assets summary counts 16 files and 16
-subjects where the draft holds 17; the dandiset does not record which EEG and
-EMG channels the lab chose by eye for scoring; the paper does not give its
-band limits, Welch segment length, bout definition or transition rule, and
-neither linked repository holds the statistics or figure code; and the Figure
-5 legend gives statistics that contradict each other (NREM time T = -1.47 with
-R = -0.13 and df = 13, which implies T = -0.47), while the Figure 3 legend
-reports no net wake difference next to a genotype effect on hourly wake time
-(F = 7.14, p = 0.014).
-
-The notebook ran in 278 s in the first clean run and 246 s after round 2. The
-author first opened only GRIN2B-132 and took genotypes from the conversion
-repository, then switched to the genotypes in the other 16 files and to SWD
-epochs taken from the events before reading any claim output, though a first
-run had executed the claim cells; a bug in the SWD peak rule was fixed before
-the conclusions were written and changed fig2d's outcome. Round 1's points led
-to runs without GRIN2B-228, GRIN2B-238 and both for every genotype test, a
-fitted mixed model that matched the split-plot ANOVA, and checks of spectral
-coverage, the slope rejection and a cleaner channel, none changing an outcome
-beyond figs5b. Round 2 found statements the outputs did not support, among
-them that the paper's 59.97 min of SWDs does not fit the scorer's flags, which
-give 60.2 min, and a run time of about six minutes, and these were corrected.
-The author's points on the protocol: no published version, where the protocol
-allows a draft only for repeat attempts; opening one file, which is not enough
-to find metadata held across all files; whether criteria may be revised after a
-run that executed the claim cells; Methods and the lab's code that disagree on
-SWD epochs, where the data show the code's input is incomplete; no minimum group
-size for blocking a claim; claims of no difference tested with two wild-type
-rats; one claim spanning eight tests under a binary absence rule; a variant
-that matches but cannot rescue a claim; trading fidelity to the Methods'
-spectra for speed; and method choices the paper leaves undefined.
+The paper's main seizure and sleep findings held up in this data: Grin2b+/- rats had more and longer spike-wave discharges than wild types, and less REM sleep. They also spent less time awake, in more and shorter bouts, but only when seizure epochs are not counted as wake. The reported spectral changes (higher delta during seizures, higher beta in NREM sleep, lower power in wake) did not reproduce, most likely because the paper does not fully describe its EEG channel and processing. Seizure time was unrelated to most sleep measures, as reported, but not to wake bouts. The GluN2B protein loss and the drug effects on seizures could not be tested, as those data are not in the dataset.
 
 ## End of run
 
-17 turns, 1 minutes, result: success.
+13 turns, 1 minutes, $1.14 at API prices, result: success.
