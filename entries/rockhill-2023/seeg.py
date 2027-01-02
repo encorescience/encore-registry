@@ -37,6 +37,10 @@ import os
 
 for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")   # the work is split over processes
+# The same linear-algebra kernels on every machine. Without this, rounding differs between processors,
+# and single test trials, and with them counts near a threshold, change from one machine to another.
+# The L2 size avoids a crash of this kernel on AMD Zen 4 and 5 (OpenMathLib/OpenBLAS#6021).
+os.environ["OPENBLAS_CORETYPE"], os.environ["OPENBLAS_L2_SIZE"] = "Haswell", "2048"
 
 import gzip
 import io
@@ -536,12 +540,15 @@ def run_contacts(rec, trials, hit, late, perm_seeds, kinds=("null", "event", "go
 
 def _leading(val, vec, kte, n_comp, rng):
     """`_randomized` from the eigenvectors of the train rows' inner products, in whose basis the power
-    iterations are multiplications. The start is normal in any orthonormal basis. Scores only."""
+    iterations are multiplications. The random start is drawn over the train rows, as `_randomized`
+    and scikit-learn draw it, and then taken into that basis, so that it does not depend on the signs
+    the linear-algebra library gives the eigenvectors. Scores only."""
     n = len(val)
     size = min(n_comp + 10, n - 1)
     if size == n - 1:                    # the start spans everything, so the components are exact
         return vec[:, :n_comp] * np.sqrt(n - 1), kte @ vec[:, :n_comp] / val[:n_comp] * np.sqrt(n - 1)
-    q, turns = rng.normal(size=(n, size)), 7 if n_comp < 0.1 * n else 4
+    q = vec.T @ rng.normal(size=(n, n_comp + 10)).astype(np.float32).astype(float)[:, :size]
+    turns = 7 if n_comp < 0.1 * n else 4
     while turns:
         q = linalg.qr(val[:, None] ** min(turns, 2) * q, mode="economic", overwrite_a=True, check_finite=False)[0]
         turns -= min(turns, 2)

@@ -105,15 +105,19 @@ outcomes:
   outcome: not_reproduced
   notebook: component_search.ipynb
   output: claim:pca-optimal-components
-  measured: 65
-  notes: The smoothed validation accuracy is highest with 65 components for the contacts drawn with the
-    claim's seed, outside the 45 to 55 allowed. By seed the maximum is at 65, 25, 37, 37 and 40. The curve
-    is nearly flat. It stays within 0.01 of its highest value from 14 to 126 components and is 0.002 below
-    it at 50. The authors' stored search, on the code's own draw of contacts, is highest at 46, within
-    tolerance, and the stored analysis used 46. Resampling the contacts moves the maximum between 18 and
-    111 (95%) for the claim's draw and between 25 and 378 for the stored search, so five contacts per
-    patient do not fix its position. Question for the paper's authors, does the 50 come from another run
-    of the search, whose stored copy gives 46?
+  measured: 58
+  notes: The smoothed validation accuracy is highest with 58 components for the contacts drawn with
+    the claim's seed, outside the 45 to 55 allowed. By seed the maximum is at 58, 73, 19, 28 and 40,
+    so all five give not reproduced. The outcome is fragile all the same. The curve stays within 0.01
+    of its highest value from 14 to 130 components and is 0.0009 below it at 50. Searching only every
+    third number with the claim's draw moves the maximum from 58 to 79. An earlier execution, whose
+    random starts for the PCA depended on the machine, had it at 54 for the claim's draw, inside the
+    tolerance, which is what the verifier saw in round 2. The start no longer depends on the machine.
+    The authors' stored search, on the code's own draw of contacts, is highest at 46, within
+    tolerance, and the stored analysis used 46. Resampling the contacts moves the maximum between 20
+    and 117 (95%) for the claim's draw and between 25 and 378 for the stored search, so five contacts
+    per patient do not fix its position. Question for the paper's authors, does the 50 come from
+    another run of the search, whose stored copy gives 46?
   deviations:
   - The five contacts per patient are drawn with the claim's seed, and with four more seeds. The code's
     draw (seed 33) is that of the authors' stored search, which is shown and does not decide.
@@ -123,8 +127,8 @@ outcomes:
     for speed. The notebook repeats a sample of the fits with SVC and counts the predictions that differ.
   - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
     its stored results keep them.
-  - The randomized PCA solver, which the code leaves unseeded, has a random state from the claim's seed
-    for each contact.
+  - The randomized PCA solver, which the code leaves unseeded, has a random state from the claim's
+    seed for each contact. Its random start is drawn over the trials, as scikit-learn draws it.
 - claim: pca-variance-explained
   outcome: reproduced
   notebook: reproduce_rockhill_2023.ipynb
@@ -240,7 +244,8 @@ outcomes:
   output: claim:fig6-csp-beta-five-patients
   measured: 4
   notes: With the 0.75 reading, four patients (1, 2, 5 and 6) have a beta cell; with the t-test reading
-    all eight do. Subject 9 has its highest beta cell just below 0.75 and passes under one of the other
+    all eight do. Subject 9 has its highest beta cell just below 0.75 (0.7472) and passes under one
+    of the other
     four seeds, which then gives five. The authors' stored scores give five with the same rule (1, 2,
     5, 6 and 9). The number runs from eight patients at a threshold of 0.55 to two at 0.9, so the outcome
     rests on the threshold assumed. By seed, 4, 4, 5, 4 and 4 patients. Question for the paper's authors,
@@ -543,14 +548,15 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_rockhill_2023.ipynb
   output: claim:fig9-gamma-more-frontal-less-temporal
-  notes: Gamma is more frontal than the beta decrease (8 of 19 labelled contacts against 15 of 46, 0.42
-    and 0.33), but it is not less temporal (5 of 19 against 10 of 46, 0.26 and 0.22). Every reading gives
-    this at the claim's seed. When sensorimotor contacts are counted as frontal the difference is small
-    (0.53 and 0.48), and it would be not reproduced under two of the other four seeds; the reading with
-    sensorimotor apart gives the same outcome under all five. The two measures always order gamma and
-    beta alike, as the second is the first divided by a constant of the lobe. The numbers are small, and
-    23 of the 30 gamma contacts are from Subject 2. With gamma at 70 to 140 Hz, or with all contacts,
-    the outcome is the same.
+  notes: Gamma is more frontal than the beta decrease (8 of 19 labelled contacts against 15 of 46,
+    0.42 and 0.33), but it is not less temporal (5 of 19 against 10 of 46, 0.26 and 0.22). Every
+    reading gives this at the claim's seed. By seed, the readings with sensorimotor contacts apart
+    from frontal give partially reproduced under all five. The readings that count them as frontal,
+    where the difference is small (0.53 and 0.48), give partially reproduced under seeds 0, 1 and 2
+    and not reproduced under seeds 3 and 4, so the outcome is marked seed_sensitive. The two measures
+    always order gamma and beta alike, as the second is the first divided by a constant of the lobe.
+    The numbers are small, and 23 of the 30 gamma contacts are from Subject 2. With gamma at 70 to 140
+    Hz, or with all contacts, the outcome is the same.
   deviations:
   - The paper gives no measure and no lobe lists; both measures and all lobe readings are run and agree
     at the claim's seed.
@@ -566,6 +572,7 @@ outcomes:
   - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
     use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
     claim's own.
+  seed_sensitive: true
 - claim: fig9-alpha-distribution
   outcome: reproduced
   notebook: reproduce_rockhill_2023.ipynb
@@ -656,11 +663,15 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_rockhill_2023.ipynb
   output: claim:fig11-cue-locked-more-smeared
-  notes: At half the map's maximum the cue map is no wider in time than the movement map (446 samples
-    in both), and at half of each row's maximum it is slightly wider, 769 against 756. Over 1 to 30 Hz
-    it is wider by both measures, by 7 and 29 samples. By seed, cue minus movement in samples per row
-    is about 0, -15, -16, 95 and -30 by measure (a) and 13, -3, -32, 0 and 30 by (b). One of the other
-    four seeds gives reproduced, one partially reproduced and two not reproduced. The measures are assumptions.
+  notes: At half the map's maximum the cue map is no wider in time than the movement map (445.8
+    against 446.5 samples per row), and at half of each row's maximum it is slightly wider, 769
+    against 756. By the first measure it is wider in 8 and narrower in 8 of the 16 rows, by the second
+    wider in 10 and narrower in 6. Over 1 to 30 Hz it is wider by both measures, by 7.5 and 28.6
+    samples. By seed, cue minus movement in samples per row is -0.7, -15.4, -16.0, 95.5 and -29.9 by
+    measure (a) and 12.8, -2.8, -31.7, 0.3 and 30.3 by (b). One of the other four seeds gives
+    reproduced, one partially reproduced and two not reproduced. The verifier saw an earlier execution
+    in which the claim's seed gave 454 against 446 by (a), which is reproduced. The difference between
+    the two executions is rounding, so the outcome is close to a tie. The measures are assumptions.
     Question for the paper's authors, how was the temporal spread compared?
   deviations:
   - Assumed that smeared means more samples at or above half the maximum, of the map and of each row,
@@ -679,13 +690,15 @@ outcomes:
   notebook: bipolar_reference.ipynb
   output: claim:bipolar-reference-similar-count
   notes: With a bipolar reference 258 of 769 channels (33.6%) are significant, against 343 of 925
-    (37.1%) with the average reference. The percentage is 9.5% lower, just within the 10% allowed,
-    and 6.2% lower with the excluded contacts kept. The count is 25% lower, as there are fewer
-    channels. Over the five splits the percentage differs by -9.5, -9.2, +0.4, -26.1 and +1.5%, so
-    one split gives not reproduced. The main notebook has 344 with the average reference, as
-    rounding in the PCA changes single predictions. The tolerance is an assumption. Question for the
-    paper's authors, how many channels were significant with the bipolar reference, and out of how
-    many?
+    (37.1%) with the average reference. The percentage is 9.5% lower, just within the 10% allowed, and
+    6.2% lower with the excluded contacts kept. The count is 24.8% lower, as there are fewer channels.
+    Over the five splits the percentage differs by -9.5, -9.2, +0.4, -26.1 and +1.5%, so split 3 gives
+    not reproduced and the others reproduced. With the excluded contacts kept it differs by -6.2,
+    -9.8, -0.5, -26.5 and +0.2%, with the same five outcomes. The main notebook has 344 with the
+    average reference, because it computes the inner products between epochs over four kinds of epoch
+    at once and this one over three, which rounds differently. The tolerance is an assumption.
+    Question for the paper's authors, how many channels were significant with the bipolar reference,
+    and out of how many?
   deviations:
   - Assumed that similar means within 10% of the average reference's count or percentage. The paper gives
     no numbers.
@@ -828,8 +841,9 @@ verifications:
       a scheduling limit and not a size limit. The code's own draw could have been run, and the archive
       also holds the authors' own search, which is never opened.
     response: Changed from blocked to not_reproduced. The search was run in a new notebook, component_search.ipynb,
-      with every number of components for the claim's draw and every third under four more seeds. The
-      maximum is at 65. The authors' stored search is opened and its maximum recomputed (46). The outcome
+      with every number of components for the claim's draw and every third under four more seeds.
+      The maximum is outside the tolerance (the number is in the notes). The authors' stored search
+      is opened and its maximum recomputed (46). The outcome
       is new and was not seen by the verifier.
   - claim: pca-variance-explained
     agrees: true
@@ -1057,3 +1071,271 @@ verifications:
       M5 with the protocol's seeds. The percentage is now 9.5% below that of the average reference, just
       within the 10%. The outcome was already marked seed_sensitive. One split gives not
       reproduced and none partial.
+- date: 2027-01-02
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebooks, the helper module, the claims file and the record.
+    The verifier did not re-run anything and was not given docs/protocol.md or the questions file. It
+    opened all 40 images. It agreed with 33 of 35 outcomes. Its main problem was that some conclusions
+    quoted numbers from a different execution. The cause is that rounding in the linear algebra
+    differs between processors and changes single test trials. In response seeg.py fixes the kernels
+    for every machine, the accuracies, maps, clusters, CSP scores and component search were checked on
+    part of Subject 11 to be identical with and without the AVX-512 code of numpy, and the accuracies
+    of Subject 11 to be identical with the kernels of two processor types, everything was run again,
+    and every conclusion was checked against the new outputs. The conclusion of the bipolar notebook
+    was corrected after that run, from its outputs, and the notebook was executed once more by itself
+    with the same numbers. No outcome in the record changed. No finding is rated critical, and the
+    verifier would not raise any to it. It also checked the two major findings and called both ratings
+    right. It noted that the cell of finding 2 does not show that wrong-key trials are unmarked in
+    events.tsv, or the code comment about Subject 11's hands. These two are statements about a missing
+    column and about the paper's code, and no output was added for them. The sentence on recordings
+    deposited twice now rests on checksums, sizes and response times. Cell numbers are positions in
+    the notebooks, counted from 0. Its report is transcripts/rockhill-2023/verifier-2-report.md.
+  results:
+  - claim: contacts-analyzed
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. O1 explains 925 as 979 - 54. The files give 978 - 53 (cell
+      19). Bars on cut axes in cell 19.
+    response: No change of outcome. The plot now uses points. The arithmetic of O1 is put to a
+      reader in questions/rockhill-2023.yaml.
+  - claim: table1-response-times
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the other 33. table1-response-times calls reading (a) "as the code has it".
+      The code averages every row. Cell 22, reading (c) is missing from the plot.
+    response: No change of outcome. Reading (c) is in the plot. The question on the criterion was
+      already in questions/rockhill-2023.yaml.
+  - claim: table1-task-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: table1-events-used
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. The claims file's list of inconsistencies omits that Table
+      1's Events Used contradicts the stated exclusions. Cell 28, the legend covers the error bars of
+      Subjects 10 and 11.
+    response: No change of outcome. The legend is outside the plot. The omission is put to a reader
+      in questions/rockhill-2023.yaml.
+  - claim: pca-optimal-components
+    agrees: false
+    outcome: reproduced
+    reason: 'Printed output of component_search cell 6, "seed 0 (every number): reproduced, highest
+      at 54", inside 45 to 55. The plot title also says 54. My outcome is reproduced, seed-sensitive.
+      By seed the maximum is at 54, 67, 28, 67 and 46, so seeds 1 to 3 fail and seed 4 passes. It
+      needs seed_sensitive true. Thinned to every third number, seed 0 peaks at 43, which is outside
+      the tolerance. A likely cause is in seeg._leading. It draws the random start in the eigenvector
+      basis, and the signs of those vectors depend on the linear-algebra library. The seed then does
+      not fix the result on another machine. Drawing in trial coordinates, as _randomized does, would
+      remove this.'
+    response: Kept as not_reproduced, with the disagreement recorded. The verifier was right about
+      the cause. The random start is now drawn over the trials, as in _randomized and in scikit-learn,
+      and the linear-algebra kernels are fixed for every machine. The change was made before its
+      result was known. With it the claim's seed has its maximum at 58, outside the tolerance, and the
+      other four seeds at 73, 19, 28 and 40, also outside. The criterion therefore gives not
+      reproduced. As all five seeds agree, the outcome is not marked seed_sensitive, but the
+      conclusion, the summary, the README and the notes call it fragile. Every number in the
+      conclusion was rewritten from the new output.
+  - claim: pca-variance-explained
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig3-accuracy-above-null
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. Cell 35, Subject 12 "p = 0.74", printed 0.71 (cell 34). The
+      seed ranges in the record are off in the last digit.
+    response: No change of outcome. The text came from a run on a machine with other linear-algebra
+      kernels. With the kernels fixed the output is p = 0.74 and the ranges are those of the notes.
+  - claim: fig3-significant-contacts
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the other 33. Fragile, 344 of 925, two contacts short. Cell 38 says five
+      random states give 37.1 to 41.0%, three within tolerance, printed 36.9 to 38.8%, two within
+      (cell 37). Exact components 36.2%, printed 36.4%. 407 contacts (44.0%), 43.6% and 33.7%, printed
+      408 (44.1%), 43.5% and 33.8%.
+    response: No change of outcome. With the kernels fixed the output has the numbers of the text,
+      37.2, 38.6, 37.8, 37.1 and 41.0% for the five random states, three of them within tolerance,
+      36.2% for exact components, 407 contacts (44.0%), and 43.6 and 33.7% for the highest and lowest
+      split. The claim's seed still gives 344 of 925.
+  - claim: fig3-accuracy-distribution-unimodal-skewed
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. All assumptions are stated and reasonable. Cell 41 "p = 0.96
+      and 1.00", printed 0.92 and 1.00 (cell 40). In the record "dip test p 0.85 or more" should be
+      0.77 or more.
+    response: No change of outcome. With the kernels fixed the output is 0.96 and 1.00, and 0.85 is
+      the lowest p over the seeds.
+  - claim: fig4-accuracy-by-lobe
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig4-temporal-coverage-and-significance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. Cell 46 shows contact counts only, not accuracy or the
+      significant share.
+    response: No change of outcome. The plot now has all three parts of the criterion.
+  - claim: fig5-unlabelled-contacts
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with the other 33. Cell 49, 43 cannot be told from the 43.2 limit.
+    response: No change of outcome. The plot now shows points with their counts on a shorter axis.
+  - claim: fig6-csp-beta-five-patients
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the other 33. The weakest assumptions are the 0.75 CSP threshold and the
+      90% for delta. Cell 53, Subject 9 cannot be told from 0.75.
+    response: No change of outcome. The assumption stays, as stated in the deviations. The plot
+      gives each value, 0.7472 for Subject 9.
+  - claim: fig6-csp-alpha-four-patients
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the other 33. The weakest assumptions are the 0.75 CSP threshold and the
+      90% for delta. Bars on cut axes in cell 56.
+    response: No change of outcome. The plot now uses points.
+  - claim: fig6-csp-subjects-11-12-not-classified
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. The weakest assumptions are the 0.75 CSP threshold and the
+      90% for delta.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig6-csp-svm-correlation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. Cell 63 "p = 7.0e-04", printed 7.1e-04 (cell 62). The
+      difference is trivial.
+    response: No change of outcome. With the kernels fixed the output is 7.0e-04.
+  - claim: fig6-csp-features-match-svm
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the other 33. All assumptions are stated and reasonable.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig7-sub1-lpm1
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. Cell 72, the voltage row, which carries one of the five
+      parts, is too thin to read.
+    response: No change of outcome. The plot of each contact now has the voltage row as a trace of
+      its own, shaded where it is in a cluster.
+  - claim: fig7-sub5-rpls4
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The plot has the voltage row as a trace of its own.
+  - claim: fig7-sub10-lacing6
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The plot has the voltage row as a trace of its own.
+  - claim: fig8-svm-clusters-agree
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the other 33. Fragile, third correlation 0.534. Seeds 1, 2 and 4 would give
+      not reproduced. Cell 82 "0.535" and "0.429 to 0.464", printed 0.534 and 0.431 to 0.462 (cell
+      81). The differences are trivial. Cell 65, the boxes are not named.
+    response: No change of outcome. With the kernels fixed the output is 0.535 and 0.429 to 0.464.
+      The outcome was already marked seed_sensitive. The boxes are named in the maps.
+  - claim: fig8ab-delta-alpha-beta-prominent
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig8ab-alpha-most-contacts
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. Cell 88 "0.78 against 0.64 in map a", printed 0.65 (cell 87).
+      The difference is trivial.
+    response: No change of outcome. With the kernels fixed the output is 0.64.
+  - claim: fig8ab-gamma-fewer-locations
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig8cd-consistent-directions
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig8cd-alpha-mixed-direction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. All assumptions are stated and reasonable. Cell 96, the log
+      count axis starts above 1, so bins with one contact vanish. The deciding shares (0.485 and
+      0.553) are not shown.
+    response: No change of outcome. The count axis starts below 1, and a second panel shows the
+      shares that decide.
+  - claim: fig8ef-beta-gamma-highest-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. Cell 99, bars on a cut axis exaggerate margins as small as
+      0.004.
+    response: No change of outcome. The plot now uses points.
+  - claim: fig9-beta-desynchronization-frontal
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig9-gamma-more-frontal-less-temporal
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the other 33. Fragile, seeds 3 and 4 print "differ", with two of four
+      readings not reproduced. It is not marked seed_sensitive, and the summary says "yes" under "Same
+      under all five seeds". It should be marked or qualified. The two fig9-gamma measures cannot
+      disagree. Cell 109 shows counts, so gamma looks less frontal than beta (8 against 15). The claim
+      rests on shares (0.42 against 0.33), and the bar labels use a different denominator.
+    response: No change of outcome. It is marked seed_sensitive, and the conclusion, the summary and
+      the notes say which readings change. The plot shows the shares, labelled with their own counts.
+      The two measures are put to a reader in questions/rockhill-2023.yaml.
+  - claim: fig9-alpha-distribution
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig9-erp-distribution
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig9-delta-almost-all-areas
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. The weakest assumptions are the 0.75 CSP threshold and the
+      90% for delta, which passes at 28 of 31 labels.
+    response: No change of outcome. The assumption stays. The conclusion already says that the best
+      reading just reaches the 90% assumed.
+  - claim: fig10-distinct-anatomy-per-feature
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig11-cue-locked-more-smeared
+    agrees: false
+    outcome: reproduced
+    reason: 'Printed output of main cell 124, "seed 0: reproduced", (a) cue 454 against movement
+      446, (b) 771 against 756. My outcome is reproduced, seed-sensitive. The margins are 8 and 15
+      samples. Seeds 1 and 2 give not reproduced, seed 3 reproduced and seed 4 partial. Cell 124 shows
+      both maps but not the spread per row, so the small difference that decides cannot be seen.'
+    response: Kept as partially_reproduced, with the disagreement recorded. The output the verifier
+      read came from a machine whose linear-algebra kernels round otherwise. Those kernels are now
+      fixed, and the choice was made before its effect on this claim was known. The claim's seed then
+      gives 445.8 against 446.5 samples by (a), so the cue map is not wider, and 769 against 756 by
+      (b). The criterion gives partially reproduced. The two executions differ by rounding only, so
+      the notes call the outcome close to a tie. It stays marked seed_sensitive. The plot now shows
+      the width of every row by both measures.
+  - claim: bipolar-reference-similar-count
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. Reproduced, at -6.3%. Split 3 gives partial. Cell 7 says 258
+      of 769 channels (33.6%), printed 268 (34.9%), 343 of 925, printed 344, and 9.5% and 6.2% lower,
+      printed 6.3% and 1.4%. Split 3 is partially reproduced and none is not reproduced. The plot has
+      no 10% band.
+    response: No change of outcome. With the kernels fixed the output is 258 of 769 channels (33.6%)
+      against 343 of 925 (37.1%), 9.5% lower, and 6.2% lower with the excluded contacts kept. Split 3
+      is at -26.1%, not reproduced, and the other four splits are reproduced. The main notebook gives
+      344 for the average reference, and the conclusion now says why the two differ. The plot has the
+      10% band.

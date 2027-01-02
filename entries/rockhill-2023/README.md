@@ -46,13 +46,18 @@ tested.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-Several outcomes rest on thresholds the paper does not give, and nine change with the random split, the
-random start of the PCA solver or the folds. The [attempt record](../../attempts/rockhill-2023-01.yaml) marks them and lists the differences from the
-paper's method and the problems found in the dataset.
+Several outcomes rest on thresholds the paper does not give, and ten change with the random split, the
+random start of the PCA solver or the folds. The number of components is not reproduced under any of
+five draws of contacts, but accuracy is almost flat over a wide range around 50, so the place of its
+maximum is poorly determined. The [attempt record](../../attempts/rockhill-2023-01.yaml) marks these
+outcomes and lists the differences from the paper's method and the problems found in the dataset.
+The linear-algebra kernels are fixed in `seeg.py`, so that the numbers do not depend on the processor.
 
 Checks made on the data: units, sampling rate, trial counts, response times against the event files,
 the clock shared by recording and trial table, the stored rejection masks, the electrode positions
-against those the paper's code uses, and recordings deposited twice. The clock could not be established from the brain response in Subject 12.
+against those the paper's code uses, and recordings deposited twice (the checksums and sizes of the
+recordings and the response times differ between all patients). The clock could not be established from
+the brain response in Subject 12.
 
 - `reproduce_rockhill_2023.ipynb`: the main analysis, about 55 minutes.
 - `bipolar_reference.ipynb`: the same classification with a bipolar reference, about 30 minutes.
