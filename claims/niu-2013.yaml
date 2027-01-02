@@ -1,0 +1,1391 @@
+# Claims for Niu, Li, Liao, Wang, Zhao, Shu, Zhao & He (2013), PLoS ONE 8(9): e72425.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2027-01-02,
+# protocol as stated in docs/protocol.md.
+#
+# Text read: the version of record, full text from PubMed Central (PMC3767699, JATS), with its
+# Supporting Information S1 (a .doc file with Figures S1 to S5 and Tables S1 and S2). The equations
+# and the figures, which the text lacks, were read in the publisher's PDF. No data file of the
+# dataset was seen; only its title and description, as quoted in the registry's match record.
+#
+# Code: the paper links none. It says the metrics were computed with "an in-house GRETNA package".
+# The public GRETNA was read as the nearest source (github.com/sandywang/GRETNA, commit
+# 65f43eddd585f677d619ae7f509ab38b80583a55, version 2.0.0 of 2019, later than the paper). It holds
+# the network metrics, thresholding, random networks and AUC, and no ICC. Where a criterion takes a
+# detail from it, the criterion says "GRETNA". The procedure the paper defers to is its reference 12
+# (Niu et al. 2012, doi:10.1371/journal.pone.0045771), also read, cited as "ref. 12".
+#
+# Data the paper used: 21 healthy right-handed students (21 to 27 years, 17 male), 18 kept after
+# three were excluded for poor probe contact. Each had two eyes-closed resting-state sessions of 11
+# minutes, 20 minutes apart. CW6 system, 690 and 830 nm, 12 sources and 24 detectors, 46 channels
+# over the whole head (3.2 cm separation), 25 Hz. HbO, HbR and HbT (their sum). The first minute was
+# dropped, leaving 15,000 samples per session. Two versions of the signals were analysed, one
+# band-passed at 0.009 to 0.08 Hz without ICA (the main results, Figures 3 to 9) and one denoised
+# with temporal ICA (Figures 10, 11, 12D to 12F and Supporting Information S1). Claims whose id
+# starts with "ica-" rest on the second, and the others on the first. The paper analysed each
+# hemoglobin signal separately, so the ICA claims are given for HbO apart from HbR and HbT.
+#
+# Details the paper leaves open, named in the criteria they bear on:
+# - whether the ICA-denoised signals were also band-passed (and the filter's type and order);
+# - whether negative ICCs were set to zero before averages and correlations. The Methods say they
+#   were; the histograms of Figure S2B and points of Figure S2C show negative values;
+# - how path length is taken in a disconnected network, and how a metric that is undefined at some
+#   sparsities (beta and r in very sparse or nearly full networks) enters the AUC;
+# - the modularity algorithm, the edge-wise or node-wise form of assortativity, and the number of
+#   random networks;
+# - the settings of the correlation matrix randomization.
+#
+# Inconsistencies within the paper: the mean HbT ICC after ICA is 0.71 in the Results and 0.65 in
+# Figure S2; the HbO and HbT columns of Table S2 are identical; the HbT standard deviation in Table
+# S1 is printed as 0.23, and the 18 values above it give 0.13; the HbR counts of connections (244,
+# 333, 328) add to 905 and not the 902 stated; the text excepts only beta in HbR from "not
+# significantly different", and Table 2 also gives p = 0.02 for r in HbR; the printed error degrees
+# of freedom of the ANOVAs (9 and 45) do not give the printed p-values, which follow from
+# repeated-measures error degrees of freedom of 18 and 90.
+#
+# Tolerances are 10% of the reported value. The standard deviations the paper prints beside its
+# means describe the spread over connections, subjects or nodes, not the uncertainty of the mean,
+# and are not used as tolerances. Values read from a bar are marked "read from Figure".
+schema_version: 2
+paper: doi:10.1371/journal.pone.0072425
+claims:
+- id: rsfc-group-similarity
+  statement: The group-level RSFC maps of the two sessions are highly similar for HbO (r = 0.93),
+    HbR (r = 0.89) and HbT (r = 0.92).
+  source: Results, TRT reliability of RSFC maps, paragraph 1; Figure 3A to 3C
+  quote: 'the spatial patterns of the RSFC maps exhibited high similarity between sessions across
+    HbO, HbR, and HbT ... (HbO: r = 0.93, p <0.0001; HbR: r = 0.89, p <0.0001; HbT: r = 0.92, p <0.0001)'
+  statistics:
+  - about: HbO
+    test: Pearson correlation
+    statistic: r = 0.93
+    p: 0.0001
+    p_relation: <
+    n: 1035 connections
+  - about: HbR
+    test: Pearson correlation
+    statistic: r = 0.89
+    p: 0.0001
+    p_relation: <
+    n: 1035 connections
+  - about: HbT
+    test: Pearson correlation
+    statistic: r = 0.92
+    p: 0.0001
+    p_relation: <
+    n: 1035 connections
+  expected:
+  - quantity: HbO correlation between session maps
+    value: 0.93
+    tolerance: 0.093
+  - quantity: HbR correlation between session maps
+    value: 0.89
+    tolerance: 0.089
+  - quantity: HbT correlation between session maps
+    value: 0.92
+    tolerance: 0.092
+  criterion: Signals band-passed at 0.009 to 0.08 Hz with the first minute dropped, without ICA (Methods,
+    Data acquisition and preprocessing); the filter type is not stated, and a zero-phase filter is
+    a standard choice. Pearson correlation between the time series of every pair of the 46 channels,
+    per subject and session (Methods, Network construction). The group map of a session is the mean
+    of the 18 subjects' correlation matrices (ref. 12 averages the individual matrices; no Fisher
+    transform is mentioned). The maps of the two sessions are compared over the 1035 connections by
+    Pearson correlation. Reproduced when all three values are within tolerance with p < 0.0001; partially
+    when one or two are.
+- id: rsfc-individual-similarity
+  statement: Each participant's RSFC maps correlate between the two sessions (p < 0.001 for every
+    participant and signal), with mean correlations of 0.70 for HbO, 0.67 for HbR and 0.69 for HbT.
+  source: Results, TRT reliability of RSFC maps, paragraph 1; Table 1
+  quote: The RSFC maps between sessions also manifested high similarities ( p <0.001) for each participant
+    and each hemoglobin concentration signal; the average correlation coefficients across subjects
+    were 0.70±0.09 (mean and standard deviation) for HbO, 0.67±0.13 for HbR, and 0.69±0.10 for HbT
+  statistics:
+  - about: each participant and signal
+    test: Pearson correlation
+    p: 0.001
+    p_relation: <
+    n: 1035 connections per participant
+  expected:
+  - quantity: HbO mean individual correlation between sessions
+    value: 0.7
+    tolerance: 0.07
+  - quantity: HbR mean individual correlation between sessions
+    value: 0.67
+    tolerance: 0.067
+  - quantity: HbT mean individual correlation between sessions
+    value: 0.69
+    tolerance: 0.069
+  criterion: Signals band-passed at 0.009 to 0.08 Hz with the first minute dropped, without ICA (Methods,
+    Data acquisition and preprocessing); the filter type is not stated, and a zero-phase filter is
+    a standard choice. Pearson correlation between the time series of every pair of the 46 channels,
+    per subject and session (Methods, Network construction). For each subject, the Pearson correlation
+    between sessions over the 1035 connections (Table 1). Reproduced when the three means are within
+    tolerance and every correlation has p < 0.001; partially when this holds for one or two signals.
+- id: rsfc-icc-mean
+  statement: Resting-state functional connections have good test-retest reliability on average, with
+    mean ICC over the 1035 connections of 0.70 for HbO, 0.65 for HbR and 0.71 for HbT.
+  source: Results, TRT reliability of RSFC maps, paragraph 2; Figure 4A and 4B
+  quote: The average ICC values across all 1035 (i.e., 46×45/2) connections were 0.70±0.15 for HbO,
+    0.65±0.19 for HbR, and 0.71±0.17 for HbT
+  expected:
+  - quantity: HbO mean ICC over connections
+    value: 0.7
+    tolerance: 0.07
+  - quantity: HbR mean ICC over connections
+    value: 0.65
+    tolerance: 0.065
+  - quantity: HbT mean ICC over connections
+    value: 0.71
+    tolerance: 0.071
+  criterion: Signals band-passed at 0.009 to 0.08 Hz with the first minute dropped, without ICA (Methods,
+    Data acquisition and preprocessing); the filter type is not stated, and a zero-phase filter is
+    a standard choice. Pearson correlation between the time series of every pair of the 46 channels,
+    per subject and session (Methods, Network construction). ICC = (MSb - MSw) / (MSb + (k - 1) MSw)
+    from a one-way ANOVA with random participant effects on the 18 x 2 matrix, k = 2 (Methods, Test-retest
+    reliability analysis, equation 4). Negative ICCs are (a) set to zero, as the Methods state, or
+    (b) kept, as Figure S2 shows for the ICA results. Reproduced when the three means are within tolerance;
+    partially when one or two are. Every reading of an open method detail is run, and the outcome
+    is the one they all give.
+- id: rsfc-icc-fair-to-excellent
+  statement: Most connections have fair to excellent reliability, 985 of 1035 for HbO, 902 for HbR
+    and 948 for HbT.
+  source: Results, TRT reliability of RSFC maps, paragraph 2; Figure 4
+  quote: For HbO, 985 of 1035 (95%) functional connections exhibited fair to excellent reliability
+    ... for HbR and HbT, 902 of 1035 (87%) and 948 of 1035 (92%) functional connections exhibited
+    fair to excellent reliability
+  expected:
+  - quantity: HbO connections with ICC of 0.4 or more
+    value: 985
+    tolerance: 98.5
+  - quantity: HbR connections with ICC of 0.4 or more
+    value: 902
+    tolerance: 90.2
+  - quantity: HbT connections with ICC of 0.4 or more
+    value: 948
+    tolerance: 94.8
+  criterion: Signals band-passed at 0.009 to 0.08 Hz with the first minute dropped, without ICA (Methods,
+    Data acquisition and preprocessing); the filter type is not stated, and a zero-phase filter is
+    a standard choice. Pearson correlation between the time series of every pair of the 46 channels,
+    per subject and session (Methods, Network construction). ICC = (MSb - MSw) / (MSb + (k - 1) MSw)
+    from a one-way ANOVA with random participant effects on the 18 x 2 matrix, k = 2 (Methods, Test-retest
+    reliability analysis, equation 4). Grades as in the Methods, with fair to excellent meaning ICC
+    of 0.4 or more. Reproduced when the three counts are within tolerance; partially when one or two
+    are. The grades printed for HbR (244, 333 and 328) add to 905, inside the tolerance. The split
+    into fair, good and excellent is reported and not judged.
+- id: rsfc-strength-reliability-hbo-hbr
+  statement: Stronger connections are more reliable for HbO (r = 0.26) and HbR (r = 0.25).
+  source: Results, TRT reliability of RSFC maps, paragraph 2; Figure 4C
+  quote: a Pearson's correlation analysis revealed significant positive correlations between RSFC
+    strength and reliability for HbO ( r = 0.26, p <0.0001) and HbR ( r = 0.25, p <0.0001) signals
+  statistics:
+  - about: HbO
+    test: Pearson correlation
+    statistic: r = 0.26
+    p: 0.0001
+    p_relation: <
+    n: 1035 connections
+  - about: HbR
+    test: Pearson correlation
+    statistic: r = 0.25
+    p: 0.0001
+    p_relation: <
+    n: 1035 connections
+  expected:
+  - quantity: HbO correlation of strength and ICC
+    value: 0.26
+    tolerance: 0.026
+  - quantity: HbR correlation of strength and ICC
+    value: 0.25
+    tolerance: 0.025
+  criterion: Signals band-passed at 0.009 to 0.08 Hz with the first minute dropped, without ICA (Methods,
+    Data acquisition and preprocessing); the filter type is not stated, and a zero-phase filter is
+    a standard choice. Pearson correlation between the time series of every pair of the 46 channels,
+    per subject and session (Methods, Network construction). ICC = (MSb - MSw) / (MSb + (k - 1) MSw)
+    from a one-way ANOVA with random participant effects on the 18 x 2 matrix, k = 2 (Methods, Test-retest
+    reliability analysis, equation 4). Negative ICCs are (a) set to zero, as the Methods state, or
+    (b) kept, as Figure S2 shows for the ICA results. RSFC strength is the group-level correlation
+    of a connection (Figure 4C legend). Its axis reads "Mean correlation", taken as the mean over
+    subjects and both sessions; the paper does not say that both sessions enter, and the mean of session
+    1 alone and of session 2 alone are the other readings. Pearson correlation of strength with ICC
+    over the 1035 connections. Reproduced when both correlations are within tolerance with p < 0.0001;
+    partially when both are positive at p < 0.05, the threshold of the legend, outside the tolerance,
+    or when one signal alone meets the full test. Every reading of an open method detail is run, and
+    the outcome is the one they all give.
+- id: rsfc-strength-reliability-hbt-absent
+  statement: For HbT, connection strength and reliability are not correlated (r = 0.03).
+  source: Results, TRT reliability of RSFC maps, paragraph 2; Figure 4C
+  quote: whereas no significant correlations were found for HbT ( r = 0.03, p >0.05)
+  statistics:
+  - test: Pearson correlation
+    statistic: r = 0.03
+    p: 0.05
+    p_relation: '>'
+    n: 1035 connections
+  criterion: Signals band-passed at 0.009 to 0.08 Hz with the first minute dropped, without ICA (Methods,
+    Data acquisition and preprocessing); the filter type is not stated, and a zero-phase filter is
+    a standard choice. Pearson correlation between the time series of every pair of the 46 channels,
+    per subject and session (Methods, Network construction). ICC = (MSb - MSw) / (MSb + (k - 1) MSw)
+    from a one-way ANOVA with random participant effects on the 18 x 2 matrix, k = 2 (Methods, Test-retest
+    reliability analysis, equation 4). Negative ICCs set to zero, as the Methods state (kept in a
+    variant). Strength is the mean correlation over subjects and both sessions (Figure 4C axis; each
+    session alone is a variant). A claim of absence, reproduced when the Pearson correlation over
+    the 1035 connections has p > 0.05 and not reproduced otherwise. The coefficient is reported either
+    way.
+- id: global-reliability-threshold-sensitive
+  statement: The reliability of the ten global network metrics varies considerably with the sparsity
+    threshold, for all three signals.
+  source: Results, TRT reliability of global network metrics, paragraph 1; Figure 5
+  quote: In general, the reliability of the network metrics manifested considerable variation across
+    the sparsity threshold values
+  criterion: 'Signals band-passed at 0.009 to 0.08 Hz with the first minute dropped, without ICA (Methods,
+    Data acquisition and preprocessing); the filter type is not stated, and a zero-phase filter is
+    a standard choice. Pearson correlation between the time series of every pair of the 46 channels,
+    per subject and session (Methods, Network construction). Each correlation matrix is thresholded
+    to a binary graph at sparsities 0.01 to 0.99 in steps of 0.01 (Methods, Network construction),
+    keeping the largest absolute correlations (ref. 12, equation 1, and GRETNA). Cp, Lp, gamma, lambda,
+    sigma, Eloc, Eglob, Q, beta and r as the Methods define them (Network analysis). Settled by a
+    cited source: gamma and lambda divide by the mean over random networks with the same nodes, edges
+    and degree distribution (Methods, Small-world), made by Maslov rewiring (its ref. 33; GRETNA tries
+    twice as many swaps as edges); Q maximised with the spectral algorithm of Newman 2006 (the paper''s
+    ref. 35; GRETNA''s greedy algorithm is a variant); beta is minus the slope of log clustering on
+    log degree over nodes where both are above zero (equation 2, GRETNA). Open: Lp in a disconnected
+    graph is (a) the harmonic mean (GRETNA) or (b) the mean over connected pairs (the Methods'' wording);
+    r is (a) Newman''s edge-wise coefficient (ref. 37, GRETNA) or (b) the correlation of a node''s
+    degree with the mean degree of its neighbors (the Methods'' wording); sparsities where a metric
+    is undefined are (a) left out for all subjects and sessions or (b) counted as zero, as neither
+    source settles it; the number of random networks is not stated, and is (a) 1000 (ref. 12) or (b)
+    100 (GRETNA''s default). ICC = (MSb - MSw) / (MSb + (k - 1) MSw) from a one-way ANOVA with random
+    participant effects on the 18 x 2 matrix, k = 2 (Methods, Test-retest reliability analysis, equation
+    4). ICC of each metric at each sparsity. The paper shows this with graded maps and gives no test.
+    The Discussion extends it to "all global metrics". Reproduced when, for each signal, every metric''s
+    ICC falls in at least two of the five grades of Figure 5 across the thresholds; partially when
+    this holds for at least half of the 30 metric and signal pairs. Every reading of an open method
+    detail is run, and the outcome is the one they all give.'
+- id: eglob-fair-to-excellent-01-07
+  statement: Global efficiency has fair to excellent reliability at sparsities from 0.1 to 0.7 for
+    each hemoglobin signal.
+  source: Results, TRT reliability of global network metrics, paragraph 1; Figure 5
+  quote: global efficiency E glob exhibited fair to excellent reliability in the threshold ranges
+    of 0.1 to 0.7 for each hemoglobin signal
+  criterion: Signals band-passed at 0.009 to 0.08 Hz with the first minute dropped, without ICA (Methods,
+    Data acquisition and preprocessing); the filter type is not stated, and a zero-phase filter is
+    a standard choice. Pearson correlation between the time series of every pair of the 46 channels,
+    per subject and session (Methods, Network construction). Each correlation matrix is thresholded
+    to a binary graph at sparsities 0.01 to 0.99 in steps of 0.01 (Methods, Network construction),
+    keeping the largest absolute correlations (ref. 12, equation 1, and GRETNA). Eglob is the mean
+    inverse shortest path length (Methods, Efficiency). ICC = (MSb - MSw) / (MSb + (k - 1) MSw) from
+    a one-way ANOVA with random participant effects on the 18 x 2 matrix, k = 2 (Methods, Test-retest
+    reliability analysis, equation 4). "In the threshold ranges of 0.1 to 0.7" can mean (a) every
+    sparsity from 0.10 to 0.70, or (b) most of them (over half). Reproduced when, under one reading,
+    the ICC is 0.4 or more for all three signals; partially when it is for one or two signals. The
+    share of the 61 thresholds is reported.
+- id: global-metrics-no-session-difference
+  statement: The AUC of almost every global metric does not differ between sessions; the text names
+    beta for HbR as the only exception.
+  source: Results, TRT reliability of global network metrics, paragraph 2; Table 2
+  quote: The results indicated that almost all parameters (except β in HbR) were not significantly
+    different (paired t-tests, p >0.05, Table 2 )
+  statistics:
+  - about: all metrics and signals except beta in HbR, as the text states
+    test: paired t-test
+    p: 0.05
+    p_relation: '>'
+    n: 18 subjects
+  - about: beta in HbR (Table 2)
+    test: paired t-test
+    statistic: t = 2.44
+    p: 0.03
+    n: 18 subjects
+  - about: r in HbR (Table 2), which the text does not mention
+    test: paired t-test
+    statistic: t = -2.63
+    p: 0.02
+    n: 18 subjects
+  criterion: 'Signals band-passed at 0.009 to 0.08 Hz with the first minute dropped, without ICA (Methods,
+    Data acquisition and preprocessing); the filter type is not stated, and a zero-phase filter is
+    a standard choice. Pearson correlation between the time series of every pair of the 46 channels,
+    per subject and session (Methods, Network construction). Each correlation matrix is thresholded
+    to a binary graph at sparsities 0.01 to 0.99 in steps of 0.01 (Methods, Network construction),
+    keeping the largest absolute correlations (ref. 12, equation 1, and GRETNA). Cp, Lp, gamma, lambda,
+    sigma, Eloc, Eglob, Q, beta and r as the Methods define them (Network analysis). Settled by a
+    cited source: gamma and lambda divide by the mean over random networks with the same nodes, edges
+    and degree distribution (Methods, Small-world), made by Maslov rewiring (its ref. 33; GRETNA tries
+    twice as many swaps as edges); Q maximised with the spectral algorithm of Newman 2006 (the paper''s
+    ref. 35; GRETNA''s greedy algorithm is a variant); beta is minus the slope of log clustering on
+    log degree over nodes where both are above zero (equation 2, GRETNA). Open: Lp in a disconnected
+    graph is (a) the harmonic mean (GRETNA) or (b) the mean over connected pairs (the Methods'' wording);
+    r is (a) Newman''s edge-wise coefficient (ref. 37, GRETNA) or (b) the correlation of a node''s
+    degree with the mean degree of its neighbors (the Methods'' wording); sparsities where a metric
+    is undefined are (a) left out for all subjects and sessions or (b) counted as zero, as neither
+    source settles it; the number of random networks is not stated, and is (a) 1000 (ref. 12) or (b)
+    100 (GRETNA''s default). The AUC over sparsity is the trapezoidal sum (GRETNA). Paired t-test
+    across the 18 subjects, session 1 against session 2, on the AUC of each metric, at p of 0.05 without
+    correction (none is mentioned). A claim of absence for "almost all" of 30 tests; the paper''s
+    own table has 28 of 30 with p > 0.05. Reproduced when at least 28 tests have p > 0.05, and not
+    reproduced otherwise. All t and p values are reported. Absence is judged with the first option
+    of each open detail, and the others are variants.'
+- id: global-auc-icc-by-signal
+  statement: From the AUC, almost all global metrics are fairly to excellently reliable for HbO (not
+    beta) and HbR (not r), and four of ten for HbT. Averaged over metrics, the ICC is highest for
+    HbR (0.60), then HbO (0.55), then HbT (0.36).
+  source: Results, TRT reliability of global network metrics, paragraph 2; Figure 6A to 6C
+  quote: For both HbO and HbR signals, almost all network metrics consistently exhibited fair to excellent
+    reliability (except β in HbO and r in HbR showing poor and low reliability, respectively). In
+    contrast, four of ten metrics showed fair to excellent reliability for HbT ( Fig. 6C ). Numerically,
+    the ICC values for HbR were the highest ( ICC = 0.60, averaged across all metrics), followed by
+    HbO (mean ICC = 0.55); HbT had the lowest relative ICC values (mean ICC = 0.36)
+  expected:
+  - quantity: HbO mean ICC over the ten metrics
+    value: 0.55
+    tolerance: 0.055
+  - quantity: HbR mean ICC over the ten metrics
+    value: 0.6
+    tolerance: 0.06
+  - quantity: HbT mean ICC over the ten metrics
+    value: 0.36
+    tolerance: 0.036
+  criterion: 'Signals band-passed at 0.009 to 0.08 Hz with the first minute dropped, without ICA (Methods,
+    Data acquisition and preprocessing); the filter type is not stated, and a zero-phase filter is
+    a standard choice. Pearson correlation between the time series of every pair of the 46 channels,
+    per subject and session (Methods, Network construction). Each correlation matrix is thresholded
+    to a binary graph at sparsities 0.01 to 0.99 in steps of 0.01 (Methods, Network construction),
+    keeping the largest absolute correlations (ref. 12, equation 1, and GRETNA). Cp, Lp, gamma, lambda,
+    sigma, Eloc, Eglob, Q, beta and r as the Methods define them (Network analysis). Settled by a
+    cited source: gamma and lambda divide by the mean over random networks with the same nodes, edges
+    and degree distribution (Methods, Small-world), made by Maslov rewiring (its ref. 33; GRETNA tries
+    twice as many swaps as edges); Q maximised with the spectral algorithm of Newman 2006 (the paper''s
+    ref. 35; GRETNA''s greedy algorithm is a variant); beta is minus the slope of log clustering on
+    log degree over nodes where both are above zero (equation 2, GRETNA). Open: Lp in a disconnected
+    graph is (a) the harmonic mean (GRETNA) or (b) the mean over connected pairs (the Methods'' wording);
+    r is (a) Newman''s edge-wise coefficient (ref. 37, GRETNA) or (b) the correlation of a node''s
+    degree with the mean degree of its neighbors (the Methods'' wording); sparsities where a metric
+    is undefined are (a) left out for all subjects and sessions or (b) counted as zero, as neither
+    source settles it; the number of random networks is not stated, and is (a) 1000 (ref. 12) or (b)
+    100 (GRETNA''s default). The AUC over sparsity is the trapezoidal sum (GRETNA). ICC = (MSb - MSw)
+    / (MSb + (k - 1) MSw) from a one-way ANOVA with random participant effects on the 18 x 2 matrix,
+    k = 2 (Methods, Test-retest reliability analysis, equation 4). Negative ICCs set to zero (Methods;
+    gamma for HbT is drawn at zero in Figure 6C). Grades as in the Methods, with fair to excellent
+    meaning ICC of 0.4 or more. Reproduced when the three means are within tolerance and in the stated
+    order; partially when the order holds and not every value. The count of fair to excellent metrics
+    (nine, nine and four in the text) is reported. Every reading of an open method detail is run,
+    and the outcome is the one they all give.'
+- id: global-icc-differs-by-signal
+  statement: The reliability of the global metrics differs between the three hemoglobin signals, and
+    HbR has the best relative reliability.
+  source: Results, TRT reliability of global network metrics, paragraph 2
+  quote: the reliability of all network metrics from the three different hemoglobin concentration
+    signals exhibited significant differences [F(2, 9) = 5.20; p = 0.017] and that HbR generally displayed
+    the best relative reliability (paired t-tests, p = 0.03)
+  statistics:
+  - about: three signals
+    test: one-way repeated measures ANOVA
+    statistic: F(2, 9) = 5.20
+    p: 0.017
+    n: 10 global metrics
+  - about: HbR against another signal, which the text does not name
+    test: paired t-test
+    p: 0.03
+    n: 10 global metrics
+  criterion: 'Signals band-passed at 0.009 to 0.08 Hz with the first minute dropped, without ICA (Methods,
+    Data acquisition and preprocessing); the filter type is not stated, and a zero-phase filter is
+    a standard choice. Pearson correlation between the time series of every pair of the 46 channels,
+    per subject and session (Methods, Network construction). Each correlation matrix is thresholded
+    to a binary graph at sparsities 0.01 to 0.99 in steps of 0.01 (Methods, Network construction),
+    keeping the largest absolute correlations (ref. 12, equation 1, and GRETNA). Cp, Lp, gamma, lambda,
+    sigma, Eloc, Eglob, Q, beta and r as the Methods define them (Network analysis). Settled by a
+    cited source: gamma and lambda divide by the mean over random networks with the same nodes, edges
+    and degree distribution (Methods, Small-world), made by Maslov rewiring (its ref. 33; GRETNA tries
+    twice as many swaps as edges); Q maximised with the spectral algorithm of Newman 2006 (the paper''s
+    ref. 35; GRETNA''s greedy algorithm is a variant); beta is minus the slope of log clustering on
+    log degree over nodes where both are above zero (equation 2, GRETNA). Open: Lp in a disconnected
+    graph is (a) the harmonic mean (GRETNA) or (b) the mean over connected pairs (the Methods'' wording);
+    r is (a) Newman''s edge-wise coefficient (ref. 37, GRETNA) or (b) the correlation of a node''s
+    degree with the mean degree of its neighbors (the Methods'' wording); sparsities where a metric
+    is undefined are (a) left out for all subjects and sessions or (b) counted as zero, as neither
+    source settles it; the number of random networks is not stated, and is (a) 1000 (ref. 12) or (b)
+    100 (GRETNA''s default). The AUC over sparsity is the trapezoidal sum (GRETNA). ICC = (MSb - MSw)
+    / (MSb + (k - 1) MSw) from a one-way ANOVA with random participant effects on the 18 x 2 matrix,
+    k = 2 (Methods, Test-retest reliability analysis, equation 4). One-way repeated measures ANOVA
+    on the AUC-based ICCs, metrics as the repeated units and signal as the factor. The printed p follows
+    from F(2, 18), so the error degrees of freedom are 18. The paired t-test can be read as HbR against
+    (a) HbT, for which the bars of Figure 6 give p of about 0.03, or (b) HbO, for which they give
+    about 0.13. Reproduced when the ANOVA has p < 0.05, HbR has the highest mean and, under one reading,
+    the t-test has p < 0.05; partially when the ANOVA alone holds. Every reading of an open method
+    detail is run, and the outcome is the one they all give.'
+- id: cp-eglob-most-reliable
+  statement: The clustering coefficient and global efficiency are the most reliable global metrics,
+    with an average ICC described as excellent (above 0.7) across the three signals.
+  source: Results, TRT reliability of global network metrics, paragraph 2; Figure 6; values in the
+    Abstract
+  quote: the clustering coefficient C p and global efficiency measure E glob displayed relatively
+    better reliability, with an average reliability level of excellent ( ICC > 0.7) across the HbO,
+    HbR, and HbT signals
+  expected:
+  - quantity: Cp ICC, HbO
+    value: 0.76
+    tolerance: 0.076
+  - quantity: Cp ICC, HbR
+    value: 0.78
+    tolerance: 0.078
+  - quantity: Cp ICC, HbT
+    value: 0.53
+    tolerance: 0.053
+  - quantity: Eglob ICC, HbO
+    value: 0.76
+    tolerance: 0.076
+  - quantity: Eglob ICC, HbR
+    value: 0.7
+    tolerance: 0.07
+  - quantity: Eglob ICC, HbT
+    value: 0.78
+    tolerance: 0.078
+  criterion: 'Signals band-passed at 0.009 to 0.08 Hz with the first minute dropped, without ICA (Methods,
+    Data acquisition and preprocessing); the filter type is not stated, and a zero-phase filter is
+    a standard choice. Pearson correlation between the time series of every pair of the 46 channels,
+    per subject and session (Methods, Network construction). Each correlation matrix is thresholded
+    to a binary graph at sparsities 0.01 to 0.99 in steps of 0.01 (Methods, Network construction),
+    keeping the largest absolute correlations (ref. 12, equation 1, and GRETNA). Cp, Lp, gamma, lambda,
+    sigma, Eloc, Eglob, Q, beta and r as the Methods define them (Network analysis). Settled by a
+    cited source: gamma and lambda divide by the mean over random networks with the same nodes, edges
+    and degree distribution (Methods, Small-world), made by Maslov rewiring (its ref. 33; GRETNA tries
+    twice as many swaps as edges); Q maximised with the spectral algorithm of Newman 2006 (the paper''s
+    ref. 35; GRETNA''s greedy algorithm is a variant); beta is minus the slope of log clustering on
+    log degree over nodes where both are above zero (equation 2, GRETNA). Open: Lp in a disconnected
+    graph is (a) the harmonic mean (GRETNA) or (b) the mean over connected pairs (the Methods'' wording);
+    r is (a) Newman''s edge-wise coefficient (ref. 37, GRETNA) or (b) the correlation of a node''s
+    degree with the mean degree of its neighbors (the Methods'' wording); sparsities where a metric
+    is undefined are (a) left out for all subjects and sessions or (b) counted as zero, as neither
+    source settles it; the number of random networks is not stated, and is (a) 1000 (ref. 12) or (b)
+    100 (GRETNA''s default). The AUC over sparsity is the trapezoidal sum (GRETNA). ICC = (MSb - MSw)
+    / (MSb + (k - 1) MSw) from a one-way ANOVA with random participant effects on the 18 x 2 matrix,
+    k = 2 (Methods, Test-retest reliability analysis, equation 4). Reproduced when Cp and Eglob have
+    the two highest ICCs averaged over the signals and at least four of the six values are within
+    tolerance; partially when only one of these holds. The printed Cp values average 0.69, so the
+    0.7 is not applied to Cp as a strict bound. Every reading of an open method detail is run, and
+    the outcome is the one they all give.'
+- id: nodal-betweenness-least-reliable-by-threshold
+  statement: Nodal reliability changes with sparsity, and betweenness is the least reliable nodal
+    metric across thresholds, while degree and efficiency are higher and comparable, for all three
+    signals.
+  source: Results, TRT reliability of nodal metrics, paragraph 1; Figure 7
+  quote: Visually, betweenness exhibited the worst reliability across the range of thresholds, while
+    the reliabilities of degree and efficiency were higher and comparable to one another for the HbO,
+    HbR, and HbT signals
+  criterion: Signals band-passed at 0.009 to 0.08 Hz with the first minute dropped, without ICA (Methods,
+    Data acquisition and preprocessing); the filter type is not stated, and a zero-phase filter is
+    a standard choice. Pearson correlation between the time series of every pair of the 46 channels,
+    per subject and session (Methods, Network construction). Each correlation matrix is thresholded
+    to a binary graph at sparsities 0.01 to 0.99 in steps of 0.01 (Methods, Network construction),
+    keeping the largest absolute correlations (ref. 12, equation 1, and GRETNA). Nodal degree, efficiency
+    (mean inverse shortest path length to all other nodes) and betweenness (equation 3) as in Methods,
+    Nodal degree, efficiency, and betweenness. ICC = (MSb - MSw) / (MSb + (k - 1) MSw) from a one-way
+    ANOVA with random participant effects on the 18 x 2 matrix, k = 2 (Methods, Test-retest reliability
+    analysis, equation 4). The paper shows this with graded maps and gives no test. At each sparsity
+    the ICC is averaged over the 46 nodes. Reproduced when, for each signal, betweenness has the lowest
+    mean ICC at more than half of the 99 thresholds and the mean ICC of every metric spans at least
+    two grades; partially when this holds for one or two signals. "More than half" is a rule fixed
+    here, since the paper judged by eye.
+- id: nodal-fair-to-excellent-41-of-46
+  statement: About 90% of the nodes (41 of 46) have fair to excellent reliability, spread over the
+    whole brain.
+  source: Results, TRT reliability of nodal metrics, paragraph 1; Figure 8A and 8B
+  quote: The nodes with fair to excellent reliability held ∼90% (41/46) of the total nodes and were
+    distributed widely throughout the whole brain
+  expected:
+  - quantity: nodes with ICC of 0.4 or more
+    value: 41
+    tolerance: 4.1
+  criterion: Signals band-passed at 0.009 to 0.08 Hz with the first minute dropped, without ICA (Methods,
+    Data acquisition and preprocessing); the filter type is not stated, and a zero-phase filter is
+    a standard choice. Pearson correlation between the time series of every pair of the 46 channels,
+    per subject and session (Methods, Network construction). Each correlation matrix is thresholded
+    to a binary graph at sparsities 0.01 to 0.99 in steps of 0.01 (Methods, Network construction),
+    keeping the largest absolute correlations (ref. 12, equation 1, and GRETNA). Nodal degree, efficiency
+    (mean inverse shortest path length to all other nodes) and betweenness (equation 3) as in Methods,
+    Nodal degree, efficiency, and betweenness. The AUC over sparsity is the trapezoidal sum (GRETNA).
+    ICC = (MSb - MSw) / (MSb + (k - 1) MSw) from a one-way ANOVA with random participant effects on
+    the 18 x 2 matrix, k = 2 (Methods, Test-retest reliability analysis, equation 4). Grades as in
+    the Methods, with fair to excellent meaning ICC of 0.4 or more. The text does not say which metric
+    or signal the 41 counts. The readings, from the panels it cites (HbO and HbR), are (a) degree
+    for HbO, (b) degree for HbR, (c) efficiency for HbO, (d) efficiency for HbR, and (e) the mean
+    of these four. Reproduced when the count is within tolerance under one reading. The counts for
+    betweenness and HbT are reported.
+- id: nodal-icc-anova
+  statement: Nodal reliability depends on the metric and on the hemoglobin signal, and the two factors
+    interact.
+  source: Results, TRT reliability of nodal metrics, paragraph 2; Figure 9A and 9B
+  quote: The results showed a significant main effect of network measures [ F (2, 45) = 63.47, p <0.0001]
+    ( Fig. 9A ) and a significant main effect of concentration signals [ F (2, 45) = 5.54, p = 0.0054]
+    ( Fig. 9B ). There was also a significant interaction between network measures and concentration
+    signals [ F (2, 45) = 11.79, p <0.0001]
+  statistics:
+  - about: main effect of nodal metric
+    test: two-factor repeated measures ANOVA
+    statistic: F(2, 45) = 63.47
+    p: 0.0001
+    p_relation: <
+    n: 46 nodes
+  - about: main effect of signal
+    test: two-factor repeated measures ANOVA
+    statistic: F(2, 45) = 5.54
+    p: 0.0054
+    n: 46 nodes
+  - about: interaction
+    test: two-factor repeated measures ANOVA
+    statistic: F(2, 45) = 11.79
+    p: 0.0001
+    p_relation: <
+    n: 46 nodes
+  criterion: Signals band-passed at 0.009 to 0.08 Hz with the first minute dropped, without ICA (Methods,
+    Data acquisition and preprocessing); the filter type is not stated, and a zero-phase filter is
+    a standard choice. Pearson correlation between the time series of every pair of the 46 channels,
+    per subject and session (Methods, Network construction). Each correlation matrix is thresholded
+    to a binary graph at sparsities 0.01 to 0.99 in steps of 0.01 (Methods, Network construction),
+    keeping the largest absolute correlations (ref. 12, equation 1, and GRETNA). Nodal degree, efficiency
+    (mean inverse shortest path length to all other nodes) and betweenness (equation 3) as in Methods,
+    Nodal degree, efficiency, and betweenness. The AUC over sparsity is the trapezoidal sum (GRETNA).
+    ICC = (MSb - MSw) / (MSb + (k - 1) MSw) from a one-way ANOVA with random participant effects on
+    the 18 x 2 matrix, k = 2 (Methods, Test-retest reliability analysis, equation 4). Negative ICCs
+    are (a) set to zero, as the Methods state, or (b) kept, as Figure S2 shows for the ICA results.
+    Two-factor repeated measures ANOVA on the AUC-based ICCs, nodes as the repeated units, with metric
+    (three levels) and signal (three levels) as factors. The printed p of 0.0054 follows from 90 error
+    degrees of freedom. Reproduced when both main effects and the interaction have p < 0.05; partially
+    when one or two do. Every reading of an open method detail is run, and the outcome is the one
+    they all give.
+- id: nodal-degree-efficiency-above-betweenness
+  statement: Nodal degree and efficiency are more reliable than nodal betweenness for HbO, HbR and
+    HbT.
+  source: Results, TRT reliability of nodal metrics, paragraph 2; Figure 9A
+  quote: Post hoc comparisons (paired t-tests) showed that the reliability of degree and efficiency
+    was concordant and was higher than that of betweenness ( p <0.0001) for HbO, HbR, and HbT
+  statistics:
+  - about: degree and efficiency against betweenness, each signal
+    test: paired t-test
+    p: 0.0001
+    p_relation: <
+    n: 46 nodes
+  expected:
+  - quantity: HbO mean nodal ICC, degree (read from Figure 9A)
+    value: 0.71
+    tolerance: 0.071
+  - quantity: HbO mean nodal ICC, efficiency (read from Figure 9A)
+    value: 0.7
+    tolerance: 0.07
+  - quantity: HbO mean nodal ICC, betweenness (read from Figure 9A)
+    value: 0.56
+    tolerance: 0.056
+  - quantity: HbR mean nodal ICC, degree (read from Figure 9A)
+    value: 0.67
+    tolerance: 0.067
+  - quantity: HbR mean nodal ICC, efficiency (read from Figure 9A)
+    value: 0.69
+    tolerance: 0.069
+  - quantity: HbR mean nodal ICC, betweenness (read from Figure 9A)
+    value: 0.37
+    tolerance: 0.037
+  - quantity: HbT mean nodal ICC, degree (read from Figure 9A)
+    value: 0.66
+    tolerance: 0.066
+  - quantity: HbT mean nodal ICC, efficiency (read from Figure 9A)
+    value: 0.66
+    tolerance: 0.066
+  - quantity: HbT mean nodal ICC, betweenness (read from Figure 9A)
+    value: 0.52
+    tolerance: 0.052
+  criterion: Signals band-passed at 0.009 to 0.08 Hz with the first minute dropped, without ICA (Methods,
+    Data acquisition and preprocessing); the filter type is not stated, and a zero-phase filter is
+    a standard choice. Pearson correlation between the time series of every pair of the 46 channels,
+    per subject and session (Methods, Network construction). Each correlation matrix is thresholded
+    to a binary graph at sparsities 0.01 to 0.99 in steps of 0.01 (Methods, Network construction),
+    keeping the largest absolute correlations (ref. 12, equation 1, and GRETNA). Nodal degree, efficiency
+    (mean inverse shortest path length to all other nodes) and betweenness (equation 3) as in Methods,
+    Nodal degree, efficiency, and betweenness. The AUC over sparsity is the trapezoidal sum (GRETNA).
+    ICC = (MSb - MSw) / (MSb + (k - 1) MSw) from a one-way ANOVA with random participant effects on
+    the 18 x 2 matrix, k = 2 (Methods, Test-retest reliability analysis, equation 4). Negative ICCs
+    are (a) set to zero, as the Methods state, or (b) kept, as Figure S2 shows for the ICA results.
+    Paired t-tests over the 46 nodes of the AUC-based ICCs, without correction (none is mentioned).
+    Reproduced when all six tests have p < 0.0001 with betweenness lower and at least six of the nine
+    means are within tolerance; partially when betweenness is lower at p < 0.05 in all six tests,
+    or the full test holds for one or two signals. Every reading of an open method detail is run,
+    and the outcome is the one they all give.
+- id: nodal-degree-efficiency-no-signal-difference
+  statement: The reliability of nodal degree and of nodal efficiency does not differ among the three
+    hemoglobin signals.
+  source: Results, TRT reliability of nodal metrics, paragraph 2; Figure 9B
+  quote: The high reliability of degree and efficiency did not significantly differ among these three
+    concentration signals ( p > 0.05)
+  statistics:
+  - about: degree and efficiency, each pair of signals
+    test: paired t-test
+    p: 0.05
+    p_relation: '>'
+    n: 46 nodes
+  criterion: Signals band-passed at 0.009 to 0.08 Hz with the first minute dropped, without ICA (Methods,
+    Data acquisition and preprocessing); the filter type is not stated, and a zero-phase filter is
+    a standard choice. Pearson correlation between the time series of every pair of the 46 channels,
+    per subject and session (Methods, Network construction). Each correlation matrix is thresholded
+    to a binary graph at sparsities 0.01 to 0.99 in steps of 0.01 (Methods, Network construction),
+    keeping the largest absolute correlations (ref. 12, equation 1, and GRETNA). Nodal degree, efficiency
+    (mean inverse shortest path length to all other nodes) and betweenness (equation 3) as in Methods,
+    Nodal degree, efficiency, and betweenness. The AUC over sparsity is the trapezoidal sum (GRETNA).
+    ICC = (MSb - MSw) / (MSb + (k - 1) MSw) from a one-way ANOVA with random participant effects on
+    the 18 x 2 matrix, k = 2 (Methods, Test-retest reliability analysis, equation 4). Negative ICCs
+    set to zero, as the Methods state (kept in a variant). Paired t-tests over the 46 nodes of the
+    AUC-based ICCs, without correction (none is mentioned). A claim of absence, reproduced when none
+    of the six tests (three pairs of signals, two metrics) has p < 0.05, and not reproduced when any
+    does. The differences are reported.
+- id: correlation-randomization-improves-reliability
+  statement: Normalizing by random networks from randomized correlation matrices, in place of rewired
+    graphs, raises the reliability of gamma, lambda and sigma for all three signals.
+  source: Discussion, TRT reliability of global network metrics, paragraph 2; Figure 12A to 12C against
+    Figure 6
+  quote: We found that the reliability of these three metrics was largely improved ( Fig. 12 ) as
+    compared to the results obtained from that topology randomization method ( Fig. 6 and Fig. 10
+    )
+  criterion: Signals band-passed at 0.009 to 0.08 Hz with the first minute dropped, without ICA (Methods,
+    Data acquisition and preprocessing); the filter type is not stated, and a zero-phase filter is
+    a standard choice. Pearson correlation between the time series of every pair of the 46 channels,
+    per subject and session (Methods, Network construction). Each correlation matrix is thresholded
+    to a binary graph at sparsities 0.01 to 0.99 in steps of 0.01 (Methods, Network construction),
+    keeping the largest absolute correlations (ref. 12, equation 1, and GRETNA). gamma, lambda and
+    sigma are recomputed with random networks from the correlation matrix randomization of the paper's
+    ref. 58 (Zalesky et al. 2012), which draws random correlation matrices matched to the real one
+    and thresholds them at the same sparsity. The paper gives no settings for it, and none of its
+    sources read here does; the author takes them from ref. 58. ICC = (MSb - MSw) / (MSb + (k - 1)
+    MSw) from a one-way ANOVA with random participant effects on the 18 x 2 matrix, k = 2 (Methods,
+    Test-retest reliability analysis, equation 4). The AUC over sparsity is the trapezoidal sum (GRETNA).
+    Lp, undefined sparsities and the number of random networks are read as for the topology-randomized
+    values (Lp harmonic or over connected pairs; undefined sparsities left out or zero; 1000 networks,
+    ref. 12, or 100, GRETNA). The paper gives no test. Reproduced when the ICC is higher than with
+    degree-preserving rewiring for all nine metric and signal pairs; partially when it is for at least
+    five. Every reading of an open method detail is run, and the outcome is the one they all give.
+- id: ica-rsfc-group-similarity-hbo
+  statement: After ICA denoising, the group-level HbO RSFC maps of the two sessions are highly similar
+    (r = 0.92).
+  source: Supporting Information S1, Figure S1A
+  quote: High similarity between sessions was observed in both the qualitative visual inspection and
+    quantitative correlational analysis. Figure S2, Reliability analysis of ICA-derived RSFC maps
+  statistics:
+  - about: HbO
+    test: Pearson correlation
+    statistic: r = 0.92
+    p: 0
+    n: 1035 connections
+  expected:
+  - quantity: HbO correlation between session maps
+    value: 0.92
+    tolerance: 0.092
+  criterion: ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). The group map of a session is the mean of the 18 subjects' correlation
+    matrices (ref. 12 averages the individual matrices; no Fisher transform is mentioned). The maps
+    of the two sessions are compared over the 1035 connections by Pearson correlation. Reproduced
+    when the correlation is within tolerance. The value is printed in the figure panel. Every reading
+    of an open method detail is run, and the outcome is the one they all give.
+- id: ica-rsfc-group-similarity-hbr-hbt
+  statement: After ICA denoising, the group-level RSFC maps of the two sessions are highly similar
+    for HbR (r = 0.90) and HbT (r = 0.91).
+  source: Supporting Information S1, Figure S1B and S1C
+  quote: High similarity between sessions was observed in both the qualitative visual inspection and
+    quantitative correlational analysis. Figure S2, Reliability analysis of ICA-derived RSFC maps
+  statistics:
+  - about: HbR
+    test: Pearson correlation
+    statistic: r = 0.90
+    p: 0
+    n: 1035 connections
+  - about: HbT
+    test: Pearson correlation
+    statistic: r = 0.91
+    p: 0
+    n: 1035 connections
+  expected:
+  - quantity: HbR correlation between session maps
+    value: 0.9
+    tolerance: 0.09
+  - quantity: HbT correlation between session maps
+    value: 0.91
+    tolerance: 0.091
+  criterion: ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). The group map of a session is the mean of the 18 subjects' correlation
+    matrices (ref. 12 averages the individual matrices; no Fisher transform is mentioned). The maps
+    of the two sessions are compared over the 1035 connections by Pearson correlation. Reproduced
+    when both correlations are within tolerance; partially when one is. The values are printed in
+    the figure panels. Every reading of an open method detail is run, and the outcome is the one they
+    all give.
+- id: ica-rsfc-individual-similarity-hbo
+  statement: After ICA denoising, each participant's HbO RSFC maps still correlate between sessions,
+    with a mean correlation of 0.66 over the 18 participants (range 0.36 to 0.84).
+  source: Results, TRT reliability of network metrics after denoising using ICA; Table S1
+  quote: at the individual level, the RSFC maps still remain a high correlation between two sessions
+    after denoising using ICA (Table S1 in Supporting Information S1 )
+  expected:
+  - quantity: HbO mean individual correlation between sessions
+    value: 0.66
+    tolerance: 0.066
+  criterion: ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). For each subject, the Pearson correlation between sessions over
+    the 1035 connections (Table S1). The values of all subjects are shown beside the table's, sorted,
+    as subject numbers may not correspond. Reproduced when the mean is within tolerance and every
+    correlation is positive with p < 0.001, the bound the Results give for the analysis without ICA.
+    Every reading of an open method detail is run, and the outcome is the one they all give.
+- id: ica-rsfc-individual-similarity-hbr-hbt
+  statement: After ICA denoising, each participant's RSFC maps still correlate between sessions, with
+    mean correlations of 0.66 for HbR and 0.64 for HbT.
+  source: Results, TRT reliability of network metrics after denoising using ICA; Table S1
+  quote: at the individual level, the RSFC maps still remain a high correlation between two sessions
+    after denoising using ICA (Table S1 in Supporting Information S1 )
+  expected:
+  - quantity: HbR mean individual correlation between sessions
+    value: 0.66
+    tolerance: 0.066
+  - quantity: HbT mean individual correlation between sessions
+    value: 0.64
+    tolerance: 0.064
+  criterion: ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). For each subject, the Pearson correlation between sessions over
+    the 1035 connections (Table S1). The values of all subjects are shown beside the table's, sorted,
+    as subject numbers may not correspond. Reproduced when both means are within tolerance and every
+    correlation is positive with p < 0.001, the bound the Results give for the analysis without ICA;
+    partially when this holds for one signal. Every reading of an open method detail is run, and the
+    outcome is the one they all give.
+- id: ica-rsfc-icc-mean-hbo
+  statement: After ICA denoising, the mean ICC of the 1035 HbO connections is 0.63, close to the value
+    without ICA.
+  source: Results, TRT reliability of network metrics after denoising using ICA; Figure S2A and S2B
+  quote: the ICC values of RSFC maps with ICA denosing were 0.63±0.20 for HbO
+  expected:
+  - quantity: HbO mean ICC over connections
+    value: 0.63
+    tolerance: 0.063
+  criterion: ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). ICC = (MSb - MSw) / (MSb + (k - 1) MSw) from a one-way ANOVA
+    with random participant effects on the 18 x 2 matrix, k = 2 (Methods, Test-retest reliability
+    analysis, equation 4). Negative ICCs are (a) set to zero, as the Methods state, or (b) kept, as
+    Figure S2 shows for the ICA results. Reproduced when the mean is within tolerance. The standard
+    deviation (0.20) is reported. Every reading of an open method detail is run, and the outcome is
+    the one they all give.
+- id: ica-rsfc-icc-mean-hbr-hbt
+  statement: After ICA denoising, the mean ICC of the 1035 connections is 0.68 for HbR and 0.71 for
+    HbT in the text (0.65 for HbT in Figure S2).
+  source: Results, TRT reliability of network metrics after denoising using ICA; Figure S2A and S2B
+  quote: 0.68±0.20 for HbR, and 0.71±0.21 for HbT, which was highly compatible with the results without
+    ICA analysis
+  expected:
+  - quantity: HbR mean ICC over connections
+    value: 0.68
+    tolerance: 0.068
+  - quantity: HbT mean ICC over connections, Results text
+    value: 0.71
+    tolerance: 0.071
+  - quantity: HbT mean ICC over connections, Figure S2
+    value: 0.65
+    tolerance: 0.065
+  criterion: ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). ICC = (MSb - MSw) / (MSb + (k - 1) MSw) from a one-way ANOVA
+    with random participant effects on the 18 x 2 matrix, k = 2 (Methods, Test-retest reliability
+    analysis, equation 4). Negative ICCs are (a) set to zero, as the Methods state, or (b) kept, as
+    Figure S2 shows for the ICA results. The paper gives two values for HbT, (a) 0.71 in the Results
+    and (b) 0.65 in the panel and legend of Figure S2, and either may be matched. Reproduced when
+    HbR and HbT are both within tolerance; partially when one is. Every reading of an open method
+    detail is run, and the outcome is the one they all give.
+- id: ica-rsfc-strength-reliability-hbo
+  statement: After ICA denoising, stronger HbO connections are more reliable (r = 0.21).
+  source: Supporting Information S1, Figure S2C
+  quote: Significant ( p <0.05) p ositive correlations were found for HbO signals, suggesting stronger
+    RSFC leads to higher reliability for this signal
+  statistics:
+  - about: HbO
+    test: Pearson correlation
+    statistic: r = 0.21
+    p: 0.0001
+    p_relation: <
+    n: 1035 connections
+  expected:
+  - quantity: HbO correlation of strength and ICC
+    value: 0.21
+    tolerance: 0.021
+  criterion: ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). ICC = (MSb - MSw) / (MSb + (k - 1) MSw) from a one-way ANOVA
+    with random participant effects on the 18 x 2 matrix, k = 2 (Methods, Test-retest reliability
+    analysis, equation 4). Negative ICCs are (a) set to zero, as the Methods state, or (b) kept, as
+    Figure S2 shows for the ICA results. RSFC strength is the group-level correlation of a connection
+    (Figure S2C legend). Its axis reads "Mean correlation", taken as the mean over subjects and both
+    sessions; the paper does not say that both sessions enter, and the mean of session 1 alone and
+    of session 2 alone are the other readings. Pearson correlation of strength with ICC over the 1035
+    connections. Reproduced when the correlation is within tolerance with p < 0.0001; partially when
+    it is positive at p < 0.05, the threshold of the legend, outside the tolerance. Every reading
+    of an open method detail is run, and the outcome is the one they all give.
+- id: ica-rsfc-strength-reliability-hbr-hbt-absent
+  statement: After ICA denoising, connection strength and reliability are not correlated for HbR (r
+    = 0.04) or HbT (r = 0.02).
+  source: Supporting Information S1, Figure S2C
+  inferred: Read from the values printed in the panels of Figure S2C. The legend names only HbO as
+    significant, and no sentence states the absence for HbR and HbT.
+  statistics:
+  - about: HbR
+    test: Pearson correlation
+    statistic: r = 0.04
+    p: 0.05
+    p_relation: '>'
+    n: 1035 connections
+  - about: HbT
+    test: Pearson correlation
+    statistic: r = 0.02
+    p: 0.05
+    p_relation: '>'
+    n: 1035 connections
+  criterion: ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The test is run
+    with (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising
+    approaches, respectively", and as a variant with (ii) the 0.009 to 0.08 Hz band-pass of the main
+    analysis applied as well. Pearson correlation between the time series of every pair of the 46
+    channels, per subject and session (Methods, Network construction). ICC = (MSb - MSw) / (MSb +
+    (k - 1) MSw) from a one-way ANOVA with random participant effects on the 18 x 2 matrix, k = 2
+    (Methods, Test-retest reliability analysis, equation 4). Negative ICCs kept, as Figure S2C shows
+    them (set to zero in a variant). Strength is the mean correlation over subjects and both sessions
+    (the axis of Figure S2C; each session alone is a variant). A claim of absence, reproduced when
+    neither Pearson correlation over the 1035 connections has p < 0.05, and not reproduced when either
+    does. The coefficients are reported.
+- id: ica-global-icc-hbo
+  statement: After ICA denoising, the HbO global metrics have a mean AUC-based ICC of 0.48 over the
+    ten metrics.
+  source: Results, TRT reliability of network metrics after denoising using ICA; Figure 10A
+  quote: followed by HbO (mean ICC = 0.48) and HbT (mean ICC = 0.40)
+  expected:
+  - quantity: HbO mean ICC over the ten metrics
+    value: 0.48
+    tolerance: 0.048
+  criterion: 'ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). Each correlation matrix is thresholded to a binary graph at sparsities
+    0.01 to 0.99 in steps of 0.01 (Methods, Network construction), keeping the largest absolute correlations
+    (ref. 12, equation 1, and GRETNA). Cp, Lp, gamma, lambda, sigma, Eloc, Eglob, Q, beta and r as
+    the Methods define them (Network analysis). Settled by a cited source: gamma and lambda divide
+    by the mean over random networks with the same nodes, edges and degree distribution (Methods,
+    Small-world), made by Maslov rewiring (its ref. 33; GRETNA tries twice as many swaps as edges);
+    Q maximised with the spectral algorithm of Newman 2006 (the paper''s ref. 35; GRETNA''s greedy
+    algorithm is a variant); beta is minus the slope of log clustering on log degree over nodes where
+    both are above zero (equation 2, GRETNA). Open: Lp in a disconnected graph is (a) the harmonic
+    mean (GRETNA) or (b) the mean over connected pairs (the Methods'' wording); r is (a) Newman''s
+    edge-wise coefficient (ref. 37, GRETNA) or (b) the correlation of a node''s degree with the mean
+    degree of its neighbors (the Methods'' wording); sparsities where a metric is undefined are (a)
+    left out for all subjects and sessions or (b) counted as zero, as neither source settles it; the
+    number of random networks is not stated, and is (a) 1000 (ref. 12) or (b) 100 (GRETNA''s default).
+    The AUC over sparsity is the trapezoidal sum (GRETNA). ICC = (MSb - MSw) / (MSb + (k - 1) MSw)
+    from a one-way ANOVA with random participant effects on the 18 x 2 matrix, k = 2 (Methods, Test-retest
+    reliability analysis, equation 4). Negative ICCs set to zero (Methods). Grades as in the Methods,
+    with fair to excellent meaning ICC of 0.4 or more. Reproduced when the mean is within tolerance.
+    The ten ICCs are reported beside the bars of Figure 10A, which read about Cp 0.55, Lp 0.57, gamma
+    0.28, lambda 0.52, sigma 0.27, Eloc 0.61, Eglob 0.78, Q 0.58, beta 0.42 and r 0.21 (seven fair
+    or better). Every reading of an open method detail is run, and the outcome is the one they all
+    give.'
+- id: ica-global-icc-by-signal
+  statement: After ICA denoising, the mean AUC-based ICC of the global metrics is highest for HbR
+    (0.60), followed by HbO (0.48) and HbT (0.40).
+  source: Results, TRT reliability of network metrics after denoising using ICA; Figure 10A to 10C
+  quote: the ICC values for HbR were the highest ( ICC = 0.60, averaged across all metrics), followed
+    by HbO (mean ICC = 0.48) and HbT (mean ICC = 0.40)
+  expected:
+  - quantity: HbO mean ICC over the ten metrics
+    value: 0.48
+    tolerance: 0.048
+  - quantity: HbR mean ICC over the ten metrics
+    value: 0.6
+    tolerance: 0.06
+  - quantity: HbT mean ICC over the ten metrics
+    value: 0.4
+    tolerance: 0.04
+  criterion: 'ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). Each correlation matrix is thresholded to a binary graph at sparsities
+    0.01 to 0.99 in steps of 0.01 (Methods, Network construction), keeping the largest absolute correlations
+    (ref. 12, equation 1, and GRETNA). Cp, Lp, gamma, lambda, sigma, Eloc, Eglob, Q, beta and r as
+    the Methods define them (Network analysis). Settled by a cited source: gamma and lambda divide
+    by the mean over random networks with the same nodes, edges and degree distribution (Methods,
+    Small-world), made by Maslov rewiring (its ref. 33; GRETNA tries twice as many swaps as edges);
+    Q maximised with the spectral algorithm of Newman 2006 (the paper''s ref. 35; GRETNA''s greedy
+    algorithm is a variant); beta is minus the slope of log clustering on log degree over nodes where
+    both are above zero (equation 2, GRETNA). Open: Lp in a disconnected graph is (a) the harmonic
+    mean (GRETNA) or (b) the mean over connected pairs (the Methods'' wording); r is (a) Newman''s
+    edge-wise coefficient (ref. 37, GRETNA) or (b) the correlation of a node''s degree with the mean
+    degree of its neighbors (the Methods'' wording); sparsities where a metric is undefined are (a)
+    left out for all subjects and sessions or (b) counted as zero, as neither source settles it; the
+    number of random networks is not stated, and is (a) 1000 (ref. 12) or (b) 100 (GRETNA''s default).
+    The AUC over sparsity is the trapezoidal sum (GRETNA). ICC = (MSb - MSw) / (MSb + (k - 1) MSw)
+    from a one-way ANOVA with random participant effects on the 18 x 2 matrix, k = 2 (Methods, Test-retest
+    reliability analysis, equation 4). Negative ICCs set to zero (Methods). Grades as in the Methods,
+    with fair to excellent meaning ICC of 0.4 or more. Reproduced when the three means are within
+    tolerance and in the stated order; partially when the order holds and not every value. Every reading
+    of an open method detail is run, and the outcome is the one they all give.'
+- id: ica-eglob-most-reliable-hbo
+  statement: After ICA denoising, global efficiency is the most reliable of the ten global metrics
+    for HbO (ICC about 0.78).
+  source: Results, TRT reliability of network metrics after denoising using ICA; Figure 10A
+  quote: the global efficiency E glob still displayed the highest reliability (the average ICC = 0.83
+    across the HbO, HbR, and HbT signals) among all 10 global metrics
+  expected:
+  - quantity: HbO Eglob ICC (read from Figure 10A)
+    value: 0.78
+    tolerance: 0.078
+  criterion: 'ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). Each correlation matrix is thresholded to a binary graph at sparsities
+    0.01 to 0.99 in steps of 0.01 (Methods, Network construction), keeping the largest absolute correlations
+    (ref. 12, equation 1, and GRETNA). Cp, Lp, gamma, lambda, sigma, Eloc, Eglob, Q, beta and r as
+    the Methods define them (Network analysis). Settled by a cited source: gamma and lambda divide
+    by the mean over random networks with the same nodes, edges and degree distribution (Methods,
+    Small-world), made by Maslov rewiring (its ref. 33; GRETNA tries twice as many swaps as edges);
+    Q maximised with the spectral algorithm of Newman 2006 (the paper''s ref. 35; GRETNA''s greedy
+    algorithm is a variant); beta is minus the slope of log clustering on log degree over nodes where
+    both are above zero (equation 2, GRETNA). Open: Lp in a disconnected graph is (a) the harmonic
+    mean (GRETNA) or (b) the mean over connected pairs (the Methods'' wording); r is (a) Newman''s
+    edge-wise coefficient (ref. 37, GRETNA) or (b) the correlation of a node''s degree with the mean
+    degree of its neighbors (the Methods'' wording); sparsities where a metric is undefined are (a)
+    left out for all subjects and sessions or (b) counted as zero, as neither source settles it; the
+    number of random networks is not stated, and is (a) 1000 (ref. 12) or (b) 100 (GRETNA''s default).
+    The AUC over sparsity is the trapezoidal sum (GRETNA). ICC = (MSb - MSw) / (MSb + (k - 1) MSw)
+    from a one-way ANOVA with random participant effects on the 18 x 2 matrix, k = 2 (Methods, Test-retest
+    reliability analysis, equation 4). Negative ICCs set to zero (Methods). Grades as in the Methods,
+    with fair to excellent meaning ICC of 0.4 or more. Reproduced when Eglob has the highest ICC of
+    the ten and its value is within tolerance; partially when one of these holds. The quoted average
+    is over the three signals, and the HbO value is the bar of Figure 10A. Every reading of an open
+    method detail is run, and the outcome is the one they all give.'
+- id: ica-eglob-most-reliable-all-signals
+  statement: After ICA denoising, global efficiency is the most reliable of the ten global metrics,
+    with an average ICC of 0.83 over the three signals.
+  source: Results, TRT reliability of network metrics after denoising using ICA; Figure 10 and Figure
+    S3
+  quote: the global efficiency E glob still displayed the highest reliability (the average ICC = 0.83
+    across the HbO, HbR, and HbT signals) among all 10 global metrics
+  expected:
+  - quantity: Eglob ICC averaged over HbO, HbR and HbT
+    value: 0.83
+    tolerance: 0.083
+  criterion: 'ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). Each correlation matrix is thresholded to a binary graph at sparsities
+    0.01 to 0.99 in steps of 0.01 (Methods, Network construction), keeping the largest absolute correlations
+    (ref. 12, equation 1, and GRETNA). Cp, Lp, gamma, lambda, sigma, Eloc, Eglob, Q, beta and r as
+    the Methods define them (Network analysis). Settled by a cited source: gamma and lambda divide
+    by the mean over random networks with the same nodes, edges and degree distribution (Methods,
+    Small-world), made by Maslov rewiring (its ref. 33; GRETNA tries twice as many swaps as edges);
+    Q maximised with the spectral algorithm of Newman 2006 (the paper''s ref. 35; GRETNA''s greedy
+    algorithm is a variant); beta is minus the slope of log clustering on log degree over nodes where
+    both are above zero (equation 2, GRETNA). Open: Lp in a disconnected graph is (a) the harmonic
+    mean (GRETNA) or (b) the mean over connected pairs (the Methods'' wording); r is (a) Newman''s
+    edge-wise coefficient (ref. 37, GRETNA) or (b) the correlation of a node''s degree with the mean
+    degree of its neighbors (the Methods'' wording); sparsities where a metric is undefined are (a)
+    left out for all subjects and sessions or (b) counted as zero, as neither source settles it; the
+    number of random networks is not stated, and is (a) 1000 (ref. 12) or (b) 100 (GRETNA''s default).
+    The AUC over sparsity is the trapezoidal sum (GRETNA). ICC = (MSb - MSw) / (MSb + (k - 1) MSw)
+    from a one-way ANOVA with random participant effects on the 18 x 2 matrix, k = 2 (Methods, Test-retest
+    reliability analysis, equation 4). Negative ICCs set to zero (Methods). Grades as in the Methods,
+    with fair to excellent meaning ICC of 0.4 or more. The highest reliability is read as the highest
+    ICC averaged over the three signals. Reproduced when Eglob has it and the value is within tolerance;
+    partially when one of these holds. Every reading of an open method detail is run, and the outcome
+    is the one they all give.'
+- id: ica-global-metrics-no-session-difference-hbo
+  statement: After ICA denoising, none of the ten global metrics (AUC) differs between sessions for
+    HbO.
+  source: Results, TRT reliability of network metrics after denoising using ICA; Table S2
+  quote: There were no significant differences in the ICA-derived global network metrics between sessions
+    (Table S2 in Supporting Information S1 )
+  statistics:
+  - about: closest to significance, Q in HbO
+    test: paired t-test
+    statistic: t = 1.56
+    p: 0.14
+    n: 18 subjects
+  criterion: 'ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). Each correlation matrix is thresholded to a binary graph at sparsities
+    0.01 to 0.99 in steps of 0.01 (Methods, Network construction), keeping the largest absolute correlations
+    (ref. 12, equation 1, and GRETNA). Cp, Lp, gamma, lambda, sigma, Eloc, Eglob, Q, beta and r as
+    the Methods define them (Network analysis). Settled by a cited source: gamma and lambda divide
+    by the mean over random networks with the same nodes, edges and degree distribution (Methods,
+    Small-world), made by Maslov rewiring (its ref. 33; GRETNA tries twice as many swaps as edges);
+    Q maximised with the spectral algorithm of Newman 2006 (the paper''s ref. 35; GRETNA''s greedy
+    algorithm is a variant); beta is minus the slope of log clustering on log degree over nodes where
+    both are above zero (equation 2, GRETNA). Open: Lp in a disconnected graph is (a) the harmonic
+    mean (GRETNA) or (b) the mean over connected pairs (the Methods'' wording); r is (a) Newman''s
+    edge-wise coefficient (ref. 37, GRETNA) or (b) the correlation of a node''s degree with the mean
+    degree of its neighbors (the Methods'' wording); sparsities where a metric is undefined are (a)
+    left out for all subjects and sessions or (b) counted as zero, as neither source settles it; the
+    number of random networks is not stated, and is (a) 1000 (ref. 12) or (b) 100 (GRETNA''s default).
+    The AUC over sparsity is the trapezoidal sum (GRETNA). Paired t-test across the 18 subjects, session
+    1 against session 2, on the AUC of each metric, at p of 0.05 without correction (none is mentioned).
+    A claim of absence, reproduced when no metric has p < 0.05 and not reproduced when any does. The
+    HbO column of Table S2 is identical to the HbT column, so one of them may be a copying error and
+    the match of single t values is not judged. Absence is judged with the first option of each open
+    detail, and the others are variants. The t and p values are reported.'
+- id: ica-global-metrics-no-session-difference-hbr-hbt
+  statement: After ICA denoising, none of the ten global metrics (AUC) differs between sessions for
+    HbR or HbT.
+  source: Results, TRT reliability of network metrics after denoising using ICA; Table S2
+  quote: There were no significant differences in the ICA-derived global network metrics between sessions
+    (Table S2 in Supporting Information S1 )
+  statistics:
+  - about: closest to significance, Eglob in HbR
+    test: paired t-test
+    statistic: t = -1.27
+    p: 0.22
+    n: 18 subjects
+  - about: closest to significance, Q in HbT
+    test: paired t-test
+    statistic: t = 1.56
+    p: 0.14
+    n: 18 subjects
+  criterion: 'ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). Each correlation matrix is thresholded to a binary graph at sparsities
+    0.01 to 0.99 in steps of 0.01 (Methods, Network construction), keeping the largest absolute correlations
+    (ref. 12, equation 1, and GRETNA). Cp, Lp, gamma, lambda, sigma, Eloc, Eglob, Q, beta and r as
+    the Methods define them (Network analysis). Settled by a cited source: gamma and lambda divide
+    by the mean over random networks with the same nodes, edges and degree distribution (Methods,
+    Small-world), made by Maslov rewiring (its ref. 33; GRETNA tries twice as many swaps as edges);
+    Q maximised with the spectral algorithm of Newman 2006 (the paper''s ref. 35; GRETNA''s greedy
+    algorithm is a variant); beta is minus the slope of log clustering on log degree over nodes where
+    both are above zero (equation 2, GRETNA). Open: Lp in a disconnected graph is (a) the harmonic
+    mean (GRETNA) or (b) the mean over connected pairs (the Methods'' wording); r is (a) Newman''s
+    edge-wise coefficient (ref. 37, GRETNA) or (b) the correlation of a node''s degree with the mean
+    degree of its neighbors (the Methods'' wording); sparsities where a metric is undefined are (a)
+    left out for all subjects and sessions or (b) counted as zero, as neither source settles it; the
+    number of random networks is not stated, and is (a) 1000 (ref. 12) or (b) 100 (GRETNA''s default).
+    The AUC over sparsity is the trapezoidal sum (GRETNA). Paired t-test across the 18 subjects, session
+    1 against session 2, on the AUC of each metric, at p of 0.05 without correction (none is mentioned).
+    A claim of absence, reproduced when no metric has p < 0.05 in either signal and not reproduced
+    when any does. Absence is judged with the first option of each open detail, and the others are
+    variants. The t and p values are reported.'
+- id: ica-reliability-threshold-sensitive-hbo
+  statement: After ICA denoising, the reliability of HbO global and nodal metrics depends on the sparsity
+    threshold and differs between metrics.
+  source: Results, TRT reliability of network metrics after denoising using ICA; Figures S3A and S4A
+  quote: For global and nodal network metrics, the reliability was threshold-sensitive and varied
+    among both network metrics and hemoglobin concentration signals
+  criterion: 'ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). Each correlation matrix is thresholded to a binary graph at sparsities
+    0.01 to 0.99 in steps of 0.01 (Methods, Network construction), keeping the largest absolute correlations
+    (ref. 12, equation 1, and GRETNA). Cp, Lp, gamma, lambda, sigma, Eloc, Eglob, Q, beta and r as
+    the Methods define them (Network analysis). Settled by a cited source: gamma and lambda divide
+    by the mean over random networks with the same nodes, edges and degree distribution (Methods,
+    Small-world), made by Maslov rewiring (its ref. 33; GRETNA tries twice as many swaps as edges);
+    Q maximised with the spectral algorithm of Newman 2006 (the paper''s ref. 35; GRETNA''s greedy
+    algorithm is a variant); beta is minus the slope of log clustering on log degree over nodes where
+    both are above zero (equation 2, GRETNA). Open: Lp in a disconnected graph is (a) the harmonic
+    mean (GRETNA) or (b) the mean over connected pairs (the Methods'' wording); r is (a) Newman''s
+    edge-wise coefficient (ref. 37, GRETNA) or (b) the correlation of a node''s degree with the mean
+    degree of its neighbors (the Methods'' wording); sparsities where a metric is undefined are (a)
+    left out for all subjects and sessions or (b) counted as zero, as neither source settles it; the
+    number of random networks is not stated, and is (a) 1000 (ref. 12) or (b) 100 (GRETNA''s default).
+    Nodal degree, efficiency (mean inverse shortest path length to all other nodes) and betweenness
+    (equation 3) as in Methods, Nodal degree, efficiency, and betweenness. ICC = (MSb - MSw) / (MSb
+    + (k - 1) MSw) from a one-way ANOVA with random participant effects on the 18 x 2 matrix, k =
+    2 (Methods, Test-retest reliability analysis, equation 4). ICC of each global metric, and of each
+    nodal metric at each node, at each sparsity. The paper shows this with graded maps and gives no
+    test. Reproduced when for HbO every global metric''s ICC, and every nodal metric''s median ICC
+    over nodes, falls in at least two of the five grades across the thresholds, as in Figures S3A
+    and S4A; partially when this holds for at least half of them. Every reading of an open method
+    detail is run, and the outcome is the one they all give.'
+- id: ica-reliability-threshold-sensitive-hbr-hbt
+  statement: After ICA denoising, the reliability of HbR and HbT global and nodal metrics depends
+    on the sparsity threshold and differs between metrics.
+  source: Results, TRT reliability of network metrics after denoising using ICA; Figures S3B, S3C,
+    S4B and S4C
+  quote: For global and nodal network metrics, the reliability was threshold-sensitive and varied
+    among both network metrics and hemoglobin concentration signals
+  criterion: 'ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). Each correlation matrix is thresholded to a binary graph at sparsities
+    0.01 to 0.99 in steps of 0.01 (Methods, Network construction), keeping the largest absolute correlations
+    (ref. 12, equation 1, and GRETNA). Cp, Lp, gamma, lambda, sigma, Eloc, Eglob, Q, beta and r as
+    the Methods define them (Network analysis). Settled by a cited source: gamma and lambda divide
+    by the mean over random networks with the same nodes, edges and degree distribution (Methods,
+    Small-world), made by Maslov rewiring (its ref. 33; GRETNA tries twice as many swaps as edges);
+    Q maximised with the spectral algorithm of Newman 2006 (the paper''s ref. 35; GRETNA''s greedy
+    algorithm is a variant); beta is minus the slope of log clustering on log degree over nodes where
+    both are above zero (equation 2, GRETNA). Open: Lp in a disconnected graph is (a) the harmonic
+    mean (GRETNA) or (b) the mean over connected pairs (the Methods'' wording); r is (a) Newman''s
+    edge-wise coefficient (ref. 37, GRETNA) or (b) the correlation of a node''s degree with the mean
+    degree of its neighbors (the Methods'' wording); sparsities where a metric is undefined are (a)
+    left out for all subjects and sessions or (b) counted as zero, as neither source settles it; the
+    number of random networks is not stated, and is (a) 1000 (ref. 12) or (b) 100 (GRETNA''s default).
+    Nodal degree, efficiency (mean inverse shortest path length to all other nodes) and betweenness
+    (equation 3) as in Methods, Nodal degree, efficiency, and betweenness. ICC = (MSb - MSw) / (MSb
+    + (k - 1) MSw) from a one-way ANOVA with random participant effects on the 18 x 2 matrix, k =
+    2 (Methods, Test-retest reliability analysis, equation 4). ICC of each global metric, and of each
+    nodal metric at each node, at each sparsity. The paper shows this with graded maps and gives no
+    test. Reproduced when for both HbR and HbT every global metric''s ICC, and every nodal metric''s
+    median ICC over nodes, falls in at least two of the five grades across the thresholds, as in Figures
+    S3 and S4; partially when this holds for at least half of them. Every reading of an open method
+    detail is run, and the outcome is the one they all give.'
+- id: ica-nodal-degree-efficiency-above-betweenness-hbo
+  statement: After ICA denoising, nodal degree and efficiency are more reliable than betweenness for
+    HbO.
+  source: Results, TRT reliability of network metrics after denoising using ICA; Figure 11A
+  quote: both the nodal degree and efficiency centralities showed higher ICC values than the betweenness
+    centrality ( p <0.0001) for all three hemoglobin concentration signals
+  statistics:
+  - about: degree and efficiency against betweenness, HbO
+    test: paired t-test
+    p: 0.0001
+    p_relation: <
+    n: 46 nodes
+  expected:
+  - quantity: HbO mean nodal ICC, degree (read from Figure 11A)
+    value: 0.69
+    tolerance: 0.069
+  - quantity: HbO mean nodal ICC, efficiency (read from Figure 11A)
+    value: 0.7
+    tolerance: 0.07
+  - quantity: HbO mean nodal ICC, betweenness (read from Figure 11A)
+    value: 0.52
+    tolerance: 0.052
+  criterion: ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). Each correlation matrix is thresholded to a binary graph at sparsities
+    0.01 to 0.99 in steps of 0.01 (Methods, Network construction), keeping the largest absolute correlations
+    (ref. 12, equation 1, and GRETNA). Nodal degree, efficiency (mean inverse shortest path length
+    to all other nodes) and betweenness (equation 3) as in Methods, Nodal degree, efficiency, and
+    betweenness. The AUC over sparsity is the trapezoidal sum (GRETNA). ICC = (MSb - MSw) / (MSb +
+    (k - 1) MSw) from a one-way ANOVA with random participant effects on the 18 x 2 matrix, k = 2
+    (Methods, Test-retest reliability analysis, equation 4). Negative ICCs are (a) set to zero, as
+    the Methods state, or (b) kept, as Figure S2 shows for the ICA results. Paired t-tests over the
+    46 nodes of the AUC-based ICCs, without correction (none is mentioned). Reproduced when both tests
+    have p < 0.0001 with betweenness lower and the three means are within tolerance; partially when
+    betweenness is lower at p < 0.05 in both tests and the rest does not hold. Every reading of an
+    open method detail is run, and the outcome is the one they all give.
+- id: ica-nodal-degree-efficiency-above-betweenness-hbr-hbt
+  statement: After ICA denoising, nodal degree and efficiency are more reliable than betweenness for
+    HbR and HbT.
+  source: Results, TRT reliability of network metrics after denoising using ICA; Figure 11A
+  quote: both the nodal degree and efficiency centralities showed higher ICC values than the betweenness
+    centrality ( p <0.0001) for all three hemoglobin concentration signals
+  statistics:
+  - about: degree and efficiency against betweenness, HbR and HbT
+    test: paired t-test
+    p: 0.0001
+    p_relation: <
+    n: 46 nodes
+  expected:
+  - quantity: HbR mean nodal ICC, degree (read from Figure 11A)
+    value: 0.71
+    tolerance: 0.071
+  - quantity: HbR mean nodal ICC, efficiency (read from Figure 11A)
+    value: 0.74
+    tolerance: 0.074
+  - quantity: HbR mean nodal ICC, betweenness (read from Figure 11A)
+    value: 0.39
+    tolerance: 0.039
+  - quantity: HbT mean nodal ICC, degree (read from Figure 11A)
+    value: 0.63
+    tolerance: 0.063
+  - quantity: HbT mean nodal ICC, efficiency (read from Figure 11A)
+    value: 0.64
+    tolerance: 0.064
+  - quantity: HbT mean nodal ICC, betweenness (read from Figure 11A)
+    value: 0.46
+    tolerance: 0.046
+  criterion: ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). Each correlation matrix is thresholded to a binary graph at sparsities
+    0.01 to 0.99 in steps of 0.01 (Methods, Network construction), keeping the largest absolute correlations
+    (ref. 12, equation 1, and GRETNA). Nodal degree, efficiency (mean inverse shortest path length
+    to all other nodes) and betweenness (equation 3) as in Methods, Nodal degree, efficiency, and
+    betweenness. The AUC over sparsity is the trapezoidal sum (GRETNA). ICC = (MSb - MSw) / (MSb +
+    (k - 1) MSw) from a one-way ANOVA with random participant effects on the 18 x 2 matrix, k = 2
+    (Methods, Test-retest reliability analysis, equation 4). Negative ICCs are (a) set to zero, as
+    the Methods state, or (b) kept, as Figure S2 shows for the ICA results. Paired t-tests over the
+    46 nodes of the AUC-based ICCs, without correction (none is mentioned). Reproduced when all four
+    tests have p < 0.0001 with betweenness lower and at least four of the six means are within tolerance;
+    partially when betweenness is lower at p < 0.05 in all four tests, or the full test holds for
+    one signal. Every reading of an open method detail is run, and the outcome is the one they all
+    give.
+- id: ica-nodal-fair-to-excellent-hbo
+  statement: After ICA denoising, most nodes have fair to excellent reliability for HbO degree (43
+    of 46) and efficiency (42 of 46).
+  source: Supporting Information S1, Figure S5A
+  inferred: Counted from the colors of the nodes in Figure S5A. The Results give a count (41 of 46)
+    only for the analysis without ICA.
+  expected:
+  - quantity: HbO nodes with degree ICC of 0.4 or more (counted in Figure S5A)
+    value: 43
+    tolerance: 4.3
+  - quantity: HbO nodes with efficiency ICC of 0.4 or more (counted in Figure S5A)
+    value: 42
+    tolerance: 4.2
+  criterion: ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). Each correlation matrix is thresholded to a binary graph at sparsities
+    0.01 to 0.99 in steps of 0.01 (Methods, Network construction), keeping the largest absolute correlations
+    (ref. 12, equation 1, and GRETNA). Nodal degree, efficiency (mean inverse shortest path length
+    to all other nodes) and betweenness (equation 3) as in Methods, Nodal degree, efficiency, and
+    betweenness. The AUC over sparsity is the trapezoidal sum (GRETNA). ICC = (MSb - MSw) / (MSb +
+    (k - 1) MSw) from a one-way ANOVA with random participant effects on the 18 x 2 matrix, k = 2
+    (Methods, Test-retest reliability analysis, equation 4). Grades as in the Methods, with fair to
+    excellent meaning ICC of 0.4 or more. Reproduced when both counts are within tolerance; partially
+    when one is. The count for betweenness (32 of 46 in the figure) is reported. Every reading of
+    an open method detail is run, and the outcome is the one they all give.
+- id: ica-nodal-degree-efficiency-concordant-across-signals
+  statement: After ICA denoising, the reliability of nodal degree and efficiency is concordant across
+    HbO, HbR and HbT.
+  source: Figure 11B and legend
+  quote: Each of these three concentration signals was denoised using ICA. Note that the reliability
+    of nodal degree and efficiency is concordant across HbO, HbR, and HbT
+  criterion: ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). Each correlation matrix is thresholded to a binary graph at sparsities
+    0.01 to 0.99 in steps of 0.01 (Methods, Network construction), keeping the largest absolute correlations
+    (ref. 12, equation 1, and GRETNA). Nodal degree, efficiency (mean inverse shortest path length
+    to all other nodes) and betweenness (equation 3) as in Methods, Nodal degree, efficiency, and
+    betweenness. The AUC over sparsity is the trapezoidal sum (GRETNA). ICC = (MSb - MSw) / (MSb +
+    (k - 1) MSw) from a one-way ANOVA with random participant effects on the 18 x 2 matrix, k = 2
+    (Methods, Test-retest reliability analysis, equation 4). Negative ICCs set to zero, as the Methods
+    state (kept in a variant). Paired t-tests over the 46 nodes of the AUC-based ICCs, without correction
+    (none is mentioned). Figure 11B marks no difference between signals for degree or efficiency,
+    and its only mark is for p < 0.0001. The Results use p > 0.05 for the same comparison without
+    ICA, and that threshold is taken. A claim of absence, reproduced when none of the six tests (three
+    pairs of signals, two metrics) has p < 0.05, and not reproduced when any does. Tests between 0.0001
+    and 0.05 are pointed out. Absence is judged with the first option of each open detail, and the
+    others are variants. The t and p values are reported.
+- id: ica-changes-reliability-of-single-metrics
+  statement: Against the analysis without ICA, ICA denoising slightly raises the ICC of Eloc and Eglob
+    for all three signals and slightly lowers that of Cp and Lp for HbO and HbT.
+  source: Results, TRT reliability of network metrics after denoising using ICA; Figure 6 against
+    Figure 10
+  quote: E loc and E glob slightly increased for HbO, HbR, and HbT signals, whereas the ICC values
+    of C p and L p slightly decreased for HbO and HbT signals, as compared to the results without
+    ICA denosing
+  criterion: Needs both versions of the signals, band-passed at 0.009 to 0.08 Hz without ICA and ICA-denoised.
+    ICA-denoised signals with the first minute dropped (Methods, Denoising using independent component
+    analysis). The paper does not say whether they were also band-passed. The readings are (i) no
+    further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). Each correlation matrix is thresholded to a binary graph at sparsities
+    0.01 to 0.99 in steps of 0.01 (Methods, Network construction), keeping the largest absolute correlations
+    (ref. 12, equation 1, and GRETNA). Cp, Lp, Eloc and Eglob as the Methods define them; Lp in a
+    disconnected graph is the harmonic mean (GRETNA) or the mean over connected pairs (Methods' wording).
+    The AUC over sparsity is the trapezoidal sum (GRETNA). ICC = (MSb - MSw) / (MSb + (k - 1) MSw)
+    from a one-way ANOVA with random participant effects on the 18 x 2 matrix, k = 2 (Methods, Test-retest
+    reliability analysis, equation 4). The paper gives no test. Reproduced when all ten changes have
+    the stated sign; partially when at least six do. Every reading of an open method detail is run,
+    and the outcome is the one they all give.
+- id: ica-correlation-randomization-improves-reliability-hbo
+  statement: After ICA denoising, normalizing by random networks from randomized correlation matrices
+    raises the reliability of gamma, lambda and sigma for HbO.
+  source: Discussion, TRT reliability of global network metrics, paragraph 2; Figure 12D against Figure
+    10A
+  quote: We found that the reliability of these three metrics was largely improved ( Fig. 12 ) as
+    compared to the results obtained from that topology randomization method ( Fig. 6 and Fig. 10
+    )
+  criterion: ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). Each correlation matrix is thresholded to a binary graph at sparsities
+    0.01 to 0.99 in steps of 0.01 (Methods, Network construction), keeping the largest absolute correlations
+    (ref. 12, equation 1, and GRETNA). gamma, lambda and sigma are recomputed with random networks
+    from the correlation matrix randomization of the paper's ref. 58 (Zalesky et al. 2012), which
+    draws random correlation matrices matched to the real one and thresholds them at the same sparsity.
+    The paper gives no settings for it, and none of its sources read here does; the author takes them
+    from ref. 58. ICC = (MSb - MSw) / (MSb + (k - 1) MSw) from a one-way ANOVA with random participant
+    effects on the 18 x 2 matrix, k = 2 (Methods, Test-retest reliability analysis, equation 4). The
+    AUC over sparsity is the trapezoidal sum (GRETNA). Lp, undefined sparsities and the number of
+    random networks are read as for the topology-randomized values (Lp harmonic or over connected
+    pairs; undefined sparsities left out or zero; 1000 networks, ref. 12, or 100, GRETNA). The paper
+    gives no test. Reproduced when the ICC is higher than with degree-preserving rewiring for all
+    three metrics; partially when it is for two. The bars read about 0.77, 0.78 and 0.73 (Figure 12D)
+    against 0.28, 0.52 and 0.27 (Figure 10A), and are reported and not judged. Every reading of an
+    open method detail is run, and the outcome is the one they all give.
+- id: ica-correlation-randomization-improves-reliability-hbr-hbt
+  statement: After ICA denoising, normalizing by random networks from randomized correlation matrices
+    raises the reliability of gamma, lambda and sigma for HbR and HbT.
+  source: Discussion, TRT reliability of global network metrics, paragraph 2; Figure 12E and 12F against
+    Figure 10B and 10C
+  quote: We found that the reliability of these three metrics was largely improved ( Fig. 12 ) as
+    compared to the results obtained from that topology randomization method ( Fig. 6 and Fig. 10
+    )
+  criterion: ICA-denoised signals with the first minute dropped (Methods, Denoising using independent
+    component analysis). The paper does not say whether they were also band-passed. The readings are
+    (i) no further filter, as the Discussion contrasts "frequency-based and ICA-based denoising approaches,
+    respectively", and (ii) the 0.009 to 0.08 Hz band-pass of the main analysis applied as well. Pearson
+    correlation between the time series of every pair of the 46 channels, per subject and session
+    (Methods, Network construction). Each correlation matrix is thresholded to a binary graph at sparsities
+    0.01 to 0.99 in steps of 0.01 (Methods, Network construction), keeping the largest absolute correlations
+    (ref. 12, equation 1, and GRETNA). gamma, lambda and sigma are recomputed with random networks
+    from the correlation matrix randomization of the paper's ref. 58 (Zalesky et al. 2012), which
+    draws random correlation matrices matched to the real one and thresholds them at the same sparsity.
+    The paper gives no settings for it, and none of its sources read here does; the author takes them
+    from ref. 58. ICC = (MSb - MSw) / (MSb + (k - 1) MSw) from a one-way ANOVA with random participant
+    effects on the 18 x 2 matrix, k = 2 (Methods, Test-retest reliability analysis, equation 4). The
+    AUC over sparsity is the trapezoidal sum (GRETNA). Lp, undefined sparsities and the number of
+    random networks are read as for the topology-randomized values (Lp harmonic or over connected
+    pairs; undefined sparsities left out or zero; 1000 networks, ref. 12, or 100, GRETNA). The paper
+    gives no test. Reproduced when the ICC is higher than with degree-preserving rewiring for all
+    six metric and signal pairs; partially when it is for at least four. Every reading of an open
+    method detail is run, and the outcome is the one they all give.
