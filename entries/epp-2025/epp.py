@@ -370,6 +370,22 @@ def implied_bold(r2base, r2task, bold, br):
                 median_abs_difference=float(np.median(np.abs(x - y))), points=(x[::40], y[::40]))
 
 
+def source_of_semi(implied, bold, bold6, z, br):
+    """Where does the BOLD change behind the stored CALC semi-quantitative R2' come from? Correlations
+    over brain voxels of that implied change with the deposited change (`bold`) and with the change of
+    the deposited series smoothed by 6 mm (`bold6`), and, where the stored first-level map has values
+    (z > 0), of that z map with each of the three. Returns them and the maps, cut at 8%."""
+    ok = br & (implied != 0) & (np.abs(implied) < 8)
+    def r(a, b, k):
+        k = k & np.isfinite(a) & np.isfinite(b) & (np.abs(b) < 8)
+        return float(np.corrcoef(a[k], b[k])[0, 1])
+    pos = ok & (z > 0)
+    return ({"implied, deposited": r(implied, bold, ok), "implied, smoothed": r(implied, bold6, ok),
+             "z, implied": r(z, implied, pos), "z, deposited": r(z, bold, pos),
+             "z, smoothed": r(z, bold6, pos)},
+            {"implied": np.clip(implied, -8, 8), "smoothed": np.clip(bold6, -8, 8), "z": np.maximum(z, 0)})
+
+
 # ---------------------------------------------------------------- first-level GLM
 def glover(tr, over=16, length=32.0):
     """Glover's haemodynamic response (nilearn's default parameters), sampled at tr / over."""
@@ -862,6 +878,12 @@ def load_subject(sub, grid, wm, csf, part):
             if n and Y is not None:
                 out.setdefault("implied", {})[c] = implied_bold(
                     T["control", "R2prime"], nii(n[0])[0], B[c + "control"], br)
+                if c == "calc":        # is it a smoothed BOLD, or the one of the stored z maps?
+                    b_ = {q: ndimage.gaussian_filter(put(med[q], br), sig) for q in ("calc", "control")}
+                    d6 = bold_changes(None, sub, b_)[0]["calccontrol"] * br
+                    y_ = np.nan_to_num((T["control", "R2prime"] - nii(n[0])[0]) * 100 * TE) * br
+                    z_ = nii(f"derivatives/sub-{sub}/func/sub-{sub}_1stlevel_calccontrol_space-T2.nii.gz")[0]
+                    out["source"], src = source_of_semi(y_, B["calccontrol"], d6, z_, br)
     if sub in P30:
         o, cm = semi(T["rest", "R2prime"], B["calcrest"], T["calc", "cbv"], T["calc", "cbf"], br,
                      hct, o2)
@@ -887,6 +909,9 @@ def load_subject(sub, grid, wm, csf, part):
             r = (((out["M"] - B["calccontrol"]) / (out["M"] * fr ** (al - 1.3))) ** (1 / 1.3))
             M["davis", round(al, 3)] = warp(np.nan_to_num(T["control", "cmro2"] * r * br,
                                                           posinf=0, neginf=0))
+    if "source" in out:                # the same maps in MNI space, to compare subjects with each other
+        for q, a in src.items():
+            M["source", q] = warp(a)
     for p in ["cbf", "R2prime", "oef", "cbv", "T2Smap"]:
         M["stored", p] = grid.load(qmri(sub, f"task-control_space-MNI152_{p}"))
         out["check"]["warp_" + p] = float(np.corrcoef(M["stored", p], M["control", p])[0, 1])
@@ -935,6 +960,7 @@ def load_subject(sub, grid, wm, csf, part):
             rr.setdefault("native", []).extend(native(sub, T, Br, zr, Yr, br, gm & br, excl, conds, signs=[q]))
         for c in medr:
             M["rawmed", c] = warp(put(medr[c], br))
+        M["rawbold", "calccontrol"] = warp(Br["calccontrol"])
         rr["single"] = {c: float(np.median(M["rawmed", c])) for c in medr}
         k = gm & br & (np.abs(B["calccontrol"]) < 10) & (np.abs(Br["calccontrol"]) < 10)
         rr["r_change"] = float(np.corrcoef(Br["calccontrol"][k], B["calccontrol"][k])[0, 1])
@@ -1388,14 +1414,16 @@ def boot_median(x, rng, n=2000):
 
 
 # ---------------------------------------------------------------- statistics
-def perm_median(a, b, rng, n=2000):
-    """Difference of medians (a minus b) and its two-sided permutation p (labels shuffled)."""
+def perm_median(a, b, rng, n=2000, null=False):
+    """Difference of medians (a minus b) and its two-sided permutation p (labels shuffled). With
+    `null`, the differences under shuffled labels are returned too."""
     d = np.median(a) - np.median(b)
-    x, m, c = np.r_[a, b], len(a), 0
-    for _ in range(n):
+    x, m, v = np.r_[a, b], len(a), np.zeros(n)
+    for i in range(n):
         rng.shuffle(x)
-        c += abs(np.median(x[:m]) - np.median(x[m:])) >= abs(d)
-    return d, (1 + c) / (1 + n)
+        v[i] = np.median(x[:m]) - np.median(x[m:])
+    p = (1 + int((np.abs(v) >= abs(d)).sum())) / (1 + n)
+    return (d, p, v) if null else (d, p)
 
 
 def regress(y, X, names):

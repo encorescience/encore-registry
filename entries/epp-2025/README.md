@@ -76,10 +76,16 @@ and the differences from the paper's method.
 The attempt record, with the numbers, the reasons and the differences from the paper's method, is
 [`attempts/epp-2025-01.yaml`](../../attempts/epp-2025-01.yaml).
 
+**Proposed changes.** Three claims recorded as partially reproduced pass under a reading that the claims file lists: fig2d-auditory-clusters-opposed,
+fig2d-cmro2-in-clusters (under two of five seeds) and fig4b-mixed-voxels-cmro2-rises. The table gives the outcomes that the second verification round reviewed, and the
+change to reproduced is proposed in the attempt record. The section "One rule for claims with several readings" of the main notebook shows the analysis.
+
 **Semi-quantitative CMRO2.** The maps of this kind that the dataset stores do not follow from its BOLD in 38 of 39 subjects, so they are computed here from
-the deposited BOLD with the paper's equations. Eleven outcomes depend on that choice and are marked as resting on an assumption. With the stored maps the shares of
-discordant voxels (Figs. 3, 4a, 5a, S4 and S8) would fall short and the correlations of Fig. 5d would be reproduced. The last section of the main notebook shows
-every affected number under both.
+the deposited BOLD with the paper's equations. The stored maps seem to share a BOLD series with the stored first-level maps, and that series is not in the dataset.
+Eleven outcomes depend on the choice and are marked as resting on an assumption. With the stored maps the discordant share of positive voxels in Fig. 3, both shares of MEM in
+Fig. S4, the CBF mask of Fig. S8 and the shares of Fig. 5a would be outside tolerance, and in Fig. 4a concordant voxels would be too many and mixed and discordant ones too few. Each of the
+three correlations of Fig. 5d would be within tolerance under some reading. The last sections of the main notebook give the numbers of each affected claim with both kinds of map,
+at the claim's own seed and for the main readings.
 
 Checks made on the loading code. The warp from T2 to MNI space gives back the MNI maps the dataset holds. The semi-quantitative formula gives back the stored maps of
 sub-p029 and of the replication study. The segmented grey matter overlaps the 23 stored maps with a Dice of 0.80 to 0.87, and the first-level GLM gives areas

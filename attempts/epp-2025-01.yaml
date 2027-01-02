@@ -103,7 +103,9 @@ outcomes:
   - 73.1
   notes: BOLD falls by 0.262%, 73.1% of the positive amplitude, both within tolerance. CBF changes by
     -0.86% and CMRO2 by +0.49%, both inside 1% of zero; the panel of Fig. S1a prints -0.83% and +0.43%.
-    The voxelwise baseline gives -0.255%, 70.5%, -0.86% and +0.57%. The five seeds give the same outcome.
+    The voxelwise baseline gives -0.255%, 70.5%, -0.86% and +0.57%. These are medians over voxels of the
+    group map, as in method F. Taken in each subject first and then over subjects, the changes are -0.01%
+    for CBF and -0.35% for CMRO2. The five seeds give the same outcome.
   deviations:
   - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
     R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
@@ -235,7 +237,10 @@ outcomes:
     clusters (45%, within tolerance of half) and falls significantly in 1 of 7 negative clusters, a cluster
     in the VAN whose interval ends at -0.06%. So one of the two parts holds. Over the five seeds the share
     is 45, 36, 36, 27 and 36% and the falls are 1 each time, so the other four seeds give not reproduced.
-    With the voxelwise baseline the share is 45% under every seed and the falls are 0, 0, 1, 1 and 1.
+    With the voxelwise baseline, the other reading of the mask, the share is 45% under every seed and
+    the falls are 0, 0, 1, 1 and 1. At the claim's seed that reading has 5 of 11 rises and 0 of 8 falls
+    and so meets the criterion for reproduced. Under the rule that any listed reading may pass the outcome
+    would be reproduced, depending on the seed, and this is proposed.
   deviations:
   - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
     R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
@@ -245,7 +250,19 @@ outcomes:
   - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
     and are left out.
   - The clusters are not the paper's eight and nine (see fig2d-cluster-counts).
+  - The criterion allows both baselines for the mask. The recorded outcome takes the single baseline of
+    the code with the regions joined; the voxelwise baseline is the other listed reading.
   seed_sensitive: true
+  proposed:
+    outcome: reproduced
+    reason: The claims file lists the readings that the paper allows, and a claim is reproduced when it
+      passes under any of them, at its own seed. Other outcomes of this attempt already follow that rule
+      (fig5c-external-qsm, fig4b-voxel-class-location, the baseline regressions), and the verifier asked
+      for one rule. With the voxelwise baseline, the code's sizes and regions joined, CMRO2 rises in 5
+      of 11 positive clusters (45%) and falls in 0 of 8 negative ones at the claim's seed. The same holds
+      under one other seed, and under the remaining three one negative cluster falls, so the claim stays
+      marked as depending on the seed. Shown in the cell of this claim and in the section on one rule
+      for the readings. The verifier called partially reproduced fair, as only two of the five seeds pass.
 - claim: fig2d-auditory-clusters-opposed
   outcome: partially_reproduced
   notebook: reproduce_epp_2025.ipynb
@@ -253,8 +270,12 @@ outcomes:
   notes: One negative BOLD cluster lies in auditory cortex on each side. On the left CMRO2 rises by 10.6%
     (95% interval 5.6 to 14.2) where BOLD falls by 0.22%. On the right it rises by 4.3%, with an interval
     of -0.4 to 10.5 that includes zero under the claim's seed. Under the other four seeds, and under all
-    five with the voxelwise baseline, both intervals exclude zero, which would be reproduced. The outcome
-    is the one under the claim's own seed, as the protocol asks.
+    five with the voxelwise baseline, both intervals exclude zero, which would be reproduced. The recorded
+    outcome is the one of the single baseline under the claim's own seed. The voxelwise baseline is the
+    other listed reading. Under the claim's seed it gives 10.0% (5.6 to 13.7) on the left and 4.5% (2.7
+    to 8.9) on the right, both above zero. Under the rule that any listed reading may pass the outcome
+    would be reproduced under all five seeds, and this is proposed. The cluster on the right has 31% of
+    its voxels in the auditory box there, just above the 30% asked for.
   deviations:
   - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
     R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
@@ -265,7 +286,17 @@ outcomes:
     and are left out.
   - Auditory clusters are those of the somatomotor network with more than 30% of their voxels in a box
     around Heschl's gyrus and the planum temporale.
+  - The criterion allows both baselines for the mask. The recorded outcome takes the single baseline of
+    the code; the voxelwise baseline is the other listed reading.
   seed_sensitive: true
+  proposed:
+    outcome: reproduced
+    reason: The claims file lists the readings that the paper allows, and a claim is reproduced when it
+      passes under any of them, at its own seed. Other outcomes of this attempt already follow that rule
+      (fig5c-external-qsm, fig4b-voxel-class-location, the baseline regressions), and the verifier asked
+      for one rule. With the voxelwise baseline CMRO2 rises in the left auditory cluster by 10.0% (95%
+      interval 5.6 to 13.7) and in the right one by 4.5% (2.7 to 8.9), and both intervals exclude zero
+      under all five seeds. Shown in the cell of this claim and in the section on one rule for the readings.
 - claim: figs1-glm-masks-confirm
   outcome: not_reproduced
   notebook: reproduce_epp_2025.ipynb
@@ -555,8 +586,8 @@ outcomes:
   notes: In every area and condition the mean CBF of the second half of the pCASL run is within 3.4% of
     that of the first half (38 subjects at most; the largest difference is in CALC-negative areas during
     CALC in the 30 subjects, -3.4%, P = 0.015). With areas from the group masks, the criterion's other
-    reading, the largest difference is also 3.4%, and it is the same when only series that correlate with
-    the stored CBF map at 0.4 or more are used. Over the whole run the linear drift is at most 5.7%.
+    reading, the largest difference is 3.2%, and 3.4% when only series that correlate with the stored
+    CBF map at 0.4 or more are used. Over the whole run the linear drift is at most 5.7%.
   deviations:
   - Grey matter maps in T2 space are missing for 17 subjects and were segmented here from the T2 map and
     the fitted T2-to-T1w matrix, at a threshold set on the 23 stored maps, with which they overlap at
@@ -584,8 +615,10 @@ outcomes:
     tolerance, the first just above its lower limit of 27.9%. The voxelwise baseline gives 28.3 and 71.1%,
     and full CMRO2 27.7 and 53.8%. With the stored maps the shares are 23.9 and 61.6%, the first outside,
     which would be partially reproduced. Keeping the voxels with almost no signal does not change the
-    shares with the single baseline and gives 27.4 and 72.8% with the voxelwise one. The five seeds give
-    the same outcome.
+    shares with the single baseline. With the voxelwise one it gives 27.4 and 72.8%, both outside. The
+    change of sub-p067 comes from its stored semi-quantitative R2'. Taken from its raw BOLD the shares
+    are 28.7 and 69.9%, both within. Without this subject they are 27.7 and 71.8%, the first just outside,
+    so the outcome holds by a small margin. The five seeds give the same outcome.
   deviations:
   - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
     R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
@@ -602,6 +635,8 @@ outcomes:
     counts printed for Figs. 4a and 5 fit them and not the stored maps. The choice was made after the
     first round, with the outcomes under both in view. With the stored maps the outcome would be partially
     reproduced.
+  - The change of sub-p067 is of the kind that the stored maps give. Its raw BOLD in its place keeps both
+    shares within tolerance, and leaving the subject out puts the positive share just below.
   assumed: true
 - claim: fig3c-discordant-share-dmn
   outcome: reproduced
@@ -931,11 +966,12 @@ outcomes:
   notes: Of 3,679 voxels with opposite BOLD signs in the two tasks, 47.2% are mixed, 33.2% concordant
     only and 19.6% discordant only, all within tolerance (30 subjects, both directions). With the CALC
     mask of 40 subjects the counts are 1,926, 1,406 and 728, close to the paper's 1,943, 1,410 and 723.
-    With the voxelwise baseline and 30 subjects the last share is 19.9%, just outside. The MEM-positive
-    and CALC-negative voxels alone, the other reading, give 69.6, 26.7 and 3.7%. With the stored maps
-    both directions give 41.5, 45.9 and 12.6%, and only the other reading has mixed voxels as the largest
-    and discordant only as the smallest class, which would be partially reproduced. The five seeds give
-    the same outcome.
+    With that mask and the values of the 30 subjects they are 1,941, 1,365 and 745, and the shares are
+    within tolerance too. With the voxelwise baseline and 30 subjects the last share is 19.9%, just outside.
+    The MEM-positive and CALC-negative voxels alone, the other reading, give 69.6, 26.7 and 3.7%. With
+    the stored maps both directions give 41.5, 45.9 and 12.6%, and only the other reading has mixed voxels
+    as the largest and discordant only as the smallest class, which would be partially reproduced. The
+    five seeds give the same outcome.
   deviations:
   - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
     with the code's two steps.
@@ -1030,7 +1066,8 @@ outcomes:
   notes: When BOLD rises, mixed voxels have CBF +5.89% and CMRO2 +2.62%, an n-ratio of 2.24 (1.37 as the
     median of ratios), so the first part holds. When BOLD falls, CBF changes by -1.06% in the median and
     -0.40% in the mean, with a corrected P of 4e-06 (4e-05 or less under every seed), so the absence fails
-    on the paper's test. That test takes voxels as independent. Over the 30 subjects' own medians the
+    on the paper's test. No listed reading with both directions has a P of 0.05 or more (the largest over
+    the seeds is 0.037). That test takes voxels as independent. Over the 30 subjects' own medians the
     same change has P = 0.30. With MEM-positive and CALC-negative voxels alone CBF rises by 1.30% (P =
     5e-23). With the stored maps and both directions P is 0.26, which would be reproduced.
   deviations:
@@ -1056,9 +1093,13 @@ outcomes:
   notes: CMRO2 rises in mixed voxels when BOLD rises (+2.62%) and when it falls (+1.41%), both with corrected
     P below 1e-80, but the second is 54% of the first and not similar in size. Over the 30 subjects' own
     medians both rises are significant (P = 0.012 and 0.015). With MEM-positive and CALC-negative voxels
-    alone the second is 113% of the first, and 92% with the CALC mask and values of 40 subjects, which
-    is within 10%. That reading is not taken, as the text pools both kinds of mixed voxels and the paper's
-    voxel counts fit both directions. Those discordant when BOLD falls have +3.84 and +2.57%, and those
+    alone, the other listed reading, the second is 113% of the first. It is 101% with the CALC mask of
+    40 subjects and the values of the 30, and 110% with the voxelwise baseline and the mask of 30, both
+    within 10%. The recorded outcome takes both directions, because the voxel counts that the paper prints
+    fit them (1,943 mixed voxels, where the mask of 40 has 1,941 in both directions and 818 in one). Mixed
+    voxels of both kinds are in either reading, so the pooling in the text does not decide. Under the
+    rule that any listed reading may pass the outcome would be reproduced under all five seeds, and this
+    is proposed. In both directions, those discordant when BOLD falls have +3.84 and +2.57%, and those
     discordant when it rises -2.14 and -1.44%. With the stored maps the ratio is 44%. The five seeds give
     the same outcome.
   deviations:
@@ -1072,6 +1113,20 @@ outcomes:
     BOLD, and are shown as a second reading.
   - sub-p028 has no events file and takes the block order that the other subjects with four conditions
     share.
+  - The recorded outcome takes both directions, which the paper's voxel counts support. MEM-positive and
+    CALC-negative voxels alone are the other listed reading, and the CALC mask may be that of 30 or of
+    40 subjects.
+  proposed:
+    outcome: reproduced
+    reason: The claims file lists the readings that the paper allows, and a claim is reproduced when it
+      passes under any of them, at its own seed. Other outcomes of this attempt already follow that rule
+      (fig5c-external-qsm, fig4b-voxel-class-location, the baseline regressions), and the verifier asked
+      for one rule. In MEM-positive and CALC-negative voxels, with the CALC mask of 40 subjects and the
+      values of the 30, CMRO2 rises by 3.81% when BOLD rises and by 3.85% when it falls, each with corrected
+      P below 1e-90, a ratio of 1.01. The ratio is 1.01 to 1.02 over the five seeds, and 1.10 with the
+      voxelwise baseline and the mask of 30. With both directions, which the paper's voxel counts support,
+      it is 0.51 to 0.59 and the outcome would stay. Shown in the cell of this claim and in the section
+      on one rule for the readings.
 - claim: fig4c-baseline-oef-order
   outcome: reproduced
   notebook: reproduce_epp_2025.ipynb
@@ -1079,8 +1134,9 @@ outcomes:
   notes: Baseline OEF is 0.408 in concordant only, 0.374 in mixed and 0.299 in discordant only voxels,
     and both differences from mixed voxels have P = 0.0005, the floor of 2,000 permutations. With MEM-positive
     and CALC-negative voxels alone the order holds (0.396, 0.373, 0.346) and the tests give 0.0005 and
-    0.07. The stored maps give the same order and P values with both directions. The five seeds give the
-    same outcome.
+    0.07. With that direction and the CALC mask of 40 subjects the 67 discordant only voxels have the
+    highest median (0.413), and the order fails. The stored maps give the same order and P values with
+    both directions. The five seeds give the same outcome.
   deviations:
   - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
     with the code's two steps.
@@ -1163,7 +1219,8 @@ outcomes:
     give 0.907, 140.0, 319.3, 3.34 and 0.488, with only CBV outside, and 21,802 residual degrees of freedom
     against 21,809 in the paper. With the voxelwise baseline that reading passes too. With the stored
     maps the joined lists pass with 24,279 degrees of freedom. Under every seed at least two readings
-    have all five within tolerance.
+    have all five within tolerance. At the claim's seed no single reading passes for both this model and
+    that of discordant voxels.
   deviations:
   - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
     R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
@@ -1188,9 +1245,10 @@ outcomes:
   - 1.26
   notes: With the code's joined lists and limits the model has R squared 0.908, intercept 128.3 and coefficients
     309.0 (OEF), 3.20 (CBF) and 1.26 (CBV), all within tolerance, and 14,208 residual degrees of freedom
-    against 14,544 in the paper. Two other readings also pass. Without the limits the OEF coefficient
-    is 286 and that of CBV 0.72, outside. With the stored maps that reading has only CBV outside, with
-    others passing. Under every seed at least one reading has all five within tolerance.
+    against 14,544 in the paper. Two other readings also pass. Without the limits the CBV coefficient
+    is 0.72, outside, and that of OEF 286, within. With the stored maps the joined lists with limits have
+    only the CBV coefficient outside (1.55), with other readings passing. Under every seed at least one
+    reading has all five within tolerance.
   deviations:
   - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
     R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
@@ -1277,8 +1335,8 @@ outcomes:
     the voxelwise baseline of the BOLD masks and joined lists the difference is 0.00023 ppm with P = 0.035
     (0.035 to 0.041 over five seeds), which the criterion calls partially reproduced. With the single
     baseline it is 0.00019 ppm with P = 0.073 (0.031 to 0.073 over the seeds). No reading comes near the
-    P < 0.001 of the paper. With the stored maps and the single baseline the difference is 0.00011 ppm
-    with P = 0.30, which would be not reproduced.
+    P < 0.001 of the paper. With the stored maps P is 0.22 with the voxelwise and 0.30 with the single
+    baseline, which would be not reproduced.
   deviations:
   - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
     R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
@@ -1329,7 +1387,9 @@ outcomes:
   notes: Changes of CMRO2 and CBF correlate at 0.745 in concordant and 0.133 in discordant voxels, both
     below tolerance. Both are positive and the concordant one is the larger, as the claim says. No filter,
     subject set, baseline or seed changes this. With the stored maps the values are 0.898 and 0.491, both
-    within tolerance, which would be reproduced.
+    within tolerance, which would be reproduced (40 subjects, no filter or the filter on MEM only). With
+    the classes of the computed maps and the changes of the stored ones they are 0.887 and 0.548, the
+    second outside.
   deviations:
   - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
     R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
@@ -1344,9 +1404,12 @@ outcomes:
     BOLD, and are shown as a second reading.
   - sub-p028 has no events file and takes the block order that the other subjects with four conditions
     share.
-  - Assumed that the computed maps are the paper's. They follow the Methods and the code, and the voxel
-    counts printed for Figs. 4a and 5 fit them and not the stored maps. The choice was made after the
-    first round, with the outcomes under both in view. With the stored maps the outcome would be reproduced.
+  - Assumed that the computed maps are the paper's. They follow the Methods and the code, by which the
+    criterion defines semi CMRO2, and one source is used for all claims. The voxel counts printed for
+    Figs. 4a and 5 fit them, but the evidence of Fig. 5d itself goes the other way, as its correlations
+    fit the stored maps. Taking the classes from the computed and the changes from the stored maps fits
+    neither. The choice was made after the first round, with the outcomes under both in view. With the
+    stored maps the outcome would be reproduced.
   assumed: true
 - claim: fig5d-cmro2-oef-correlation
   outcome: not_reproduced
@@ -1358,7 +1421,9 @@ outcomes:
   notes: Changes of CMRO2 and OEF correlate at 0.881 in discordant voxels, above tolerance, and at +0.046
     in concordant voxels, where the paper has -0.41. The sign in concordant voxels is not as stated under
     any filter, subject set, baseline or seed. With the stored maps and the outlier filter on both tasks
-    the values are 0.605 and -0.372, both within tolerance, which would be reproduced.
+    the values are 0.605 and -0.372, both within tolerance, which would be reproduced, as they are with
+    the CALC values of 30 subjects under any filter. With the classes of the computed maps and the changes
+    of the stored ones no reading has both within tolerance.
   deviations:
   - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
     R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
@@ -1373,9 +1438,12 @@ outcomes:
     BOLD, and are shown as a second reading.
   - sub-p028 has no events file and takes the block order that the other subjects with four conditions
     share.
-  - Assumed that the computed maps are the paper's. They follow the Methods and the code, and the voxel
-    counts printed for Figs. 4a and 5 fit them and not the stored maps. The choice was made after the
-    first round, with the outcomes under both in view. With the stored maps the outcome would be reproduced.
+  - Assumed that the computed maps are the paper's. They follow the Methods and the code, by which the
+    criterion defines semi CMRO2, and one source is used for all claims. The voxel counts printed for
+    Figs. 4a and 5 fit them, but the evidence of Fig. 5d itself goes the other way, as its correlations
+    fit the stored maps. Taking the classes from the computed and the changes from the stored maps fits
+    neither. The choice was made after the first round, with the outcomes under both in view. With the
+    stored maps the outcome would be reproduced.
   assumed: true
 - claim: fig5d-cmro2-cbv-correlation
   outcome: partially_reproduced
@@ -1388,7 +1456,8 @@ outcomes:
     voxels, within tolerance, and at -0.182 in concordant voxels, outside (-0.145 with the outlier filter).
     The discordant one is negative with P < 0.001 and the larger in size. The average over Glasser regions
     gives +0.043 and -0.381, both outside. With the stored maps the values are -0.030 and -0.445, both
-    within, which would be reproduced. The five seeds give the same outcome.
+    within, which would be reproduced. With the classes of the computed maps and the changes of the stored
+    ones they are -0.092 and -0.324, the second outside. The five seeds give the same outcome.
   deviations:
   - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
     R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
@@ -1401,9 +1470,12 @@ outcomes:
     2 to 4 (Methods, Semiquantitative, BOLD-informed, CMRO2 estimation; the preprocessing notebook of
     the code). The maps that the dataset stores for CALC and MEM against CTRL do not follow from that
     BOLD, and are shown as a second reading.
-  - Assumed that the computed maps are the paper's. They follow the Methods and the code, and the voxel
-    counts printed for Figs. 4a and 5 fit them and not the stored maps. The choice was made after the
-    first round, with the outcomes under both in view. With the stored maps the outcome would be reproduced.
+  - Assumed that the computed maps are the paper's. They follow the Methods and the code, by which the
+    criterion defines semi CMRO2, and one source is used for all claims. The voxel counts printed for
+    Figs. 4a and 5 fit them, but the evidence of Fig. 5d itself goes the other way, as its correlations
+    fit the stored maps. Taking the classes from the computed and the changes from the stored maps fits
+    neither. The choice was made after the first round, with the outcomes under both in view. With the
+    stored maps the outcome would be reproduced.
   assumed: true
 - claim: fig5-task-regression-concordant
   outcome: partially_reproduced
@@ -1477,14 +1549,18 @@ findings:
   statement: For sub-r074 in CTRL the OEF file is the CBV map of sub-r075 in CALC, with a median of 3.9
     where the OEF implied by the same subject's CMRO2 and CBF is 0.57. For sub-r073 in CALC the OEF file
     is that of sub-r074, which correlates at 0.48 with the implied OEF, against 1.00 for sub-r074. The
-    CMRO2 files, which the claims use, are not affected.
+    CMRO2 files, which the claims use, were not made from these OEF files. The OEF that they imply in
+    CALC and in CTRL correlates at 0.97 within each of the two subjects and at 0.50 or less between them.
+    In sub-r076 to r079 the OEF files also differ from the OEF implied by CMRO2 and CBF (r = 0.13 to 0.76),
+    with like medians in three of the four. Which of the two is right there was not settled.
   notebook: reproduce_epp_2025.ipynb
   output: finding-replication-swapped-maps
 - kind: metadata_error
   severity: critical
   statement: In MNI and T1w space the file named CALC desc-orig_cmro2 of sub-p029 is identical to the
     CTRL file. The T2-space files differ, as they should. The analyses here use the corrected CALC map
-    (desc-CBV), which is right.
+    (desc-CBV). It equals the product of the subject's own CALC CBF, OEF and arterial oxygen content (ratio
+    0.97 to 1.03 in 90% of the voxels) and differs from the CTRL map (r = 0.95).
   notebook: reproduce_epp_2025.ipynb
   output: finding-p029-uncorrected-cmro2
 - kind: format_error
@@ -1499,8 +1575,11 @@ findings:
   statement: No stored first-level z map has a value below zero, so the CALC-negative and MEM-negative
     areas of the paper cannot be taken from the dataset. For sub-p030, p033, p048 and p064 the stored
     CALC map correlates at 0.11 to 0.34 with the map computed here from the same subject's BOLD, where
-    the median is 0.65, and BOLD changes little inside the stored mask of three of them. What these four
-    maps show was not settled.
+    the median is 0.65, and BOLD changes little inside the stored mask of three of them. The stored semi-quantitative
+    maps of these four do not fit the deposited BOLD either (r of -0.04 to 0.22 after smoothing), and
+    fit the stored first-level maps (r = 0.42 to 0.62 where z is above zero). Both kinds of map thus seem
+    to come from a BOLD series other than the deposited one. Which of the two series is right was not
+    settled.
   notebook: reproduce_epp_2025.ipynb
   output: finding-first-level-maps
 - kind: data_missing
@@ -1604,18 +1683,24 @@ findings:
     R2prime, OEF and CMRO2 of CALC and MEM) do not follow from the stored BOLD. The BOLD change that their
     R2' implies by the paper's equation 4 correlates with the change in the deposited BOLD at -0.02 to
     0.47 over brain voxels (median 0.27) and spreads 44% as far. In sub-p029, and in all 10 replication
-    subjects, the stored maps are what the formula gives. Which BOLD the other maps were made from was
-    not settled. The choice between them and maps computed from the deposited BOLD changes the outcome
-    of 11 claims of this attempt.
+    subjects, the stored maps are what the formula gives. Smoothing the deposited BOLD by 6 mm brings
+    the correlation in CALC from a median of 0.30 to 0.57 and to 0.75 at most, so smoothing is part of
+    the difference and not all of it. The implied change fits the stored first-level map better than the
+    smoothed deposited BOLD does in all 38 subjects, and the best match among all subjects is the same
+    subject in 39 of 39. The two kinds of stored map thus seem to share a BOLD series that is not in the
+    dataset. The choice between the stored maps and maps computed from the deposited BOLD changes the
+    outcome of 11 claims of this attempt.
   notebook: reproduce_epp_2025.ipynb
   output: finding-semi-maps
 - kind: methods_unavailable
   statement: One version of the semi-quantitative maps does not give all the figures. The voxel counts
     printed for Figs. 4a and 5 and the discordant shares of Figs. 3, S4 and 5a fit maps computed from
-    the deposited BOLD with equation 4, while the three correlations of Fig. 5d fit the maps the dataset
-    stores. The code of Fig. 5d reads class masks under a file name without the mask suffix used for Figs.
-    5a and 5b. The computed maps are assumed here. Question for the authors. From which BOLD series were
-    the stored maps made, and which version does each figure use?
+    the deposited BOLD with equation 4, while each of the three correlations of Fig. 5d fits the maps
+    the dataset stores under some reading, and no reading fits those with CBF and with OEF at once. Classes
+    from the computed maps with changes from the stored ones do not give Fig. 5d either. The code of Fig.
+    5d reads class masks under a file name without the mask suffix used for Figs. 5a and 5b. The computed
+    maps are assumed here. Question for the authors. From which BOLD series were the stored maps made,
+    and which version does each figure use?
 verifications:
 - date: '2027-01-02'
   kind: agent
@@ -1820,7 +1905,8 @@ verifications:
       on semi CMRO2, the stored maps were tested and found not to follow from the stored BOLD (new finding).
       Semi CMRO2 is now computed from the deposited BOLD for every contrast, and the stored maps are shown
       as a second reading. The shares become 28.0 and 70.7%. Added a run that keeps the low-signal voxels;
-      it gives the same outcome.
+      it gives the same outcome with the single baseline, and with the voxelwise one both shares are outside
+      tolerance (corrected in round 2).
   - claim: fig3c-discordant-share-dmn
     agrees: true
     outcome: reproduced
@@ -2124,3 +2210,444 @@ verifications:
       to follow from the stored BOLD (new finding). Semi CMRO2 is now computed from the deposited BOLD
       for every contrast, and the stored maps are shown as a second reading. The numbers are updated.
       No change of outcome.
+- date: '2027-01-02'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 2. The full executed notebooks with their conclusions and summary, the helper module,
+    the claims file, the attempt record and the README, with the round-1 report. The verifier opened all
+    73 images and re-ran nothing. It found no misreading in the claims file.
+  results:
+  - claim: table1-gm-baseline-values
+    agrees: true
+    outcome: reproduced
+    reason: 'Round-1 point 9, segmented grey matter: "Resolved for Dice".'
+    response: No change.
+  - claim: fig2a-pls-first-latent-variable
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Round-1 point 8, sub-p067: "Resolved in the analysis; the Summary sentence is wrong". The
+      raw BOLD of this subject "is in the dataset and is used in variants. It should read ''preprocessed
+      BOLD''."'
+    response: No change of outcome. Summary sentence corrected.
+  - claim: fig2b-calc-positive-canonical
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with 62 of the 63 outcomes and disagree with one." No separate comment on this claim.'
+    response: No change.
+  - claim: fig2b-calc-negative-near-zero
+    agrees: true
+    outcome: reproduced
+    reason: The right panel's "medians over subjects (CMRO2 slightly below zero) differ from the printed
+      +0.49%, which is a median over voxels. The panel does not explain this."
+    response: No change of outcome. The panel now marks both medians, and the text gives the two ways
+      of taking them.
+  - claim: fig2c-native-calc-positive
+    agrees: true
+    outcome: reproduced
+    reason: '"Hard to read": "the shared −40 to 50% axis flattens T2* and OEF".'
+    response: No change of outcome. OEF and T2* now have a panel and an axis of their own.
+  - claim: fig2c-native-calc-negative-none
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The Summary''s "come out as printed" is "too broad. In CALC-negative areas BOLD is −0.415%
+      in the main order, and OEF and T2* change significantly". Own GLM for negative areas: "Resolved
+      as far as the data allow. nilearn agrees (median Dice 0.945) and the tests hold". "Hard to read":
+      "the shared −40 to 50% axis flattens T2* and OEF".'
+    response: No change of outcome. Summary sentence corrected. OEF and T2* now have an axis of their
+      own.
+  - claim: fig2c-no-negative-cbv-t2star
+    agrees: true
+    outcome: not_reproduced
+    reason: '"Some negative-area tests differ by map type. The fall of T2* is absent in the 17 segmented
+      subjects, and the fall of CBF in MEM-negative areas is significant only there. This is reported."'
+    response: No change.
+  - claim: tables1-oef-falls-calc-positive
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with 62 of the 63 outcomes and disagree with one." No separate comment on this claim.'
+    response: No change.
+  - claim: fig2d-cluster-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The plot shows "regions before fusion (13 and 8), not the fused 11 and 7". Round-1 point
+      7, fusion list: "Resolved".'
+    response: No change of outcome. The plot now shows the joined regions.
+  - claim: fig2d-cmro2-in-clusters
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"The voxelwise baseline at the claim''s seed gives 5 of 11 rises and 0 of 8 falls, which
+      meets ''reproduced''. The notes give these numbers but not that consequence. Only two of five voxelwise
+      seeds do this, so partial is fair."'
+    response: Outcome kept. The notes now state the consequence, and the plot shows both baselines. Under
+      one rule for the readings, which the verifier asked for, the outcome would be reproduced, depending
+      on the seed, and that change is proposed.
+  - claim: fig2d-auditory-clusters-opposed
+    agrees: false
+    outcome: reproduced
+    reason: '"I would still give reproduced, depending on the seed. The stated reason is that the claim''s
+      own seed decides. At that same seed, the voxelwise baseline has both clusters rising: 5.57 to 13.71
+      and 2.66 to 8.87. Nine of the ten runs pass. fig5c-external-qsm is recorded from the voxelwise baseline
+      because the single baseline misses (P = 0.073). The two claims should follow one rule." The plot
+      has "very small clusters, and three of five slices are empty".'
+    response: The verifier is right that the two claims followed different rules. No outcome may change
+      in this round, so the outcome is kept and the change to reproduced is proposed. A new section applies
+      one rule to every claim whose listed readings disagree. The plot shows slices through the clusters,
+      and a second one the intervals under all ten runs.
+  - claim: figs1-glm-masks-confirm
+    agrees: true
+    outcome: not_reproduced
+    reason: The plot shows "masks only, not the CBF change that fails".
+    response: No change of outcome. Added a plot of the CBF and CMRO2 changes against the limit.
+  - claim: figs2c-calc-rest-positive
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The plot has "no comparison with CTRL in negative areas, which is the part that fails". Signed
+      comparison: "Resolved". "Hard to read": "the shared −40 to 50% axis flattens T2* and OEF".'
+    response: No change of outcome. Added a plot of the changes against REST and against CTRL in both
+      areas, and gave OEF and T2* an axis of their own.
+  - claim: figs2c-calc-rest-negative-none
+    agrees: true
+    outcome: reproduced
+    reason: '"Hard to read": "the shared −40 to 50% axis flattens T2* and OEF".'
+    response: No change of outcome. OEF and T2* now have a panel and an axis of their own.
+  - claim: figs2-pls-other-contrasts
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with 62 of the 63 outcomes and disagree with one." No separate comment on this claim.'
+    response: No change.
+  - claim: figs2g-mem-positive
+    agrees: true
+    outcome: reproduced
+    reason: '"Hard to read": "the shared −40 to 50% axis flattens T2* and OEF".'
+    response: No change of outcome. OEF and T2* now have a panel and an axis of their own.
+  - claim: figs2g-mem-negative-none
+    agrees: true
+    outcome: reproduced
+    reason: '"The fall of CBF in MEM-negative areas is significant only" in the 17 segmented subjects.
+      "This is reported." "Hard to read": "the shared −40 to 50% axis flattens T2* and OEF".'
+    response: No change of outcome. OEF and T2* now have a panel and an axis of their own.
+  - claim: figs5-semiquantitative-calc-negative
+    agrees: true
+    outcome: partially_reproduced
+    reason: The plot has "no paper value or tolerance".
+    response: No change of outcome. Paper values and tolerances drawn.
+  - claim: figs2h-conjunction-voxels
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with 62 of the 63 outcomes and disagree with one." No separate comment on this claim.'
+    response: No change.
+  - claim: figs2f-mem-positive-in-dmn
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with 62 of the 63 outcomes and disagree with one." No separate comment on this claim.'
+    response: No change.
+  - claim: figs3a-cbf-peak-range
+    agrees: true
+    outcome: reproduced
+    reason: '"Lines labelled ''paper''s extremes'' are the text''s −9 and +27. The outcome rests on the
+      legend''s −10.5 and +29.5, so the points appear to miss."'
+    response: No change of outcome. The plot now draws the legend's extremes with their tolerance, and
+      the text's apart.
+  - claim: figs3b-negative-cbf-pattern-pet
+    agrees: true
+    outcome: reproduced
+    reason: The assumption on the PET measure is "reasonable".
+    response: No change.
+  - claim: figs3b-cbf-decreases-more-localized
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with 62 of the 63 outcomes and disagree with one." No separate comment on this claim.'
+    response: No change.
+  - claim: figs3c-oef-homogeneity-pet
+    agrees: true
+    outcome: partially_reproduced
+    reason: The assumption on the PET measure is "reasonable". In the plot "the legend covers the right
+      VIS bar".
+    response: No change of outcome. Legend moved.
+  - claim: figs3d-bold-stable-3min
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Control-study pipeline: "Mostly resolved; distortion correction is still absent, and this
+      is stated".'
+    response: No change.
+  - claim: figs3e-cbf-stable-6min
+    agrees: true
+    outcome: reproduced
+    reason: The pCASL volume order is a "reasonable" assumption. On the group masks, "Without the restriction
+      the largest is 3.17%. The 3.44% occurs only in the restricted set."
+    response: No change of outcome. Sentence corrected to 3.2% for all series and 3.4% for the restricted
+      set.
+  - claim: fig3c-discordant-shares-calc
+    agrees: true
+    outcome: reproduced
+    reason: '"It passes by 0.14 points, and one added variant fails." The round-1 response that keeping
+      low-signal voxels gives the same outcome "is true for the single baseline only. With the voxelwise
+      baseline the shares are 27.41% and 72.82%, both outside tolerance". "The computed maps are the paper''s"
+      is "well supported for Figs. 3, 4a, 5a and S4, where the counts are 1,406 / 1,926 / 728 against
+      the paper''s 1,410 / 1,943 / 723". On sub-p067, "the effect on a median of 40 should be small".'
+    response: No change of outcome. The round-1 response was wrong for the voxelwise baseline, and the
+      notes now say that both shares are outside there. The effect of sub-p067 is now shown. It is small,
+      but without this subject the positive share is 27.7%, just outside. Paper values added to the plot.
+  - claim: fig3c-discordant-share-dmn
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with 62 of the 63 outcomes and disagree with one." No separate comment on this claim.'
+    response: No change.
+  - claim: fig3c-no-amplitude-preference
+    agrees: true
+    outcome: reproduced
+    reason: '"The computed maps are the paper''s" is "well supported for Figs. 3, 4a, 5a and S4, where
+      the counts are 1,406 / 1,926 / 728 against the paper''s 1,410 / 1,943 / 723".'
+    response: No change of outcome. Added a test of where the stored maps come from. They share a BOLD
+      series with the stored first-level maps, and smoothing the deposited BOLD does not explain them.
+  - claim: fig3c-no-spatial-preference
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with 62 of the 63 outcomes and disagree with one." No separate comment on this claim.'
+    response: No change.
+  - claim: figs4-discordant-shares-other-contrasts
+    agrees: true
+    outcome: reproduced
+    reason: '"The computed maps are the paper''s" is "well supported for Figs. 3, 4a, 5a and S4, where
+      the counts are 1,406 / 1,926 / 728 against the paper''s 1,410 / 1,943 / 723".'
+    response: No change of outcome. Added a test of where the stored maps come from. They share a BOLD
+      series with the stored first-level maps, and smoothing the deposited BOLD does not explain them.
+  - claim: abstract-forty-percent-discordant
+    agrees: true
+    outcome: reproduced
+    reason: '"No plot." "The cell prints a stray ''True'' instead."'
+    response: No change of outcome. Plot added and the stray output removed.
+  - claim: fig3d-concordant-n-ratios
+    agrees: true
+    outcome: partially_reproduced
+    reason: The plot has "no paper value or tolerance".
+    response: No change of outcome. Paper values and tolerances drawn.
+  - claim: fig3d-discordant-small-cbf
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with 62 of the 63 outcomes and disagree with one." No separate comment on this claim.'
+    response: No change.
+  - claim: figs6-replication-discordant
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The plot has "no paper value or tolerance". Registration repeats: "Resolved".'
+    response: No change of outcome. Shares and paper values added to the plot.
+  - claim: figs6-replication-n-ratios
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Registration repeats: "Resolved".'
+    response: No change.
+  - claim: figs6-replication-small-cbf
+    agrees: true
+    outcome: reproduced
+    reason: 'Registration repeats: "Resolved".'
+    response: No change.
+  - claim: figs6-replication-pls
+    agrees: true
+    outcome: reproduced
+    reason: 'Registration repeats: "Resolved".'
+    response: No change.
+  - claim: figs7-davis-parameters
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with 62 of the 63 outcomes and disagree with one." No separate comment on this claim.'
+    response: No change.
+  - claim: figs7-davis-discordant
+    agrees: true
+    outcome: reproduced
+    reason: 'Davis alpha: "Resolved".'
+    response: No change.
+  - claim: fig3b-positive-voxels-above-unity
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with 62 of the 63 outcomes and disagree with one." No separate comment on this claim.'
+    response: No change.
+  - claim: figs8-control-masks
+    agrees: true
+    outcome: reproduced
+    reason: '"The computed maps are the paper''s" is among the assumptions of 11 claims. "The choice was
+      made with both results in view. It raised seven outcomes and lowered four. This is disclosed."'
+    response: No change of outcome. Added a test of where the stored maps come from. They share a BOLD
+      series with the stored first-level maps, and smoothing the deposited BOLD does not explain them.
+  - claim: fig4a-voxel-classes
+    agrees: true
+    outcome: reproduced
+    reason: '"The computed maps are the paper''s" is "well supported for Figs. 3, 4a, 5a and S4, where
+      the counts are 1,406 / 1,926 / 728 against the paper''s 1,410 / 1,943 / 723".'
+    response: No change of outcome. Added a test of where the stored maps come from. They share a BOLD
+      series with the stored first-level maps, and smoothing the deposited BOLD does not explain them.
+      The CALC mask of 40 subjects with the values of the 30 was added as a reading and gives the same
+      outcome.
+  - claim: fig4b-voxel-class-location
+    agrees: true
+    outcome: partially_reproduced
+    reason: The reading of directions is "reasonable". It "takes the one-direction reading because it
+      is the better one", where fig4b-mixed-voxels-cmro2-rises declines it. The plot "shows both directions
+      without saying so, while the outcome rests on one direction".
+    response: No change of outcome. Each reading now has its own labelled plot. The outcome follows the
+      rule that any listed reading may pass, which the notebook now states.
+  - claim: fig4b-concordant-only-canonical
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with 62 of the 63 outcomes and disagree with one." No separate comment on this claim.'
+    response: No change.
+  - claim: fig4b-discordant-only-not-canonical
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with 62 of the 63 outcomes and disagree with one." No separate comment on this claim.'
+    response: No change.
+  - claim: fig4b-mixed-voxels-cbf
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Tests over subjects: "Resolved".'
+    response: No change of outcome. The largest P over the listed readings with both directions is added.
+  - claim: fig4b-mixed-voxels-cmro2-rises
+    agrees: true
+    outcome: partially_reproduced
+    reason: It declines the one-direction reading, "although with 40 CALC subjects it gives a ratio of
+      0.915, within 10%. The reason given, that the text 'pools both kinds of mixed voxels', does not
+      exclude that reading. The match of the voxel counts to both directions does."
+    response: Outcome kept. The notes now give the voxel counts as the reason. The reading the criterion
+      names, the mask of 40 subjects with the values of the 30, was added and gives a ratio of 1.01 in
+      one direction. Under one rule for the readings the outcome would be reproduced, and that change
+      is proposed.
+  - claim: fig4c-baseline-oef-order
+    agrees: true
+    outcome: reproduced
+    reason: The reading of directions is "reasonable".
+    response: No change of outcome. The notes add that the order fails in one direction with the CALC
+      mask of 40 subjects.
+  - claim: fig5a-task-involved-shares
+    agrees: true
+    outcome: reproduced
+    reason: '"The computed maps are the paper''s" is "well supported for Figs. 3, 4a, 5a and S4, where
+      the counts are 1,406 / 1,926 / 728 against the paper''s 1,410 / 1,943 / 723". Gaps in the criteria:
+      "no longer matters for fig5a".'
+    response: No change of outcome. Added a test of where the stored maps come from. They share a BOLD
+      series with the stored first-level maps, and smoothing the deposited BOLD does not explain them.
+  - claim: fig5a-baseline-correlations
+    agrees: true
+    outcome: reproduced
+    reason: The plot shows "all voxels, not the limited set under which the outcome holds".
+    response: No change of outcome. The plot now shows the limited set, and each r with its bound.
+  - claim: fig5-baseline-regression-concordant
+    agrees: true
+    outcome: reproduced
+    reason: '"It passes under counting (b) without limits, with 16,484 residual degrees of freedom. The
+      reading that matches the paper''s 21,809 (joined lists with limits, 21,802) misses on CBV, 0.488.
+      At the claim''s seed, no reading passes for both the concordant and the discordant model. The notes
+      should say so." The Summary''s "match with limits" is wrong, as "for concordant voxels, the single
+      baseline passes only without the limits".'
+    response: No change of outcome. The notes now say that no reading passes both models at the claim's
+      seed, and the Summary sentence is corrected.
+  - claim: fig5-baseline-regression-discordant
+    agrees: true
+    outcome: reproduced
+    reason: 'On "The OEF coefficient is 286 and that of CBV 0.72, outside": "Only CBV is outside." On
+      the stored maps, the cell "prints ''4 of 5'' and does not name the value".'
+    response: No change of outcome. Sentence corrected, and the coefficients with the stored maps are
+      printed. CBV is the one outside, at 1.55.
+  - claim: fig5-baseline-oef-dominates
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with 62 of the 63 outcomes and disagree with one." No separate comment on this claim.'
+    response: No change.
+  - claim: fig5-discordant-lower-baseline-cmro2
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with 62 of the 63 outcomes and disagree with one." No separate comment on this claim.'
+    response: No change.
+  - claim: fig5b-baseline-differences
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with 62 of the 63 outcomes and disagree with one." No separate comment on this claim.'
+    response: No change.
+  - claim: fig5c-external-qsm
+    agrees: true
+    outcome: partially_reproduced
+    reason: It "is recorded from the voxelwise baseline because the single baseline misses (P = 0.073)".
+      The stored-maps outcome is shown "for the single baseline only, while the outcome rests on the voxelwise
+      one". The plot "shows the single baseline", and "the two medians overlap and cannot be told apart".
+    response: No change of outcome. The stored maps are now tested with the voxelwise baseline too (P
+      = 0.22). The plot shows the voxelwise baseline and the observed difference against its permutations.
+  - claim: fig5c-external-venous-density
+    agrees: true
+    outcome: reproduced
+    reason: '"Resolved; flirt''s default, with variants."'
+    response: No change of outcome. The plot gained the permutations.
+  - claim: fig5d-cmro2-cbf-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: The assumption "is weak for the three Fig. 5d claims. The notebook's own evidence there points
+      to the stored maps, and the record's justification cites only Figs. 4a and 5. I accept those three
+      outcomes because the criterion defines semi CMRO2 by equation 4, and one source is used throughout.
+      Their assumption text should say that the evidence for Fig. 5d goes the other way." Computed classes
+      with stored changes "is an obvious reading, and it was not run". With the stored maps it is within
+      tolerance with "no filter or MEM only", and the plot has "no paper value or tolerance".
+    response: No change of outcome. The assumption now says that the evidence of Fig. 5d goes the other
+      way. Computed classes with stored changes was run, and no reading of it has both values within tolerance.
+      The plot now shows every reading with the paper's values. The text says under which filters the
+      stored maps fit.
+  - claim: fig5d-cmro2-oef-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: The assumption "is weak for the three Fig. 5d claims. The notebook's own evidence there points
+      to the stored maps, and the record's justification cites only Figs. 4a and 5. I accept those three
+      outcomes because the criterion defines semi CMRO2 by equation 4, and one source is used throughout.
+      Their assumption text should say that the evidence for Fig. 5d goes the other way." Computed classes
+      with stored changes "is an obvious reading, and it was not run". With the stored maps it "needs
+      the filter on both tasks with 40 subjects. No printed reading passes both", and the plot has "no
+      paper value or tolerance".
+    response: No change of outcome. The assumption now says that the evidence of Fig. 5d goes the other
+      way. Computed classes with stored changes was run, and no reading of it has both values within tolerance.
+      The plot now shows every reading with the paper's values. The text says under which readings the
+      stored maps fit. With the CALC values of 30 subjects they fit under any filter.
+  - claim: fig5d-cmro2-cbv-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: The assumption "is weak for the three Fig. 5d claims. The notebook's own evidence there points
+      to the stored maps, and the record's justification cites only Figs. 4a and 5. I accept those three
+      outcomes because the criterion defines semi CMRO2 by equation 4, and one source is used throughout.
+      Their assumption text should say that the evidence for Fig. 5d goes the other way." Computed classes
+      with stored changes "is an obvious reading, and it was not run". The plot has "no paper value or
+      tolerance".
+    response: No change of outcome. The assumption now says that the evidence of Fig. 5d goes the other
+      way. Computed classes with stored changes was run, and no reading of it has both values within tolerance.
+      The plot now shows every reading with the paper's values.
+  - claim: fig5-task-regression-concordant
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"The task-regression counts fit the computed classes, while the correlations fit the stored
+      values. Computed classes with stored changes is an obvious reading, and it was not run."'
+    response: No change of outcome. That reading was run, and four of the six values are within tolerance,
+      against five in the main one.
+  - claim: fig5-task-regression-discordant
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"The task-regression counts fit the computed classes, while the correlations fit the stored
+      values. Computed classes with stored changes is an obvious reading, and it was not run."'
+    response: No change of outcome. That reading was run, and four of the six values are within tolerance,
+      against one in the main one and five with the stored maps alone.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: '"Identical in 10 of 10 subjects for both conditions; medians 19.5 to 40.9 against 4.75 to
+      9.17 implied." "Critical is right, though values four to eight times too high are a clue."'
+    response: No change.
+  - finding: 2
+    agrees: true
+    reason: '"Critical for sub-r073 CALC (plausible values, wrong subject). The sub-r074 CTRL file alone
+      would be minor, as an OEF of 3.9 is impossible." "Not shown: that CMRO2 is unaffected." "For sub-r076
+      to r079 the OEF files also disagree with the OEF implied by CMRO2 and CBF (r = 0.13 to 0.76), and
+      no text mentions it."'
+    response: Rating kept for the worst of the two files. Added the test. The OEF implied by CMRO2 in
+      CALC and in CTRL correlates at 0.97 within each of the two subjects and at 0.50 or less between
+      them, so the CMRO2 files were not made from the wrong OEF. The statement now names sub-r076 to r079.
+  - finding: 3
+    agrees: true
+    reason: '"Same identity in MNI and T1w space, different in T2 space; r = 1.0 with CTRL. Not shown:
+      that the corrected map is right." "Critical is right; it affects one subject and one uncorrected
+      map."'
+    response: No change of rating. Added the check that the corrected CALC map equals the product of its
+      own CBF, OEF and oxygen content and differs from CTRL. The statement says this in place of "which
+      is right".
