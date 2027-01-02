@@ -57,8 +57,9 @@ def _register(job):
     shift, x, curve = tp.align_sessions(both[ref], both[mov])
     zm = tp.cord_centers(both[mov]["cord"])[0]
     heights = {ref: fit["slices"], mov: np.polyval(np.polyfit(zr, fit["slices"], 2), zm + shift)}
-    return {"reference": ref, "other": mov, "fit": fit, "shift": shift, "shifts": x, "curve": curve,
-            "heights": heights}
+    halves = [tp.align_sessions(both[ref], both[mov], take=slice(k, None, 2))[0] for k in (0, 1)]
+    return {"reference": ref, "other": mov, "fit": fit, "shift": shift, "shifts": x, "curve": curve, "halves": halves,
+            "heights": heights, "label_heights": {s: tp.label_heights(h, fit) for s, h in heights.items()}}
 
 
 def register(people, t2, sc):
@@ -72,24 +73,27 @@ def register(people, t2, sc):
 
 class Group:
     """Subject maps in the template: maps[model, smoothed] is (26 participants, 2 sessions, right/left, voxels) over
-    the group mask, the template cord voxels that every one of the 52 scans covers (M5, O6)."""
+    the group mask, the template cord voxels that every one of the 52 scans covers (M5, O6). shift moves every slice by
+    so many template voxels (0.5 mm), up when positive; heights names the set of heights to use."""
 
-    def __init__(self, people, sc, reg):
+    def __init__(self, people, sc, reg, models=cf.MODELS, shift=0, heights="heights"):
         ijk, _ = tp.grid()
         covered = np.zeros(len(ijk), int)
-        maps = {(m, s): np.zeros((len(people), 2, 2, len(ijk)), np.float32) for m in cf.MODELS for s in (0, 1)}
+        maps = {(m, s): np.zeros((len(people), 2, 2, len(ijk)), np.float32) for m in models for s in (0, 1)}
         tsnr = np.zeros((2, len(ijk)))
-        self.level = np.zeros((len(people), 2))
+        self.level = {k: np.zeros((len(people), 2)) for k in ("scaled", "scaled_cord")}
         for i, u in enumerate(people):
             for j in (0, 1):
                 s = f"{u}/ses-0{j + 1}"
                 r = sc[s]
-                W, c = tp.warp_matrix(r["cord"], reg[u]["heights"][s], r["affine"])
+                W, c = tp.warp_matrix(r["cord"], reg[u][heights][s] + shift, r["affine"])
                 covered += c
-                for k, v in r["maps"].items():
-                    maps[k][i, j] = (W @ v).T
+                for k in maps:
+                    maps[k][i, j] = (W @ r["maps"][k]).T
                 tsnr += (W @ r["tsnr"]).T / (2 * len(people))
-                self.level[i, j] = np.median(r["mean"][r["cord"]])
+                self.level["scaled_cord"][i, j] = np.median(r["mean"][r["cord"]])
+                lo, hi = np.percentile(r["mean"], [2, 98])     # FEAT: the median of the image above a 10% threshold
+                self.level["scaled"][i, j] = np.median(r["mean"][r["mean"] > lo + 0.1 * (hi - lo)])
         keep = covered == 2 * len(people)
         self.people, self.covered, self.all_ijk, self.ijk = people, covered, ijk, ijk[keep]
         self.maps = {k: v[..., keep] for k, v in maps.items()}
@@ -97,8 +101,10 @@ class Group:
         self.roi = tp.regions(self.ijk)
         self.nbr = {k: inf.neighbors(self.ijk, k) for k in (6, 26)}
 
-    def data(self, model, smooth, contrast, runs="both", who=None):
+    def data(self, model, smooth, contrast, runs="both", who=None, scaled=None):
         m = self.maps[model, smooth]
+        if scaled:                             # FEAT's grand-mean scaling: each run to a mean of 10000
+            m = m / self.level[scaled][:, :, None, None] * 10000
         m = m if who is None else m[list(who)]
         m = {"both": lambda: m.mean(1), "s1": lambda: m[:, 0], "s2-s1": lambda: m[:, 1] - m[:, 0]}[runs]()
         return {"R": m[:, 0], "L": m[:, 1], "RL": m[:, 0] - m[:, 1]}[contrast]
@@ -108,12 +114,8 @@ GROUP = None                                   # set before the pool starts, so 
 
 
 def _job(j):
-    Y = GROUP.data(j["model"], j["smooth"], j["contrast"], j.get("runs", "both"), j.get("who"))
-    if j.get("scaled"):
-        w = GROUP.level if j.get("who") is None else GROUP.level[list(j["who"])]
-        m = GROUP.maps[j["model"], j["smooth"]] / w[:, :, None, None] * 10000
-        m = m.mean(1)
-        Y = m[:, 0] if j["contrast"] == "R" else m[:, 1]
+    Y = GROUP.data(j["model"], j["smooth"], j["contrast"], j.get("runs", "both"), j.get("who"), j.get("scaled"))
+    Y = -Y if j.get("negate") else Y
     t, p = inf.randomise(Y, GROUP.nbr, j["tfce"], j["perm"], j["seed"], j["sides"])
     out = {"p": p.astype(np.float32)}
     if j["sides"] == 1:
@@ -168,7 +170,8 @@ def sample_jobs():
 
 def main_jobs():
     """Keys (model, contrast, tfce, seed offset) for the main maps, both signs; contrast RL holds R > L (positive side)
-    and L > R (negative side). Variants: the 15 s blocks, FSL's HRF, and images scaled to a mean of 10000."""
+    and L > R (negative side). Variants: the 15 s blocks, FSL's HRF, and images scaled to a mean of 10000 (FEAT's rule
+    on the whole image, "scaled", or on the cord, "scaled_cord")."""
     a, u, h = "group-activation-hand-grasp", "unit-mvc-dice", "aih-minimal-effect"
     jobs = {}
     for m, c in itertools.product(("ideal", "mvc"), ("R", "L", "RL")):
@@ -177,8 +180,10 @@ def main_jobs():
         jobs[m, c, "2d", 0] = job(m, 0, c, a, tfce="2d", sides=2)
     for m, c in itertools.product(("ideal_15s", "ideal_fsl", "mvc_fsl"), ("R", "L", "RL")):
         jobs[m, c, "3d", 0] = job(m, 0, c, a, sides=2)
-    for m, c in COMBOS:
-        jobs[m, c, "scaled", 0] = job(m, 0, c, a, sides=2, scaled=True)
+    for k, m, c in itertools.product(("scaled", "scaled_cord"), ("ideal", "mvc"), ("R", "L", "RL")):
+        jobs[m, c, k, 0] = job(m, 0, c, a, sides=2, scaled=k)
+    for m, c in itertools.product(("unit_a", "unit_b", "unit_c"), ("R", "L")):
+        jobs[m, c, "scaled", 0] = job(m, 0, c, u, sides=2, scaled="scaled")
     for m, c in itertools.product(("unit_a", "unit_b", "unit_c"), ("R", "L")):
         for k in SEEDS:
             jobs[m, c, "3d", k] = job(m, 0, c, u, k=k, sides=2)
@@ -188,3 +193,18 @@ def main_jobs():
             jobs["aih", m, c, "3d", k] = job(m, 0, c, h, "s2-s1", k=k, sides=2)
         jobs["aih", m, c, "2d", 0] = job(m, 0, c, h, "s2-s1", tfce="2d", sides=2)
     return jobs
+
+
+def height_jobs():
+    """The maps that are made again on a Group with other slice heights: the main maps, and for the sample-size claim the
+    Ideal L > 0 maps of the first 14 participants and, smoothed, of all 26. Keys as in main_jobs and sample_jobs."""
+    a, n = "group-activation-hand-grasp", "sample-size-increases-activation"
+    jobs = {(m, c, "3d", 0): job(m, 0, c, a, sides=2) for m in ("ideal", "mvc") for c in ("R", "L", "RL")}
+    for s, size in ((0, 14), (1, 14), (1, 26)):
+        jobs["ideal", "L", s, "both", size, "3d", 0] = job("ideal", s, "L", n, "both", tuple(range(size)))
+    return jobs
+
+
+def left_out_jobs():
+    """Deactivation in %MVC L < 0 with each participant left out in turn."""
+    return {i: job("mvc", 0, "L", "no-deactivation", who=tuple(j for j in range(26) if j != i), negate=True) for i in range(26)}

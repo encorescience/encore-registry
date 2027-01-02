@@ -139,12 +139,13 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:group-activation-hand-grasp
-  notes: All four maps have active voxels at FWE-corrected p < 0.05, 3757 (Ideal R > 0), 4346 (Ideal L
-    > 0), 4717 (%MVC R > 0) and 4303 (%MVC L > 0) of 26555 voxels in the group mask. The counts change
-    by at most 7 over the five seeds. The 2D setting gives 7317 to 8867. Blocks of 15 s and scaled images
-    give counts between 3929 and 4782. The two HRFs are the same curve in practice (no voxel differs in
-    these maps). Counts under the five seeds, Ideal R 3757 to 3764, Ideal L 4346, %MVC R 4717, %MVC L
-    4303 to 4310.
+  notes: All four maps have active voxels at FWE-corrected p < 0.05, 3693 (Ideal R > 0), 4437 (Ideal L
+    > 0), 4629 (%MVC R > 0) and 4460 (%MVC L > 0) of 26817 voxels in the group mask. Over the five seeds
+    the two right-hand counts change by up to 302 and the left-hand ones by up to 14, because whole clusters
+    lie near the threshold. The 2D setting gives 7576 to 8929. Blocks of 15 s and scaled images give counts
+    between 3866 and 4896. The two HRFs are the same curve in practice, both with their maximum at 5 s
+    (at most one voxel differs in a map), so O1 has one test here, not two. The parameter estimates have
+    the size of the paper's Figure S6 in image units.
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -153,6 +154,8 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
   - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
     hold it (link claim mvc-table-link).
   - The Ideal regressor uses 14 s blocks, as the authors' deposited right-hand regressors do; the Methods
@@ -160,19 +163,22 @@ outcomes:
   - The TFCE setting is not given by the paper (O2); the 3D and 2D settings are both shown and give the
     same outcome.
   - Cord masks are the authors' own, from the dataset (O5).
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled images are shown as a
+    variant.
 - claim: no-deactivation
   outcome: not_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:no-deactivation
   assumed: true
-  notes: The Ideal model has no deactivated voxel. The %MVC model has 36 for the left hand, in the right
-    ventral cord at C7, and 6 for the right hand, in the left ventral cord at C8, 0.14% and 0.02% of the
-    group mask, against more than 4300 activated voxels. The largest negative t is -6.40. The left-hand
-    result holds under all five seeds (32 to 36 voxels), the right-hand one under three. With the 2D setting
-    no voxel is deactivated (smallest p 0.11), so the outcome rests on the TFCE setting. In size the effect
-    is close to none. Under 2D TFCE the claim would be reproduced. Voxels over the five seeds, %MVC L
-    32 to 36, %MVC R 0 to 6, Ideal 0. Question for the paper's authors, was randomise run with -T or with
-    the 2D option?
+  notes: The %MVC model has 33 deactivated voxels for the left hand, in the right ventral cord at C7 (heights
+    788 to 793), 0.12% of the group mask, against more than 4400 activated voxels. The other three maps
+    have none. The cluster holds under all five seeds (33 to 36 voxels), with scaled images (38), at every
+    slice height (32 to 34; 12 and 15 voxels with SCT's labels for the right and left hand) and when any
+    one participant is left out (17 to 61). In it the estimate is below 0 in 24 of 26 participants. With
+    the 2D setting no voxel is deactivated (smallest p 0.12), so the outcome rests on the TFCE setting.
+    In size the effect is close to none. Question for the paper's authors, was randomise run with -T or
+    with the 2D option?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -181,27 +187,32 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
   - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
     hold it (link claim mvc-table-link).
   - The Ideal regressor uses 14 s blocks, as the authors' deposited right-hand regressors do; the Methods
     give 15 s grasps. Blocks of 15 s are shown as a variant and give the same outcome.
   - Assumption (O2). TFCE is randomise's default for volumes (-T, 3D). The paper names only threshold-free
     cluster enhancement. The 2D setting is shown and gives a different outcome, stated in the notes.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled images are shown as a
+    variant.
 - claim: laterality-index-ideal
   outcome: reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:laterality-index-ideal
   measured:
-  - 0.96
+  - 0.967
   - 0.99
   - 1.0
   - 1.0
   assumed: true
-  notes: The laterality indices are 0.960 (R > 0), 0.990 (L > 0), 1.000 (R > L) and 1.000 (L > R), all
-    within 0.1 of the paper and the same under the five seeds. With the 2D setting the two maps against
-    baseline have 0.854 and 0.834, outside tolerance, and the claim would be partially reproduced. With
-    15 s blocks they are 0.962, 0.988, 1.000 and 1.000. Question for the paper's authors, which TFCE setting
-    was used?
+  notes: The laterality indices are 0.967 (R > 0), 0.990 (L > 0), 1.000 (R > L) and 1.000 (L > R), all
+    within 0.1 of the paper; over the five seeds they move by at most 0.003. With the 2D setting the two
+    maps against baseline have 0.842 and 0.844, outside tolerance, and the claim would be partially reproduced.
+    With 15 s blocks they are 0.970, 0.992, 1.000 and 1.000. Question for the paper's authors, which TFCE
+    setting was used?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -210,23 +221,28 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
   - The Ideal regressor uses 14 s blocks, as the authors' deposited right-hand regressors do; the Methods
     give 15 s grasps. Blocks of 15 s are shown as a variant and give the same outcome.
   - Assumption (O2). TFCE is randomise's default for volumes (-T, 3D). The paper names only threshold-free
     cluster enhancement. The 2D setting is shown and gives a different outcome, stated in the notes.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled images are shown as a
+    variant.
 - claim: laterality-index-mvc
   outcome: reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:laterality-index-mvc
   measured:
-  - 0.984
-  - 0.995
+  - 0.981
+  - 0.994
   - 1.0
   - 1.0
   assumed: true
-  notes: The laterality indices are 0.984 (R > 0), 0.995 (L > 0), 1.000 (R > L) and 1.000 (L > R), all
-    within 0.1 of the paper; over the five seeds they move by at most 0.001. With the 2D setting the two
-    maps against baseline have 0.866 and 0.824, outside tolerance, and the claim would be partially reproduced.
+  notes: The laterality indices are 0.981 (R > 0), 0.994 (L > 0), 1.000 (R > L) and 1.000 (L > R), all
+    within 0.1 of the paper; over the five seeds they move by at most 0.002. With the 2D setting the two
+    maps against baseline have 0.857 and 0.831, outside tolerance, and the claim would be partially reproduced.
     Question for the paper's authors, which TFCE setting was used?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
@@ -236,17 +252,22 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
   - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
     hold it (link claim mvc-table-link).
   - Assumption (O2). TFCE is randomise's default for volumes (-T, 3D). The paper names only threshold-free
     cluster enhancement. The 2D setting is shown and gives a different outcome, stated in the notes.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled images are shown as a
+    variant.
 - claim: laterality-higher-direct-contrasts
   outcome: reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:laterality-higher-direct-contrasts
-  notes: The index is higher for the direct contrast in all four pairs, by 0.005 to 0.040 with the 3D
-    and 0.125 to 0.176 with the 2D setting, under every seed. The 3D differences are small because the
-    indices against baseline are already 0.960 to 0.995.
+  notes: The index is higher for the direct contrast in all four pairs, by 0.006 to 0.036 with the 3D
+    and 0.136 to 0.169 with the 2D setting, under every seed. The 3D differences are small because the
+    indices against baseline are already 0.964 to 0.994.
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -255,27 +276,32 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
   - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
     hold it (link claim mvc-table-link).
   - The TFCE setting is not given by the paper (O2); the 3D and 2D settings are both shown and give the
     same outcome.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled images are shown as a
+    variant.
 - claim: tsnr-drop-c8
   outcome: partially_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:tsnr-drop-c8
   measured:
-  - 22.39
-  - 22.32
-  - 22.55
-  - 21.49
-  - 21.18
-  - 21.34
-  - 21.6
-  - 20.64
+  - 22.43
+  - 22.36
+  - 22.57
+  - 21.5
+  - 21.23
+  - 21.38
+  - 21.63
+  - 20.65
   notes: C8 has the lowest tSNR in both tissues under every reading. The drop against the mean of C5 to
-    C7 is 4.0 to 4.1% in gray and 3.3 to 3.4% in white matter, less than the paper's 11.6 and 8.7%. With
+    C7 is 4.1 to 4.3% in gray and 3.4 to 3.6% in white matter, less than the paper's 11.6 and 8.7%. With
     the high-pass and prewhitened residual none of the eight values is within 10% of the paper (gray 22.4,
-    22.3, 22.6, 21.5; white 21.2, 21.3, 21.6, 20.6), and with the ordinary residual two are. tSNR here
+    22.4, 22.6, 21.5; white 21.2, 21.4, 21.6, 20.6), and with the ordinary residual two are. tSNR here
     is higher than in the paper, and it falls mostly in the lowest slices of the mask.
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
@@ -285,26 +311,32 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
+  - The height of the slices in the template comes from the discs of the T2 images. The outcome changes
+    when all slices are moved by 1 to 4 mm, as the notes or the sensitivity section of the notebook say;
+    the height was not changed to agree with the paper.
   - The Ideal regressor uses 14 s blocks, as the authors' deposited files do; tSNR was not computed with
     15 s blocks.
-  - The group mask covers 37% of the template's C5 voxels and 90 to 91% of C6, C7 and C8.
+  - The group mask covers 41% of the template's C5 voxels and 90 to 91% of C6, C7 and C8, at template
+    heights 742 to 856. In the paper's Figures S3 and S4 the curves run from about 751 to 876.
   - Both residuals and both tissue masks of the criterion were run and give the same outcome.
 - claim: ventral-dorsal-index-ideal
   outcome: partially_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:ventral-dorsal-index-ideal
   measured:
-  - 0.62
-  - 0.153
-  - 0.273
-  - 0.044
+  - 0.75
+  - 0.29
+  - 0.417
+  - 0.186
   assumed: true
-  notes: With masks (b) the indices are 0.620 (R > 0), 0.153 (L > 0), 0.273 (R > L) and 0.044 (L > R).
-    Activation is more ventral for both hands, as in the paper, and the two direct contrasts are within
-    0.1 of it, but R > 0 and L > 0 are below the paper's 0.744 and 0.325 by 0.124 and 0.172. The five
-    seeds and the 2D setting give the same outcome. With masks (a) L > 0 is -0.301 and the claim would
-    not be reproduced, so the outcome rests on where the line is drawn. Question for the paper's authors,
-    at which row of the template do the dorsal and ventral masks meet?
+  notes: With masks (b) the indices are 0.750 (R > 0), 0.290 (L > 0), 0.417 (R > L) and 0.186 (L > R).
+    Activation is more ventral for both hands, as in the paper, and three of the four are within 0.1 of
+    it; R > L is above the paper's 0.230 by 0.187. Variants (bv) and (c) of the line, the 2D setting,
+    15 s blocks and every seed also give a partial result. With masks (a) L > 0 is -0.290 and the claim
+    would not be reproduced, so the outcome rests on where the line is drawn. Question for the paper's
+    authors, at which row of the template do the dorsal and ventral masks meet?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -313,29 +345,36 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
   - The Ideal regressor uses 14 s blocks, as the authors' deposited right-hand regressors do; the Methods
     give 15 s grasps. Blocks of 15 s are shown as a variant and give the same outcome.
   - Assumption (O3). The dorsal and ventral masks are divided at the middle of the cord's front to back
-    extent, reading (b), which leaves 6 ventral and 7 dorsal rows in the middle of C7, closer to the 8
-    and 7 rows drawn in Figure S2B than the 5 and 8 rows of reading (a), the central canal.
+    extent, reading (b). Where the number of rows is even the extra one goes to the ventral side, as in
+    Figure S2B. That leaves 7 ventral and 6 dorsal rows in the middle of C7, closer to the 8 and 7 rows
+    drawn there than the 5 and 8 rows of reading (a), the central canal. Until verification the extra
+    row went to the dorsal side; that variant is shown and gives the same outcome.
   - The TFCE setting is not given by the paper (O2); the 3D and 2D settings are both shown and give the
     same outcome.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled images are shown as a
+    variant.
 - claim: ventral-dorsal-index-mvc
   outcome: partially_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:ventral-dorsal-index-mvc
   measured:
-  - 0.225
-  - -0.147
-  - 0.286
-  - 0.053
+  - 0.378
+  - 0.028
+  - 0.426
+  - 0.197
   assumed: true
-  notes: With masks (b) the indices are 0.225 (R > 0), -0.147 (L > 0), 0.286 (R > L) and 0.053 (L > R).
-    Only R > L is within 0.1 of the paper. For both hands the index is closer to 0 than with the Ideal
-    model (0.620 and 0.153), which is the criterion for a partial result, for the left hand by only 0.006.
-    The five seeds and the 2D setting give the same outcome. With masks (a) the indices are -0.279 and
-    -0.649 and the claim would not be reproduced. Nor would it with 15 s blocks, where the Ideal model
-    has 0.130 for the left hand. The partial result is marginal. Question for the paper's authors, at
+  notes: With masks (b) the indices are 0.378 (R > 0), 0.028 (L > 0), 0.426 (R > L) and 0.197 (L > R).
+    L > 0 and L > R are within 0.1 of the paper. For both hands the index is closer to 0 than with the
+    Ideal model (0.750 and 0.290), which is the criterion for a partial result. The left hand is about
+    balanced, as in the paper, and the right hand is not. Variants (bv) and (c) of the line, the 2D setting,
+    the Ideal model with 15 s blocks and every seed give the same outcome. With masks (a) the indices
+    are -0.277 and -0.625 and the claim would not be reproduced. Question for the paper's authors, at
     which row of the template do the dorsal and ventral masks meet?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
@@ -345,28 +384,35 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
   - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
     hold it (link claim mvc-table-link).
-  - Assumption. The Ideal regressor uses blocks of 14 s, as the authors' deposited right-hand regressors
-    do (r above 0.9999), for both hands. The Methods give 15 s grasps (Hand-grasp motor task). With 15
-    s blocks the outcome differs, as the notes say.
+  - The Ideal regressor uses 14 s blocks, as the authors' deposited right-hand regressors do; the Methods
+    give 15 s grasps. Blocks of 15 s are shown as a variant and give the same outcome.
   - Assumption (O3). The dorsal and ventral masks are divided at the middle of the cord's front to back
-    extent, reading (b), which leaves 6 ventral and 7 dorsal rows in the middle of C7, closer to the 8
-    and 7 rows drawn in Figure S2B than the 5 and 8 rows of reading (a), the central canal.
+    extent, reading (b). Where the number of rows is even the extra one goes to the ventral side, as in
+    Figure S2B. That leaves 7 ventral and 6 dorsal rows in the middle of C7, closer to the 8 and 7 rows
+    drawn there than the 5 and 8 rows of reading (a), the central canal. Until verification the extra
+    row went to the dorsal side; that variant is shown and gives the same outcome.
   - The TFCE setting is not given by the paper (O2); the 3D and 2D settings are both shown and give the
     same outcome.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled images are shown as a
+    variant.
 - claim: c7-most-active-segment
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:c7-most-active-segment
   assumed: true
-  notes: C7 holds the largest share in one of the four maps (Ideal R > 0, 30.4%). In the other three C6
-    does, and the mean over the four is 25.87% for C6 and 25.60% for C7, a difference of 0.3 points that
-    keeps its sign under the five seeds. With the 2D setting C7 is largest in three of four and on the
-    mean (25.5 against 24.2%), and the claim would be reproduced. With 15 s blocks the means are 25.41%
-    for C6 and 25.48% for C7, and it would be partially reproduced. The group mask itself has 22.9% of
-    its voxels in C6 and 21.5% in C7. Activation is shared about equally between C6 and C7 here, so the
-    outcome is marginal. Question for the paper's authors, which TFCE setting was used?
+  notes: 'C7 holds the largest share in two of the four maps, those of the right hand (31.4 and 21.7%),
+    and the largest mean over the four, 26.6% against 24.9% for C6, under every seed. For the left hand
+    C6 has slightly more than C7 (29.9 against 29.1% and 25.9 against 24.0%). With the 2D setting C7 is
+    largest in three of four and on the mean (25.4 against 23.9%), and the claim would be reproduced.
+    Blocks of 15 s change nothing. The group mask itself has 22.7% of its voxels in C6 and 21.3% in C7.
+    The lead of C7 is small and depends on the height of the slices (the sensitivity section of the notebook):
+    it grows when they are placed higher, and C6 leads with SCT''s own labels. Questions for the paper''s
+    authors, which TFCE setting was used, and how were the slices placed in the template?'
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -375,23 +421,32 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
+  - The height of the slices in the template comes from the discs of the T2 images. The outcome changes
+    when all slices are moved by 1 to 4 mm, as the notes or the sensitivity section of the notebook say;
+    the height was not changed to agree with the paper.
   - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
     hold it (link claim mvc-table-link).
-  - Assumption. The Ideal regressor uses blocks of 14 s, as the authors' deposited right-hand regressors
-    do (r above 0.9999), for both hands. The Methods give 15 s grasps (Hand-grasp motor task). With 15
-    s blocks the outcome differs, as the notes say.
+  - The Ideal regressor uses 14 s blocks, as the authors' deposited right-hand regressors do; the Methods
+    give 15 s grasps. Blocks of 15 s are shown as a variant and give the same outcome.
   - Assumption (O2). TFCE is randomise's default for volumes (-T, 3D). The paper names only threshold-free
     cluster enhancement. The 2D setting is shown and gives a different outcome, stated in the notes.
-  - The group mask covers 37% of the template's C5 voxels and 90 to 91% of C6, C7 and C8.
+  - The group mask covers 41% of the template's C5 voxels and 90 to 91% of C6, C7 and C8, at template
+    heights 742 to 856. In the paper's Figures S3 and S4 the curves run from about 751 to 876.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled to the mean of the whole
+    image the outcome is the same; scaled to that of the cord C6 leads and the claim would not be reproduced.
 - claim: c8-increase-mvc
   outcome: partially_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:c8-increase-mvc
-  notes: The share of active voxels in C8 rises from 6.6 to 18.5% (right) and from 7.1 to 12.6% (left)
-    with %MVC, and their number from 248 to 872 and from 309 to 544. The increase holds for both hands,
-    under every seed and both TFCE settings. C8 is not the smallest of the four segments in any map, because
-    C5 is; the group mask covers 37% of C5 and 91% of C8. The part of the claim that calls C8 minimal
-    therefore does not hold.
+  notes: The share of active voxels in C8 rises from 6.1 to 17.7% (right) and from 7.4 to 12.6% (left)
+    with %MVC, and their number from 225 to 818 and from 327 to 562. The increase holds for both hands,
+    under every seed and both TFCE settings. With %MVC C8 is not the smallest of the four segments for
+    either hand under any seed, because C5 is; the group mask covers 41% of C5 and 91% of C8. The part
+    of the claim that calls C8 minimal therefore does not hold. With the slices placed 4 mm higher it
+    would.
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -400,28 +455,40 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
+  - The height of the slices in the template comes from the discs of the T2 images. The outcome changes
+    when all slices are moved by 1 to 4 mm, as the notes or the sensitivity section of the notebook say;
+    the height was not changed to agree with the paper.
   - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
     hold it (link claim mvc-table-link).
   - The Ideal regressor uses 14 s blocks, as the authors' deposited right-hand regressors do; the Methods
     give 15 s grasps. Blocks of 15 s are shown as a variant and give the same outcome.
   - The TFCE setting is not given by the paper (O2); the 3D and 2D settings are both shown and give the
     same outcome.
-  - The group mask covers 37% of the template's C5 voxels and 90 to 91% of C6, C7 and C8.
+  - The group mask covers 41% of the template's C5 voxels and 90 to 91% of C6, C7 and C8, at template
+    heights 742 to 856. In the paper's Figures S3 and S4 the curves run from about 751 to 876.
   - The criterion has no rule for an increase in both hands with C8 not the smallest segment. It is recorded
     as a partial result, as one of the two parts holds.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled images are shown as a
+    variant.
 - claim: rostrocaudal-peak-c7
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:rostrocaudal-peak-c7
   assumed: true
-  notes: No map has its peak slice inside the thresholded C7 mask, for raw or smoothed counts. In three
-    maps the peak is at heights 776 to 779, in the gap of the thresholded masks between C7 (782 to 805)
-    and C8 (745 to 768), 1.5 to 3 mm below C7; in Ideal L > 0 it is in C6. If each slice is given its
-    most probable segment, those three peaks are in C7, and the claim would be partially reproduced. All
-    maps also have a second concentration in C6. Active voxels are present in C5 and C6 in every map (C5
-    16 to 187 voxels). With the 2D setting one of four is in the C7 mask. Peaks 777, 828, 779 and 776
-    (raw), 779, 827, 777 and 778 (smoothed). Question for the paper's authors, how was the C7 segment
-    bounded in Figure 5?
+  notes: A slice is given its most probable segment, reading (b). The peak is then in C7 in three of four
+    maps, at heights 776 to 779, and for Ideal L > 0 in C6 (827), with raw and with smoothed counts and
+    under every seed. Active voxels are present in C5 and C6 in every map (C5 17 to 201 voxels). The paper's
+    own Figure S4 supports this reading. Measured in the graphics of its PDF, and placed by the peaks
+    of the drawn segment bars, the peaks of several of its curves lie at heights 778 to 780, and the paper
+    calls them C7. The thresholded C7 mask, reading (a), covers 782 to 805 and would leave them out. By
+    that mask no map here has its peak in C7 (one under two of the seeds, for smoothed counts), and the
+    claim would not be reproduced. All maps also have a second concentration in C6. With the 2D setting
+    the smoothed peak is in C7 in two of four. With slices placed 2 mm lower or with SCT's own labels
+    the claim would not be reproduced. Questions for the paper's authors, how was the C7 segment bounded
+    in Figure 5, and how were the slices placed in the template?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -430,25 +497,35 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
+  - The height of the slices in the template comes from the discs of the T2 images. The outcome changes
+    when all slices are moved by 1 to 4 mm, as the notes or the sensitivity section of the notebook say;
+    the height was not changed to agree with the paper.
   - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
     hold it (link claim mvc-table-link).
   - The Ideal regressor uses 14 s blocks, as the authors' deposited right-hand regressors do; the Methods
     give 15 s grasps. Blocks of 15 s are shown as a variant and give the same outcome.
-  - The group mask covers 37% of the template's C5 voxels and 90 to 91% of C6, C7 and C8.
+  - The group mask covers 41% of the template's C5 voxels and 90 to 91% of C6, C7 and C8, at template
+    heights 742 to 856. In the paper's Figures S3 and S4 the curves run from about 751 to 876.
   - The TFCE setting is not given by the paper (O2); the 3D and 2D settings are both shown and give the
     same outcome.
-  - Assumption. A slice is in C7 when the thresholded C7 mask covers it, the only definition of a segment
-    the paper gives (Assessing the distribution of group-level activation, threshold 0.02). Giving each
-    slice its most probable segment is shown.
+  - Assumption. A slice belongs to its most probable segment, reading (b) of the criterion, as the paper's
+    own Figure S4 calls peaks at template heights 778 to 780 C7, which the thresholded C7 mask (782 to
+    805) leaves out. With the thresholded mask, reading (a), the claim would not be reproduced.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled images are shown as a
+    variant.
 - claim: direct-contrasts-peak-c7
   outcome: partially_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:direct-contrasts-peak-c7
-  notes: C7 has the largest share of active voxels in all four direct contrasts (24.6, 28.8, 26.8 and
-    29.2%), but its lead over the next segment is larger than against baseline (3.2 points against -0.3),
-    so it is not less distinct. The peak slice lies in C7 in two of four maps. With the 2D setting C7
-    has the largest share in two of four and the leads are about equal (1.31 and 1.32 points). Every reading
-    gives a partial result.
+  notes: C7 has the largest share of active voxels in three of the four direct contrasts (28.4, 26.6 and
+    28.8%); for Ideal R > L C6 has 24.9% and C7 23.9%. The lead of C7 over the next segment is larger
+    than against baseline (2.6 points against 1.7), so it is not less distinct. The peak slice lies in
+    C7 in two of four maps. With the 2D setting C7 has the largest share in two of four, and its lead
+    is smaller than against baseline (1.1 points against 1.5). Every seed and both TFCE settings give
+    a partial result. With slices 2 mm higher the claim would be reproduced.
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -457,28 +534,38 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
+  - The height of the slices in the template comes from the discs of the T2 images. The outcome changes
+    when all slices are moved by 1 to 4 mm, as the notes or the sensitivity section of the notebook say;
+    the height was not changed to agree with the paper.
   - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
     hold it (link claim mvc-table-link).
   - The Ideal regressor uses 14 s blocks, as the authors' deposited right-hand regressors do; the Methods
     give 15 s grasps. Blocks of 15 s are shown as a variant and give the same outcome.
-  - The group mask covers 37% of the template's C5 voxels and 90 to 91% of C6, C7 and C8.
+  - The group mask covers 41% of the template's C5 voxels and 90 to 91% of C6, C7 and C8, at template
+    heights 742 to 856. In the paper's Figures S3 and S4 the curves run from about 751 to 876.
   - The TFCE setting is not given by the paper (O2); the 3D and 2D settings are both shown and give the
     same outcome.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled images are shown as a
+    variant.
 - claim: active-voxels-gray-and-white
   outcome: reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:active-voxels-gray-and-white
   measured:
-  - 61.5
-  - 61.4
-  - 65.5
-  - 63.5
+  - 60.9
+  - 62.2
+  - 65.3
+  - 64.0
   assumed: true
-  notes: White matter holds 61.5 and 61.4% (Ideal) and 65.5 and 63.5% (%MVC) of the active voxels, all
-    within 10% of the paper's 61, 61, 72 and 63%, under both tissue masks (identical here) and all seeds.
-    White matter is 76.3% of the group mask, so activation favours gray matter. With the 2D setting the
-    shares are 66.9 to 70.4%, two of four within tolerance, and the claim would be partially reproduced.
-    Question for the paper's authors, which TFCE setting was used?
+  notes: White matter holds 60.9 and 62.2% (Ideal) and 65.3 and 64.0% (%MVC) of the active voxels, all
+    within 10% of the paper's 61, 61, 72 and 63%, under all seeds. The two tissue masks of the criterion
+    select the same voxels here, so they are one test, not two. White matter is 76.3% of the group mask,
+    so activation favours gray matter. With the 2D setting the shares are 67.2 to 70.3%, one of four within
+    tolerance, and the claim would be partially reproduced. Question for the paper's authors, which TFCE
+    setting was used?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -487,22 +574,28 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
   - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
     hold it (link claim mvc-table-link).
   - The Ideal regressor uses 14 s blocks, as the authors' deposited right-hand regressors do; the Methods
     give 15 s grasps. Blocks of 15 s are shown as a variant and give the same outcome.
   - Assumption (O2). TFCE is randomise's default for volumes (-T, 3D). The paper names only threshold-free
     cluster enhancement. The 2D setting is shown and gives a different outcome, stated in the notes.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled images are shown as a
+    variant.
 - claim: sample-size-increases-activation
   outcome: partially_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:sample-size-increases-activation
   assumed: true
-  notes: From 14 to 26 participants the active voxels of Ideal L > 0 rise from 1188 to 4346 without and
-    from 3329 to 7290 with smoothing. C6, C7 and the voxels outside the left hemicord increase in both,
-    and C5 from 0 to 16 without smoothing. With smoothing C5 has none at either size, so seven of the
+  notes: From 14 to 26 participants the active voxels of Ideal L > 0 rise from 1115 to 4437 without and
+    from 3214 to 7163 with smoothing. C6, C7 and the voxels outside the left hemicord increase in both,
+    and C5 from 0 to 17 without smoothing. With smoothing C5 has none at either size, so seven of the
     eight parts increase, under every seed and on the median of the random samples. With the 2D setting
-    all eight increase (C5 136 to 158 with smoothing) and the claim would be reproduced. Question for
+    all eight increase (C5 161 to 247 with smoothing) and the claim would be reproduced. It would also
+    be with the slices placed 1 mm higher, as the group mask here covers only 41% of C5. Questions for
     the paper's authors, which TFCE setting was used, and which participants form the smaller samples?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
@@ -512,22 +605,30 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
+  - The height of the slices in the template comes from the discs of the T2 images. The outcome changes
+    when all slices are moved by 1 to 4 mm, as the notes or the sensitivity section of the notebook say;
+    the height was not changed to agree with the paper.
   - Assumption (O2). TFCE is randomise's default for volumes (-T, 3D). The paper names only threshold-free
     cluster enhancement. The 2D setting is shown and gives a different outcome, stated in the notes.
   - How the smaller samples were chosen is not stated (O4). The first n participants and 20 random nested
     samples (1000 permutations each) give the same outcome.
-  - The group mask covers 37% of the template's C5 voxels and 90 to 91% of C6, C7 and C8.
+  - The group mask covers 41% of the template's C5 voxels and 90 to 91% of C6, C7 and C8, at template
+    heights 742 to 856. In the paper's Figures S3 and S4 the curves run from about 751 to 876.
   - The Ideal regressor uses 14 s blocks, as the authors' deposited files do; 15 s blocks were not run
     for the smaller samples.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones.
 - claim: smoothing-increases-activation
   outcome: reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:smoothing-increases-activation
   assumed: true
   notes: Smoothing gives more active voxels in all 16 pairs. The ratio is larger at n = 14 than at n =
-    26 for all four maps, and its median at n = 14 is 2.42 (2.42 to 2.50 over the seeds; 2.59 on the medians
-    of random samples). At n = 26 the ratios are 1.53 to 1.69. With the 2D setting the median ratio is
-    1.41, below the criterion's 2, and the claim would be partially reproduced. Question for the paper's
+    26 for all four maps, and its median at n = 14 is 2.30 (2.30 to 2.48 over the seeds; 2.82 on the medians
+    of random samples). At n = 26 the ratios are 1.60 to 1.73. With the 2D setting the median ratio is
+    1.38, below the criterion's 2, and the claim would be partially reproduced. Question for the paper's
     authors, which TFCE setting was used?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
@@ -537,6 +638,8 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
   - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
     hold it (link claim mvc-table-link).
   - Assumption (O2). TFCE is randomise's default for volumes (-T, 3D). The paper names only threshold-free
@@ -545,15 +648,24 @@ outcomes:
     samples (1000 permutations each) give the same outcome.
   - The Ideal regressor uses 14 s blocks, as the authors' deposited files do; 15 s blocks were not run
     for the smaller samples.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones.
 - claim: beta-peak-decreases-with-n
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:beta-peak-decreases-with-n
-  notes: The peak and the mean of the parameter estimates are lower at n = 26 than at the smallest sample
-    with active voxels in all five panels that can be compared, under every seed; with the 2D setting
-    in all six. In C7 without smoothing the peak goes from 3.5 to 2.3 and with smoothing from 2.2 to 1.7
-    image units. Random samples give the same. Smoothed C5 has no active voxels, and unsmoothed C5 has
-    1 to 16.
+  assumed: true
+  seed_sensitive: true
+  notes: 'Five of the six panels can be compared, as smoothed C5 has no active voxels. The peak of the
+    estimates is lower at n = 26 than at the smallest sample with active voxels in four of the five, under
+    every seed. In C7 without smoothing it goes from 3.5 to 2.4 and with smoothing from 2.2 to 1.9 image
+    units. The fifth panel, unsmoothed C5, has 4 voxels at n = 22 and 17 at n = 26, and its peak does
+    not move. Four of five is below the criterion''s five of six. The outcome depends on the seed: the
+    mean of the estimates is lower in all five under two of the five seeds, which would make it reproduced.
+    With the 2D setting all six panels are lower, and in random samples all that can be compared (median),
+    and the claim would be reproduced under either. In C6 and C7 the estimates fall with sample size under
+    every choice. Questions for the paper''s authors, which participants form the smaller samples, and
+    which TFCE setting was used?'
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -562,26 +674,30 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
-  - The TFCE setting is not given by the paper (O2); the 3D and 2D settings are both shown and give the
-    same outcome.
-  - How the smaller samples were chosen is not stated (O4). The first n participants and 20 random nested
-    samples (1000 permutations each) give the same outcome.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
+  - Assumption (O2). TFCE is randomise's default for volumes (-T, 3D). The paper names only threshold-free
+    cluster enhancement. The 2D setting is shown and gives a different outcome, stated in the notes.
+  - Assumption (O4). The smaller samples are the first n participants in the dataset's order, nested.
+    The paper (Sample size and number of fMRI runs) does not say how they were chosen. The median over
+    20 random nested samples, with 1000 permutations each, is shown.
   - The Ideal regressor uses 14 s blocks, as the authors' deposited files do; 15 s blocks were not run
     for the smaller samples.
-  - Parameter estimates are in image units, as the scale of the paper's is not stated. Silverman's bandwidth
-    is a standard choice.
+  - Parameter estimates are in image units, as in the paper's Figure S6. Silverman's bandwidth is a standard
+    choice.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones.
 - claim: second-run-increases-activation
   outcome: partially_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:second-run-increases-activation
   assumed: true
-  notes: For Ideal L > 0 two runs give more active voxels than one in all 19 pairs with any, for example
-    80 to 1352 in C6 at n = 26 without smoothing. No pair goes from 0 to 100 or more; the closest is C6
-    at n = 14, from 3 to 140. The five seeds agree. In the other three maps 7 to 9 pairs make that step
-    (5 to 9 over the seeds). On the median of random samples C6 goes from 0 to 366 at n = 14, and with
-    the 2D setting five pairs go from 0 to 100 or more, and the claim would be reproduced under either.
-    Question for the paper's authors, which participants form the smaller samples, and which TFCE setting
-    was used?
+  notes: For Ideal L > 0 two runs give more active voxels than one in all 18 pairs with any, for example
+    107 to 1325 in C6 at n = 26 without smoothing. No pair goes from 0 to 100 or more; the closest are
+    in C6 at n = 14, from 2 to 97 without and from 5 to 662 with smoothing. The five seeds and the median
+    of random samples agree. In the other three maps 4 to 7 pairs make that step (4 to 8 over the seeds).
+    With the 2D setting six pairs of Ideal L > 0 do, and the claim would be reproduced. Questions for
+    the paper's authors, which participants form the smaller samples, and which TFCE setting was used?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -590,6 +706,43 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
+  - Assumption (O2). TFCE is randomise's default for volumes (-T, 3D). The paper names only threshold-free
+    cluster enhancement. The 2D setting is shown and gives a different outcome, stated in the notes.
+  - How the smaller samples were chosen is not stated (O4). The first n participants and 20 random nested
+    samples (1000 permutations each) give the same outcome.
+  - The Ideal regressor uses 14 s blocks, as the authors' deposited files do; 15 s blocks were not run
+    for the smaller samples.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones.
+- claim: mvc-right-detectable-small-n
+  outcome: reproduced
+  notebook: reproduce_hemmerling_2023.ipynb
+  output: claim:mvc-right-detectable-small-n
+  assumed: true
+  notes: '%MVC R > 0 has 1036 active voxels in C5 to C7 at n = 14 without and 2386 with smoothing. Going
+    from 14 to 26 participants multiplies them by 2.06 and 1.53, the smallest gain of the four maps in
+    both, under every seed. A second run has the opposite effect, multiplying them by 52 and 18, the largest
+    gain. The result is weak evidence for the claim. All four maps are detected in every random sample
+    of 14, so %MVC R > 0 is not special in that. On the median of the random samples, and with the 2D
+    setting, its gain is the smallest under no comparison, and the claim would be partially reproduced
+    under either. Single random samples meet the criterion in 8 of 20 cases; for one comparison among
+    four equal maps 5 of 20 are expected. The small gain is thus a property of the first 14 participants,
+    which decide here as in every other claim on sample size. Questions for the paper''s authors, which
+    participants form the smaller samples, and which TFCE setting was used?'
+  deviations:
+  - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
+    in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
+    TFCE follow the Methods, with internal settings of the original programs not reproduced.
+  - The registration to PAM50 is not SCT's sct_register_multimodal. SCT segments the cord and labels discs
+    on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
+    the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
+    the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
+  - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
+    hold it (link claim mvc-table-link).
   - Assumption (O2). TFCE is randomise's default for volumes (-T, 3D). The paper names only threshold-free
     cluster enhancement. The 2D setting is shown and gives a different outcome, stated in the notes.
   - Assumption (O4). The smaller samples are the first n participants in the dataset's order, nested.
@@ -597,47 +750,19 @@ outcomes:
     20 random nested samples, with 1000 permutations each, is shown.
   - The Ideal regressor uses 14 s blocks, as the authors' deposited files do; 15 s blocks were not run
     for the smaller samples.
-- claim: mvc-right-detectable-small-n
-  outcome: reproduced
-  notebook: reproduce_hemmerling_2023.ipynb
-  output: claim:mvc-right-detectable-small-n
-  assumed: true
-  notes: '%MVC R > 0 has 1050 active voxels in C5 to C7 at n = 14 without and 2320 with smoothing. Going
-    from 14 to 26 participants multiplies them by 2.09 and 1.65, the smallest gain of the four maps in
-    both, under every seed and with the 2D setting. A second run has the opposite effect, multiplying
-    them by 175 and 20, the largest gain. In random samples of 14 activation is also always detected,
-    but the gain is not the smallest, and the claim would be partially reproduced. The good detection
-    at n = 14 is thus a property of the first 14 participants. Active voxels at n = 14 without smoothing
-    over the seeds, 907 to 1050. Question for the paper''s authors, which participants form the smaller
-    samples?'
-  deviations:
-  - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
-    in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
-    TFCE follow the Methods, with internal settings of the original programs not reproduced.
-  - The registration to PAM50 is not SCT's sct_register_multimodal. SCT segments the cord and labels discs
-    on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
-    the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
-    the other is aligned to it by image content.
-  - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
-    hold it (link claim mvc-table-link).
-  - The TFCE setting is not given by the paper (O2); the 3D and 2D settings are both shown and give the
-    same outcome.
-  - Assumption (O4). The smaller samples are the first n participants in the dataset's order, nested.
-    The paper (Sample size and number of fMRI runs) does not say how they were chosen. The median over
-    20 random nested samples, with 1000 permutations each, is shown.
-  - The Ideal regressor uses 14 s blocks, as the authors' deposited files do; 15 s blocks were not run
-    for the smaller samples.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones.
 - claim: two-runs-versus-more-subjects
   outcome: not_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:two-runs-versus-more-subjects
   assumed: true
   notes: In C7, 14 participants with two runs give fewer active voxels than 26 with one under all four
-    readings, 949 against 1188 and 374 against 489 (R > 0, with and without smoothing), 1168 against 1433
-    and 487 against 691 (L > 0), under every seed. The median of random samples gives the same, though
-    2 to 8 of 20 samples go the other way. %MVC R > 0 with smoothing shows the effect (1053 against 1013)
-    under four of five seeds, but is not one of the four readings. With the 2D setting R > 0 without smoothing
-    shows it (1840 against 1507), and the claim would be reproduced. Question for the paper's authors,
+    readings, 960 against 1252 and 371 against 496 (R > 0, with and without smoothing), 1210 against 1493
+    and 493 against 760 (L > 0), under every seed. The median of random samples gives the same, though
+    1 to 9 of 20 samples go the other way. %MVC R > 0 with smoothing shows the effect (1060 against 1027)
+    under every seed, but is not one of the four readings. With the 2D setting Ideal R > 0 without smoothing
+    shows it (1894 against 1544), and the claim would be reproduced. Questions for the paper's authors,
     which TFCE setting was used, and which participants form the samples?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
@@ -647,20 +772,24 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
   - Assumption (O2). TFCE is randomise's default for volumes (-T, 3D). The paper names only threshold-free
     cluster enhancement. The 2D setting is shown and gives a different outcome, stated in the notes.
   - How the smaller samples were chosen is not stated (O4). The first n participants and 20 random nested
     samples (1000 permutations each) give the same outcome.
   - The Ideal regressor uses 14 s blocks, as the authors' deposited files do; 15 s blocks were not run
     for the smaller samples.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones.
 - claim: lateralization-sustained-across-n
   outcome: reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:lateralization-sustained-across-n
-  notes: The laterality index of Ideal L > 0 is between 0.963 and 0.993 at every sample size, with and
-    without smoothing, and at least 0.808 with the 2D setting and 0.893 in every random sample, all above
-    0.5. Active voxels in the midline rise from 77 to 371 without and from 301 to 820 with smoothing.
-    In the contralateral hemicord they rise only with smoothing (39 to 118; 16 to 19 without).
+  notes: The laterality index of Ideal L > 0 is between 0.971 and 0.992 at every sample size, with and
+    without smoothing, and at least 0.797 with the 2D setting and 0.902 in every random sample, all above
+    0.5. Active voxels in the midline rise from 74 to 382 without and from 300 to 783 with smoothing,
+    and in the contralateral hemicord from 15 to 21 and from 35 to 63.
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -669,21 +798,25 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
   - The TFCE setting is not given by the paper (O2); the 3D and 2D settings are both shown and give the
     same outcome.
   - How the smaller samples were chosen is not stated (O4). The first n participants and 20 random nested
     samples (1000 permutations each) give the same outcome.
   - The Ideal regressor uses 14 s blocks, as the authors' deposited files do; 15 s blocks were not run
     for the smaller samples.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones.
 - claim: aih-minimal-effect
   outcome: reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:aih-minimal-effect
-  notes: At 0.025 on each side, Ideal L > 0 has 44 voxels (0.17% of the mask) and %MVC L > 0 18 (0.07%)
+  notes: At 0.025 on each side, Ideal L > 0 has 40 voxels (0.15% of the mask) and %MVC L > 0 32 (0.12%)
     with more activation in S2; the right-hand maps have none. All are below 1%, also over the seeds (at
-    most 44), with the 2D setting (at most 152, 0.57%) and at 0.05 on each side (at most 299, 1.13%, for
-    the 2D variant alone, and 64 with 3D). The %MVC voxels are in and next to C6, not in C5 as in the
-    paper. Voxels at 0.025 over the five seeds, Ideal L 38 to 44, %MVC L 18 to 23.
+    most 45), with the 2D setting (at most 136, 0.51%) and at 0.05 on each side (at most 60 with the 3D
+    and 244, 0.91%, with the 2D setting). The voxels lie in and next to C6, in the left cord, not in C5
+    as in the paper.
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -692,26 +825,31 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
   - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
     hold it (link claim mvc-table-link).
   - The TFCE setting is not given by the paper (O2); the 3D and 2D settings are both shown and give the
     same outcome.
   - The correction of the paper's paired t-test is not stated; it was run as the criterion sets, with
     TFCE and FWE correction. Blocks of 15 s were not run for this claim.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones.
 - claim: unit-mvc-dice
   outcome: not_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:unit-mvc-dice
   measured:
-  - 0.953
-  - 0.561
-  - 0.559
-  notes: The Unit %MVC map overlaps the %MVC map closely, with Dice coefficients of 0.953, 0.971 and 0.959
-    for the three scalings (paper 0.89, within tolerance). Its overlap with the Ideal map is 0.56, as
-    is that of %MVC and Ideal, where the paper has 0.32 and 0.34. The first coefficient is 1.7 times the
-    others, below the factor of two of the criterion, for every scaling, seed and TFCE setting. The order
-    of the three is as in the paper, but the two models activate much more of the same cord here. Question
-    for the paper's authors, how was the %MVC regressor scaled to unit amplitude?
+  - 0.95
+  - 0.556
+  - 0.55
+  notes: The Unit %MVC map overlaps the %MVC map closely, with Dice coefficients of 0.950, 0.972 and 0.958
+    for the three scalings (paper 0.89, within tolerance). Its overlap with the Ideal map is 0.55 to 0.56,
+    as is that of %MVC and Ideal, where the paper has 0.32 and 0.34. The first coefficient is 1.7 times
+    the others, below the factor of two of the criterion, for every scaling and seed; with the 2D setting
+    it is 1.4 times. Scaled images and other slice heights give the same. The order of the three is as
+    in the paper, but the two models activate much more of the same cord here. Question for the paper's
+    authors, how was the %MVC regressor scaled to unit amplitude?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -720,6 +858,8 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
   - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
     hold it (link claim mvc-table-link).
   - The Ideal regressor uses 14 s blocks, as the authors' deposited right-hand regressors do; the Methods
@@ -728,21 +868,24 @@ outcomes:
     same outcome.
   - How the regressor is scaled to unit amplitude is not stated; the three readings of the criterion were
     run per hand and scan and give the same outcome.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled images are shown as a
+    variant.
 - claim: unit-mvc-ventral-dorsal-equal
   outcome: not_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:unit-mvc-ventral-dorsal-equal
   measured:
-  - 51.7
-  - 32.6
-  - 35.3
-  - 47.0
-  notes: With masks (b) the ventral and dorsal shares are 51.7 to 52.2 and 32.2 to 32.6% for the right
-    and 35.3 to 36.1 and 46.9 to 47.0% for the left hand. At most one of four is within tolerance, and
-    the indices, 0.23 to 0.24 and -0.13 to -0.14, are not within 0.1 of 0. Masks (a) and the 2D setting
-    give the same outcome; with the 2D setting and masks (b) the left hand is about equal (index 0.015
-    to 0.025) and the right is not. As in the paper, the distribution resembles that of the %MVC model
-    (indices 0.225 and -0.147).
+  - 59.4
+  - 25.9
+  - 43.0
+  - 39.6
+  notes: With masks (b) the ventral and dorsal shares are 58.9 to 59.4 and 25.9 to 26.3% for the right
+    and 43.0 to 43.4 and 39.5 to 39.8% for the left hand. The left hand is about equal, as in the paper,
+    with both values within tolerance and an index of 0.04 to 0.05. The right hand is not, with an index
+    of 0.38 to 0.39, so neither part of the criterion is met. Every seed, the 2D setting, masks (a), the
+    variants (bv) and (c) of the line and scaled images give the same outcome. As in the paper, the distribution
+    resembles that of the %MVC model (indices 0.378 and 0.028).
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -751,14 +894,19 @@ outcomes:
     on the T2 images, a fit to the template gives the height of each slice, and each slice is mapped through
     the cord mask. Only one session of each participant can be placed on its T2 image by its header, and
     the other is aligned to it by image content.
+  - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
+    The paper checked them by hand.
   - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
     hold it (link claim mvc-table-link).
   - The TFCE setting is not given by the paper (O2); the 3D and 2D settings are both shown and give the
     same outcome.
-  - The line between the dorsal and ventral masks is open (O3); both readings were run and give the same
-    outcome.
+  - The line between the dorsal and ventral masks is open (O3); both readings and two further lines were
+    run and give the same outcome.
   - How the regressor is scaled to unit amplitude is not stated; three readings were run and give the
     same outcome.
+  - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
+    on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled images are shown as a
+    variant.
 findings:
 - kind: metadata_error
   about: data
@@ -858,7 +1006,7 @@ findings:
 - kind: methods_unavailable
   about: paper
   statement: The paper names threshold-free cluster enhancement but not its setting. Was randomise run
-    with -T (3D) or with the 2D option? Nine outcomes here depend on it.
+    with -T (3D) or with the 2D option? Eleven outcomes here depend on it.
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:c7-most-active-segment
 - kind: methods_unavailable
@@ -892,7 +1040,8 @@ findings:
 - kind: methods_unavailable
   about: paper
   statement: How the samples of 14, 18 and 22 participants were chosen is not stated. Were they the first
-    ones in order, or drawn at random? Two outcomes here depend on it.
+    ones in order, or drawn at random? Two outcomes here depend on it (the parameter estimates against
+    sample size, and %MVC R > 0 at small samples).
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:mvc-right-detectable-small-n
 - kind: methods_unavailable
@@ -906,6 +1055,288 @@ findings:
   about: paper
   statement: Figure 5 places the activation peak in the C7 segment without saying how the segment is bounded.
     The masks thresholded at 0.02 leave gaps between segments, and three of four peaks fall in the gap
-    below C7 here. Was the thresholded mask used?
+    below C7 here. In Figure S4 peaks at heights 778 to 780 are called C7, which the thresholded mask
+    (782 to 805) leaves out. Was each slice given its most probable segment?
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:rostrocaudal-peak-c7
+- kind: format_error
+  about: data
+  severity: minor
+  statement: The 104 cord mask files of version 1.0.0 have 300 volumes, the length of the functional images,
+    where one is meant. The first volume is the mask of the later versions, voxel for voxel, and in the
+    file read to its end the others are empty.
+  versions:
+  - 1.0.0
+  fixed_in: 1.1.0
+  notebook: reproduce_hemmerling_2023.ipynb
+  output: finding-old-versions
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not say how the height of the slices in the PAM50 template was set or checked
+    (which disc labels were used, and whether by hand), nor how the session whose functional image does
+    not fit its own T2 image was placed. The curves of Figures S3 and S4 run from about template height
+    751 to 876, and the group mask here from 742 to 856. Six outcomes here change when the slices are
+    moved by 1 to 4 mm. How were the slices placed?
+  notebook: reproduce_hemmerling_2023.ipynb
+  output: claim:c7-most-active-segment
+verifications:
+- date: '2027-01-02'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    modules and the claims file, with the paper's full text. The verifier tested TFCE against a brute-force
+    version, the family-wise error on null data, motion correction, the slice model and the cardiac phase.
+    It had neither docs/protocol.md nor Figures 2 to 7. Its report is transcripts/hemmerling-2023/verifier-1-report.md.
+  results:
+  - claim: mvc-table-link
+    agrees: true
+    outcome: reproduced
+    reason: The implied right-hand MVC is within 5% of Table S2 in 52 of 52 scans. Exchanging sessions,
+      hands or rows gives 22, 17 and 5 (cell 18). The left hand is unchecked. (C) The dataset has nothing
+      to test the left-hand link against.
+    response: No change. The left-hand link cannot be tested with the dataset, and the notes and the deviation
+      say so.
+  - claim: ideal-mvc-regressor-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 0.810 and 0.813 with 14 s blocks; the deposited right-hand pair gives 0.810. The paper's 15
+      s blocks give 0.861 and 0.863, which fail (cell 20). (B5) The choice of 14 s is well supported and
+      disclosed, but this claim holds only with it, and the left hand is assumed to follow the same rule.
+    response: No change. The dependence on 14 s blocks and the assumption for the left hand are stated
+      in the result, the notes and the deviations.
+  - claim: time-to-target-delay
+    agrees: true
+    outcome: partially_reproduced
+    reason: Reading (a) gives 2.91 and 2.85 s, and (b) gives 3.33 and 3.13 s. All are outside tolerance
+      but above 2 s. Only the unlisted half-level variant matches, at 2.66 and 2.61 s (cell 22).
+    response: No change.
+  - claim: achieved-mvc
+    agrees: true
+    outcome: reproduced
+    reason: 31.41% and 31.53% (cell 24).
+    response: No change.
+  - claim: regressor-cross-correlation-lag
+    agrees: true
+    outcome: partially_reproduced
+    reason: With 14 s blocks the lags are within tolerance (3.85 and 3.81 s at the TR). The maxima are
+      0.977 and 0.974, not 0.86 and 0.87, but exceed the unlagged 0.81. The non-demeaned deposited right-hand
+      pair gives 0.865, a likely explanation (cell 26). (B5) The lag part holds only with 14 s blocks.
+      (B11) The cross-correlation uses 10 Hz, not 100 Hz; disclosed.
+    response: No change. The 10 Hz step fixes the lag to 0.1 s, against a tolerance of 0.74 s, and is
+      listed as a deviation.
+  - claim: mvc-decrease-after-aih
+    agrees: true
+    outcome: blocked
+    reason: 'The dataset has no MVC and no left-hand regressor. The right-hand part is testable and agrees:
+      4.90 ± 9.53 lbs, within tolerance of both 4.95 and 5.35 (cell 28).'
+    response: No change.
+  - claim: group-activation-hand-grasp
+    agrees: true
+    outcome: reproduced
+    reason: 3757, 4346, 4717 and 4303 active voxels. Activation is present under every seed, TFCE setting
+      and variant (cell 32). (B2) FEAT normally scales each run to a mean of 10000, and the notebook does
+      not state its omission as an assumption. (B6) All 104 mask files also changed between 1.0.0 and
+      1.1.0, which the notebook does not name. (B7) The error of the image matching that places the second
+      session is not quantified. (B8) The highest pulse rate, 132 per minute, equals the upper limit of
+      the search, so at least one scan may be mis-detected. (B9) Seed sensitivity is understated, as %MVC
+      L>0 has 4303 to 4310 voxels in one cell and 4565 in another. (B10) The SPM and FSL HRFs are numerically
+      the same function. (C) It asked for the group mean functional image over the template outlines.
+    response: Outcome unchanged. (B8) The point led to an error that reached every map. The detector counted
+      the second bump of the pulse wave as a beat in 13 of 52 scans. It is rewritten, all scans were modelled
+      again, and the rates and intervals of every scan are printed and four traces plotted (44 to 92 per
+      minute; the sessions of a participant differ by at most 17). All numbers of the group maps are therefore
+      new. (B2) The assumption is now stated. The estimates on the axes of Figure S6 have the size of
+      unscaled ones, so unscaled images stay the main analysis, and scaled ones are shown for every claim
+      on the main maps. (B6) The masks of 1.0.0 are compared with those of 1.1.1. They differ in form
+      only (300 volumes, the first identical), which is a new finding. (B7) Offsets found from the odd
+      and from the even slices differ by 0 mm at the median and 1.5 mm at most. (B9) The result now gives
+      the larger spread over seeds, and the number of voxels near the threshold is printed. (B10) The
+      result says that the two HRFs are one test. (C) The mean functional image is plotted over the cord
+      and gray matter in each segment. The gray matter fits best when moved by one voxel of 0.5 mm.
+  - claim: no-deactivation
+    agrees: true
+    outcome: not_reproduced
+    reason: '%MVC L<0 has 32–36 significant voxels under all five seeds (minimum p 0.0044), and %MVC R<0
+      has 0–6. The criterion fails on any voxel. 2D TFCE gives none, which would be reproduced (cell 34).
+      (B2) With scaled images this result could flip. (B3) It depends on the TFCE setting. (C) It asked
+      for the t map of the %MVC L<0 cluster and whether it survives leaving out single participants.'
+    response: Outcome unchanged. The t map, the estimates of each participant and the leave-one-out counts
+      are added. The cluster stays in all 26 (17 to 61 voxels), with scaled images (38) and at every slice
+      height. After the pulse correction the right hand has no deactivated voxel. The result says that
+      the 3D setting decides and why.
+  - claim: laterality-index-ideal
+    agrees: true
+    outcome: reproduced
+    reason: 0.960, 0.990, 1.00 and 1.00. Under 2D, R>0 (0.854) and L>0 (0.834) fall outside, which would
+      be partial (cell 36). (B3) The outcome depends on the TFCE setting, and the conclusion must say
+      which decides and why.
+    response: Outcome unchanged. A section before the maps now says that the 3D setting decides for all
+      claims, as it is randomise's default for volumes and 2D is meant for surfaces and skeletons. The
+      setting was not chosen because it agrees with the paper's indices.
+  - claim: laterality-index-mvc
+    agrees: true
+    outcome: reproduced
+    reason: 0.984, 0.995, 1.00 and 1.00. 2D would be partial (0.866, 0.824) (cell 38). (B3) The outcome
+      depends on the TFCE setting.
+    response: Outcome unchanged. Handled as for laterality-index-ideal.
+  - claim: laterality-higher-direct-contrasts
+    agrees: true
+    outcome: reproduced
+    reason: Higher in 4 of 4 pairs under every setting, though by only 0.005–0.04 in 3D (cell 40).
+    response: No change.
+  - claim: tsnr-drop-c8
+    agrees: true
+    outcome: partially_reproduced
+    reason: C8 is lowest in both tissues, but at most 2 of 8 values are within 10%. The drop is 3–4%,
+      against the paper's 11.6% and 8.7% (cell 42). (B1) The claim is exposed to the height of the slices,
+      and no sensitivity test was run.
+    response: Outcome unchanged. The sensitivity section gives the claim at eight slice heights and with
+      the labels of SCT. C8 stays the lowest segment in all but the one with slices 4 mm lower.
+  - claim: ventral-dorsal-index-ideal
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Masks (b) give 0.620, 0.153, 0.273 and 0.044: both hands positive, 2 of 4 within tolerance.
+      Masks (a) give L>0 = −0.301, which fails even partial (cell 45). (B4) The dorsal-ventral line decides
+      both claims on this index. At height 794 reading (a) gives 5 ventral and 8 dorsal rows and (b) 6
+      and 7; the drawing of the paper has 8 and 7, so neither matches.'
+    response: Outcome unchanged. The check of the line found an error. Where the number of rows is even,
+      the extra one went to the dorsal side, against the drawing. It now goes to the ventral side (7 and
+      6 rows at height 794), which brings three of the four indices within tolerance. The former rule
+      and a line one row further back, with the 8 ventral rows of the drawing, are shown and give the
+      same outcome.
+  - claim: ventral-dorsal-index-mvc
+    agrees: true
+    outcome: partially_reproduced
+    reason: Masks (b) give 0.225 and −0.147, both outside. It passes only on "closer to 0 than Ideal",
+      and for L>0 by 0.147 against 0.153. Masks (a) fail, and so does the comparison with the 15 s Ideal
+      model (0.130) (cell 47). (B2) The index of L>0 could flip with scaled images. (B4) The dorsal-ventral
+      line decides the claim.
+    response: Outcome unchanged and no longer marginal. With the corrected line and pulse the indices
+      are 0.378 and 0.028 against 0.750 and 0.290 for the Ideal model, and the comparison with the 15
+      s Ideal model now also holds. Scaled images give the same outcome.
+  - claim: c7-most-active-segment
+    agrees: true
+    outcome: not_reproduced
+    reason: C7 is largest in 1 of 4 maps, and the largest mean is C6 (25.87 against 25.60). 2D gives 3
+      of 4 and the largest mean, which would be reproduced. This is fragile (cell 49, B1). (B1) The registration
+      in height is the author's own method. The group mask covers 37% of C5 and 91% of C8. SCT's labels
+      suggest that the fit places the data slightly too low, and the penalty pulls the lowest masked slice
+      to the C7-T1 disc, where the paper puts the bottom of the volume. It asked for the segment tables
+      with all heights shifted and with SCT's own labels. (B2) C6 against C7 could flip with scaled images.
+      (B3) The outcome depends on the TFCE setting.
+    response: Changed to partially reproduced, because of the corrected pulse peaks and not because of
+      a new choice of method. C7 now has the largest mean share under every seed and is largest in two
+      of four maps. The segment tables are given with the slices moved by -4 to +6 mm, with SCT's labels,
+      with scaled images and with 2D TFCE. The result says that the lead of C7 is small and that higher
+      slices increase it. The penalty now aims at the height of the lowest masked slice when the bottom
+      of the volume is at the disc, which moves slices by at most 0.33 voxel. The height is still taken
+      from the discs, which the fit matches in every participant, and is listed as the least certain step.
+  - claim: c8-increase-mvc
+    agrees: true
+    outcome: partially_reproduced
+    reason: C8 rises for both contrasts (6.6 to 18.5% and 7.1 to 12.6%). C8 is never the smallest segment,
+      so "minimal" fails. The criterion does not name this combination (cell 51). (B1) The claim is exposed
+      to the height of the slices. (B12) The criterion does not say what follows when the increase holds
+      but "minimal" fails.
+    response: Outcome unchanged. With slices 4 mm higher C8 would be the smallest segment for a contrast
+      of each model and the claim reproduced, which the result now says. The criterion is left as it is,
+      and the deviation on its missing case stays.
+  - claim: rostrocaudal-peak-c7
+    agrees: false
+    outcome: partially_reproduced
+    reason: By most probable segment the peak is in C7 in 3 of 4 maps. By the thresholded mask it is 0
+      of 4, because peaks at 776–779 lie just below the mask (cell 53). (B1) An upward shift of a few
+      template voxels would move the peaks at 776 to 779 into the C7 mask, whose lower edge is about 782.
+    response: Changed to partially reproduced, in agreement with the verifier. In the paper's own Figure
+      S4 peaks at heights 778 to 780 are called C7, which the thresholded mask leaves out, so the most
+      probable segment now decides. That is recorded as an assumption. The height shifts are in the sensitivity
+      section.
+  - claim: direct-contrasts-peak-c7
+    agrees: true
+    outcome: partially_reproduced
+    reason: C7 has the largest share in 4 of 4 maps, but one leads by only 24.6 to 24.2. The margin is
+      larger than against baseline (3.21 against −0.26), not smaller (cell 55). (B1) The claim is exposed
+      to the height of the slices.
+    response: Outcome unchanged. C7 is now largest in three of four maps. With slices 2 mm higher the
+      claim would be reproduced, which the result now says.
+  - claim: active-voxels-gray-and-white
+    agrees: true
+    outcome: reproduced
+    reason: White matter holds 61.5, 61.4, 65.5 and 63.5%, all within tolerance. 2D gives 2 of 4. White
+      matter is 76% of the mask, so active voxels under-represent it (cell 57). (B3) The outcome depends
+      on the TFCE setting. (B10) The two tissue-mask readings select identical voxels.
+    response: Outcome unchanged. The result says that the two tissue masks are one test and that the 3D
+      setting decides.
+  - claim: sample-size-increases-activation
+    agrees: true
+    outcome: partially_reproduced
+    reason: 7 of 8 parts rise. Smoothed C5 stays at 0 for first n and for draws. 2D gives 8 of 8 (cell
+      61). (B1) The C5 part is exposed to the height of the slices. (B3) The outcome depends on the TFCE
+      setting. (B11) Random draws use 1000 permutations, not 5000; disclosed.
+    response: Outcome unchanged. The claim was run at the other slice heights. It would be reproduced
+      with slices 1 mm higher, which the result now says.
+  - claim: smoothing-increases-activation
+    agrees: true
+    outcome: reproduced
+    reason: 16 of 16 pairs, 4 of 4 ratios, median ratio 2.42 (draws 2.59). 2D gives a ratio of 1.41, which
+      would be partial (cell 63). (B3) The outcome depends on the TFCE setting.
+    response: Outcome unchanged. The result names the setting that decides.
+  - claim: beta-peak-decreases-with-n
+    agrees: true
+    outcome: reproduced
+    reason: 5 of 5 comparable panels are lower, by peak and by mean. Draws and 2D agree (cell 65).
+    response: Changed to partially reproduced, on new numbers the verifier has not seen. With the corrected
+      pulse peaks the estimates are lower in four of the five comparable panels, below the criterion's
+      five of six. Two of the five seeds reach five of five by the mean, so the outcome is marked as sensitive
+      to the seed. Random draws and 2D TFCE would still give reproduced.
+  - claim: second-run-increases-activation
+    agrees: true
+    outcome: partially_reproduced
+    reason: More voxels in every comparable pair, but no 0-to-100 step for the first n (the nearest is
+      3 to 140). The median of draws has one (0 to 366) and 2D has five, so "reproduced" is defensible
+      (cell 67). (B3) The outcome depends on the TFCE setting.
+    response: Outcome unchanged. With the corrected pulse peaks the median of draws no longer has a step
+      from 0 to 100, so only the 2D setting would give reproduced.
+  - claim: mvc-right-detectable-small-n
+    agrees: false
+    outcome: partially_reproduced
+    reason: Detected at n = 14. The gain is smallest for the first 14 under reading (b), but under no
+      reading for random draws. All four maps are detectable in 20 of 20 draws, so %MVC R>0 is not special
+      (cell 69).
+    response: Kept as reproduced, with the disagreement recorded. The criterion asks for the smallest
+      gain under one reading, and the first n participants, which decide in every claim on sample size,
+      give it for both smoothed and unsmoothed data under every seed. Taking the weaker of the two readings
+      for this claim alone would not be consistent. The facts the verifier names are now in the result,
+      which calls it weak evidence. All four maps are detected in every draw, the draws and the 2D setting
+      would give partially reproduced, and 8 of 20 single draws meet the criterion.
+  - claim: two-runs-versus-more-subjects
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 of 4 Ideal readings for first n and for the median of draws. 2D gives 1 of 4 (Ideal R>0
+      unsmoothed, 1840 against 1507) (cell 71). (B3) The outcome depends on the TFCE setting.
+    response: Outcome unchanged. The result names the setting that decides.
+  - claim: lateralization-sustained-across-n
+    agrees: true
+    outcome: reproduced
+    reason: The smallest LI is 0.962 for first n, 0.893 over draws and 0.808 in 2D (cell 73).
+    response: No change.
+  - claim: aih-minimal-effect
+    agrees: true
+    outcome: reproduced
+    reason: At most 44 voxels (0.17%) in 3D and 152 (0.57%) in 2D, below 1%. They lie mainly in C6, not
+      C5, and also appear in Ideal L>0 (cell 76).
+    response: No change of outcome. The result says that the voxels lie in and next to C6, not in C5.
+  - claim: unit-mvc-dice
+    agrees: true
+    outcome: not_reproduced
+    reason: 0.95–0.97, 0.56 and 0.56. Only the first is within tolerance, and it is less than twice the
+      others under every reading (cell 78). (C) It asked for the Dice coefficients with scaled images.
+    response: Outcome unchanged. The coefficients with scaled images and at the other slice heights are
+      added and agree (%MVC with Ideal 0.57 and 0.55 to 0.56).
+  - claim: unit-mvc-ventral-dorsal-equal
+    agrees: true
+    outcome: not_reproduced
+    reason: At most 2 of 4 values are within tolerance. The R>0 index is at least 0.20 in size under every
+      reading, above the 0.1 limit (cell 80).
+    response: Outcome unchanged. With the corrected line the left hand is about balanced (index 0.04)
+      and the right hand is not (0.39).

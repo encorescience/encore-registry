@@ -100,8 +100,9 @@ def _gamma_pdf(t, shape, rate=1.0):
 
 
 def hrf(kind="spm", dt=1 / FS):
-    """Canonical double gamma of unit area (claims file, O1). spm: peak 6 s, undershoot 16 s, ratio 1/6. fsl: the
-    default of FSL's double-gamma (gammas of mean 6 and 16 s, sd 2.449 and 4 s, ratio 6)."""
+    """Canonical double gamma of unit area (claims file, O1). spm: gammas of shape 6 and 16 s, ratio 1/6. fsl: the
+    default of FSL's double-gamma (gammas of mean 6 and 16 s, sd 2.449 and 4 s, ratio 6). The two are the same curve to
+    numerical precision, with its maximum at 5 s (6 s is the mean of the first gamma), so they are one test, not two."""
     t = np.arange(0, 32 + dt / 2, dt)
     if kind == "spm":
         h = _gamma_pdf(t, 6) - _gamma_pdf(t, 16) / 6
@@ -237,20 +238,26 @@ def _bandpass(x, lo, hi, order=2):
 
 
 def cardiac_peaks(x):
-    """Pulse peaks by an automatic peak finder (the paper's were checked by hand, which cannot be repeated)."""
-    y = _bandpass(x, 0.6, 3.0)
-    f, p = signal.welch(y, FS, nperseg=4096)
-    band = (f > 0.6) & (f < 2.2)
-    rate = f[band][np.argmax(p[band])]
-    peaks, _ = signal.find_peaks(y, distance=max(1, int(0.6 * FS / rate)), prominence=0.3 * y.std())
-    return peaks, rate
+    """Pulse peaks by an automatic peak finder (the paper's were checked by hand, which cannot be repeated), and the
+    pulse rate in Hz. The pulse wave has a second, smaller bump after each beat, so the rate is the one whose first
+    three harmonics hold the most power (0.7 to 1.9 Hz), and a peak counts when its prominence is at least 0.35 of the
+    upper quartile of all peaks' (standard choices; the notebook shows the intervals of every scan)."""
+    f, p = signal.welch(_bandpass(x, 0.6, 8.0), FS, nperseg=4096, nfft=16384)
+    rates, power = np.arange(0.7, 1.9, 0.005), np.log(p + 1e-12 * p.max())
+    rate = rates[sum(np.interp(k * rates, f, power) for k in (1, 2, 3)).argmax()]
+    peaks, prop = signal.find_peaks(_bandpass(x, 0.6, 3 * rate), distance=int(0.6 * FS / rate), prominence=0)
+    peaks = peaks[prop["prominences"] > 0.35 * np.percentile(prop["prominences"], 75)]
+    return peaks, FS / np.median(np.diff(peaks))
 
 
 def cardiac_phase(peaks, times):
     """2 pi (t - t1)/(t2 - t1) between successive peaks (Glover et al., 2000), extended at the ends by the median
-    interval."""
+    interval. An interval of over 1.6 medians is a stretch where beats were missed (the sensor moved), and is
+    filled with evenly spaced beats."""
     p = peaks / FS
     step = np.median(np.diff(p))
+    p = np.concatenate([np.linspace(a, b, max(1, round((b - a) / step)) if b - a > 1.6 * step else 1, endpoint=False)
+                        for a, b in zip(p[:-1], p[1:])] + [p[-1:]])
     head = np.arange(p[0] - step, -2 * step, -step)[::-1]
     tail = np.arange(p[-1] + step, times.max() + 2 * step, step)
     p = np.concatenate([head, p, tail])

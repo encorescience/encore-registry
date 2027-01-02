@@ -16,6 +16,7 @@ from scipy import ndimage, optimize
 
 # The PAM50 release that SCT 5.3.0, the paper's version, installs; it holds the probabilistic spinal segments.
 PAM50_URL = "https://github.com/spinalcordtoolbox/PAM50/releases/download/r20201104/PAM50-r20201104.zip"
+LOWEST = 736 + 9                             # expected height of the lowest masked slice: see fit_height
 DISC_Z = {2: 939, 3: 908, 4: 871, 5: 834, 6: 801, 7: 770, 8: 736, 9: 693}   # checked against PAM50_label_disc on loading
 OFFSETS = np.arange(-14, 32, 1.0)            # mm in front of the cord's axis, the strip matched to the template
 PX = 0.78125                                 # mm, in-plane voxel of the reduced T2 image
@@ -93,9 +94,10 @@ def fit_height(r, func_xyz):
     """Cord length to template height, from one T2 image. The strip of spine in front of (and behind) the cord is
     matched to the template's by correlation over position and scale. Assumptions, as weak penalties on the
     correlation: SCT's C2-C3 label is about right (0.05 at 8 mm) unless it lies inside the functional volume, which
-    the paper places below C4; the volume's lowest masked slice is near the bottom of C7 (0.01 at 10 mm; Imaging
-    protocol: "the bottom of the volume was positioned at the bottom of the C7 vertebral level"); and the neck is of
-    ordinary length (0.02 at 10% from a scale of 0.93)."""
+    the paper places below C4; the volume's bottom is near the bottom of C7 (0.01 at 10 mm; Imaging protocol: "the
+    bottom of the volume was positioned at the bottom of the C7 vertebral level"), so that the center of the lowest
+    masked slice is 4.5 mm above it, as the cord mask leaves out the bottom slice of 3 mm (Registration); and the neck
+    is of ordinary length (0.02 at 10% from a scale of 0.93)."""
     s, y, z, S = _strip(r)
     inv = np.linalg.inv(r["sagittal_affine"])
     at = lambda xyz: np.interp(nib.affines.apply_affine(inv, np.atleast_2d(xyz))[:, 2] * PX, z, s)
@@ -106,13 +108,13 @@ def fit_height(r, func_xyz):
 
     def value(p):
         v = (_match(S, s, p, front) + _match(S, s, p, both)) / 2
-        v -= 0.01 * ((_height(func_s.min(), p) - DISC_Z[8]) / 20) ** 2 + 0.02 * ((p[1] - 0.93) / 0.1) ** 2
+        v -= 0.01 * ((_height(func_s.min(), p) - LOWEST) / 20) ** 2 + 0.02 * ((p[1] - 0.93) / 0.1) ** 2
         if use_c23:
             v -= 0.05 * ((_height(c23, p) - DISC_Z[3]) / 16) ** 2
         return v - 1e-3 * p[2] ** 2
 
     grid = [(value((b / 2 - func_s.min() / sc, sc, 0.0)), b, sc)
-            for sc in np.arange(0.76, 1.14, 0.02) for b in np.arange(DISC_Z[8] - 48, DISC_Z[8] + 49, 2.0)]
+            for sc in np.arange(0.76, 1.14, 0.02) for b in np.arange(LOWEST - 49, LOWEST + 48, 2.0)]
     best = max(grid)
     other = max(g for g in grid if abs(g[1] - best[1]) > 16)
     p0 = np.array([best[1] / 2 - func_s.min() / best[2], best[2], 0.0])
@@ -137,10 +139,20 @@ def distance_to_line(points, line):
     return np.sqrt(((points[:, None] - line[None]) ** 2).sum(-1)).min(1)
 
 
-def align_sessions(ref, mov, reach=5.0, step=1 / 6):
+def label_heights(heights, fit, reach=20):
+    """Variant: the same slices placed by SCT's own disc labels. The labels' distance from the template's discs, in the
+    fitted heights, is taken off by linear interpolation between discs (constant beyond the outer ones). A label over
+    10 mm (reach, in voxels) from its disc is more than half a vertebra off, is taken as a wrong level, and is left out;
+    a participant with fewer than two labels left keeps the fit."""
+    k = sorted((h, DISC_Z[d] - h) for d, h in fit["sct_discs"].items() if abs(DISC_Z[d] - h) <= reach)
+    return heights + np.interp(heights, *np.array(k).T) if len(k) > 1 else np.array(heights)
+
+
+def align_sessions(ref, mov, reach=5.0, step=1 / 6, take=slice(None)):
     """Offset in slices of one session's volume against the other's, by image content: each slice's mean image is cut
     to 41 x 21 voxels around the cord, scaled to its own mean, and correlated with the other session's images
-    interpolated at the shifted height. Returns the best offset (reference slice = slice + offset) and the curve."""
+    interpolated at the shifted height. Returns the best offset (reference slice = slice + offset) and the curve. take
+    limits the slices of mov that are used (every other one, to see how far two independent halves agree)."""
     def patches(r):
         zs, c = cord_centers(r["cord"])
         out = []
@@ -150,7 +162,7 @@ def align_sessions(ref, mov, reach=5.0, step=1 / 6):
             out.append((p / p.mean()).ravel())
         return zs, np.array(out)
     za, a = patches(ref)
-    zb, b = patches(mov)
+    zb, b = (v[take] for v in patches(mov))
     shifts = np.arange(-reach, reach + step / 2, step)
     score = []
     for d in shifts:
@@ -217,24 +229,47 @@ def warp_matrix(cord, heights, affine):
     return W.multiply(scale[:, None]).tocsr(), covered
 
 
+def warp_mean(mean, cord, heights, affine, zs, half=(14, 12)):
+    """A scan's mean image, each slice over its cord's mean, resampled to a window of the template (voxels around the
+    cord's center) at the heights zs, by the same mapping as warp_matrix but not limited to the cord."""
+    _, shape = grid()
+    sl, c = cord_centers(cord)
+    spread = np.array([np.argwhere(cord[:, :, z]).std(0) for z in sl])
+    flip = 1 if affine[0, 0] < 0 else -1
+    level = np.array([mean[:, :, z][cord[:, :, z]].mean() for z in sl])
+    u, v = np.mgrid[70 - half[0]:70 + half[0] + 1, 70 - half[1]:70 + half[1] + 1].astype(float)
+    out = []
+    for z in zs:
+        pos = np.clip(np.interp(z, heights, np.arange(len(sl))), 0, len(sl) - 1.001)
+        k, f, (cx, cy, sx, sy) = int(pos), pos % 1, shape[z]
+        out.append(sum(w * ndimage.map_coordinates(mean[:, :, sl[q]] / level[q],
+                       [c[q, 0] + (u - cx) / sx * flip * spread[q, 0], c[q, 1] + (v - cy) / sy * spread[q, 1]], order=1, mode="nearest")
+                       for q, w in ((k, 1 - f), (k + 1, f))))
+    return np.array(out)
+
+
 # --- regions (M6) ----------------------------------------------------------------------------------------------
 
 def regions(ijk):
     """Masks over the template voxels ijk. Columns 69 to 71 are the 3-voxel midline. The first axis runs to the left.
     dorsal and ventral, reading (a): the row of the central canal, taken as the center of the gray matter that joins
-    the two sides in the midline columns; reading (b): the middle of the cord's front-to-back extent. One row is the
-    gap (three in the variants a3 and b3). gm/wm (a): the more probable tissue; (b): gray at 0.5 and over."""
+    the two sides in the midline columns; reading (b): the middle of the cord's front-to-back extent. Where the number
+    of rows is even the gap takes the dorsal one of the two middle rows, so that the ventral mask has the extra row, as
+    in the drawings of Figures S2B and S11B (8 rows ventral, fewer dorsal). One row is the gap (three in the variants a3
+    and b3). Variants: bv gives the extra row to the dorsal mask; c puts the line one row further back than (b), which
+    leaves the 8 ventral rows of the drawing in the 15-row slices of C5 and C6. gm/wm (a): the more probable tissue; (b): gray at 0.5 and over."""
     p = pam50()
     x, y, z = ijk.T
     out = {"left": x > 71, "right": x < 69}
     rows = np.arange(p["cord"].shape[1])
-    canal, middle = np.zeros(p["cord"].shape[2]), np.zeros(p["cord"].shape[2])
+    canal, middle, other = np.zeros((3, p["cord"].shape[2]))
     for k in np.unique(z):
         g = p["gm"][69:72, :, k].mean(0) * p["cord"][70, :, k]
         canal[k] = round((g * rows).sum() / g.sum())
         e = np.flatnonzero(p["cord"][:, :, k].any(0))
-        middle[k] = np.floor((e[0] + e[-1]) / 2 + 0.5)
-    for name, line in (("a", canal), ("b", middle)):
+        middle[k] = np.ceil((e[0] + e[-1]) / 2 - 0.5)         # rows are numbered from back to front
+        other[k] = np.floor((e[0] + e[-1]) / 2 + 0.5)
+    for name, line in (("a", canal), ("b", middle), ("bv", other), ("c", middle - 1)):
         for gap, half in (("", 0), ("3", 1)):
             out[f"ventral_{name}{gap}"], out[f"dorsal_{name}{gap}"] = y > line[z] + half, y < line[z] - half
     gm, wm = p["gm"][x, y, z], p["wm"][x, y, z]
