@@ -5,7 +5,8 @@ The dataset holds raw BOLD and T1 images only. The paper preprocessed them with 
 for 50 participants in the time limit. `preprocess` repeats its steps with Python code. Where each
 parameter comes from:
 
-- slice timing to the middle of the TR, 1 s (Methods, FMRI Data Preprocessing);
+- slice timing to the middle of the TR, 1 s (Methods, FMRI Data Preprocessing), by Fourier
+  interpolation, the default of AFNI's 3dTshift, which fMRIPrep runs;
 - rigid realignment to one reference volume (Methods, "head motion correction"); the algorithm is a
   Gauss-Newton least squares fit, in place of mcflirt (substitute);
 - normalisation to MNI152NLin6Asym at 2 mm by a nonlinear registration of the T1 image (Methods;
@@ -24,6 +25,11 @@ import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS",
            "ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS"):
     os.environ.setdefault(_v, "1")
+# One instruction set on every machine (AVX2), so that the last digits, which the ICA and the
+# registration amplify, do not depend on the processor. The L2 size avoids OpenMathLib/OpenBLAS#6021.
+os.environ.update(OPENBLAS_CORETYPE="Haswell", OPENBLAS_L2_SIZE="2048", NUMBA_CPU_NAME="haswell",
+                  NUMBA_CPU_FEATURES="+avx2,+fma",
+                  NPY_DISABLE_CPU_FEATURES="AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR")
 import gzip, io, time, zlib
 import numpy as np
 import pandas as pd
@@ -31,6 +37,7 @@ import requests
 import nibabel as nib
 from numba import njit
 from scipy import ndimage
+from scipy.fft import irfft, next_fast_len, rfft
 
 DATASET, TAG = "ds005518", "1.0.1"
 CODE_COMMIT = "c7b0b80caa4aa7414710247c009785e3e9ea3bf1"
@@ -40,6 +47,7 @@ AROMA = f"https://raw.githubusercontent.com/maartenmennes/ICA-AROMA/{AROMA_COMMI
 TEMPLATE = "https://templateflow.s3.amazonaws.com/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_res-02_"
 TR = 2.0
 VARIANTS = ("main", "published_aroma", "no_aroma", "code_confounds")
+SPATIAL = VARIANTS[:3]                       # variants whose voxel series are kept for the spatial ISC
 
 
 def fetch(url, tries=5):
@@ -199,20 +207,25 @@ def half_kernel(sigma_vox):
 
 # ---------------------------------------------------------------- steps
 def slice_timing(data, times, ref=1.0):
-    """Shift every slice to `ref` s within the TR, in place (8-tap Hann-windowed sinc)."""
+    """Shift every slice to `ref` s within the TR, in place: a phase shift in the Fourier domain after a
+    linear trend is taken out, with mirrored ends, as AFNI's 3dTshift (the tool of fMRIPrep) does by
+    default. A short windowed kernel damps fast signals in the outer slices."""
     nt = data.shape[0]
+    pad = 32
+    n = next_fast_len(nt + 2*pad, real=True)
+    freq = np.fft.rfftfreq(n).astype(np.float32)
+    line = np.linspace(-1, 1, nt, dtype=np.float32)
     for z, st in enumerate(times):
-        f = (ref - st)/TR
-        j = np.arange(-4, 5)
-        u = f - j
-        w = np.sinc(u)*np.cos(np.pi*np.clip(u/5, -.5, .5))**2
-        w = (w/w.sum()).astype(np.float32)
-        s = data[:, z].reshape(nt, -1).astype(np.float32)
-        p = np.concatenate([np.repeat(s[:1], 4, 0), s, np.repeat(s[-1:], 4, 0)])
-        out = np.zeros_like(s)
-        for a, wj in zip(j, w):
-            out += wj*p[4 + a:4 + a + nt]
-        data[:, z] = np.rint(out).reshape(data.shape[0], *data.shape[2:]).astype(np.int16)
+        s = data[:, z].reshape(nt, -1).T.astype(np.float32)
+        m = s.mean(1, keepdims=True)
+        slope = ((s @ line)/(line @ line))[:, None]
+        s -= m + slope*line
+        p = np.concatenate([s[:, pad:0:-1], s, s[:, -2:-2 - (n - nt - pad):-1]], 1)
+        shift = (ref - st)/TR                                   # value at t + shift volumes
+        q = irfft(rfft(p, axis=1)*np.exp(2j*np.pi*freq*shift).astype(np.complex64), n, axis=1)
+        q = q[:, pad:pad + nt] + m + slope*(line + shift*(line[1] - line[0]))
+        info = np.iinfo(np.int16)
+        data[:, z] = np.clip(np.rint(q), info.min, info.max).T.reshape(nt, *data.shape[2:]).astype(np.int16)
     return data
 
 
@@ -312,8 +325,10 @@ def assets():
     return a
 
 
-def register(t1_img, epi_mean, epi_aff, ast):
-    """Template points in the voxel-centre mm of the EPI reference, plus the T1 in template space."""
+def register(t1_img, epi_mean, epi_aff, ast, points):
+    """The voxels of the template mask `points` in the voxel-centre mm of the EPI reference, the
+    correlation of the normalised T1 with the template, and the brain in the EPI reference (threshold,
+    largest part, holes filled)."""
     import ants
     ants.config.set_ants_deterministic(True, seed_value=1)   # one thread; the same result every run
     t1 = to_ants(t1_img.get_fdata(dtype=np.float32), t1_img.affine)
@@ -328,12 +343,13 @@ def register(t1_img, epi_mean, epi_aff, ast):
     m = epi_mean > 0.35*np.percentile(epi_mean, 98)
     lab, n = ndimage.label(ndimage.binary_opening(m, iterations=2))
     m = lab == 1 + np.argmax(ndimage.sum(m, lab, range(1, n + 1)))
-    m = ndimage.binary_dilation(ndimage.binary_fill_holes(m), iterations=2)
+    head = ndimage.binary_fill_holes(m)
+    m = ndimage.binary_dilation(head, iterations=2)
     epi = to_ants((epi_mean*m).transpose(2, 1, 0), epi_aff)
     rig = ants.registration(epi, t1*t1mask, "Rigid", aff_metric="mattes",
                             aff_random_sampling_rate=0.5)
     # template points -> T1 -> EPI. Points go the opposite way to images.
-    ijk = np.argwhere(ast["brain"])
+    ijk = np.argwhere(points)
     mm = (ast["affine"] @ np.c_[ijk, np.ones(len(ijk))].T)[:3].T*[-1, -1, 1]
     df = pd.DataFrame(mm, columns=list("xyz"))
     p = ants.apply_transforms_to_points(3, df, syn["fwdtransforms"])
@@ -345,7 +361,7 @@ def register(t1_img, epi_mean, epi_aff, ast):
     for f in {*syn["fwdtransforms"], *syn["invtransforms"], *rig["fwdtransforms"]}:
         if os.path.exists(f):
             os.remove(f)
-    return ras, t1cc
+    return ras, t1cc, head
 
 
 def variance_normalise(Y, k=30, level=2.3):
@@ -401,7 +417,8 @@ def aroma_classify(mix, maps, pars, csf, edge):
     fc = a[:, csf].sum(1)/tot
     fe = a[:, edge].sum(1)/(tot - a[:, csf].sum(1) + 1e-9)
     hyp = -19.9751070082159 + 9.95127547670627*c + 24.8333160239175*fe
-    return (hyp > 0) | (fc > 0.10) | (hfc > 0.35), np.c_[c, fe, hfc, fc]
+    rules = np.c_[hyp > 0, hfc > 0.35, fc > 0.10]            # motion and edge; high frequency; CSF
+    return rules.any(1), rules
 
 
 def regressors(p):
@@ -442,32 +459,54 @@ def preprocess(sub, bold_url, t1_url, slice_times, onset, out_dir, verbose=False
     for t in range(5, nt, max(1, nt//30)):
         _linear(data[t].astype(np.float32), Vi @ rigid(pars[t]), g, buf); mean += buf
     mean = (mean/mean.max()*1000).reshape(nz, ny, nx).astype(np.float32)
-    ras, t1cc = register(read_nifti(fetch(t1_url)), mean, aff, A); mark("register")
+    wide = ndimage.binary_dilation(A["brain"], iterations=2)
+    ras, t1cc, head = register(read_nifti(fetch(t1_url)), mean, aff, A, wide); mark("register")
     P = (np.linalg.inv(aff) @ np.c_[ras, np.ones(len(ras))].T)[:3].T
-    fov = np.all((P > -0.5) & (P < np.array([nx, ny, nz]) - 0.5), axis=1)
+    fovw = np.all((P > -0.5) & (P < np.array([nx, ny, nz]) - 0.5), axis=1)
+    # An EPI brain mask as fMRIPrep's: the brain of the reference, dilated by one voxel (its last step,
+    # AFNI's 3dAutomask, dilates by one). Level 3: without dilation; 2: by one voxel; 1: by two.
+    level = head.astype(np.uint8)
+    for _ in range(2):
+        level += ndimage.binary_dilation(level > 0)
+    q = np.rint(P).astype(int)
+    epi_mask = np.zeros(len(P), np.uint8)
+    epi_mask[fovw] = level[q[fovw, 2], q[fovw, 1], q[fovw, 0]]
     P = (P*zooms + V[:3, 3]).astype(np.float64)
+    # `brain` holds the template brain, which every claim uses; `rim` the two voxels around it, for the
+    # tSNR within the EPI mask only. Columns of Y: the brain, then the rim.
     b = A["brain"]
-    box = tuple(slice(i.min(), i.max() + 1) for i in np.nonzero(b))
-    bb = b[box]
+    isb = b[wide]
+    fov = fovw[isb]
+    box = tuple(slice(i.min(), i.max() + 1) for i in np.nonzero(wide))
+    bb, wb = b[box], wide[box]
     k = half_kernel(6/2.3548/2)
-    norm = _smooth3(bb.astype(np.float32), k)[bb]
-    n = len(P)
-    Y = np.empty((nt, n), np.float32)
-    s1, s2, cube, buf = np.zeros(n), np.zeros(n), np.zeros(bb.shape, np.float32), np.empty(n, np.float32)
+    norm, normw = _smooth3(bb.astype(np.float32), k)[bb], _smooth3(wb.astype(np.float32), k)[wb][~isb]
+    n, nw = int(isb.sum()), len(P)
+    Y = np.empty((nt, nw), np.float32)
+    s1, s2 = np.zeros(nw), np.zeros(nw)
+    cube, cubew, buf = np.zeros(bb.shape, np.float32), np.zeros(bb.shape, np.float32), np.empty(nw, np.float32)
     for t in range(nt):
         _cubic(data[t].astype(np.float32), Vi @ rigid(pars[t]), P, buf)
         s1 += buf; s2 += buf.astype(np.float64)**2
-        cube[bb] = buf
-        Y[t] = _smooth3(cube, k)[bb]/norm
+        cubew[wb] = buf
+        cube[bb] = buf[isb]
+        Y[t, :n] = _smooth3(cube, k)[bb]/norm
+        Y[t, n:] = _smooth3(cubew, k)[wb][~isb]/normw
     del data; mark("resample, smooth")
+    order = np.r_[np.flatnonzero(isb), np.flatnonzero(~isb)]
+    s1, s2, epi_mask, fovw = s1[order], s2[order], epi_mask[order], fovw[order]
     mu, sd = s1/nt, np.sqrt(np.maximum(s2/nt - (s1/nt)**2, 0))
-    good = mu > 0.1*np.median(mu)
-    tsnr = {"c": np.where(good & (sd > 0), mu/np.maximum(sd, 1e-6), np.nan)}
+    goodw = mu > 0.1*np.median(mu[:n])
+    good = goodw[:n]
+    ratio = lambda m, s, g: np.where(g & (s > 0), m/np.maximum(s, 1e-6), np.nan)
+    tsnr = {"c": ratio(mu, sd, goodw)}
     ym = Y.mean(0); Y -= ym
     ijk = np.argwhere(b)
     sub2 = np.flatnonzero((ijk % 2 == 0).all(1) & good)
-    mix, maps, n_it = ica(Y[:, sub2])
-    noise, feats = aroma_classify(mix, maps, pars, A["m_csf"][b][sub2], (A["m_edge"] | A["m_out"])[b][sub2])
+    csf, edge = A["m_csf"][b][sub2], (A["m_edge"] | A["m_out"])[b][sub2]
+    y = Y[:, sub2]
+    mix, maps, n_it = ica(y)
+    noise, rules = aroma_classify(mix, maps, pars, csf, edge)
     mark("ICA")
     conf = pd.read_csv(io.BytesIO(code_file(
         f"Behavioral/movements/sub-{sub}_task-narrative_desc-confounds_timeseries.tsv")), sep="\t",
@@ -478,6 +517,13 @@ def preprocess(sub, bold_url, t1_url, slice_times, onset, out_dir, verbose=False
     cw = [v + s for v in ("csf", "white_matter") for s in
           ("", "_derivative1", "_power2", "_derivative1_power2")]
     cc = conf[cw + [c for c in conf if c.startswith("motion_outlier")]].to_numpy()
+    # The same features for the paper's noise components, with maps from a joint regression
+    pz = (pub - pub.mean(0))/pub.std(0)
+    y = y/(y.std(0) + 1e-6)
+    beta = np.linalg.pinv(pz).astype(np.float32) @ y
+    beta /= (y - pz.astype(np.float32) @ beta).std(0)
+    rules_pub = aroma_classify(pz, beta/beta.std(1, keepdims=True), conf[mp].to_numpy(), csf, edge)[1]
+    del y, maps
     mark("confounds")
     lab = A["atlas"][b]
     ids = np.unique(lab[lab > 0])
@@ -499,42 +545,56 @@ def preprocess(sub, bold_url, t1_url, slice_times, onset, out_dir, verbose=False
     Np = pubz.astype(np.float32)
     hot = [(lab == i) & use for i in ids]
     sums = {v: np.zeros((nt, len(ids))) for v in VARIANTS}
-    tsnr["a"], tsnr["b"] = np.full(n, np.nan), np.full(n, np.nan)
+    tsnr.update({k_: np.full(nw, np.nan) for k_ in ("a", "b", "a_published")})
     keep = np.cumsum(lab > 0) - 1
-    V_ = np.empty((220, int((lab > 0).sum())), np.float16)
-    for lo in range(0, n, 15000):
-        c = slice(lo, lo + 15000)
+    V_ = {v: np.empty((220, int((lab > 0).sum())), np.float16) for v in SPATIAL}
+    cuts = sorted({*range(0, nw, 15000), n, nw})            # no piece holds both brain and rim
+    for c in map(slice, cuts[:-1], cuts[1:]):
         y0 = Y[:, c]
-        y1 = y0 - N @ (B @ y0)                          # non-aggressive removal of the noise ICs
-        sa = y1.std(0)
-        tsnr["a"][c] = np.where(good[c] & (sa > 0), ym[c]/np.maximum(sa, 1e-6), np.nan)
+        y1 = y0 - N @ (B @ y0)                      # non-aggressive removal of the noise ICs
+        y2 = y0 - Np @ (Bp @ y0)
+        tsnr["a"][c] = ratio(ym[c], y1.std(0), goodw[c])
+        tsnr["a_published"][c] = ratio(ym[c], y2.std(0), goodw[c])
+        if c.start >= n:                            # the rim: tSNR only
+            tsnr["b"][c] = ratio(ym[c], (y1 - Qs["main"] @ (Qs["main"].T @ y1)).std(0), goodw[c])
+            continue
         for v in VARIANTS:
-            y = (y0 if v == "no_aroma" else y0 - Np @ (Bp @ y0) if v == "published_aroma" else y1)
+            y = y0 if v == "no_aroma" else y2 if v == "published_aroma" else y1
             y = y - Qs[v] @ (Qs[v].T @ y)
             sb = y.std(0)
             y /= np.maximum(sb, 1e-6)
             if v == "main":
-                tsnr["b"][c] = np.where(good[c] & (sb > 0), ym[c]/np.maximum(sb, 1e-6), np.nan)
+                tsnr["b"][c] = ratio(ym[c], sb, goodw[c])
+            if v in SPATIAL:
                 l = lab[c] > 0
-                V_[:, keep[c][l]] = y[win][:, l]
+                V_[v][:, keep[c][l]] = y[win][:, l]
             for j, h in enumerate(hot):
                 if h[c].any():
                     sums[v][:, j] += y[:, h[c]].sum(1)
     cnt = np.array([h.sum() for h in hot], float)
     cnt[cnt == 0] = np.nan
     roi = {v: sums[v]/cnt for v in VARIANTS}
-    np.save(f"{out_dir}/sub-{sub}.npy", V_)
+    # [voxel, time], voxels sorted by ROI, so that the series of one ROI are read in one piece
+    by_roi = np.argsort(lab[lab > 0], kind="stable")
+    for v in SPATIAL:
+        np.save(f"{out_dir}/sub-{sub}_{v}.npy", np.ascontiguousarray(V_[v].T[by_roi]))
     mark("denoise")
     qn = basis(N, nt)[:, 1:]
+    inside = {"template brain": np.arange(nw) < n, "EPI mask": epi_mask >= 2,
+              "EPI mask, not dilated": epi_mask == 3, "EPI mask, dilated twice": epi_mask >= 1}
     out = dict(sub=sub, nt=nt, zooms=zooms, tr=float(hdr.get_zooms()[3]), pars=pars,
                fd=fd_power(pars), roi=roi, roi_ids=ids, t1cc=t1cc, in_view=use[lab > 0], n_it=n_it,
                fov=np.array([use[lab == i].mean() for i in ids]),
-               epi_cc=np.corrcoef(mu[use], A["t1"][b][use])[0, 1],
+               epi_cc=np.corrcoef(mu[:n][use], A["t1"][b][use])[0, 1],
+               rules=rules, rules_pub=rules_pub,
+               tsnr_mean={m: {k_: float(np.nanmean(v[w])) for k_, v in tsnr.items()} for m, w in inside.items()},
+               mask_size={m: int((w & goodw).sum()) for m, w in inside.items()},
+               mask_dice=float(2*(inside["EPI mask"] & inside["template brain"]).sum()/(inside["EPI mask"].sum() + n)),
                n_noise=int(noise.sum()), n_pub=pub.shape[1],
                noise_overlap=float(((qp.T @ qn)**2).sum()/qn.shape[1]),
                pub_max=max(int(c.split("_")[-1]) for c in conf if c.startswith("aroma_motion")),
                pub_pars=conf[mp].to_numpy(), pub_fd=conf["framewise_displacement"].to_numpy(),
-               tsnr={k_: v.astype(np.float32) for k_, v in tsnr.items()}, mean=ym.astype(np.float32),
+               tsnr={k_: v[:n].astype(np.float32) for k_, v in tsnr.items()}, mean=ym[:n].astype(np.float32),
                time={q: round(y - x, 1) for (_, x), (q, y) in zip(tm[:-1], tm[1:])})
     if verbose:
         print(sub, out["time"], "noise", out["n_noise"], "published", out["n_pub"], "overlap",

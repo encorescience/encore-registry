@@ -62,14 +62,19 @@ def isc_bootstrap(R, rng, n=10000):
     return obs, (1 + (boot - obs[:, None] >= obs[:, None]).sum(1))/(n + 1)
 
 
-def isc_groups(R, persuaded, rng, n=10000):
-    """ISC of the unpersuaded minus the persuaded pairs, two-tailed subject-wise permutation (D)."""
+def group_null(R, persuaded, rng, n=10000):
+    """ISC of the unpersuaded minus the persuaded pairs, and the same under n permutations of the group
+    labels: the difference [roi], the null [roi, n], and the ISC of each group."""
     Z, g = fisher(R), np.asarray(persuaded, float)
     m = lambda C: np.tanh(pair_mean(Z, C))
     u, p = m(1 - g[None])[:, 0], m(g[None])[:, 0]
     G = np.stack([rng.permutation(g) for _ in range(n)])
-    null = m(1 - G) - m(G)
-    d = u - p
+    return u - p, m(1 - G) - m(G), u, p
+
+
+def isc_groups(R, persuaded, rng, n=10000):
+    """The group difference and its two-tailed subject-wise permutation P (D)."""
+    d, null, u, p = group_null(R, persuaded, rng, n)
     return d, (1 + (np.abs(null) >= np.abs(d)[:, None] - 1e-12).sum(1))/(n + 1), u, p
 
 
@@ -188,16 +193,25 @@ def spatial_z(X):
     return fisher(z @ z.transpose(0, 2, 1))
 
 
-def loo_spatial(X, g):
-    """K2: pattern correlation of each participant with the mean of the others of the group, per TR."""
-    out = np.empty((len(X), X.shape[2]))
-    c = lambda a: (a - a.mean(0))/np.linalg.norm(a - a.mean(0), axis=0)
-    for lev in np.unique(g):
-        ix = np.flatnonzero(g == lev)
-        tot = X[ix].sum(0)
-        for i in ix:
-            out[i] = (c(X[i])*c((tot - X[i])/(len(ix) - 1))).sum(0)
-    return out
+def loo_spatial(X, persuaded, rng, n=5000):
+    """K2: pattern correlation of each participant with the mean of the others of the group, averaged over
+    TRs and participants: the unpersuaded minus the persuaded, and its two-tailed permutation P. The
+    group means are formed again under every permutation, from the products between participants."""
+    z = np.ascontiguousarray((X - X.mean(1, keepdims=True)).transpose(2, 0, 1)).astype(float)
+    G = z @ z.transpose(0, 2, 1)                                       # [TR, subject, subject]
+    g = np.asarray(persuaded, float)
+    C = np.stack([g] + [rng.permutation(g) for _ in range(n)])
+
+    def level(C):
+        out = np.zeros(len(C))
+        for q in G:
+            own, A = np.diag(q), C @ q
+            rest = (A*C).sum(1)[:, None] - 2*A + own                   # squared norm of the sum of the others
+            r = (A - own)/np.sqrt(np.maximum(own*rest, 1e-12))
+            out += (r*C).sum(1)/C.sum(1)
+        return out/len(G)
+    d = level(1 - C) - level(C)
+    return d[0], (1 + (np.abs(d[1:]) >= abs(d[0]) - 1e-12).sum())/(n + 1)
 
 
 # ---- B: behaviour

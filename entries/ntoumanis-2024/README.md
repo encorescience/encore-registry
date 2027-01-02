@@ -15,14 +15,14 @@ Tests the findings of [Ntoumanis et al. (2024)](https://doi.org/10.1073/pnas.240
 | tables2-no-trait-moderation | Reproduced |
 | median-split-groups | Not reproduced |
 | fig2-auditory-isc-highest | Not reproduced |
-| fig2-higher-order-isc | Partially reproduced |
+| fig2-higher-order-isc | Not reproduced |
 | tables3-significant-rois | Partially reproduced |
 | fig3-unpersuaded-more-synchronized | Not reproduced |
 | fig3-none-higher-in-persuaded | Reproduced |
-| figs1-isc-negative-correlation | Partially reproduced |
-| figs1-acc-rol-not-significant | Reproduced |
+| figs1-isc-negative-correlation | Not reproduced |
+| figs1-acc-rol-not-significant | Not reproduced |
 | fig4-anna-karenina | Partially reproduced |
-| spatial-isc-no-group-difference | Not reproduced |
+| spatial-isc-no-group-difference | Reproduced |
 | figs2-dynamic-spatial-isc-isolated | Reproduced |
 | figs5-alignment-improves-spatial-isc | Not reproduced |
 | fig5-unpersuaded-stronger-isfc | Reproduced |
@@ -41,13 +41,13 @@ Tests the findings of [Ntoumanis et al. (2024)](https://doi.org/10.1073/pnas.240
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA is a re-implementation. It removes a mean of 43 of 200 components where the paper's run removed 159; the variant with the paper's own components is shown.
+Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA is a re-implementation. It flags a mean of 164 of 200 components as noise where the paper's run flagged 159; the variant with the paper's own components is shown. The first version damped fast signals in its slice timing and found a mean of 43; the correction changed four outcomes.
 
 The dataset has no bids, ratings or questionnaires. They come from the paper's repository at commit c7b0b80, and the link claim checks that its participants are the dataset's. The six claims on responses to product images are blocked, because the trial onsets are in no public file.
 
-Checks made on the data: the two versions hold the same images and events; age, sex and group agree with the repository for all 50 participants; the motion of each scan matches the repository's confounds of the same number; the temporal cortex of the participants is aligned by the stored narrative onsets on average, though not shown for each participant.
+Checks made on the data: the two versions hold the same images and events; age, sex and group agree with the repository for all 50 participants; the motion of each scan matches the repository's confounds of the same number; the temporal cortex of the participants is aligned by the stored narrative onsets on average, though not shown for each participant; the auditory response suggests that the stored onsets are about one TR late.
 
-- `reproduce_ntoumanis_2024.ipynb`: the analysis. Most of its time, about 45 minutes, goes into streaming (29 GB) and preprocessing the 50 runs, with four processes of about 3 GB each.
+- `reproduce_ntoumanis_2024.ipynb`: the analysis. Most of its time, about 35 to 45 minutes, goes into streaming (29 GB) and preprocessing the 50 runs, with four processes of about 3 GB each.
 - `narrative.py`: reading a run as a stream and preprocessing it in memory.
 - `stats.py`: intersubject correlation, connectivity, representational similarity and the shared response model.
 
