@@ -1,0 +1,930 @@
+schema_version: 3
+id: goueytes-2025-01
+datasets:
+- archive: openneuro
+  id: ds006253
+  version: 1.0.3
+  doi: 10.18112/openneuro.ds006253.v1.0.3
+  relation: primary
+paper: doi:10.1038/s41467-025-61744-8
+date: 2027-01-02
+entry: goueytes-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53321027858
+inputs:
+- what: Controls' trials (Model/data_summary_ctr.csv) and the list of controls and patients in the model
+    (Model/config.m), for behaviour-patients-controls and figs2-model-controls.
+  source: https://gitlab.com/nfaivre/meta_rdk_public at commit 4c3c988e42e806398381a059e947b43f9f5c262f
+- what: Trial numbers marked as artifacts (Analysis/subject_ids.txt), channels moved to the insula or
+    removed by hand and the participants left out of confidence analyses (Analysis/cf.py), and the MarsAtlas
+    labels (Analysis/mars_atlas_ref.csv).
+  source: https://gitlab.com/nfaivre/meta_rdk_public at commit 4c3c988e42e806398381a059e947b43f9f5c262f
+- what: The patients' trial table (Model/data_summary_pat.csv), used only to check the trial rules and
+    the split of confidence.
+  source: https://gitlab.com/nfaivre/meta_rdk_public at commit 4c3c988e42e806398381a059e947b43f9f5c262f
+outcomes:
+- claim: behaviour-descriptives
+  outcome: reproduced
+  notebook: behaviour_and_race_model.ipynb
+  output: claim:behaviour-descriptives
+  measured:
+  - 78.77
+  - 78.82
+  - 1.44
+  - 2.89
+  notes: Under reading (a), the code's, accuracy is 78.77%, confidence 78.82%, decision time 1.44 s and
+    click time 2.89 s, four of four within tolerance. Reading (b), trials up to 6 s, also has all four,
+    and (c) two or three. Without the confidence rule no reading has more than three.
+  deviations:
+  - The paper does not say which trials enter or whether means are over trials or participants; the three
+    readings of the criterion are shown, and two match.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+- claim: behaviour-long-decision-times
+  outcome: reproduced
+  notebook: behaviour_and_race_model.ipynb
+  output: claim:behaviour-long-decision-times
+  measured: 17.03
+  notes: 17.03% of 4082 trials under reading (a). Reading (b) gives 21.57%, reading (c) 25.02%, and (a)
+    without the confidence rule 21.39%, all outside the tolerance. By participant the share runs from
+    0.8 to 92.1%.
+  deviations:
+  - The denominator is open; the code's (01a) is the one that matches.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+- claim: behaviour-accuracy-decision-time
+  outcome: reproduced
+  notebook: behaviour_and_race_model.ipynb
+  output: claim:behaviour-accuracy-decision-time
+  measured: -0.085
+  notes: Gamma model of the Methods, -0.085 (CI half-width 0.040, p = 3.6e-05), within tolerance. The
+    code's binomial model, -0.204 (0.191, p = 0.037), gives the printed numbers. Without the confidence
+    rule -0.071 (p = 0.00019) and -0.107 (p = 0.22). 16 of 21 participants are faster when correct.
+  deviations:
+  - The paper does not say which of two models gave the printed numbers; both are shown and both match.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+  - The gamma mixed models are a reimplementation of lme4 glmer (metardk.gamma_glmm), not lme4 itself.
+- claim: behaviour-accuracy-confidence
+  outcome: reproduced
+  notebook: behaviour_and_race_model.ipynb
+  output: claim:behaviour-accuracy-confidence
+  measured: 2.315
+  notes: The binomial model gives 2.315 (CI half-width 0.896, p = 4.1e-07) in the 17 patients of the confidence
+    analyses, within tolerance. In all 21 it gives 1.843 (0.823), the printed value. The gamma model of
+    the Methods gives 0.049 (p = 6.6e-12), on another scale and outside the tolerance. 15 participants
+    are more confident when correct.
+  deviations:
+  - The reading that matches is the code's model, not that of the Methods.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+  - The gamma mixed models are a reimplementation of lme4 glmer (metardk.gamma_glmm), not lme4 itself.
+- claim: behaviour-auroc
+  outcome: reproduced
+  notebook: behaviour_and_race_model.ipynb
+  output: claim:behaviour-auroc
+  measured: 0.604
+  notes: Mean AUROC 0.604 (SE 0.020) for patients (a) and trials (i), 0.601 with changes of mind, and
+    0.604 and 0.601 in the 15 patients of the model. 15 of 16 patients are above 0.5. Without the confidence
+    rule 0.639 and 0.632 in patients (a), just outside the tolerance, and 0.625 and 0.618 in the 15.
+  deviations:
+  - sub-14 has no error trials under these rules and no AUROC, so n is 16 of 17.
+  - The patients and trials are open in the paper; all four combinations match.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+- claim: behaviour-patients-controls
+  outcome: partially_reproduced
+  notebook: behaviour_and_race_model.ipynb
+  output: claim:behaviour-patients-controls
+  notes: 15 patients against the 12 controls of Model/config.m, two-sided Mann-Whitney U tests give p
+    = 0.393 for accuracy, 0.317 for decision time on correct trials and 0.421 on error trials. No other
+    choice of groups shown gives p < 0.05. The part on low, mid and high confidence cannot be tested,
+    as the controls' public table holds confidence in two levels only; with two levels the smallest p
+    is 0.354 (0.707 corrected). The outcome is partial because that part is missing, not because a difference
+    was found. The patients' trials in the dataset equal those of the code's patient table; controls are
+    in the outside table only. The paper's U and p values do not fit any pair of group sizes it states.
+  deviations:
+  - Confidence is compared in two levels in place of three, for lack of the controls' ratings.
+  - Which people entered is open; 12 or 15 controls and 15, 17 or 21 patients are shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+- claim: fig1c-model-fit
+  outcome: partially_reproduced
+  notebook: behaviour_and_race_model.ipynb
+  output: claim:fig1c-model-fit
+  notes: With the claim's seed Spearman rho is 0.950 and 0.850 for decision time (correct, error), 0.475
+    (p = 0.073) for accuracy, and 0.943 and 0.858 for high confidence, so four of five pass. Over the
+    five seeds 4, 4, 5, 4 and 5 pass, with rho for accuracy from 0.452 to 0.811. Splitting confidence
+    at the middle of the range gives the same counts. With changes of mind kept in the fit all five pass
+    in every seed.
+  deviations:
+  - The race model is a port of the authors' MATLAB (Model/*.m) to Python, not checked against MATLAB,
+    with other random draws.
+  - Trials with a change of mind are left out of the fits (Methods, Behavioural analyses). The code's
+    table for the model holds them, and fits with them are shown as a variant.
+  - Confidence is split in two at each patient's median. The paper does not say; the column biconf of
+    the code's table (Model/data_summary_pat.csv) equals this split in every trial of all 16 patients
+    in it. The split at the middle of the range is shown.
+  seed_sensitive: true
+- claim: model-postdecisional-better
+  outcome: not_reproduced
+  notebook: behaviour_and_race_model.ipynb
+  output: claim:model-postdecisional-better
+  measured: 7
+  notes: 7 of 15 patients with the claim's seed; 7, 11, 8, 12 and 13 over the five seeds, so two seeds
+    are within 11.7 to 14.3. Splitting confidence at the middle of the range gives 13, 10, 8, 11 and 11.
+    With changes of mind kept in the fit, as in the code's table, 12, 13, 13, 12 and 13. Counting the
+    readout from the decision with the non-decision time added gives 9. Question for the authors, which
+    trials entered the model (with changes of mind or not), how confidence was split, and how the count
+    changes between fits with other random draws.
+  deviations:
+  - Assumed that confidence is split in two at each patient's median. The paper does not say; the column
+    biconf of the code's table (Model/data_summary_pat.csv) equals this split in every trial of all 16
+    patients in it. The split at the middle of the range is shown.
+  - Trials with a change of mind are left out of the fits (Methods, Behavioural analyses). The code's
+    table for the model holds them, and fits with them are shown as a variant.
+  - The race model is a port of the authors' MATLAB (Model/*.m) to Python, not checked against MATLAB,
+    with other random draws.
+  - All model claims share one set of fits, made under the seed of fig1c-model-fit and that seed plus
+    1000 to 4000, so that they describe the same fitted model.
+  assumed: true
+  seed_sensitive: true
+- claim: model-readout-time
+  outcome: not_reproduced
+  notebook: behaviour_and_race_model.ipynb
+  output: claim:model-readout-time
+  measured: 0.131
+  notes: 0.131 s (SE 0.056) with the claim's seed; 0.131, 0.193, 0.237, 0.307 and 0.299 s over the five
+    seeds, three of them within tolerance. Splitting at the middle of the range gives 0.118 to 0.205 s,
+    outside in every seed. With changes of mind kept in the fit 0.221 to 0.298 s, within tolerance in
+    every seed.
+  deviations:
+  - The race model is a port of the authors' MATLAB (Model/*.m) to Python, not checked against MATLAB,
+    with other random draws.
+  - Trials with a change of mind are left out of the fits (Methods, Behavioural analyses). The code's
+    table for the model holds them, and fits with them are shown as a variant.
+  - All model claims share one set of fits, made under the seed of fig1c-model-fit and that seed plus
+    1000 to 4000, so that they describe the same fitted model.
+  - Confidence is split in two at each patient's median. The paper does not say; the column biconf of
+    the code's table (Model/data_summary_pat.csv) equals this split in every trial of all 16 patients
+    in it. The split at the middle of the range is shown.
+  seed_sensitive: true
+- claim: model-parameters
+  outcome: not_reproduced
+  notebook: behaviour_and_race_model.ipynb
+  output: claim:model-parameters
+  measured:
+  - 49.12
+  - 0.0215
+  - 0.193
+  - 44.58
+  notes: With the claim's seed bound 49.12, drift 0.0215, non-decision time 0.193 s and confidence bound
+    44.58, none within one SE of the paper. Over the five seeds 0, 2, 3, 4 and 4 are within (bound 43.3
+    to 50.7, drift 0.0184 to 0.0221, non-decision time 0.153 to 0.193 s, confidence bound 37.2 to 44.6).
+    In the claim's seed sub-06 has a bound of 139.8; the mean without that patient is 42.64. With changes
+    of mind kept two are within in every seed.
+  deviations:
+  - The race model is a port of the authors' MATLAB (Model/*.m) to Python, not checked against MATLAB,
+    with other random draws.
+  - Trials with a change of mind are left out of the fits (Methods, Behavioural analyses). The code's
+    table for the model holds them, and fits with them are shown as a variant.
+  - All model claims share one set of fits, made under the seed of fig1c-model-fit and that seed plus
+    1000 to 4000, so that they describe the same fitted model.
+  - Confidence is split in two at each patient's median. The paper does not say; the column biconf of
+    the code's table (Model/data_summary_pat.csv) equals this split in every trial of all 16 patients
+    in it. The split at the middle of the range is shown.
+  seed_sensitive: true
+- claim: model-readout-auroc
+  outcome: partially_reproduced
+  notebook: behaviour_and_race_model.ipynb
+  output: claim:model-readout-auroc
+  measured:
+  - 0.69
+  - 0.519
+  notes: Spearman with the ratings (readings a and i), R = 0.690 (p = 0.004) simulated and 0.519 (p =
+    0.047) observed, positive with p < 0.05 but below the tolerance. Over the five seeds the simulated
+    R is 0.690 to 0.933 and the observed 0.519 to 0.862, p < 0.05 in all; both values are within tolerance
+    in one seed of five for Spearman and two or three for Pearson. Splitting confidence at the middle
+    of the range gives R = 0.175 and 0.332, not significant. With changes of mind kept R = 0.516 (p =
+    0.049) and 0.229 (p = 0.41).
+  deviations:
+  - Assumed that confidence is split in two at each patient's median. The paper does not say; the column
+    biconf of the code's table (Model/data_summary_pat.csv) equals this split in every trial of all 16
+    patients in it. The split at the middle of the range is shown.
+  - Trials with a change of mind are left out of the fits (Methods, Behavioural analyses). The code's
+    table for the model holds them, and fits with them are shown as a variant.
+  - The race model is a port of the authors' MATLAB (Model/*.m) to Python, not checked against MATLAB,
+    with other random draws.
+  - All model claims share one set of fits, made under the seed of fig1c-model-fit and that seed plus
+    1000 to 4000, so that they describe the same fitted model.
+  assumed: true
+  seed_sensitive: true
+- claim: figs2-model-controls
+  outcome: partially_reproduced
+  notebook: behaviour_and_race_model.ipynb
+  output: claim:figs2-model-controls
+  notes: 12 controls, claim's seed, rho 0.937 and 0.657 for decision time, 0.594 (p = 0.042) for accuracy,
+    0.972 and 0.874 for high confidence, so four of five are above 0.6. Over the five seeds 4, 4, 5, 5
+    and 5 pass.
+  deviations:
+  - The 12 controls of Model/config.m; the text states 13.
+  - The race model is a port of the authors' MATLAB (Model/*.m) to Python, not checked against MATLAB,
+    with other random draws.
+  - All model claims share one set of fits, made under the seed of fig1c-model-fit and that seed plus
+    1000 to 4000, so that they describe the same fitted model.
+  - The controls' two confidence levels are used as the code's table gives them.
+  seed_sensitive: true
+- claim: responsive-channels
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:responsive-channels
+  measured:
+  - 1138
+  - 412
+  - 103
+  notes: 1138 channels in total, 412 in the regions (414 before the code's removals) and 103 responsive
+    under reading (a). Reading (b) gives 112 and (c) 102, both within tolerance.
+  deviations:
+  - The total of 1138 is reached with white matter pairs left out and participants with 50 or more trials,
+    as in the code.
+  - The paper describes the test in three ways; all three match.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+- claim: channels-higher-for-correct
+  outcome: partially_reproduced
+  notebook: high_gamma.ipynb
+  output: claim:channels-higher-for-correct
+  measured: 8
+  notes: Under (a) 8 channels are higher for correct trials (p = 0.001) and 3 for errors (p = 0.30). Under
+    (b) 4 (p = 0.006) and 1 (p = 0.46). Over the five seeds p is 0.001 to 0.006 and 0.006 to 0.010 for
+    correct trials. The count is outside 5.4 to 6.6 under both.
+  deviations:
+  - The code for this test is not public; the model is the one the criterion gives.
+  - What selects a channel is open; both readings give this outcome.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+- claim: ea-candidate-channels
+  outcome: not_reproduced
+  notebook: high_gamma.ipynb
+  output: claim:ea-candidate-channels
+  measured: 41
+  notes: 41 channels, the paper's count (35 with Pearson). Null (a) has a mean of 35.7 (95% 28 to 44)
+    and p = 0.120, and over the five seeds 0.086 to 0.131. Null (b), slopes kept, has a mean of 2.6 and
+    p = 0.001 in every seed, as printed. The channels of readings (b) and (c) for responsiveness also
+    give 41, with p = 0.20 and 0.13 under null (a). 11 of 103 channels pass their own null (a) at 0.05
+    where 5.2 are expected, 10 of them among the 41. The count is reproduced; that it exceeds chance is
+    not, under the null that keeps the built-in link. Question for the authors, whether the shuffled decision
+    times also set the window of the fit in the test that gave p = 0.001.
+  deviations:
+  - Assumed that the shuffled decision time also ends the window the slope is fitted in, reading (a).
+    The criterion calls it the better supported, and the Results say the test rules out the link of slope
+    and decision time built into the analysis, which only this null keeps. The null with fixed slopes
+    is shown.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+  assumed: true
+- claim: fig2-ea-channels-all-regions
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:fig2-ea-channels-all-regions
+  notes: Visual 8, parietal 4, pSMA 7, dlPFC 1, IFC 3, OFC 4, insula 14. With the code's filing the counts
+    equal Table 1 in every region (8, 4, 7, 1, 6, 4, 11).
+  deviations:
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+- claim: figs14-no-positive-correlation-at-decision
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:figs14-no-positive-correlation-at-decision
+  notes: None of 41 channels has a positive correlation at p < 0.05; the smallest one-sided p is 0.166.
+    Rho runs from -0.337 to 0.113, median -0.098.
+  deviations:
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+- claim: confidence-channels-before-decision
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:confidence-channels-before-decision
+  measured: 9
+  notes: 9 channels (21.95%), p = 0.001 in every seed for shuffles over EA-candidate channels, and 0.001
+    to 0.002 over all responsive channels. Insula 4, pSMA 2, visual 1, parietal 1, OFC 1. Pearson gives
+    12.
+  deviations:
+  - The Methods name a "Pearson Rank Correlation"; Spearman is used, as in the Results and the code, and
+    Pearson is shown.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+- claim: fig3-confidence-channels-after-decision
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:fig3-confidence-channels-after-decision
+  measured: 11
+  notes: 11 channels (26.83%), p = 0.001 under both nulls in every seed. Insula 7, OFC 2, visual 2. Six
+    of them are from sub-01. Pearson gives 10.
+  deviations:
+  - The Methods name a "Pearson Rank Correlation"; Spearman is used, as in the Results and the code, and
+    Pearson is shown.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+- claim: confidence-channels-after-decision-frontal
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:confidence-channels-after-decision-frontal
+  measured: 81.82
+  notes: 9 of 11, 81.82%, insula 7 and OFC 2, the other two visual. The same under every set of channels
+    and filing.
+  deviations:
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+- claim: confidence-channels-overlap-windows
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:confidence-channels-overlap-windows
+  measured: 5
+  notes: 5 channels are selected in both windows, insula 4 and visual 1, and 15 in either. The regions
+    the paper names, pSMA and OFC, are among the channels found only before the decision (pSMA 2, parietal
+    1, OFC 1).
+  deviations:
+  - The Methods name a "Pearson Rank Correlation"; Spearman is used, as in the Results and the code, and
+    Pearson is shown.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+- claim: confidence-channels-outside-ea
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:confidence-channels-outside-ea
+  measured:
+  - 10
+  - 5
+  notes: 10 further channels before and 5 after (insula 3, OFC 2). The selection on all responsive channels
+    has p = 0.001 in both windows and every seed. The further channels taken alone, against shuffles over
+    responsive channels that are not EA candidates, have p = 0.001 and 0.016 (0.013 to 0.020 over seeds).
+    Set against shuffles over all responsive channels, a stricter comparison, the five have p = 0.07.
+  deviations:
+  - The criterion shuffles over all responsive channels and does not say whether the observed count is
+    that of all of them or of the further ones; the count over the same channels is compared, and the
+    other comparisons are shown.
+  - The Methods name a "Pearson Rank Correlation"; Spearman is used, as in the Results and the code, and
+    Pearson is shown.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+- claim: confidence-stronger-than-decision-time
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:confidence-stronger-than-decision-time
+  notes: In the 11 channels the mean absolute rho is 0.294 with confidence and 0.189 with decision time,
+    one-sided two-sample p = 0.0067 (paired 0.0037), larger in 10. Channels are chosen for their correlation
+    with confidence, which favours this result. Before the decision 0.264 and 0.206, p = 0.15.
+  deviations:
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+- claim: fig4-roi-evidence-accumulation
+  outcome: partially_reproduced
+  notebook: high_gamma.ipynb
+  output: claim:fig4-roi-evidence-accumulation
+  notes: pSMA 17 corrected points, 391 to 953 ms, and insula 33, 469 to 984 ms. IFC none (3 channels,
+    smallest corrected p 0.709). With the code's filing the IFC has 6 channels and 18 points, and all
+    three regions show the effect. One point or a run of five gives the same regions.
+  deviations:
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+  - The gamma mixed models are a reimplementation of lme4 glmer (metardk.gamma_glmm), not lme4 itself.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+- claim: table1-roi-no-evidence-accumulation
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:table1-roi-no-evidence-accumulation
+  notes: No corrected point after the stimulus; smallest corrected p 0.342 (visual), 0.194 (parietal),
+    0.131 (OFC), largest negative coefficients -0.030, -0.050 and -0.053. No positive effect. Aligned
+    to the movement the visual cortex has 33 corrected points and the parietal cortex 26, the OFC none.
+  deviations:
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+  - The gamma mixed models are a reimplementation of lme4 glmer (metardk.gamma_glmm), not lme4 itself.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+- claim: fig4d-peak-latency-after-stimulus
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:fig4d-peak-latency-after-stimulus
+  measured:
+  - 531
+  - 531
+  notes: 531 ms in the pSMA and 531 ms in the insula; with the code's filing 547 ms in the insula.
+  deviations:
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+  - The gamma mixed models are a reimplementation of lme4 glmer (metardk.gamma_glmm), not lme4 itself.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+  - Latencies are read at the sample times; the code's axis puts the same samples at 538 ms.
+- claim: fig4d-peak-before-or-after-decision
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:fig4d-peak-before-or-after-decision
+  notes: pSMA -141 ms (corrected p 1.5e-05), insula 344 ms (1.5e-08), and the same with the code's filing.
+    In the insula the effect starts at -219 ms and the curve has several dips of similar depth.
+  deviations:
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+  - The gamma mixed models are a reimplementation of lme4 glmer (metardk.gamma_glmm), not lme4 itself.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+- claim: table1-roi-ea-postdecisional
+  outcome: partially_reproduced
+  notebook: high_gamma.ipynb
+  output: claim:table1-roi-ea-postdecisional
+  notes: The pSMA and the insula have corrected points after 0 ms, the last at 375 ms. The IFC has none
+    in the window. With the code's filing the last point of the IFC is at -16 ms, so the outcome is the
+    same.
+  deviations:
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+  - The gamma mixed models are a reimplementation of lme4 glmer (metardk.gamma_glmm), not lme4 itself.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+- claim: fig5-roi-confidence
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:fig5-roi-confidence
+  notes: Movement-aligned, corrected points in the parietal cortex 6, pSMA 12, OFC 34 and insula 48, under
+    every set of channels and filing. They rest on 3, 2, 4 and 5 participants.
+  deviations:
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+  - The gamma mixed models are a reimplementation of lme4 glmer (metardk.gamma_glmm), not lme4 itself.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+- claim: table1-roi-no-confidence
+  outcome: not_reproduced
+  notebook: high_gamma.ipynb
+  output: claim:table1-roi-no-confidence
+  notes: The visual cortex has 22 corrected points from -266 to 266 ms (smallest corrected p 0.005, largest
+    coefficient 0.54), from two channels of sub-01. It has them in every variant (6 to 29 points). The
+    IFC has none (smallest corrected p 0.255). Aligned to the stimulus neither has any.
+  deviations:
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+  - The gamma mixed models are a reimplementation of lme4 glmer (metardk.gamma_glmm), not lme4 itself.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+- claim: fig5-confidence-early-profile
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:fig5-confidence-early-profile
+  measured: -250
+  notes: Peaks at -234 ms (parietal) and -266 ms (pSMA), mean -250 ms. Last corrected points at -188 and
+    -125 ms. Mean -242 ms with the channels of (b) and -266 ms without the confidence rule, both within
+    tolerance.
+  deviations:
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+  - The gamma mixed models are a reimplementation of lme4 glmer (metardk.gamma_glmm), not lme4 itself.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+- claim: fig5-confidence-late-profile
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:fig5-confidence-late-profile
+  notes: Peaks at -94 ms (OFC) and 359 ms (insula), mean 133 ms, which matches reading (b), 134 ms after
+    the decision. Both regions have corrected points up to 375 ms. With the code's filing the mean is
+    125 ms, also within tolerance. Reading (a), 134 ms before the decision, does not match.
+  deviations:
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+  - The gamma mixed models are a reimplementation of lme4 glmer (metardk.gamma_glmm), not lme4 itself.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+  - '"-134 ms after decision time" has two readings; the one that matches is 134 ms after.'
+- claim: roi-both-markers-psma-insula
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:roi-both-markers-psma-insula
+  notes: The pSMA and the insula, and no other region, under the main readings and every variant.
+  deviations:
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+- claim: roi-effects-with-decision-time-interaction
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:roi-effects-with-decision-time-interaction
+  notes: Movement-aligned cluster, confidence 0.164 (p = 0.00075) in the pSMA, 0.195 (p = 1.7e-13) in
+    the insula, 0.319 (p = 0.00028) in the parietal cortex and 0.258 (p = 2.2e-07) in the OFC. Interactions
+    have p = 0.82, 0.068, 0.94 and 0.48.
+  deviations:
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+  - The gamma mixed models are a reimplementation of lme4 glmer (metardk.gamma_glmm), not lme4 itself.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+- claim: roi-effects-with-mouse-velocity
+  outcome: not_reproduced
+  notebook: high_gamma.ipynb
+  output: claim:roi-effects-with-mouse-velocity
+  notes: Decision time has an effect in the pSMA and the insula, not in the IFC, and confidence in the
+    parietal cortex, pSMA, OFC and insula and also in the visual cortex. These are the regions found without
+    velocity, so the effects are unchanged by velocity, but they are not those of Table S2. With the code's
+    filing the IFC holds and only the visual cortex is extra, which would be partially reproduced.
+  deviations:
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+  - The gamma mixed models are a reimplementation of lme4 glmer (metardk.gamma_glmm), not lme4 itself.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+  - Velocity rows of sub-10, sub-12, sub-13 and sub-16 are matched to trials in order by their length,
+    as the files have more rows than trials; the code takes rows by number, which is shown and gives the
+    same regions.
+- claim: figs7-sensory-evidence-covariate
+  outcome: not_reproduced
+  notebook: high_gamma.ipynb
+  output: claim:figs7-sensory-evidence-covariate
+  notes: Decision time keeps its effect in the pSMA and the insula; the IFC has none (smallest corrected
+    p 0.644). No interaction (smallest corrected p 0.071). Sensory evidence has an effect in the insula
+    only, 14 points. With the code's filing decision time holds in all three regions and the claim would
+    be reproduced.
+  deviations:
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+  - The gamma mixed models are a reimplementation of lme4 glmer (metardk.gamma_glmm), not lme4 itself.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+  - The column coh, the spread of motion directions, is used as sensory evidence, as in the code; its
+    sign is the reverse of coherence.
+- claim: results-without-exclusions
+  outcome: not_reproduced
+  notebook: high_gamma.ipynb
+  output: claim:results-without-exclusions
+  notes: With errors 46 EA-candidate channels and with decision times up to 6 s 45, each sharing 40 with
+    the main 41. In both the pSMA and the insula show decision time and confidence, and the IFC does not
+    show decision time, as in the main analysis. With the code's filing all regions hold in both and the
+    claim would be reproduced. Leaving out sub-12 changes nothing.
+  deviations:
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+  - The gamma mixed models are a reimplementation of lme4 glmer (metardk.gamma_glmm), not lme4 itself.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+- claim: standardized-confidence-effects
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:standardized-confidence-effects
+  measured:
+  - 0.178
+  - 0.189
+  notes: Movement-aligned cluster, standardized within participant, 0.178 (pSMA) and 0.189 (insula). Standardized
+    over the region 0.188 and 0.165, the insula outside the tolerance. The other readings give the insula
+    0.097 to 0.142. One of eight combinations matches.
+  deviations:
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+  - The paper does not say which time points enter or how values are standardized; the six readings of
+    the criterion are run, with the peak in both windows.
+- claim: fig5-simulated-confidence-traces
+  outcome: reproduced
+  notebook: behaviour_and_race_model.ipynb
+  output: claim:fig5-simulated-confidence-traces
+  notes: Over the 15 patients the high minus low difference peaks at -177 ms and is 0 at 500 ms when accumulation
+    stops at the decision, and peaks at 264 ms and is 0.90 of its peak at 500 ms when it goes on. Both
+    hold in all five seeds. For the patients with pSMA channels the first part holds in five seeds, and
+    for those with insula channels the second in five. The return to 0 in the first simulation follows
+    from its construction.
+  deviations:
+  - The race model is a port of the authors' MATLAB (Model/*.m) to Python, not checked against MATLAB,
+    with other random draws.
+  - Trials with a change of mind are left out of the fits (Methods, Behavioural analyses). The code's
+    table for the model holds them, and fits with them are shown as a variant.
+  - All model claims share one set of fits, made under the seed of fig1c-model-fit and that seed plus
+    1000 to 4000, so that they describe the same fitted model.
+  - The 100 ms of non-decision time before accumulation follow the Methods; the code's 50 ms is shown
+    and gives the same result.
+- claim: figs5-roi-accuracy
+  outcome: reproduced
+  notebook: high_gamma.ipynb
+  output: claim:figs5-roi-accuracy
+  notes: The pSMA has no corrected point with more activity for errors (smallest corrected p 0.421). Higher
+    for correct trials in the insula, 8 points from 172 to 281 ms, and in the OFC, 31 points. The visual
+    cortex has 11 points with more activity for errors. Three regions have an effect; the supplement counts
+    four.
+  deviations:
+  - The gamma mixed models are a reimplementation of lme4 glmer (metardk.gamma_glmm), not lme4 itself.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+- claim: channels-outside-rois
+  outcome: not_reproduced
+  notebook: high_gamma.ipynb
+  output: claim:channels-outside-rois
+  measured:
+  - 724
+  - 66
+  - 30
+  - 3
+  notes: 724 channels, 66 responsive, 30 EA candidates and 3 reflecting confidence, all within tolerance.
+    Confidence p = 0.111 (0.099 to 0.136 over seeds). EA candidates under null (a) have p = 0.280 (0.278
+    to 0.298), and 0.001 under null (b) in every seed, with which the claim would be reproduced. Question
+    for the authors as for ea-candidate-channels.
+  deviations:
+  - Assumed that the shuffled decision time also ends the window the slope is fitted in, reading (a).
+    The criterion calls it the better supported, and the Results say the test rules out the link of slope
+    and decision time built into the analysis, which only this null keeps. The null with fixed slopes
+    is shown.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+  assumed: true
+- claim: com-proportion
+  outcome: reproduced
+  notebook: behaviour_and_race_model.ipynb
+  output: claim:com-proportion
+  measured: 9.64
+  notes: 9.64% (sd 6.01) over the 21 participants under the trial rules, reading (a)(i). Pooled trials
+    give 10.39%, within tolerance. Participants with 10 or more changes of mind give 11.90%, the 15 of
+    the model 11.17%, and all trials with a response 11.49%, outside it.
+  deviations:
+  - Participants and trials are open in the paper; one reading and the pooled share match.
+  - Snapshot 1.0.3 is used. In 1.0.1, which the paper cites, sub-02 has no changes of mind.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+- claim: figs4-com-accuracy
+  outcome: reproduced
+  notebook: behaviour_and_race_model.ipynb
+  output: claim:figs4-com-accuracy
+  measured: -0.307
+  notes: -0.307 (SE 0.130, p = 0.018) in 15 patients with 10 or more changes of mind, -0.329 (p = 0.012)
+    in 14 with more than 10, and -0.255 (p = 0.026, outside the tolerance) without the confidence rule.
+    Accuracy is lower with a change of mind in 8 of 15 patients.
+  deviations:
+  - The Methods keep 14 patients; the code's rule of 10 or more, the main reading, keeps 15.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+  - The gamma mixed models are a reimplementation of lme4 glmer (metardk.gamma_glmm), not lme4 itself.
+- claim: com-confidence
+  outcome: reproduced
+  notebook: behaviour_and_race_model.ipynb
+  output: claim:com-confidence
+  measured: -4.871
+  notes: -4.871 (SE 0.604, p = 7.4e-16) in 15 patients, -5.197 without the patients excluded from confidence
+    analyses, both within tolerance. Confidence is lower with a change of mind in 14 of 15 patients.
+  deviations:
+  - The Methods keep 14 patients; the code's rule of 10 or more, the main reading, keeps 15.
+  - Trials follow the code in dropping artifact trials and every trial with a confidence of 0.5 or less,
+    rules the paper does not give (func.py); the result without the confidence rule is shown.
+- claim: fig6b-com-timing-model
+  outcome: partially_reproduced
+  notebook: behaviour_and_race_model.ipynb
+  output: claim:fig6b-com-timing-model
+  notes: The 95% intervals overlap in 5 of 9 bins with the claim's seed, and in 5, 6, 5, 4 and 3 over
+    the five seeds. With the 13 patients with 10 or more changes of mind 5, 5, 3, 4 and 3. With changes
+    of mind kept in the fit 2 or 3. Simulated changes of mind start later (1.38 against 1.07 s), and 15.7%
+    of observed onsets lie beyond the last bin.
+  deviations:
+  - The race model is a port of the authors' MATLAB (Model/*.m) to Python, not checked against MATLAB,
+    with other random draws.
+  - Trials with a change of mind are left out of the fits (Methods, Behavioural analyses). The code's
+    table for the model holds them, and fits with them are shown as a variant.
+  - All model claims share one set of fits, made under the seed of fig1c-model-fit and that seed plus
+    1000 to 4000, so that they describe the same fitted model.
+  - Agreement is judged by overlap of intervals, as the criterion reads the figure; the paper gives no
+    measure.
+  seed_sensitive: true
+- claim: figs1d-com-timing-not-correlated
+  outcome: reproduced
+  notebook: behaviour_and_race_model.ipynb
+  output: claim:figs1d-com-timing-not-correlated
+  notes: R = 0.20, p = 0.51 over 13 patients; over the five seeds R is -0.29 to 0.20 and p 0.33 to 0.69.
+    A test with 13 patients finds only |R| of about 0.55 or more.
+  deviations:
+  - The race model is a port of the authors' MATLAB (Model/*.m) to Python, not checked against MATLAB,
+    with other random draws.
+  - Trials with a change of mind are left out of the fits (Methods, Behavioural analyses). The code's
+    table for the model holds them, and fits with them are shown as a variant.
+  - All model claims share one set of fits, made under the seed of fig1c-model-fit and that seed plus
+    1000 to 4000, so that they describe the same fitted model.
+  - 13 patients have enough changes of mind, where Figure S1D draws about eight points.
+- claim: fig6c-roi-com
+  outcome: partially_reproduced
+  notebook: high_gamma.ipynb
+  output: claim:fig6c-roi-com
+  notes: The pSMA (20 corrected points), OFC (39) and insula (46) differ from trials without a change
+    of mind, before it too, and rise towards it. They meet both conditions under (ii); under (i) the insula
+    fails. The parietal cortex differs only after the change of mind and the dlPFC not at all. With the
+    seeds plus 1000 and 3000 the parietal cortex passes as well, which is the list of the text, so the
+    claim would be reproduced. 11 participants have 10 or more correct trials with a change of mind, and
+    15 have 10 or more of any outcome, where the paper has 14. The pSMA rests on 2 channels and 25 trials.
+    The draws of one trial are treated as independent rows, as in the paper, which makes the test liberal.
+  deviations:
+  - Trials without a change of mind are aligned to CoM-like times from a Gaussian, 50 draws (Methods,
+    Changes of Mind); the kernel density and 100 draws of the code are shown.
+  - The second comparison uses trials without a change of mind at the decision, as the Methods say; the
+    code uses trials with one.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+  seed_sensitive: true
+- claim: com-ea-channels-no-effect
+  outcome: not_reproduced
+  notebook: high_gamma.ipynb
+  output: claim:com-ea-channels-no-effect
+  notes: The insula has 4 corrected points at the end of the window (smallest corrected p 0.026, largest
+    coefficient 0.091 at 375 ms, 3 channels, 41 trials), and 4 to 6 in every seed. Smallest corrected
+    p elsewhere 0.078 (OFC, 49 trials), 0.110 (parietal, 79), 0.254 (pSMA, 25), 0.531 (IFC, 21) and 0.629
+    (visual, 27). With participants chosen by changes of mind of any outcome the pSMA has 20 points and
+    the insula 30.
+  deviations:
+  - Trials without a change of mind are aligned to CoM-like times from a Gaussian, 50 draws (Methods,
+    Changes of Mind); the kernel density and 100 draws of the code are shown.
+  - Channels moved to the insula after a look at the MRI stay there (Methods, Channel selection); the
+    code files EA-candidate channels under their atlas region again (02a), which is shown as a variant.
+  - Responsive channels are those of reading (a), the Methods' t test; the other two descriptions are
+    shown.
+- claim: no-signature-of-motion-direction
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: Neither the paper, the supplement nor the code gives the method, and any choice would be arbitrary.
+    An absence has to be judged on the paper's own test. The question for the authors is which channels,
+    window, test, classifier and validation were used.
+- claim: no-common-code-ea-com
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: Neither the paper, the supplement nor the code gives the method, and any choice would be arbitrary.
+    An absence has to be judged on the paper's own test. The question for the authors is which features,
+    decoder, training and test sets and threshold were used.
+findings:
+- kind: data_missing
+  statement: In snapshot 1.0.1, the one the paper cites, sub-02 has no changes of mind (0 of 210 trials).
+    Snapshot 1.0.2 adds 19. That table is the only data file that differs between 1.0.1 and 1.0.3. Snapshot
+    1.0.0 was not looked at for this.
+  severity: major
+  notebook: behaviour_and_race_model.ipynb
+  output: finding-com-missing
+  versions:
+  - 1.0.1
+  fixed_in: 1.0.2
+- kind: metadata_insufficient
+  statement: The columns of the trial tables in derivatives/beh have no data dictionary. The README names
+    some of them in a sentence and calls stim_int the coherence of the stimulus, but stim_int and coh
+    hold the spread of motion directions in radians (0.80 to 3.14), so that a larger value is a harder
+    trial; accuracy falls from 81.3 to 66.9% from the lowest to the highest fifth. correct holds 99 in
+    25 trials, conf_mat is empty in 3155 of 5765, and flag_chmind is not explained.
+  severity: major
+  notebook: behaviour_and_race_model.ipynb
+  output: finding-undocumented-columns
+- kind: selection_undocumented
+  about: data
+  statement: The README says that trials with epilepsy-related artifacts were removed. 430 of 5765 trials
+    (7.5%, up to 25% in sub-20) that the paper's code lists as artifacts are in the files, and no column
+    marks them.
+  severity: major
+  notebook: behaviour_and_race_model.ipynb
+  output: finding-artifact-trials
+- kind: other
+  about: data
+  statement: 74 of 647 changes of mind start before the movement onset they are to change, by a median
+    of 0.05 s and by up to 1.67 s, and one starts after the click. rt2 is 0 or less in 17 trials of sub-03.
+  severity: minor
+  notebook: behaviour_and_race_model.ipynb
+  output: finding-com-before-movement
+- kind: metadata_insufficient
+  statement: The velocity files of sub-10, sub-12, sub-13 and sub-16 hold more rows than there are trials
+    (300 for 264, 300 for 279, 210 for 187, 300 for 295) and no trial number. Row by row their lengths
+    differ from the click times by a median of 0.60 to 1.95 s; matched in order by length the difference
+    is 0.013 to 0.035 s. The paper's code takes rows by number.
+  severity: major
+  notebook: high_gamma.ipynb
+  output: finding-velocity-rows
+- kind: data_missing
+  statement: sub-05 has no electrode, channel, coordinate system or event files. Snapshot 1.0.0 had them.
+  severity: minor
+  notebook: high_gamma.ipynb
+  output: finding-sub05-files
+  versions:
+  - 1.0.1
+  - 1.0.3
+- kind: metadata_error
+  statement: The coordinate system files of the 20 participants that have one state fsaverage in metres.
+    The values are millimetres (up to 97) and equal the MNI coordinates of derivatives/anat.
+  severity: minor
+  notebook: high_gamma.ipynb
+  output: finding-coordinates-unit
+- kind: metadata_error
+  statement: participants.tsv holds no values besides the ids. channels.tsv states 1024 Hz for 10 participants,
+    where all high-gamma files are at 512 Hz. The README describes five non-overlapping frequency bands,
+    where the paper's code uses seven that overlap. sub-11 is in the dataset and in neither the paper
+    nor the README.
+  severity: minor
+  notebook: high_gamma.ipynb
+  output: finding-metadata
+- kind: selection_undocumented
+  about: data
+  statement: Which channels were moved to the insula (15, all from the IFC by the atlas) or removed (7)
+    after a look at the MRI is given only in the paper's code. 89 bipolar pairs across a skipped contact
+    have no anatomy row, and for sub-10 grey or white matter is "Not Calculated" for every pair.
+  severity: minor
+  notebook: high_gamma.ipynb
+  output: finding-channel-lists
+- kind: methods_unavailable
+  statement: Question for the authors. In the permutation test for EA-candidate channels, did the shuffled
+    decision time also set the end of the window in which the slope is fitted? The Results say the test
+    rules out the built-in link of slope and decision time. A null that keeps that link gives p = 0.12
+    here (0.28 outside the regions), and only the null with fixed slopes, which does not, gives the printed
+    p = 0.001. The code holds both.
+- kind: methods_unavailable
+  statement: Question for the authors. Which trials and which split of confidence entered the race model?
+    The Methods exclude changes of mind, and the code's table holds them; the split is not described and
+    equals a median split in that table. The count of patients better fitted with a later readout (7 to
+    13 over seeds without changes of mind, 12 or 13 with them) and the mean readout time depend on this.
+- kind: methods_unavailable
+  statement: No method is given in the paper, the supplement or the code for the analysis of motion direction
+    or for the test of a common population code between evidence accumulation and changes of mind. Which
+    channels, windows, decoders, validation and thresholds were used?
+- kind: methods_unavailable
+  statement: Question for the authors. Over which time points, and how, were high-gamma activity and confidence
+    standardized for the coefficients 0.188 and 0.193? They are found with the movement-aligned cluster
+    standardized within participant and with no other combination tried.
+- kind: code_mismatch
+  statement: The code moves hand-checked channels to the insula when it selects responsive channels and
+    files EA-candidate channels under their atlas region again (02a, 03a, 03b), against the Methods. Table
+    1 follows the code. The effect of decision time in the IFC, and with it three further claims tested
+    here, is present only with the code's filing.
+- kind: code_mismatch
+  statement: The code drops every trial with a confidence of 0.5 or less, which the paper does not say.
+    The printed descriptive values and the 17.02% of long decision times are found with this rule and
+    not without it.
+- kind: code_mismatch
+  statement: The printed coefficient of accuracy and confidence (1.84) is that of a binomial model of
+    accuracy in all 21 patients, where the Methods describe a gamma model of confidence and exclude four
+    patients from confidence analyses.
+- kind: code_mismatch
+  statement: When run on all responsive channels, the code for confidence before the decision (02c) averages
+    activity from 0 to 400 ms after it.
+- kind: paper_inconsistency
+  statement: The test for responsive channels is described in three ways, in the Results, the Methods
+    and the code (test and baseline window). They give 112, 103 and 102 channels.
+- kind: paper_inconsistency
+  statement: The regions named for channels that reflect confidence before the decision, and for channels
+    found in both windows, do not fit Table S2 or the counts of the same paragraph. The channels here
+    follow the table. For changes of mind the text lists the parietal cortex, where Tables 1 and S2 list
+    the dlPFC.
+- kind: paper_inconsistency
+  statement: The U and p values of the comparison of patients and controls do not fit the group sizes
+    stated, the text has 13 controls and the code 12, and the controls' public table lacks the ratings
+    needed for the comparison of low, mid and high confidence.
+- kind: paper_inconsistency
+  statement: The effect of confidence in the OFC and insula is said to peak "-134 ms after decision time".
+    It peaks 133 ms after the decision on average here.
+- kind: other
+  about: paper
+  statement: The fitted race model depends on the random draws of its simulation. Over five seeds 7 to
+    13 of 15 patients are better fitted with a readout after the decision, and the mean readout is 0.13
+    to 0.31 s. The paper reports one set of fits.
+- kind: other
+  about: paper
+  statement: The comparison of activity around changes of mind treats the 50 draws of CoM-like times of
+    one trial as independent observations and has no term for participant or channel, which makes it liberal.
