@@ -23,6 +23,7 @@ paper links.
 import gzip
 import io
 import json
+import os
 import re
 import threading
 import time
@@ -34,6 +35,11 @@ import numpy as np
 import pandas as pd
 import requests
 from scipy import ndimage, stats
+
+# ANTs repeats a registration exactly with one thread and its seed in the environment. The seed given
+# to ants.registration alone does not do it.
+os.environ["ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS"] = "1"
+os.environ["ANTS_RANDOM_SEED"] = "1"
 
 DATASET, TAG = "ds004873", "2.0.7"
 API = "https://openneuro.org/crn/graphql"
@@ -353,6 +359,17 @@ def semi(r2base, bold, cbv, cbf, brmask, hct, o2):
     return oef, cbf / 0.75 * oef * ca / 100 * brmask
 
 
+def implied_bold(r2base, r2task, bold, br):
+    """BOLD change in percent that gives the stored semi-quantitative task R2' from the baseline R2'
+    (equation 4 inverted), against the change in the deposited BOLD: r, the spread of each, the
+    median difference, and every 40th voxel of both."""
+    x, y = bold[br], ((r2base - r2task) * 100 * TE)[br]
+    k = np.isfinite(x) & np.isfinite(y) & (np.abs(x) < 8) & (np.abs(y) < 8) & (y != 0)
+    x, y = x[k], y[k]
+    return dict(r=float(np.corrcoef(x, y)[0, 1]), sd_deposited=float(x.std()), sd_implied=float(y.std()),
+                median_abs_difference=float(np.median(np.abs(x - y))), points=(x[::40], y[::40]))
+
+
 # ---------------------------------------------------------------- first-level GLM
 def glover(tr, over=16, length=32.0):
     """Glover's haemodynamic response (nilearn's default parameters), sampled at tr / over."""
@@ -445,9 +462,9 @@ def run_glm(Ys, sub, confounds):
 
 
 def stream_bold(name, mask, sub, sig, wm, csf):
-    """Condition medians at the mask's voxels, median time series of ROIs is left to the caller;
-    smoothed series for the GLM, and the CSF, WM and dvars confounds."""
-    g = stream4d(name)
+    """Series at the mask's voxels, smoothed series for the GLM, and the CSF, WM and dvars
+    confounds. `name` is a file, or a generator like stream4d."""
+    g = stream4d(name) if isinstance(name, str) else name
     h, shape = next(g)
     nt, nv = shape[3], int(mask.sum())
     Y, S = np.empty((nt, nv), np.float32), np.empty((nt, nv), np.float32)
@@ -478,6 +495,26 @@ def bold_changes(Y, sub, med=None):
             with np.errstate(divide="ignore", invalid="ignore"):
                 out[task + base] = np.nan_to_num(100 * (med[task] - med[base]) / med[base])
     return out, med
+
+
+def nilearn_z(Ys, sub, confounds, cutoff=100.0, tr=1.2):
+    """z maps of the same contrasts from nilearn's own design (Glover response, cosine drift) and
+    its AR(1) model, as a check of `design` and `glm`."""
+    from nilearn.glm.contrasts import compute_contrast
+    from nilearn.glm.first_level import make_first_level_design_matrix, run_glm as nl_glm
+    ev = pd.DataFrame([dict(onset=o, duration=d, trial_type=k) for k, v in events(sub).items()
+                       for o, d in v])
+    C = np.column_stack(confounds)
+    C = (C - C.mean(0)) / (C.std(0) + 1e-9)
+    X = make_first_level_design_matrix(np.arange(len(Ys)) * tr, ev, hrf_model="glover",
+                                       drift_model="cosine", high_pass=1 / cutoff, add_regs=C)
+    con, out = contrasts_for(list(X.columns), 0), {}
+    for i in range(0, Ys.shape[1], 10000):          # in parts, to save memory
+        lab, est = nl_glm(Ys[:, i:i + 10000], X.values, noise_model="ar1")
+        for k, w in con.items():
+            out.setdefault(k, []).append(np.nan_to_num(
+                compute_contrast(lab, est, w, stat_type="t").z_score()).astype(np.float32))
+    return {k: np.concatenate(v) for k, v in out.items()}
 
 
 # ---------------------------------------------------------------- rigid motion
@@ -544,8 +581,41 @@ def motion(name, ref=5):
     return P, np.r_[0, d[:, :3].sum(1) + 50 * d[:, 3:].sum(1)]
 
 
+def raw_in_t2(sub, aff, shape):
+    """The raw BOLD series of a subject on its T2-space grid, as a generator like stream4d: each
+    volume is realigned to the sixth and sampled once, linearly, through a rigid transform of that
+    volume to the T1w image in T2 space (ANTs, mutual information). No distortion or slice-time
+    correction. For sub-p067, whose preprocessed BOLD is not in the dataset."""
+    import ants
+    name = f"sub-{sub}/func/sub-{sub}_task-all_bold.nii.gz"
+    t1, t1aff, _ = nii(f"derivatives/sub-{sub}/anat/sub-{sub}_space-T2_T1w.nii")
+    g = stream4d(name)
+    h, full = next(g)
+    eaff, R, T = h.get_best_affine(), None, np.eye(4)
+    head = nib.Nifti1Header()
+    head.set_data_shape((*shape, full[3]))
+    yield head, (*shape, full[3])
+    for t0, a in g:
+        if R is None:
+            ref = a[..., 5]
+            R = Realign(ref, h.get_zooms()[:3])
+            r = ants.registration(to_ants(t1, t1aff), to_ants(ref, eaff), "Rigid", random_seed=1)
+            tx = ants.read_transform(r["fwdtransforms"][0])
+            f = np.diag([-1.0, -1.0, 1.0])               # RAS to LPS
+            o = np.array(tx.apply_to_point((0, 0, 0)))
+            A = np.stack([np.array(tx.apply_to_point(tuple(e))) - o for e in np.eye(3)], 1)
+            x = nib.affines.apply_affine(aff, np.argwhere(np.ones(shape)))
+            idx = nib.affines.apply_affine(np.linalg.inv(eaff), ((x @ f) @ A.T + o) @ f)
+            inside = np.all((idx >= 0) & (idx <= np.array(full[:3]) - 1), 1)
+        out = np.zeros((int(np.prod(shape)), a.shape[3]), np.float32)
+        for k in range(a.shape[3]):
+            T = R.fit(a[..., k], T)
+            out[inside, k] = R.sample(a[..., k], idx[inside], T)
+        yield t0, out.reshape(*shape, a.shape[3])
+
+
 # ---------------------------------------------------------------- time-resolved pCASL
-def asl_course(sub, cond, cbf, br, aff, masks):
+def asl_course(sub, cond, cbf, br, aff, masks, warp=None):
     """Median perfusion signal per control-label pair in masks of the T2 space. The series holds 39
     control and then 39 label volumes, and the first of each set is the proton-density image, so 38
     pairs remain. The series is laid on the stored CBF map of the same condition by the translation
@@ -578,6 +648,9 @@ def asl_course(sub, cond, cbf, br, aff, masks):
         c = np.array([np.median(ndimage.map_coordinates(d[..., i], (v[w] + t).T, order=1,
                                                         mode="nearest")) for i in range(38)])
         out[k] = c / c.mean() * np.median(cbf[br][w]) / 0.75
+    if warp is not None:           # every second voxel of the group mask, for group-level areas
+        out["mni"] = np.stack([warp(put(ndimage.map_coordinates(d[..., i], (v + t).T, order=1,
+                     mode="nearest"), br))[::2] for i in range(38)]).astype(np.float16)
     return out
 
 
@@ -600,15 +673,19 @@ def tissue(grid):
     return wm, ndimage.binary_erosion(csf)
 
 
-def grey_matter(sub, t2aff, t2zoom, t2shape, mat):
-    """Grey matter in T2 space (probability of at least 0.5). 24 subjects have the map in the
-    dataset. For the other 16, three intensity classes of the brain-extracted T1w image, which the
+def grey_matter(sub, t2aff, t2zoom, t2shape, mat, br):
+    """Grey matter in T2 space (probability of at least 0.5). 23 subjects have the map in the
+    dataset. For the other 17, three intensity classes of the brain-extracted T1w image, which the
     dataset holds, after a smooth bias correction, at a threshold of 0.7, where the mask has the
-    same size as the stored ones in the subjects that have both (Dice 0.80 to 0.86). Returns (mask, 'stored' or 'segmented')."""
+    same size as the stored ones in the subjects that have both (the notebook prints both sizes and
+    the Dice of each). Returns (mask, 'stored' or 'segmented', (Dice, stored size, segmented size) in the brain)."""
     b = f"derivatives/sub-{sub}/qmri/sub-{sub}_space-T2_GM"
+    seg = segment_gm(sub, t2aff, t2zoom, t2shape, mat) >= 0.7
     if has(b + ".nii"):
-        return np.nan_to_num(nii(b + ".nii")[0]) >= 0.5, "stored"
-    return segment_gm(sub, t2aff, t2zoom, t2shape, mat) >= 0.7, "segmented"
+        g = np.nan_to_num(nii(b + ".nii")[0]) >= 0.5
+        x, y = g & br, seg & br
+        return g, "stored", (2 * (x & y).sum() / (x.sum() + y.sum()), int(x.sum()), int(y.sum()))
+    return seg, "segmented", None
 
 
 def segment_gm(sub, t2aff, t2zoom, t2shape, mat):
@@ -732,7 +809,7 @@ def load_subject(sub, grid, wm, csf, part):
 
     # BOLD in T2 space
     tb = f"derivatives/sub-{sub}/func/sub-{sub}_task-all_space-T2_desc-preproc_bold.nii.gz"
-    gm, out["gm_source"] = grey_matter(sub, aff, zoom, T2map.shape, mat)
+    gm, out["gm_source"], out["gm_dice"] = grey_matter(sub, aff, zoom, T2map.shape, mat, br)
     flat = {}
     if has(tb):
         m = br
@@ -748,6 +825,7 @@ def load_subject(sub, grid, wm, csf, part):
         moving = [*P.T, fd]
         out["fd"], out["n_vols"] = float(fd.mean()), len(Y)
         g = run_glm(S, sub, conf + moving)
+        NL = {"nilearn": nilearn_z(S, sub, conf + moving), "nilearn, no motion": nilearn_z(S, sub, conf)}
         del S
         t2med, scale2 = med, np.median(Y, 0)
         B = {k: np.zeros(T2map.shape, np.float32) for k in ch}
@@ -759,8 +837,10 @@ def load_subject(sub, grid, wm, csf, part):
     else:                          # sub-p067: BOLD change from the stored R2' of CALC (equation 4)
         r2s = nii(qmri(sub, "task-calc_space-T2_desc-semi-quant_R2prime"))[0]
         B = {"calccontrol": np.nan_to_num((T["control", "R2prime"] - r2s) * 100 * TE)}
-        Z, Y = {}, None
-    # semi-quantitative maps: stored against CTRL, computed for CALC against REST
+        Z, Y, NL = {}, None, {}
+    # semi-quantitative maps ("semi"): computed for every contrast with equations 2 to 4 from the
+    # deposited BOLD. The stored ones against CTRL ("storedsemi") rest on another BOLD change in
+    # all subjects but sub-p029 (finding-semi-maps), and are kept as a second reading.
     for c, d in [("calc", "-corrected"), ("mem", "")]:
         if c in conds:
             o, cm = semi(T["control", "R2prime"], B[c + "control"],
@@ -769,12 +849,19 @@ def load_subject(sub, grid, wm, csf, part):
                  f"desc-semi-quant{d}_")
             for p, x in [("oef", o), ("cmro2", cm)]:
                 n = [b + p + e for e in (".nii", ".nii.gz") if has(b + p + e)]
-                T["semi", c + "control", p] = nii(n[0])[0] if n else x
+                T["semi", c + "control", p] = x
+                T["storedsemi", c + "control", p] = nii(n[0])[0] if n else x
                 if n:
-                    y = T["semi", c + "control", p]
+                    y = T["storedsemi", c + "control", p]
                     k = gm & br & np.isfinite(x) & np.isfinite(y)
                     out["check"][f"semi_{c}_{p}"] = (float(np.corrcoef(x[k], y[k])[0, 1]),
                                                      float(np.median(np.abs(x[k] - y[k]))))
+            # the BOLD change that the stored task R2' implies (equation 4), against the deposited BOLD
+            n = f"derivatives/sub-{sub}/qmri/sub-{sub}_task-{c}_space-T2_desc-semi-quant_R2prime"
+            n = [n + e for e in (".nii", ".nii.gz") if has(n + e)]
+            if n and Y is not None:
+                out.setdefault("implied", {})[c] = implied_bold(
+                    T["control", "R2prime"], nii(n[0])[0], B[c + "control"], br)
     if sub in P30:
         o, cm = semi(T["rest", "R2prime"], B["calcrest"], T["calc", "cbv"], T["calc", "cbf"], br,
                      hct, o2)
@@ -819,13 +906,51 @@ def load_subject(sub, grid, wm, csf, part):
     for lab, thr in [("neg3.1", 3.1), ("neg4", 4.0)]:          # stricter negative masks
         out["native"] += native(sub, T, B, Z, Y, br, gm & br, excl, conds, signs=[(-1, lab)],
                                 thr=thr)
+    out["shared"] = {}
+    for lab, z in NL.items():                                   # the same areas from nilearn's GLM
+        zv = {c: put(v, br) for c, v in z.items()}
+        r = [(1, lab + " pos"), (-1, lab + " neg")]
+        for q in r:
+            out["native"] += native(sub, T, B, zv, Y, br, gm & br, excl, conds, signs=[q])
+        for c in zv:
+            out["shared"][c, lab + ", own"] = (float(np.corrcoef(zv[c][br], Z[c][br])[0, 1]), *overlap(
+                (zv[c] < -2.5) & br, (Z[c] < -2.5) & br))
+    for c in Z:                    # my negative areas against the stored positive ones
+        g_ = gm & br
+        out["shared"][c, "stored pos, own neg"] = (int(((Zs[c] > 2.5) & (Z[c] < -2.5) & g_).sum()),
+            int(((Z[c] < -2.5) & g_).sum()), int(((Zs[c] > 2.5) & g_).sum()))
+    if sub in RAW_BOLD:            # sub-p067 from its raw BOLD; the others to check the procedure
+        csf2 = ndimage.binary_erosion(np.nan_to_num(T2map) > 130) & br
+        wm2 = ndimage.binary_erosion(br & ~gm & (T2map < 80) & (T2map > 40), iterations=2)
+        if csf2.sum() < 20:
+            csf2 = (np.nan_to_num(T2map) > 120) & br
+        Yr, Sr, cr = stream_bold(raw_in_t2(sub, aff, T2map.shape), br, sub, 6 / 2.3548 / zoom, wm2, csf2)
+        P, fd = motion(f"sub-{sub}/func/sub-{sub}_task-all_bold.nii.gz")
+        chr_, medr = bold_changes(Yr, sub)
+        zr = {k: put(v[1], br) for k, v in run_glm(Sr, sub, cr + [*P.T, fd]).items()}
+        del Sr
+        Br = {k: put(v, br) for k, v in chr_.items()}
+        rr = {"fd": float(fd.mean())}
+        for q in [(1, "rawpos"), (-1, "rawneg")]:
+            rr.setdefault("native", []).extend(native(sub, T, Br, zr, Yr, br, gm & br, excl, conds, signs=[q]))
+        for c in medr:
+            M["rawmed", c] = warp(put(medr[c], br))
+        rr["single"] = {c: float(np.median(M["rawmed", c])) for c in medr}
+        k = gm & br & (np.abs(B["calccontrol"]) < 10) & (np.abs(Br["calccontrol"]) < 10)
+        rr["r_change"] = float(np.corrcoef(Br["calccontrol"][k], B["calccontrol"][k])[0, 1])
+        if Z:
+            rr["r_z"] = float(np.corrcoef(zr["calccontrol"][br], Z["calccontrol"][br])[0, 1])
+            rr["dice_neg"] = overlap((zr["calccontrol"] < -2.5) & br, (Z["calccontrol"] < -2.5) & br)[0]
+            rr["dice_pos"] = overlap((zr["calccontrol"] > 2.5) & br, (Z["calccontrol"] > 2.5) & br)[0]
+        out["raw"] = rr
+        del Yr
     if Z:
         good = lambda c: gm & br & ~excl["control"] & ~excl[c]
         mk = {"CALC-positive": good("calc") & (Zs["calccontrol"] > 2.5),
               "CALC-negative": good("calc") & (Z["calccontrol"] < -2.5)}
         if "mem" in conds:
             mk["MEM-positive"] = good("mem") & (Zs["memcontrol"] > 2.5)
-        out["asl"] = {c: asl_course(sub, c, T[c, "cbf"], br, aff, mk) for c in conds
+        out["asl"] = {c: asl_course(sub, c, T[c, "cbf"], br, aff, mk, warp) for c in conds
                       if c != "rest"}
         out["zmap"] = (Zs["calccontrol"].astype(np.float16), Z["calccontrol"].astype(np.float16))
     del Y
@@ -870,6 +995,14 @@ def load_subject(sub, grid, wm, csf, part):
 
 
 DAVIS_ALPHA = [0.30, 0.34, 0.38, 0.42, 0.46]
+
+
+RAW_BOLD = ("p067", "p066", "p068")       # the last two have both the raw and the preprocessed BOLD
+
+
+def overlap(a, b):
+    """Dice, and the sizes of the two masks."""
+    return float(2 * (a & b).sum() / max(1, a.sum() + b.sum())), int(a.sum()), int(b.sum())
 
 
 def native_exclusion(T, conds):
@@ -932,14 +1065,15 @@ def to_ants(a, aff):
                            spacing=list(z), direction=f @ aff[:3, :3] / z)
 
 
-def load_replication(sub, grid):
+def load_replication(sub, grid, k=1):
     """Maps of one replication subject (own low-resolution space, as deposited) at the group mask's
     voxels. The dataset holds no T1w-to-MNI transform for these subjects: the raw T1w image is
     registered to the dataset's MNI152 2 mm template with ANTs (rigid, affine, SyN), the
     low-resolution T1w to the raw one with a rigid transform, and both are applied in one linear
     interpolation. sub-r079's raw T1w cannot be read, so its low-resolution T1w goes straight to MNI.
-    The registration does not repeat exactly, even with its seed fixed."""
+    `k` is the seed of the registration."""
     import ants
+    os.environ["ANTS_RANDOM_SEED"] = str(k)
     t0 = time.time()
     b = f"derivatives/sub-{sub}/"
     q = b + f"qmri/sub-{sub}_task-"
@@ -954,10 +1088,10 @@ def load_replication(sub, grid):
     except requests.HTTPError:
         mov, used = low, "lowres"
     mov = ants.n4_bias_field_correction(mov, shrink_factor=4)
-    r = ants.registration(fixed, mov, "SyN", random_seed=1)
+    r = ants.registration(fixed, mov, "SyN", random_seed=k)
     tf = list(r["fwdtransforms"])
     if used == "raw":
-        tf += ants.registration(mov, low, "Rigid", random_seed=1)["fwdtransforms"]
+        tf += ants.registration(mov, low, "Rigid", random_seed=k)["fwdtransforms"]
     warp = lambda a: grid.orient(ants.apply_transforms(fixed, to_ants(a, laff), tf).numpy(),
                                  maff)[grid.mask].astype(np.float32)
     o = {}
@@ -1019,11 +1153,32 @@ def task_blocks(name):
 LONG_CUTOFF = 480.0      # s; the paper's 100 s would remove 3-min blocks, whose cycle is 240 s
 
 
-def load_control(sub, pre=20, post=170):
+def control_tissue(sub, ref, eaff, grid, wm, csf):
+    """Grey matter (the group mask), white matter and CSF at the BOLD voxels of a control-study
+    subject: MNI to the raw T1w (ANTs SyN, as for the replication study), and T1w to the reference
+    BOLD volume (rigid)."""
+    import ants
+    M, maff, _ = nii("derivatives/MNI152_T1_2mm.nii.gz")
+    T, taff, _ = nii(f"sub-{sub}/anat/sub-{sub}_T1w.nii.gz")
+    mov = ants.n4_bias_field_correction(ants.resample_image(to_ants(T, taff), (1.5, 1.5, 1.5)),
+                                        shrink_factor=4)
+    r = ants.registration(to_ants(M, maff), mov, "SyN", random_seed=1)
+    epi = to_ants(ref, eaff)
+    q = ants.registration(epi, mov, "Rigid", random_seed=1)
+    tf, inv = [*q["fwdtransforms"], *r["invtransforms"]], [False, True, False]
+    get = lambda m: ants.apply_transforms(epi, to_ants(m.astype(np.float32), grid.affine), tf,
+                                          whichtoinvert=inv).numpy()
+    t1 = grid.orient(r["warpedmovout"].numpy(), maff)[grid.mask]
+    return get(grid.mask) > 0.5, get(wm) > 0.5, get(csf) > 0.5, float(
+        np.corrcoef(t1, grid.orient(M, maff)[grid.mask])[0, 1])
+
+
+def load_control(sub, grid, wm, csf, pre=20, post=170):
     """Control study, one subject: z maps from the 30-s (localizer) and the 3-min (longblock) runs,
     and the median BOLD time course of the 3-min blocks in each mask. The dataset holds only raw
-    data for this study, so the series are realigned here; no grey matter map or distortion
-    correction is applied. `pre` and `post` are in volumes around block onset."""
+    data for this study, so the series are realigned here, without distortion correction. Masks
+    "3-min" and "30-s" have no grey matter limit and no CSF and WM confounds. Those with "GM" have
+    both (method G), and "3-min GM, 100 s" also the 100 s filter of the Methods. `pre` and `post` are in volumes around block onset."""
     t0 = time.time()
     b = f"sub-{sub}/func/sub-{sub}_task-"
     tr = 1.2
@@ -1039,6 +1194,13 @@ def load_control(sub, pre=20, post=170):
     out = dict(sub=sub, n_vols={k: len(v[1]) for k, v in runs.items()}, n_voxels=len(idx), masks={},
                course={}, blocks={}, fd={})
     masks = {}
+    g = stream4d(b + "longblock_bold.nii.gz")
+    h, _ = next(g)
+    ref = next(g)[1][..., 5]
+    g.close()
+    gmv, wmv, csfv, out["t1_r"] = control_tissue(sub, ref, h.get_best_affine(), grid, wm, csf)
+    gmv, wmv, csfv = [x[tuple(idx.T)] for x in (gmv, wmv, csfv)]
+    out["tissue"] = dict(gm=int(gmv.sum()), wm=int(wmv.sum()), csf=int(csfv.sum()))
     for k, (task, Y, P, cut) in runs.items():
         ev = task_blocks(b + task + "_events.tsv")
         ev = {c: [(o, d) for o, d in v if o + d <= len(Y) * tr + 1] for c, v in ev.items()
@@ -1051,15 +1213,22 @@ def load_control(sub, pre=20, post=170):
             vol[tuple(idx.T)] = Y[t]
             S[t] = ndimage.gaussian_filter(vol, sig)[tuple(idx.T)] / norm
         dv = np.r_[0, np.sqrt(np.mean(np.diff(Y, axis=0) ** 2, 1))]
-        X, names, N = design(ev, len(Y), cutoff=cut)
-        C = np.column_stack([P, fd, dv])
-        C = (C - C.mean(0)) / (C.std(0) + 1e-9)
-        X = np.column_stack([X, C, N])
-        c = {n: (np.arange(X.shape[1]) == names.index(n)).astype(float) for n in names}
-        z = {n: v[1] for n, v in glm(S, X, c).items()}
+        tis = [Y[:, x].mean(1) for x in (wmv, csfv) if x.sum() >= 10]
+        todo = [(k, cut, []), (k + " GM", cut, tis)]
+        if k == "3-min":
+            todo.append((k + " GM, 100 s", 100.0, tis))
+        for lab, cu, more in todo:
+            X, names, N = design(ev, len(Y), cutoff=cu)
+            C = np.column_stack([P, fd, dv, *more])
+            C = (C - C.mean(0)) / (C.std(0) + 1e-9)
+            X = np.column_stack([X, C, N])
+            c = {n: (np.arange(X.shape[1]) == names.index(n)).astype(float) for n in names}
+            z = {n: v[1] for n, v in glm(S, X, c).items()}
+            masks[lab] = {"CALC-positive": z["calc"] > 2.5, "CALC-negative": z["calc"] < -2.5,
+                          "MEM-positive": z["mem"] > 2.5}
+            if lab != k:
+                masks[lab] = {n: m & gmv for n, m in masks[lab].items()}
         del S
-        masks[k] = {"CALC-positive": z["calc"] > 2.5, "CALC-negative": z["calc"] < -2.5,
-                    "MEM-positive": z["mem"] > 2.5}
         out["blocks"][k] = {n: len(v) for n, v in ev.items()}
         if k == "3-min":
             long_ev = ev
@@ -1098,32 +1267,38 @@ def _main(sub):
 
 
 def _repl(sub):
-    return load_replication(sub, _shared["grid"])
+    return load_replication(sub, _shared["grid"], _shared["repeat"])
 
 
 def load_all(grid, subs=P40, procs=4):
-    """load_subject for every main-study subject, `procs` at a time (about 1.5 GB each)."""
+    """load_subject for every main-study subject, `procs` at a time (up to 2.8 GB each)."""
     from multiprocessing import get_context
     listing()
     _shared["main"] = (grid, *tissue(grid), participants())
-    with get_context("fork").Pool(procs, maxtasksperchild=4) as p:
+    with get_context("fork").Pool(procs, maxtasksperchild=1) as p:
         return {r["sub"]: r for r in p.imap_unordered(_main, subs, chunksize=1)}
 
 
-def load_replications(grid, subs=REPL, procs=4):
+def load_replications(grid, subs=REPL, procs=4, k=1):
     from multiprocessing import get_context
     listing()
-    _shared["grid"] = grid
+    _shared["grid"], _shared["repeat"] = grid, k
     with get_context("fork").Pool(procs, maxtasksperchild=1) as p:
         d = {r["sub"]: r for r in p.imap_unordered(_repl, subs, chunksize=1)}
     return {s: d[s] for s in subs}
 
 
+def _ctrl(sub):
+    return load_control(sub, *_shared["ctrl"])
+
+
 def load_controls(subs=CTRLSTUDY, procs=4):
     from multiprocessing import get_context
     listing()
+    grid = Grid()
+    _shared["ctrl"] = (grid, *tissue(grid))
     with get_context("fork").Pool(procs, maxtasksperchild=1) as p:
-        d = {r["sub"]: r for r in p.imap_unordered(load_control, subs, chunksize=1)}
+        d = {r["sub"]: r for r in p.imap_unordered(_ctrl, subs, chunksize=1)}
     return {s: d[s] for s in subs}
 
 
@@ -1153,6 +1328,20 @@ def outside(key):
     return np.asarray(i.dataobj, np.float32).squeeze(), i.affine
 
 
+def flirt_blur(a, ratio):
+    """The blur that FSL's flirt applies by default before it resamples to a coarser grid (option
+    -noresampblur turns it off): make_blur_mask in newimagefns.cc of fsl/newimage at commit 4f2145a,
+    called from flirt.cc. `ratio` is the output voxel size over the input one."""
+    sigma = 0.85 * ratio / 2
+    if ratio < 1.1 or sigma < 0.5:
+        return a
+    n = int(sigma - 0.001) * 2 + 3
+    k = np.exp(-(np.arange(n) - n // 2) ** 2 / (4 * sigma ** 2))
+    for ax in range(3):
+        a = ndimage.convolve1d(a, k / k.sum(), axis=ax, mode="constant")
+    return a
+
+
 # ---------------------------------------------------------------- regions (Fig. 2d)
 def regions(grid, bsr, sign, size_mm3):
     """Connected regions of a thresholded map, as the Fig. 2 notebook makes them: BSR beyond 3 in
@@ -1175,7 +1364,10 @@ def regions(grid, bsr, sign, size_mm3):
 
 
 def fuse(grid, regs, mm=6.0):
-    """Join regions whose voxels mostly belong to the same Yeo network and that lie within `mm`."""
+    """Join regions whose voxels mostly belong to the same Yeo network and that lie within `mm`: the
+    second reading of fusion in the criterion of fig2d-cluster-counts. The list in the code names
+    its own 12 positive and 11 negative regions by number, and cannot be applied to other regions.
+    The distance of 6 mm is an assumption (the smoothing width used to find the regions)."""
     from scipy.spatial import cKDTree
     net = [np.bincount(grid.net[r], minlength=7)[1:].argmax() + 1 for r in regs]
     lab = list(range(len(regs)))
