@@ -114,6 +114,35 @@ def load_all(assets: pd.DataFrame, n_jobs: int = 12) -> list[dict]:
         return list(ex.map(lambda r: read_scratch(r.asset_id, r.path), assets.itertuples()))
 
 
+def movie_sources(recs: list[dict]) -> pd.DataFrame:
+    """One row per movie stored in a file: the series that holds it, and the name and MD5 checksum of the
+    TIFF movie it was made from, as the file itself records them (/scratch/source_files)."""
+    rows = []
+    for r in recs:
+        for s in r["source_files"]:
+            if s.get("action") == "movie_pixels_embedded":
+                name = s["original_name"]
+                hz = re.search(r"(\d+)\s*Hz", name)
+                rows.append({"path": r["path"], "asset_id": r["asset_id"], "file": r["path"].split("/")[0],
+                             "age": age_days(r), "kind": kind_of(r), "hz": int(hz.group(1)) if hz else None,
+                             "series": s["nwb_objects"].split("/")[-1], "md5": s["source_md5"], "tiff": name})
+    return pd.DataFrame(rows)
+
+
+def read_frames(asset_id: str, series: str) -> tuple[int, np.ndarray]:
+    """The number of frames of a movie, and its first, middle and last frames, streamed."""
+    for attempt in range(4):
+        try:
+            with h5py.File(remfile.File(_s3_url(asset_id)), "r") as f:
+                d = f[f"acquisition/{series}/data"]
+                n = d.shape[0]
+                return n, np.stack([d[i] for i in (0, n // 2, n - 1)])
+        except Exception as e:  # network hiccups
+            err = e
+            time.sleep(3 * (attempt + 1))
+    raise RuntimeError(f"{asset_id} {series}: {err!r}")
+
+
 # ---------------------------------------------------------------- Prism projects
 def parse_prism(b: bytes) -> tuple[list[dict], list[dict]]:
     """Return the XY data sheets (title, array of rows) and the area-under-curve results
@@ -373,15 +402,24 @@ def trace_hash(y: np.ndarray) -> str:
 
 
 # ---------------------------------------------------------------- tables
-def bath_table(recs: list[dict]) -> pd.DataFrame:
+def named_sheet(rec: dict, title: str) -> dict | None:
+    """The file's Prism sheet of this title, or None."""
+    return next((s for _, b in rec["prism"] for s in parse_prism(b)[0] if s["title"].strip() == title), None)
+
+
+def bath_table(recs: list[dict], sheets: dict[str, str] | None = None) -> pd.DataFrame:
     """One row per bath-application file: the agonist, age, the trace used, and the
-    measures under each reading of D1 (baseline), D2 (area limits) and D3 (area units)."""
+    measures under each reading of D1 (baseline), D2 (area limits) and D3 (area units).
+    sheets: for the paths it names, the title of the sheet to read in place of the one
+    pick_bath_sheet chooses."""
     rows = []
     for r in recs:
         k = kind_of(r)
         if k not in AGONISTS:
             continue
         s, src = pick_bath_sheet(r, k)
+        if sheets and r["path"] in sheets:
+            s, src = named_sheet(r, sheets[r["path"]]), "named sheet"
         if s is not None:
             x, y = trace_of(s, FRAME_MIN_BATH)
             title = s["title"]
