@@ -19,6 +19,11 @@ so this module repeats their steps with ANTs (antspyx), scipy and numpy:
   own, as the loop in L1stats.sh does.
 
 Interpolation orders, iteration counts and the realignment's smoothing are standard choices.
+
+The only random draws are the voxels that the linear registrations sample. ants.registration takes no seed argument
+(it ignores an unknown one without a warning), so the seed is set through ants.config, in `seed_registration`. With one
+thread per process a run then repeats exactly. Motion, slice timing and the field map do not depend on the seed and are
+computed once when a participant is processed under several seeds.
 """
 import os
 
@@ -229,8 +234,10 @@ def film(Y, box_shape, box_mask, X, out, vox=3.0):
 _G = {}
 
 
-def _seed():
-    return _G["seed"]
+def seed_registration(seed):
+    """Seed of every ANTs registration that follows. on=False leaves the choice of transform free; only the seed is set."""
+    import ants
+    ants.config.set_ants_deterministic(on=False, seed_value=int(seed))
 
 
 def setup_worker(shared):
@@ -244,106 +251,130 @@ def anatomy(t1_bytes):
     t1 = ants.n4_bias_field_correction(to_ants(np.clip(d, 0, None), A), shrink_factor=4, convergence={"iters": [30, 20, 10], "tol": 1e-4})
     tpl = to_ants(*_G["head"]); tm = to_ants(ndimage.binary_dilation(_G["head_mask"][0] > 0.5, iterations=3).astype("float32"), _G["head_mask"][1])
     pre = tempfile.mkdtemp(dir=_G["tmp"]) + "/"
-    reg = ants.registration(tpl, t1, type_of_transform="SyN", mask=tm, mask_all_stages=False, reg_iterations=(40, 20, 10), outprefix=pre, random_seed=_seed(), aff_iterations=(500, 250, 50), aff_shrink_factors=(6, 4, 2), aff_smoothing_sigmas=(3, 2, 1), singleprecision=True)
+    reg = ants.registration(tpl, t1, type_of_transform="SyN", mask=tm, mask_all_stages=False, reg_iterations=(40, 20, 10), outprefix=pre, aff_iterations=(500, 250, 50), aff_shrink_factors=(6, 4, 2), aff_smoothing_sigmas=(3, 2, 1), singleprecision=True)
     pts = _G["points"]; t1pts = map_points(pts, reg["fwdtransforms"])
     brain = ants.apply_transforms(t1, to_ants(*_G["head_mask"]), reg["invtransforms"], interpolator="linear")
     cc = float(np.corrcoef(reg["warpedmovout"].numpy()[_G["head_mask"][0] > 0.5], _G["head"][0][_G["head_mask"][0] > 0.5])[0, 1])
     return t1, brain, t1pts, cc
 
 
-def process_subject(job):
-    """Preprocess one participant's MID runs and fit the first-level models in the ventral striatum."""
+def load_run(rj, fm):
+    """Everything of a run that does not depend on the registration seed."""
+    im = nifti(fetch(rj["bold"])); meta = json.loads(fetch(rj["json"]))
+    tr = float(im.header.get_zooms()[3]); A = im.affine; data = np.asarray(im.dataobj, dtype="float32")
+    vox = np.sqrt((A[:3, :3] ** 2).sum(0)); nt = data.shape[-1]; del im
+    mean = data[..., ::10].mean(-1); mask = ndimage.binary_opening(mean > 0.3 * np.percentile(mean, 98))
+    P, c = motion(data, vox, mask); fd = framewise_displacement(P)
+    st = np.array(meta["SliceTiming"])
+    for s in np.unique(st):
+        sl = np.where(st == s)[0]; W = shift_operator(nt, (tr / 2 - s) / tr)
+        blk = data[:, :, sl, :]; data[:, :, sl, :] = (blk.reshape(-1, nt) @ W.T).reshape(blk.shape)
+    sbi = nifti(fetch(rj["sbref"])); sb = sbi.get_fdata(dtype="float32")
+    # displacement along the second axis, in voxels
+    ijk = np.indices(sb.shape).reshape(3, -1)
+    hz, Af, _ = fm
+    world = nib.affines.apply_affine(sbi.affine, ijk.T)
+    fv = nib.affines.apply_affine(np.linalg.inv(Af), world).T
+    sgn = {"j-": -1.0, "j": 1.0}[meta["PhaseEncodingDirection"]]
+    disp = (sgn * ndimage.map_coordinates(hz, fv, order=1, mode="nearest") * meta["TotalReadoutTime"]).reshape(sb.shape)
+    ref = np.zeros(data.shape[:3], "float32"); full = np.indices(ref.shape).reshape(3, -1).T * vox
+    for t in range(0, nt, 20):
+        Rt, tt = rigid(P[t]); ref += ndimage.map_coordinates(data[..., t], (((full - c) @ Rt.T + c + tt) / vox).T, order=1, mode="nearest").reshape(ref.shape)
+    return dict(data=data, A=A, vox=vox, nt=nt, tr=tr, P=P, c=c, fd=fd, sb=sb, sb_affine=sbi.affine, disp=disp, ref=ref)
+
+
+def coregister(run, t1b, sign=1.0):
+    """Rigid registration of the single-band reference to the T1, unwarped by sign * displacement (1 as the field map and the
+    phase-encoding direction give it, 0 without the field map, -1 in the opposite direction)."""
     import ants
-    T0 = time.time()
-    _G["tmp"] = tempfile.mkdtemp()
-    _G["seed"] = job["seed"]; G = _G; sub = job["sub"]; out = dict(sub=sub, seed=job["seed"], runs={}, qc={})
-    clock = lambda k: out["qc"].setdefault("time", {}).__setitem__(k, round(time.time() - T0, 1))
-    t1, brain, t1pts, cc = anatomy(fetch(job["t1"])); out["qc"]["t1_mni_corr"] = cc; clock("anat")
-    t1b = t1 * ants.from_numpy((ndimage.binary_dilation(brain.numpy() > 0.5, iterations=1)).astype("float32"), origin=t1.origin, spacing=t1.spacing, direction=t1.direction)
-    j = json.loads(fetch(job["phase_json"]))
+    sb = run["sb"]; q = np.indices(sb.shape).reshape(3, -1).astype("float32"); q[1] += sign * run["disp"].ravel()
+    sbu = ndimage.map_coordinates(sb, q, order=1).reshape(sb.shape)
+    pre = tempfile.mkdtemp(dir=_G["tmp"]) + "/"
+    reg = ants.registration(t1b, ants.n4_bias_field_correction(to_ants(sbu, run["sb_affine"]), shrink_factor=2, convergence={"iters": [20, 10], "tol": 1e-3}), type_of_transform="Rigid", initial_transform="Identity", outprefix=pre, aff_metric="mattes", aff_random_sampling_rate=0.3, aff_iterations=(200, 100, 15), aff_shrink_factors=(4, 2, 1), aff_smoothing_sigmas=(2, 1, 0))
+    return reg, float(ants.image_mutual_information(t1b, reg["warpedmovout"]))  # ANTs gives it with a minus sign: lower is better
+
+
+def fit_run(run, rj, t1b, t1pts, models):
+    """Register a loaded run, bring it to template space and fit the first-level models named in `models`."""
+    import ants
+    G = _G; nt, tr, P, fd, c, vox, A, sb = (run[k] for k in ("nt", "tr", "P", "fd", "c", "vox", "A", "sb"))
+    R = dict(nt=nt, tr=tr, fd_mean=float(fd[1:].mean()), fd=fd.astype("float32"), motion=P.astype("float32"))
+    reg, R["epi_t1_mi"] = coregister(run, t1b)
+    # mean of the realigned run to the single-band reference
+    w = nib.affines.apply_affine(np.linalg.inv(run["sb_affine"]), map_points(t1pts, reg["fwdtransforms"]))
+    w[:, 1] += ndimage.map_coordinates(run["disp"], w.T, order=1, mode="nearest")
+    mm = nib.affines.apply_affine(run["sb_affine"], w)
+    pre = tempfile.mkdtemp(dir=_G["tmp"]) + "/"
+    r2 = ants.registration(to_ants(sb, run["sb_affine"]), to_ants(run["ref"], A), type_of_transform="Rigid", initial_transform="Identity", outprefix=pre, aff_metric="mattes", aff_random_sampling_rate=0.5, aff_iterations=(100, 20), aff_shrink_factors=(2, 1), aff_smoothing_sigmas=(1, 0))
+    v = nib.affines.apply_affine(np.linalg.inv(A), map_points(mm, r2["fwdtransforms"]))
+    x0 = v * vox - c
+    D = np.empty((nt, len(v)), "float32")
+    for t in range(nt):
+        Rt, tt = rigid(P[t])
+        D[t] = ndimage.map_coordinates(run["data"][..., t], ((x0 @ Rt.T + c + tt) / vox).T, order=3, mode="constant", cval=0)
+    mu = D.mean(0); ok = (mu > 0.25 * np.median(mu)) & (D.min(0) > 0)
+    sd = D.std(0); R["tsnr"] = float(np.median((mu / np.maximum(sd, 1e-6))[ok])); R["coverage"] = float(ok.mean())
+    R["mean_mni"] = mu.astype("float32")
+    R["vs_ok"] = float(ok[G["vs_rows"]].mean())
+    D -= mu; D *= 100 / np.median(mu[ok])
+    # network time courses: spatial regression on all ten maps, demeaned
+    N = G["nets"][ok]; N = N - N.mean(0); ts = (np.linalg.pinv(N) @ (D[:, ok] - D[:, ok].mean(1, keepdims=True)).T).T
+    # aCompCor
+    H = dct_basis(nt, tr); cm = G["noise"] & ok; Z = D[:, cm] - H @ (H.T @ D[:, cm]); Z -= Z.mean(0); Z /= np.maximum(Z.std(0), 1e-6)
+    ev, U = np.linalg.eigh(Z @ Z.T); cc6 = U[:, ::-1][:, :6]; R["n_compcor_vox"] = int(cm.sum())
+    conf = np.c_[P, fd, cc6, H]; conf = (conf - conf.mean(0)) / conf.std(0)
+    ev_ = rj["events"]
+    def task(neut): return np.stack([convolve(*ev_[k], nt, tr, neut if k == "N" else dgamma) for k in COND], 1)
+    # smoothing inside the brain, in a box around the ventral striatum
+    bi = G["box_rows"]; bm = G["box_mask"]; okb = ok[bi]
+    def smooth(fw):
+        s = fw / 2.3548 / 3.0; vol = np.zeros((nt,) + bm.shape, "float32"); vol[:, bm] = D[:, bi] * okb
+        ww = np.zeros(bm.shape); ww[bm] = okb; ww = ndimage.gaussian_filter(ww, s)
+        return (ndimage.gaussian_filter(vol, (0, s, s, s)) / np.maximum(ww, 1e-3))[:, bm].astype("float64")
+    fits = {}; vo = G["vs_in_box"]
+    Xa, Xd = task(sgamma), task(dgamma); S5 = smooth(5.0)
+    def fit(Y, X):
+        B, C, dof = film(Y, bm.shape, bm, X, vo); return B[:, :7].astype("float32"), C[:, :7, :7].astype("float32"), dof
+    dmn = ts[:, 3] - ts[:, 3].mean()
+    PPI = (Xd - Xd.min(0)) * dmn[:, None] / ts[:, 3].std(); nz = ts / ts.std(0)
+    # variant: each map regressed on its own, as the loop in L1stats.sh does
+    tsep = (D[:, ok] - D[:, ok].mean(1, keepdims=True)) @ N / (N ** 2).sum(0); tsep -= tsep.mean(0)
+    PSEP = (Xd - Xd.min(0)) * tsep[:, [3]] / tsep[:, 3].std(); nsep = tsep / tsep.std(0)
+    designs = dict(act=(5.0, [Xa]), act_dg=(5.0, [Xd]), ppi=(5.0, [PPI, Xd, nz]), ppi_s2=(2.5, [PPI, Xd, nz]), ppi_sep=(5.0, [PSEP, Xd, nsep]))
+    for name in models:
+        fwhm, X = designs[name]; fits[name] = fit(S5 if fwhm == 5.0 else smooth(fwhm), np.column_stack(X + [conf]))
+    R["fits"] = fits
+    R["nets"] = ts.astype("float32"); R["conf"] = conf.astype("float32")
+    return R
+
+
+MODELS = ("act", "act_dg", "ppi", "ppi_s2", "ppi_sep")
+
+
+def process_subject(job):
+    """Preprocess one participant's MID runs and fit the first-level models in the ventral striatum, under each seed of
+    job["seeds"]. Returns {seed: {sub, seed, runs, qc}}. With job["check_fieldmap"], the first run is also registered to the T1
+    without the field map and with its sign reversed."""
+    import ants, resource
+    T0 = time.time(); _G["tmp"] = tempfile.mkdtemp()
+    t1_bytes = fetch(job["t1"]); j = json.loads(fetch(job["phase_json"]))
     fm = fieldmap_hz(nifti(fetch(job["phase"])), nifti(fetch(job["mag"])), j["EchoTime1"], j["EchoTime2"])
-    clock("fmap")
-    for run, rj in job["runs"].items():
-        im = nifti(fetch(rj["bold"])); meta = json.loads(fetch(rj["json"]))
-        tr = float(im.header.get_zooms()[3]); A = im.affine; data = np.asarray(im.dataobj, dtype="float32")
-        vox = np.sqrt((A[:3, :3] ** 2).sum(0)); nt = data.shape[-1]; del im
-        clock(f"load{run}")
-        mean = data[..., ::10].mean(-1); mask = ndimage.binary_opening(mean > 0.3 * np.percentile(mean, 98))
-        P, c = motion(data, vox, mask); fd = framewise_displacement(P); clock(f"motion{run}")
-        R = dict(nt=nt, tr=tr, fd_mean=float(fd[1:].mean()), fd=fd.astype("float32"), motion=P.astype("float32"))
-        out["runs"][run] = R
-        st = np.array(meta["SliceTiming"])
-        for s in np.unique(st):
-            sl = np.where(st == s)[0]; W = shift_operator(nt, (tr / 2 - s) / tr)
-            blk = data[:, :, sl, :]; data[:, :, sl, :] = (blk.reshape(-1, nt) @ W.T).reshape(blk.shape)
-        clock(f"stc{run}")
-        sbi = nifti(fetch(rj["sbref"])); sb = sbi.get_fdata(dtype="float32")
-        # displacement along the second axis, in voxels
-        ijk = np.indices(sb.shape).reshape(3, -1)
-        hz, Af, _ = fm
-        world = nib.affines.apply_affine(sbi.affine, ijk.T)
-        fv = nib.affines.apply_affine(np.linalg.inv(Af), world).T
-        sgn = {"j-": -1.0, "j": 1.0}[meta["PhaseEncodingDirection"]]
-        disp = (sgn * ndimage.map_coordinates(hz, fv, order=1, mode="nearest") * meta["TotalReadoutTime"]).reshape(sb.shape)
-        q = ijk.astype("float32").copy(); q[1] += disp.ravel()
-        sbu = ndimage.map_coordinates(sb, q, order=1).reshape(sb.shape)
-        pre = tempfile.mkdtemp(dir=_G["tmp"]) + "/"
-        reg = ants.registration(t1b, ants.n4_bias_field_correction(to_ants(sbu, sbi.affine), shrink_factor=2, convergence={"iters": [20, 10], "tol": 1e-3}), type_of_transform="Rigid", initial_transform="Identity", outprefix=pre, random_seed=_seed(), aff_metric="mattes", aff_random_sampling_rate=0.3, aff_iterations=(200, 100, 15), aff_shrink_factors=(4, 2, 1), aff_smoothing_sigmas=(2, 1, 0))
-        R["epi_t1_mi"] = float(ants.image_mutual_information(t1b, reg["warpedmovout"]))
-        clock(f"coreg{run}")
-        # mean of the realigned run to the single-band reference
-        w = nib.affines.apply_affine(np.linalg.inv(sbi.affine), map_points(t1pts, reg["fwdtransforms"]))
-        ydisp = ndimage.map_coordinates(disp, w.T, order=1, mode="nearest"); w[:, 1] += ydisp
-        mm = nib.affines.apply_affine(sbi.affine, w)
-        ref = np.zeros(data.shape[:3], "float32"); full = np.indices(ref.shape).reshape(3, -1).T * vox
-        for t in range(0, nt, 20):
-            Rt, tt = rigid(P[t]); ref += ndimage.map_coordinates(data[..., t], (((full - c) @ Rt.T + c + tt) / vox).T, order=1, mode="nearest").reshape(ref.shape)
-        pre = tempfile.mkdtemp(dir=_G["tmp"]) + "/"
-        r2 = ants.registration(to_ants(sb, sbi.affine), to_ants(ref, A), type_of_transform="Rigid", initial_transform="Identity", outprefix=pre, random_seed=_seed(), aff_metric="mattes", aff_random_sampling_rate=0.5, aff_iterations=(100, 20), aff_shrink_factors=(2, 1), aff_smoothing_sigmas=(1, 0))
-        v = nib.affines.apply_affine(np.linalg.inv(A), map_points(mm, r2["fwdtransforms"])); clock(f"ref{run}")
-        x0 = v * vox - c
-        D = np.empty((nt, len(v)), "float32")
-        for t in range(nt):
-            Rt, tt = rigid(P[t])
-            D[t] = ndimage.map_coordinates(data[..., t], ((x0 @ Rt.T + c + tt) / vox).T, order=3, mode="constant", cval=0)
-        del data
-        clock(f"resample{run}")
-        mu = D.mean(0); ok = (mu > 0.25 * np.median(mu)) & (D.min(0) > 0)
-        sd = D.std(0); R["tsnr"] = float(np.median((mu / np.maximum(sd, 1e-6))[ok])); R["coverage"] = float(ok.mean())
-        R["mean_mni"] = mu.astype("float32")
-        R["vs_ok"] = float(ok[G["vs_rows"]].mean())
-        D -= mu; D *= 100 / np.median(mu[ok])
-        # network time courses: spatial regression on all ten maps, demeaned
-        N = G["nets"][ok]; N = N - N.mean(0); ts = (np.linalg.pinv(N) @ (D[:, ok] - D[:, ok].mean(1, keepdims=True)).T).T
-        # aCompCor
-        H = dct_basis(nt, tr); cm = G["noise"] & ok; Z = D[:, cm] - H @ (H.T @ D[:, cm]); Z -= Z.mean(0); Z /= np.maximum(Z.std(0), 1e-6)
-        ev, U = np.linalg.eigh(Z @ Z.T); cc6 = U[:, ::-1][:, :6]; R["n_compcor_vox"] = int(cm.sum())
-        conf = np.c_[P, fd, cc6, H]; conf = (conf - conf.mean(0)) / conf.std(0)
-        ev_ = rj["events"]
-        def task(neut): return np.stack([convolve(*ev_[k], nt, tr, neut if k == "N" else dgamma) for k in COND], 1)
-        # smoothing inside the brain, in a box around the ventral striatum
-        bi = G["box_rows"]; bm = G["box_mask"]; okb = ok[bi]
-        def smooth(fw):
-            s = fw / 2.3548 / 3.0; vol = np.zeros((nt,) + bm.shape, "float32"); vol[:, bm] = D[:, bi] * okb
-            ww = np.zeros(bm.shape); ww[bm] = okb; ww = ndimage.gaussian_filter(ww, s)
-            return (ndimage.gaussian_filter(vol, (0, s, s, s)) / np.maximum(ww, 1e-3))[:, bm].astype("float64")
-        fits = {}; vo = G["vs_in_box"]
-        Xa, Xd = task(sgamma), task(dgamma); S5, S2 = smooth(5.0), smooth(2.5)
-        for name, Xt, Y in (("act", Xa, S5), ("act_dg", Xd, S5)):
-            B, C, dof = film(Y, bm.shape, bm, np.c_[Xt, conf], vo); fits[name] = (B[:, :7].astype("float32"), C[:, :7, :7].astype("float32"), dof)
-        dmn = ts[:, 3] - ts[:, 3].mean()
-        PPI = (Xd - Xd.min(0)) * dmn[:, None]; nz = ts / ts.std(0)
-        PPI = PPI / ts[:, 3].std()
-        # variant: each map regressed on its own, as the loop in L1stats.sh does
-        tsep = (D[:, ok] - D[:, ok].mean(1, keepdims=True)) @ N / (N ** 2).sum(0); tsep -= tsep.mean(0)
-        PSEP = (Xd - Xd.min(0)) * tsep[:, [3]] / tsep[:, 3].std(); nsep = tsep / tsep.std(0)
-        for name, Y, PP, NN in (("ppi", S5, PPI, nz), ("ppi_s2", S2, PPI, nz), ("ppi_sep", S5, PSEP, nsep)):
-            B, C, dof = film(Y, bm.shape, bm, np.c_[PP, Xd, NN, conf], vo); fits[name] = (B[:, :7].astype("float32"), C[:, :7, :7].astype("float32"), dof)
-        R["fits"] = fits
-        R["nets"] = ts.astype("float32"); R["conf"] = conf.astype("float32")
-        clock(f"fit{run}")
+    out = {}
+    anat = {}
+    for seed in job["seeds"]:
+        seed_registration(seed); t1, brain, t1pts, cc = anatomy(t1_bytes)
+        t1b = t1 * ants.from_numpy((ndimage.binary_dilation(brain.numpy() > 0.5, iterations=1)).astype("float32"), origin=t1.origin, spacing=t1.spacing, direction=t1.direction)
+        anat[seed] = t1b, t1pts; out[seed] = dict(sub=job["sub"], seed=seed, runs={}, qc=dict(t1_mni_corr=cc))
+    for k, (r, rj) in enumerate(job["runs"].items()):
+        run = load_run(rj, fm)
+        for seed in job["seeds"]:
+            seed_registration(seed); out[seed]["runs"][r] = fit_run(run, rj, *anat[seed], job["models"])
+        if job.get("check_fieldmap") and k == 0:
+            seed = job["seeds"][0]; seed_registration(seed)
+            out[seed]["qc"]["fieldmap_mi"] = dict(applied=out[seed]["runs"][r]["epi_t1_mi"], omitted=coregister(run, anat[seed][0], 0.0)[1], reversed=coregister(run, anat[seed][0], -1.0)[1])
+        del run
     shutil.rmtree(_G["tmp"])
-    import resource; out["qc"]["maxrss_gb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
+    for o in out.values(): o["qc"] |= dict(seconds=round(time.time() - T0, 1), maxrss_gb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6)
     return out
 
 

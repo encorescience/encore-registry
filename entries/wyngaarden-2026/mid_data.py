@@ -17,7 +17,7 @@ import requests
 from scipy import ndimage
 from scipy.io import loadmat
 
-from mid_fmri import GRID_AFFINE, GRID_SHAPE, fetch, nifti
+from mid_fmri import GRID_AFFINE, GRID_SHAPE, MODELS, fetch, nifti
 
 DATASET, VERSION = "ds004920", "1.1.3"
 GITHUB = "https://raw.githubusercontent.com/DVS-Lab/"
@@ -158,7 +158,7 @@ def paper_code():
     group["Sub"] = group.Sub.str[4:]
     totals = pd.read_excel(io.BytesIO(fetch(CODE + "code/ISTART-ALL-Combined-042122.xlsx")))[["ID", "BISBAS_BAS", "SPSRWD"]]
     totals["ID"] = totals.ID.astype(str)
-    return dict(two_runs={s for s, k in listed if k == "2"}, scored=re.findall(r"\d{4}", scored),
+    return dict(two_runs={s for s, k in listed if k == "2"}, listed=sorted({s for s, _ in listed}), scored=re.findall(r"\d{4}", scored),
                 qc=qc.set_index(["sub", "run"]), group=group.copy(), totals=totals.set_index("ID"))
 
 
@@ -203,11 +203,12 @@ def shared_inputs():
                 vs_in_box=np.flatnonzero(union[box][brain[box]]), masks={k: v[union] for k, v in masks.items()})
 
 
-def job(files, sub, events, seed):
+def job(files, sub, events, seeds, models=MODELS, check_fieldmap=False):
     """Addresses and events of one participant's MID runs, for mid_fmri.process_subject."""
     url = lambda n: files[n]["url"]
     f, a = f"sub-{sub}/func/sub-{sub}_task-mid_run-", f"sub-{sub}/fmap/sub-{sub}_acq-bold_"
     runs = {r: dict(bold=url(f"{f}{r}_bold.nii.gz"), json=url(f"{f}{r}_bold.json"), sbref=url(f"{f}{r}_sbref.nii.gz"), events=ev)
             for r, ev in events.items()}
     return dict(sub=sub, runs=runs, t1=url(f"sub-{sub}/anat/sub-{sub}_T1w.nii.gz"), phase=url(a + "phasediff.nii.gz"),
-                phase_json=url(a + "phasediff.json"), mag=url(a + "magnitude1.nii.gz"), seed=seed)
+                phase_json=url(a + "phasediff.json"), mag=url(a + "magnitude1.nii.gz"), seeds=list(seeds), models=list(models),
+                check_fieldmap=check_fieldmap)
