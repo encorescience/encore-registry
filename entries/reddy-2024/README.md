@@ -43,6 +43,10 @@ differences from the paper's method.
 **What the outcomes depend on.** The paper does not say how the cluster threshold was set. The outcomes of eight claims
 change when the smoothness of the residuals is measured in MNI space and not in functional space. The notebook shows each
 outcome under both, and under two other ways of treating the distortion during registration.
+One outcome is unsettled: bilateral S2 for the right hand fails by a few voxels when neighbouring voxels must share a face,
+and passes when an edge or a corner is enough. The paper does not say which it used.
+The outcomes for the right-hand cluster at the fissure (found in the precentral gyrus, not in S1) and for the contralateral
+cerebellum (a quarter of the region has no data) carry limits that the notebook states.
 
 **Checks of the data.** Participants, scans and volumes agree with the paper. The degrees of freedom show that the
 component labels fit the ones the paper used. The response follows the stored block times in 57 of 60 scans; in three it
@@ -50,7 +54,7 @@ could not be established. The two runs of a stimulus are stored in different spa
 of the combined series appears to be applied in the wrong direction. The registration to the standard brain is shown for
 every subject. The notebook shows each of these.
 
-- `reproduce_reddy_2024.ipynb`: the analysis. It takes about 50 minutes with four processes, most of it
+- `reproduce_reddy_2024.ipynb`: the analysis. It takes about an hour with four processes, most of it
   the subject models and registrations.
 - `sensory.py`: loading the files and atlases, and the methods of AFNI and FSL that the paper uses, written in Python.
 

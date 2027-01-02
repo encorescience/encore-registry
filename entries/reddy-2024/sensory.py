@@ -24,8 +24,18 @@ methods are written here. Where each part comes from:
   neighbours by faces (randomise's default), steps of a hundredth of the observed maximum, all 1024
   sign flips of ten subjects.
 - smoothness, clustsim: 3dFWHMx and 3dClustSim.
+
+Rounding. numpy, OpenBLAS and numba choose their instructions by the processor, so the last digits of a sum differ between
+machines. Motion correction, registration and the choice of a noise model per voxel pass such differences on to the maps, and
+voxel counts near a threshold then change although every seed is fixed. PINNED makes all three use the same instructions
+(AVX2 and FMA) on every machine. It works only when this module is imported before numpy.
 """
-import os
+import os, sys
+PINNED = dict(OPENBLAS_CORETYPE="Haswell", OPENBLAS_L2_SIZE="2048", NUMBA_CPU_NAME="haswell", NUMBA_CPU_FEATURES="",
+              NPY_DISABLE_CPU_FEATURES="AVX512F AVX512CD AVX512_KNL AVX512_KNM AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR")
+if "numpy" in sys.modules and any(os.environ.get(k) != v for k, v in PINNED.items()):
+    raise ImportError("import sensory before numpy, so that the instruction set can be fixed")
+os.environ.update(PINNED)
 for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS",
            "ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS"):
     os.environ.setdefault(_k, "1")
@@ -341,6 +351,34 @@ def resample_series(ts, aff, params, c, shift=None):
     return out if shift is None else unwarp(out, shift)
 
 
+@nb.njit(cache=True)
+def _along_y(ts, y0, f, o):
+    one = np.float32(1)
+    for t in range(ts.shape[0]):
+        for k in range(ts.shape[1]):
+            for j in range(ts.shape[2]):
+                for i in range(ts.shape[3]):
+                    a = y0[k, j, i]; w = f[k, j, i]
+                    o[t, k, j, i] = ts[t, k, a, i] * (one - w) + ts[t, k, a + 1, i] * w
+    return o
+
+
+@nb.njit(cache=True)
+def _trilinear(v, q):
+    """scipy.ndimage.map_coordinates(v, q, order=1) for points inside the volume, which it equals bit for bit."""
+    o = np.empty(q.shape[1], np.float32)
+    for n in range(q.shape[1]):
+        i, j, k = int(np.floor(q[0, n])), int(np.floor(q[1, n])), int(np.floor(q[2, n]))
+        x, y, z = q[0, n] - i, q[1, n] - j, q[2, n] - k
+        s = 0.0
+        for a in range(2):
+            for b in range(2):
+                for c in range(2):
+                    s += v[i + a, j + b, k + c] * (x if a else 1 - x) * (y if b else 1 - y) * (z if c else 1 - z)
+        o[n] = s
+    return o
+
+
 def unwarp(ts, shift):
     """Sample each column at y + shift (voxels), linearly."""
     ny = shift.shape[1]
@@ -348,10 +386,7 @@ def unwarp(ts, shift):
     y0 = np.floor(y).astype(int)
     f = (y - y0).astype(np.float32)
     ts = ts if ts.ndim == 4 else ts[None]
-    o = np.empty_like(ts)
-    for t in range(len(ts)):
-        o[t] = np.take_along_axis(ts[t], y0, 1) * (1 - f) + np.take_along_axis(ts[t], y0 + 1, 1) * f
-    return o
+    return _along_y(ts, y0, f, np.empty_like(ts))
 
 
 def shift_map(sub, run, aff, shape, esp, sign=1):
@@ -631,7 +666,7 @@ def bbr(epi, eaff, pts, nrm, init, d=2.0):
         q = lambda x: apply_affine(inv @ T, apply_affine(P, x - c) + c)
         w, g = q(pts[::step] - 0.5 * d * nrm[::step] * 1.5), q(pts[::step] + 0.5 * d * nrm[::step] * 1.5)
         ok = ((w > 0) & (w < lim) & (g > 0) & (g < lim)).all(1)
-        W = ndimage.map_coordinates(e, w[ok].T, order=1); G = ndimage.map_coordinates(e, g[ok].T, order=1)
+        W = _trilinear(e, w[ok].T); G = _trilinear(e, g[ok].T)
         k = (W > 0) & (G > 0)
         Q = 200 * (G[k] - W[k]) / (G[k] + W[k])
         return float(np.mean(1 + np.tanh(-0.5 * Q / 10 * 1.0)))
@@ -699,6 +734,27 @@ def smoothness(vols, mask, vox, rmax=14):
     return p, float(np.exp(np.mean([np.log(f) for _, f in fw]))), (r, rho)
 
 
+@nb.njit(cache=True)
+def _largest(b, pos, reach):
+    """Size of the largest cluster among the voxels listed in `pos` (the True voxels of b), neighbours within `reach` axis steps."""
+    seen = np.zeros(b.shape, np.bool_); stack = np.empty((len(pos), 3), np.int64); best = 0
+    for s in range(len(pos)):
+        if seen[pos[s, 0], pos[s, 1], pos[s, 2]]:
+            continue
+        seen[pos[s, 0], pos[s, 1], pos[s, 2]] = True; stack[0] = pos[s]; top = 1; n = 0
+        while n < top:
+            x, y, z = stack[n]; n += 1
+            for i in range(-1, 2):
+                for j in range(-1, 2):
+                    for k in range(-1, 2):
+                        u, v, w = x + i, y + j, z + k
+                        if abs(i) + abs(j) + abs(k) <= reach and 0 <= u < b.shape[0] and 0 <= v < b.shape[1] and 0 <= w < b.shape[2] \
+                                and b[u, v, w] and not seen[u, v, w]:
+                            seen[u, v, w] = True; stack[top, 0] = u; stack[top, 1] = v; stack[top, 2] = w; top += 1
+        best = max(best, top)
+    return best
+
+
 def clustsim(mask, kernels, tcrit_p, n, seed, pad=14):
     """Largest cluster of smooth noise in the mask, per kernel, iteration and neighbour rule (1, 2, 3), at a one-sided
     voxel threshold. A kernel is ("acf", a, b, c) or ("fwhm", f). One noise field serves all kernels (3dClustSim)."""
@@ -713,7 +769,6 @@ def clustsim(mask, kernels, tcrit_p, n, seed, pad=14):
         acf = _acf_model(R, *k[1:]) if k[0] == "acf" else np.exp(-R ** 2 / (4 * (k[1] / 2.35482) ** 2))
         filt.append(np.sqrt(np.maximum(sfft.rfftn(acf).real, 0)).astype(np.float32))
     zc = stats.norm.isf(tcrit_p)
-    st = [ndimage.generate_binary_structure(3, j) for j in (1, 2, 3)]
     out = np.zeros((len(kernels), n, 3), int)
     sl = tuple(slice(0, s) for s in m.shape)
     for i in range(n):
@@ -721,9 +776,9 @@ def clustsim(mask, kernels, tcrit_p, n, seed, pad=14):
         for k, f in enumerate(filt):
             x = sfft.irfftn(F * f, s=shape)[sl]
             b = (x > zc * x[m].std()) & m
+            pos = np.argwhere(b)
             for j in range(3):
-                lab, nl = ndimage.label(b, st[j])
-                out[k, i, j] = np.bincount(lab.ravel())[1:].max() if nl else 0
+                out[k, i, j] = _largest(b, pos, j + 1)
     return out
 
 
@@ -941,7 +996,7 @@ def subject(sub, work):
     t0 = time.time()
     tpl, ta, tm, keep = work["tpl"], work["aff"], work["brain"], work["keep"]
     ev = {k: tsv(f"task-{v}_events.tsv") for k, v in STIMS.items()}
-    out = dict(sub=sub, qc=[], tsnr=[], warp=[], maps={}, variants={"rigid": {}, "twice": {}}, native={}, t2s=[], smooth=[], time={}, reg={})
+    out = dict(sub=sub, qc=[], tsnr=[], warp=[], maps={}, variants={"rigid": {}, "twice": {}}, native={}, t2s=[], t2v=[], smooth=[], time={}, reg={})
     ax_, sg_ = work["views"]                                     # an axial and a sagittal cut through the medulla
     with tempfile.TemporaryDirectory() as td:
         tmp = td + "/"
@@ -1023,6 +1078,8 @@ def subject(sub, work):
             ts = t2star(np.stack([e1m, e2m, e3m])) * mk
             out["t2s"].append((st, run, to_mni(ts.transpose(2, 1, 0), aff, A, f2t, A["fix"], tmp, shift=un)[keep].astype(np.float32)))
             if run == 1:
+                out["t2v"].append((st, {k_: to_mni(ts.transpose(2, 1, 0), aff, A, m_, A["fix"], tmp, shift=s_)[keep].astype(np.float32)
+                                        for k_, m_, s_ in (("rigid", rigid, None), ("twice", full, 2 * un))}))
                 fm = {k: to_mni(img, aff, A, m_, A["fix"], tmp, shift=s_) for k, m_, s_ in
                       (("unwarped", f2t, un), ("rigid", rigid, None), ("twice", full, 2 * un))}
                 out["reg"][st] = {k: (v[ax_], v[sg_]) for k, v in fm.items()}
@@ -1071,7 +1128,7 @@ def subject(sub, work):
             out["smooth"].append(dict(sub=sub, stim=st, **{f"native_{k}": v for k, v in zip("abc", sn[0])}, native_fwhm=sn[1],
                                       **{f"mni_{k}": v for k, v in zip("abc", sm[0])}, mni_fwhm=sm[1]))
             disp = apply_affine(R2, pts) - apply_affine(R, pts)
-            out["native"][st] = dict(t=tmn, beta=bm, mask=mk, aff=a["aff"], f2t=a["f2t"], un=a["un"], inv_un=a["inv_un"], dof=g["dof"], npar=X.shape[1],
+            out["native"][st] = dict(t=tmn, beta=bm, mask=mk, aff=a["aff"], f2t=a["f2t"], un=a["un"], inv_un=a["inv_un"], rigid=a["rigid"], full=a["full"], dof=g["dof"], npar=X.shape[1],
                                      run2_corr=(float(np.corrcoef(a["mean"][mk], b["mean"][mk])[0, 1]),
                                                 float(np.corrcoef(a["mean"][mk], first[0][mk])[0, 1]),
                                                 float(np.corrcoef(a["mean"][mk], m2mean[mk])[0, 1])),
@@ -1083,17 +1140,24 @@ def subject(sub, work):
             N = out["native"][ref]
             sh_ = N["mask"].shape
             for st in ("LH", "RF"):
-                P = out["native"][st]
-                T = np.linalg.inv(P["aff"]) @ np.linalg.inv(P["f2t"]) @ N["f2t"] @ N["aff"]
-                K, J, I = np.meshgrid(*[np.arange(n) for n in sh_], indexing="ij")
-                # from the right-hand scan to its undistorted position, to the other scan, and back to its distorted one
-                ijk = T[:3, :3] @ np.stack([I.ravel(), (J + N["inv_un"]).ravel(), K.ravel()]) + T[:3, 3:4]
-                ijk[1] += ndimage.map_coordinates(P["un"], ijk[::-1], order=1, mode="nearest")
-                P["near"] = ijk.round().astype(np.int16)
+                P = out["native"][st]; P["near"] = {}
+                for how in ("unwarped", "rigid", "twice"):
+                    (mn, _, inv_n), (mp_, un_p, _) = _geometry(N, how), _geometry(P, how)
+                    T = np.linalg.inv(P["aff"]) @ np.linalg.inv(mp_) @ mn @ N["aff"]
+                    K, J, I = np.meshgrid(*[np.arange(n) for n in sh_], indexing="ij")
+                    # from the right-hand scan to its undistorted position, to the other scan, and back to its distorted one
+                    ijk = T[:3, :3] @ np.stack([I.ravel(), (J + inv_n).ravel(), K.ravel()]) + T[:3, 3:4]
+                    ijk[1] += ndimage.map_coordinates(un_p, ijk[::-1], order=1, mode="nearest")
+                    P["near"][how] = ijk.round().astype(np.int16)
             N["regions"] = {k: from_mni(v.astype(np.float32), ta, A, N["f2t"], np.zeros(sh_[::-1]), N["aff"], tmp,
                                         "nearestNeighbor", N["inv_un"]).transpose(2, 1, 0) > 0.5 for k, v in work["regions"].items()}
             x = from_mni(work["x"], ta, A, N["f2t"], np.zeros(sh_[::-1]), N["aff"], tmp, inv=N["inv_un"]).transpose(2, 1, 0)
             N["x"] = x
+            N["medulla"] = {"unwarped": (N["regions"]["medulla"], x)}       # the medulla mask and MNI x under each registration
+            for how in ("rigid", "twice"):
+                mn, _, inv_n = _geometry(N, how); zero = np.zeros(sh_[::-1])
+                N["medulla"][how] = (from_mni(work["regions"]["medulla"].astype(np.float32), ta, A, mn, zero, N["aff"], tmp, "nearestNeighbor", inv_n)
+                                     .transpose(2, 1, 0) > 0.5, from_mni(work["x"], ta, A, mn, zero, N["aff"], tmp, inv=inv_n).transpose(2, 1, 0))
     out["time"]["all"] = time.time() - t0
     out["rss"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
     return out
@@ -1114,14 +1178,23 @@ def _clock(oc, ev, par, rej, t, shifts=range(-20, 21, 2)):
     return {int(s): float(np.median(fit(np.arange(h, NVOL), s, vox))) for s in shifts}
 
 
+def _geometry(n, how):
+    """Registration to the T1, unwarping and its inverse of one subject map, under the main registration or a variant."""
+    if how == "unwarped":
+        return n["f2t"], n["un"], n["inv_un"]
+    if how == "rigid":
+        return n["rigid"], np.zeros_like(n["un"]), np.zeros_like(n["un"])
+    return n["full"], 2 * n["un"], inverse_shift(2 * n["un"])
+
+
 def _fill(mask, v):
     o = np.zeros(mask.shape, np.float32); o[mask] = v
     return o
 
 
-def to_reference(native, values):
+def to_reference(native, values, how="unwarped"):
     """Move a functional map of another stimulus to the right-hand functional grid, nearest voxel."""
-    q = native["near"]; sh = native["mask"].shape
+    q = native["near"][how]; sh = native["mask"].shape
     ok = ((q >= 0) & (q < np.array(sh[::-1])[:, None])).all(0)
     o = np.zeros(q.shape[1], values.dtype)
     o[ok] = values[q[2, ok], q[1, ok], q[0, ok]]
