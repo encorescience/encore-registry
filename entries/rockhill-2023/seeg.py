@@ -17,9 +17,12 @@ Where the parameters come from:
 - Spectrogram: M4, with the wavelets of mne.time_frequency.morlet (what tfr_array_morlet uses).
   Each trial is convolved within a segment that holds the whole wavelet on either side, which
   gives the values of a transform of the continuous signal without transforming the gaps.
-- SVM: M5. The principal components are computed exactly, from the matrix of inner products
-  between epochs, and not with scikit-learn's randomized approximation, so they need no seed. The
-  notebook compares the two.
+- SVM: M5, with the randomized solver it names. The steps of scikit-learn's solver (random start of
+  the components sought plus 10, 4 or 7 power iterations) are done on the matrix of inner products
+  between epochs, which spans the same space, so the result is that of
+  PCA(svd_solver="randomized", whiten=True) with the same random state. The notebook compares the two.
+  The paper's code gives the solver no seed; the seeds here are the protocol's. Accuracies with
+  exact components are computed as a variant.
 - Cluster test: M8, written out here because it is run about 2000 times; the notebook compares it with
   mne.stats.permutation_cluster_1samp_test.
 - CSP: M13, with MNE's formulas (concatenated covariance, mutual-information order, four
@@ -336,25 +339,47 @@ def _split(n, random_state):
     return tr, te, y
 
 
-def _pca(K, tr, te, n_comp):
-    """Whitened component scores of train and test rows from the inner products K."""
+def _centre(K, tr, te):
+    """Inner products of train with train and of test with train rows, less the mean of the train rows."""
     ktr = K[np.ix_(tr, tr)].astype(float)
     row = ktr.mean(1)
-    kc = ktr - row[:, None] - row[None] + row.mean()
-    val, vec = linalg.eigh(kc, subset_by_index=[len(tr) - n_comp, len(tr) - 1])
-    val, vec = val[::-1], vec[:, ::-1]
-    s = np.sqrt(val)
     kte = K[np.ix_(te, tr)].astype(float)
-    kte = kte - kte.mean(1)[:, None] - row[None] + row.mean()
-    root = np.sqrt(len(tr) - 1)
-    return vec * root, kte @ vec / val * root, vec / s, val.sum() / np.trace(kc)
+    return ktr - row[:, None] - row[None] + row.mean(), kte - kte.mean(1)[:, None] - row[None] + row.mean()
 
 
-def svm(K, n, random_state=SPLIT, n_comp=N_COMP, X=None):
+def _exact(kc, kte, n_comp):
+    """Whitened scores of train and test rows on exact principal components, the components as weights
+    of the train rows, and the variance explained."""
+    n = len(kc)
+    val, vec = linalg.eigh(kc, subset_by_index=[n - n_comp, n - 1])
+    val, vec = val[::-1], vec[:, ::-1]
+    root = np.sqrt(n - 1)
+    return vec * root, kte @ vec / val * root, vec / np.sqrt(val), val.sum() / np.trace(kc)
+
+
+def _randomized(kc, kte, n_comp, rng):
+    """As `_exact`, with the steps of sklearn.utils.extmath.randomized_svd as PCA calls it."""
+    n = len(kc)
+    q = rng.normal(size=(n, n_comp + 10)).astype(np.float32).astype(float)[:, :n - 1]
+    for _ in range(7 if n_comp < 0.1 * n else 4):
+        q = linalg.qr(kc @ q, mode="economic", check_finite=False)[0]
+    m = kc @ q
+    r = linalg.cholesky(q.T @ m, check_finite=False)        # the data times q is orthonormal times r
+    w = linalg.solve_triangular(r, q.T, trans=1, check_finite=False).T
+    b = w.T @ kc
+    val, u = linalg.eigh(b @ b.T, check_finite=False)
+    val, u = val[::-1][:n_comp], u[:, ::-1][:, :n_comp]
+    load, scale = w @ u, np.sqrt((n - 1) / val)
+    return b.T @ u * scale, kte @ load * scale, load - load.mean(0), val.sum() / np.trace(kc)
+
+
+def svm(K, n, random_state=SPLIT, n_comp=N_COMP, X=None, rng=None):
     """M5 from the inner products of the stacked (baseline, other) epochs. Returns the test
-    accuracy, the variance explained, and with X the coefficient map (M7)."""
+    accuracy, the variance explained, and with X the coefficient map (M7). `rng` is the random state
+    of the randomized solver; without it the components are exact."""
     tr, te, y = _split(n, random_state)
-    a, b, load, var = _pca(K, tr, te, n_comp)
+    kc, kte = _centre(K, tr, te)
+    a, b, load, var = _exact(kc, kte, n_comp) if rng is None else _randomized(kc, kte, n_comp, rng)
     clf = SVC(kernel="precomputed").fit(a @ a.T, y[tr])     # the linear kernel, computed once
     coef = clf.dual_coef_[0] @ a[clf.support_]
     score = ((b @ coef + clf.intercept_[0] > 0) == y[te]).mean()
@@ -367,6 +392,11 @@ def svm(K, n, random_state=SPLIT, n_comp=N_COMP, X=None):
 
 # --- cluster permutation ------------------------------------------------------
 
+def _t_at(s, at, q, n):
+    v = s.ravel()[at]
+    return v / np.sqrt((q[at] - v * v / n) / (n - 1) * n)
+
+
 def _sums(s, limit, q, n):
     """Clusters of the signed sums s beyond the threshold, each sign apart: labels and summed t."""
     res = []
@@ -374,32 +404,59 @@ def _sums(s, limit, q, n):
         mask = sign * s > limit
         at = np.flatnonzero(mask)
         lab, k = ndimage.label(mask)
-        v = s.ravel()[at]
-        q_at = q[at]
-        t = v / np.sqrt((q_at - v * v / n) / (n - 1) * n)
-        res.append((lab, np.bincount(lab.ravel()[at], t, k + 1)[1:]))
+        res.append((lab, np.bincount(lab.ravel()[at], _t_at(s, at, q, n), k + 1)[1:]))
     return res
+
+
+def _null(d, flips, limit, q, n, shape, top):
+    """The `top` largest of the null values (the largest cluster statistic of each sign flip), exactly,
+    and 0 for the rest. The t values of all points beyond the threshold, summed by sign, bound a map's
+    largest cluster, so maps are labelled from the highest bound down, until `top` values found are not
+    below the next bound."""
+    bounds, kept, limit = [], [], limit.ravel()
+    low = (limit * (1 - 1e-5)).astype(np.float32)           # a quick first pass, then the limit itself
+    for a in range(0, len(flips), 128):
+        sums = flips[a:a + 128] @ d
+        for v, far in zip(sums, np.abs(sums) > low):
+            at = np.flatnonzero(far)
+            at = at[np.abs(v[at]) > limit[at]]
+            t = _t_at(v, at, q, n)
+            total, size = t.sum(), np.abs(t).sum()
+            bounds.append((size + abs(total)) / 2)          # the larger of the sums over each sign
+            kept.append((at, t))
+    null, order = np.zeros(len(flips)), np.argsort(bounds)[::-1]
+    for m, i in enumerate(order):
+        if m >= top and np.partition(null[order[:m]], m - top)[m - top] > bounds[i] * (1 + 1e-6):
+            break
+        at, t = kept[i]
+        for sign in (1, -1):
+            w = sign * t > 0
+            if w.any():
+                mask = np.zeros(shape, bool)
+                mask.ravel()[at[w]] = True
+                lab, _ = ndimage.label(mask)
+                null[i] = max(null[i], np.bincount(lab.ravel()[at[w]], sign * t[w]).max())
+    return null
 
 
 def clusters(diff, seeds, n_perm=N_PERM):
     """M8 on trials x 51 x 1000: for each seed, the sign of the significant cluster each point is in,
     or 0. When no cluster's p under the first seed lies between 0.002 and 0.03, another 1023 sign
-    flips cannot move one across 0.01 (chance below 1 in 10,000), and the first result is repeated."""
+    flips cannot move one across 0.01 (chance below 1 in 10,000), and the first result is repeated.
+    Only p up to 0.03 is needed exactly under the first seed and p up to 0.01 under the others, so only
+    the highest null values are (`_null`)."""
     n, shape = len(diff), diff.shape[1:]
     d = diff.reshape(n, -1)
     q = np.einsum("ij,ij->j", d, d)
     # |t| > T_THRESH, written for the sum over trials, whose sum of squares a sign flip leaves alone
     limit = np.sqrt(T_THRESH**2 * n * q / (n - 1 + T_THRESH**2)).reshape(shape)
-    biggest = lambda res: max([np.abs(v).max() for _, v in res if v.size] or [0])
     observed = _sums(d.sum(0).reshape(shape), limit, q, n)
+    first = max([np.abs(v).max() for _, v in observed if v.size] or [0])
     out = []
     for s in seeds:
-        rng, null = np.random.default_rng(s), [biggest(observed)]
-        for a in range(0, n_perm - 1, 128):
-            m = min(128, n_perm - 1 - a)
-            sums = (rng.integers(0, 2, (m, n)) * 2 - 1).astype(np.float32) @ d
-            null += [biggest(_sums(v.reshape(shape), limit, q, n)) for v in sums]
-        null, sig, close = np.array(null), np.zeros(shape, np.int8), False
+        flips = (np.random.default_rng(s).integers(0, 2, (n_perm - 1, n)) * 2 - 1).astype(np.float32)
+        null = np.r_[first, _null(d, flips, limit, q, n, shape, int((ALPHA if out else 0.03) * n_perm) + 2)]
+        sig, close = np.zeros(shape, np.int8), False
         for sign, (lab, stat) in zip((1, -1), observed):
             p = np.array([(null >= abs(v)).mean() for v in stat])
             close |= ((p > 0.002) & (p < 0.03)).any()
@@ -414,7 +471,13 @@ def clusters(diff, seeds, n_perm=N_PERM):
 # --- one contact --------------------------------------------------------------
 
 _REC = None
-SPLITS = [SPLIT] + [seed("fig3-accuracy-above-null", k) for k in range(1, 5)]
+SEEDS = [seed("fig3-accuracy-above-null", k) for k in range(5)]
+SPLITS = [SPLIT] + SEEDS[1:]                 # M5: the paper's split decides, other splits are the seed check
+
+
+def solver_rng(k, sub, i, kind):
+    """Random state of the randomized PCA: the claim's seed k, apart for each contact and comparison."""
+    return np.random.RandomState([SEEDS[k], sub, i, ("null", "event", "go").index(kind)])
 
 
 def _contact(job):
@@ -430,12 +493,12 @@ def _contact(job):
         main = np.r_[h, h + j * n]
         Km = K[np.ix_(main, main)]
         if perm_seeds is None:                     # bipolar: accuracies only
-            res[kind] = [svm(Km, len(h), rs)[0] for rs in SPLITS]
+            res[kind] = [svm(Km, len(h), rs, rng=solver_rng(k, _REC.sub, i, kind))[0] for k, rs in enumerate(SPLITS)]
             continue
         X = (sp["baseline"][h].reshape(len(h), -1), sp[kind][h].reshape(len(h), -1))
         score, var, maps = [], [], []
-        for rs in SPLITS:
-            s, v, m = svm(Km, len(h), rs, X=X)
+        for k, rs in enumerate(SPLITS):
+            s, v, m = svm(Km, len(h), rs, X=X, rng=solver_rng(k, _REC.sub, i, kind))
             score.append(s), var.append(v)
             if kind != "go":
                 maps.append(m.reshape(len(ROWS), N_TIMES).astype(np.float16))
@@ -446,7 +509,12 @@ def _contact(job):
             Ke = K[np.ix_(every, every)]
             t = np.where(hit & ~late)[0]
             t2 = np.r_[t, t + j * n]
-            res[kind + "_variants"] = [svm(Ke, n)[0], svm(Ke, n, n_comp=46)[0], svm(K[np.ix_(t2, t2)], len(t))[0]]
+            r0 = lambda: solver_rng(0, _REC.sub, i, kind)
+            res[kind + "_variants"] = [svm(Ke, n, rng=r0())[0], svm(Ke, n, n_comp=46, rng=r0())[0],
+                                       svm(K[np.ix_(t2, t2)], len(t), rng=r0())[0]]
+            # the paper's split with the solver's four other seeds, then with exact components
+            res[kind + "_solver"] = [score[0]] + [svm(Km, len(h), rng=solver_rng(k, _REC.sub, i, kind))[0]
+                                                  for k in range(1, 5)] + [svm(Km, len(h))[0]]
         if kind != "null":
             diff = sp[kind][h] - sp["baseline"][h]
             res[kind + "_clusters"] = clusters(diff, [[s, _REC.sub, i] for s in perm_seeds])
@@ -466,40 +534,126 @@ def run_contacts(rec, trials, hit, late, perm_seeds, kinds=("null", "event", "go
 
 # --- number of components -----------------------------------------------------
 
+def _leading(val, vec, kte, n_comp, rng):
+    """`_randomized` from the eigenvectors of the train rows' inner products, in whose basis the power
+    iterations are multiplications. The start is normal in any orthonormal basis. Scores only."""
+    n = len(val)
+    size = min(n_comp + 10, n - 1)
+    if size == n - 1:                    # the start spans everything, so the components are exact
+        return vec[:, :n_comp] * np.sqrt(n - 1), kte @ vec[:, :n_comp] / val[:n_comp] * np.sqrt(n - 1)
+    q, turns = rng.normal(size=(n, size)), 7 if n_comp < 0.1 * n else 4
+    while turns:
+        q = linalg.qr(val[:, None] ** min(turns, 2) * q, mode="economic", overwrite_a=True, check_finite=False)[0]
+        turns -= min(turns, 2)
+    r = linalg.cholesky(q.T @ (val[:, None] * q), check_finite=False)
+    w = linalg.solve_triangular(r, q.T, trans=1, check_finite=False).T
+    b = val[:, None] * w
+    lam, u = linalg.eigh(b.T @ b, check_finite=False)
+    lam, u = lam[::-1][:n_comp], u[:, ::-1][:, :n_comp]
+    scale = np.sqrt((n - 1) / lam)
+    return vec @ (b @ u * scale), kte @ (vec @ (w @ u * scale))
+
+
+def svc_dual(k, ys, tol=1e-6):
+    """The problem of SVC(kernel="precomputed", C=1) solved by a primal-dual interior-point method
+    (Mehrotra's predictor and corrector), whose time does not grow where SVC's iterations do. Returns
+    the signed multipliers, the intercept and True, or None when it does not converge."""
+    n, pos = len(ys), ys > 0
+    q = k * ys[:, None] * ys
+    x = np.where(pos, 0.5 * min(pos.sum(), n - pos.sum()) / max(pos.sum(), 1), 0.5 * min(pos.sum(), n - pos.sum()) / max(n - pos.sum(), 1))
+    s, b, g = 1 - x, 0.0, q @ x - 1
+    z = np.maximum(g, 0) + 0.5
+    w = z - g
+    for _ in range(60):
+        rd = q @ x - 1 + b * ys - z + w
+        mu = (x @ z + s @ w) / (2 * n)
+        if mu < tol and np.abs(rd).max() < 1e-6:
+            return x * ys, b
+        m = q.copy()
+        m.flat[::n + 1] += z / x + w / s
+        c, info = linalg.lapack.dpotrf(m, lower=1, overwrite_a=1)
+        if info:
+            return None
+        v = linalg.lapack.dpotrs(c, ys, lower=1)[0]
+
+        def direction(rx, rs):
+            u = linalg.lapack.dpotrs(c, rx / x - rs / s - rd, lower=1)[0]
+            db = (ys @ u + ys @ x) / (ys @ v)
+            dx = u - db * v
+            return dx, db, (rx - z * dx) / x, (rs + w * dx) / s
+
+        def longest(dx, dz, dw):
+            return min([1 / 0.995] + [(-p[d < 0] / d[d < 0]).min() for p, d in
+                                      ((x, dx), (s, -dx), (z, dz), (w, dw)) if (d < 0).any()])
+        dx, db, dz, dw = direction(-x * z, -s * w)
+        a = min(1, longest(dx, dz, dw))
+        t = ((x + a * dx) @ (z + a * dz) + (s - a * dx) @ (w + a * dw)) ** 3 / (2 * n) ** 3 / mu ** 2
+        dx, db, dz, dw = direction(t - x * z - dx * dz, t - s * w + dx * dw)
+        a = 0.995 * longest(dx, dz, dw)
+        x, s, b, z, w = x + a * dx, s - a * dx, b + a * db, z + a * dz, w + a * dw
+    return None
+
+
 def _components(job):
     """Median validation accuracy for numbers of components from 1 to two below the rows in a fold, in
-    steps of `step`, by unshuffled 5-fold cross-validation within the training rows (the code's search)."""
-    i, trials, step = job
+    steps of `step`, by unshuffled 5-fold cross-validation within the training rows (the code's search).
+    With `rng` the components come from the randomized solver (M5), afresh for every number as in the
+    code; without it they are exact. Above 20 components the SVM is solved by `svc_dual`; about
+    every 120th fit is repeated with SVC, and the last results count predictions compared and differing."""
+    i, trials, step, rng = job
     sp = spectrograms(_REC, i, trials, ("baseline", "event"))
     n = len(trials)
     flat = np.concatenate([sp[k].reshape(n, -1) for k in ("baseline", "event")])
     K = flat @ flat.T
+    del sp, flat
     tr, _, y = _split(n, SPLIT)
     folds = np.array_split(np.arange(len(tr)), 5)
     size = len(tr) - max(len(f) for f in folds)
-    acc = []
+    numbers, acc, compared, differing = np.arange(1, size - 1, step), [], 0, 0
     for f in folds:
         fit = np.setdiff1d(np.arange(len(tr)), f)
-        a, b, _, _ = _pca(K, tr[fit], tr[f], len(fit) - 1)
-        yf, yv = y[tr[fit]], y[tr[f]]
-        ka, kb, one = np.zeros((len(fit), len(fit))), np.zeros((len(f), len(fit))), []
-        for c in range(size - 2):                  # components are nested, so the kernel grows by one term
-            ka += np.outer(a[:, c], a[:, c])
-            kb += np.outer(b[:, c], a[:, c])
-            if c % step == 0:
-                one.append(SVC(kernel="precomputed").fit(ka, yf).score(kb, yv))
+        kc, kte = _centre(K, tr[fit], tr[f])
+        val, vec = linalg.eigh(kc)
+        val, vec = np.maximum(val[::-1], 0), vec[:, ::-1]
+        yf, yv, one = y[tr[fit]], y[tr[f]], []
+        whole = vec * np.sqrt(len(fit) - 1), kte @ vec[:, :-1] / val[:-1] * np.sqrt(len(fit) - 1)
+        for j, c in enumerate(numbers):
+            a, b = (whole[0][:, :c], whole[1][:, :c]) if rng is None else _leading(val, vec, kte, c, rng)
+            k = a @ a.T
+            dual = svc_dual(k, 2.0 * yf - 1) if c > 20 else None
+            if dual is not None:
+                guess = b @ (a.T @ dual[0]) + dual[1] > 0
+            if dual is None or j % 120 == 30:
+                check = SVC(kernel="precomputed").fit(k, yf).predict(b @ a.T) == 1
+                if dual is None:
+                    guess = check
+                else:
+                    compared, differing = compared + len(yv), differing + int((guess != check).sum())
+            one.append((guess == yv).mean())
         acc.append(one)
-    return _REC.names[i], np.arange(1, size - 1, step), np.median(acc, axis=0), svm(K, n)[1]
+    return _REC.names[i], numbers, np.median(acc, axis=0), compared, differing
 
 
-def run_components(rec, trials, picks, steps, procs=4):
-    """`_components` for the channels in `picks`, each with its own step."""
+def run_components(rec, jobs, procs=4):
+    """`_components` for jobs of (channel row, trials, step, random state or None)."""
     global _REC
     _REC = rec
     with mp.get_context("fork").Pool(procs) as pool:
-        out = list(pool.imap(_components, [(i, trials, k) for i, k in zip(picks, steps)], chunksize=1))
+        out = list(pool.imap(_components, jobs, chunksize=1))
     _REC = None
     return out
+
+
+def combine(curves, step=1):
+    """The code's summary of the search, from {contact: (numbers, scores)}: scores less the contact's
+    median, the median over contacts, and a Gaussian of SD 5 components. Returns numbers, raw, smoothed."""
+    at = {}
+    for c, v in curves.values():
+        for k, x in zip(c, np.asarray(v) - np.median(v)):
+            at.setdefault(int(k), []).append(x)
+    k = np.array(sorted(at))
+    raw = np.array([np.median(at[c]) for c in k])
+    return k, raw, ndimage.gaussian_filter1d(raw, 5 / step)
 
 
 def component_draws():
@@ -543,14 +697,15 @@ def _auc(y, s):
 def csp_scores(C, y, folds):
     """AUC and accuracy per fold from one second-moment matrix per epoch."""
     auc, acc = [], []
-    for tr, te in folds:
-        c0, c1 = C[tr[y[tr] == 0]].mean(0, dtype=float), C[tr[y[tr] == 1]].mean(0, dtype=float)
-        _, basis = linalg.eigh((c0 + c1) / 2, subset_by_index=[1, len(c0) - 1])   # drop the reference direction
-        r0, r1 = basis.T @ c0 @ basis, basis.T @ c1 @ basis
-        val, vec = linalg.eigh(r0, r0 + r1)
+    held = [[C[te[y[te] == k]].sum(0, dtype=float) for k in (0, 1)] for _, te in folds]    # the folds' test sums
+    for f, (tr, te) in enumerate(folds):
+        c0, c1 = (sum(h[k] for g, h in enumerate(held) if g != f) / (y[tr] == k).sum() for k in (0, 1))
+        size, basis = linalg.eigh(c0 + c1, driver="evd", check_finite=False)
+        white = basis[:, 1:] / np.sqrt(size[1:])                                 # drop the reference direction
+        val, vec = linalg.eigh(white.T @ c0 @ white, driver="evd", check_finite=False)
         order = np.argsort(np.abs(val - 0.5))[::-1][:4]
-        W = (basis @ vec[:, order]).astype(np.float32)
-        power = np.log(np.einsum("eik,ik->ek", C @ W, W))
+        W = (white @ vec[:, order]).astype(np.float32)
+        power = np.log(((C @ W) * W).sum(1))
         lda = LinearDiscriminantAnalysis().fit(power[tr], y[tr])
         d = lda.decision_function(power[te])
         auc.append(_auc(y[te], d)), acc.append(((d > 0) == y[te]).mean())
@@ -662,6 +817,7 @@ def run_subject(sub: int, procs: int = 4) -> dict:
         out[kind + "_var"] = np.array([r[kind + "_var"] for r in res])
     for kind in ("null", "event"):
         out[kind + "_variants"] = np.array([r[kind + "_variants"] for r in res])
+        out[kind + "_solver"] = np.array([r[kind + "_solver"] for r in res])
         out[kind + "_maps"] = np.array([r[kind + "_maps"] for r in res])  # contacts x splits x 51 x 1000
     for kind in ("event", "go"):
         out[kind + "_clusters"] = np.array([r[kind + "_clusters"] for r in res])
@@ -684,6 +840,31 @@ def run_reference(sub: int, reference: str, procs: int = 4) -> dict:
 
 
 # --- anatomy ------------------------------------------------------------------
+
+def info_positions(sub: int) -> pd.DataFrame:
+    """Contact positions (m, scanner RAS) as the code takes them: from info.fif, head coordinates, by the
+    head-to-MRI transform of mne.coreg.estimate_head_mri_t, which rests on the Talairach transform."""
+    from mne._fiff.meas_info import read_meas_info
+    from mne._fiff.open import fiff_open
+    from mne.io import read_fiducials
+    from mne.transforms import get_ras_to_neuromag_trans
+    fs = f"derivatives/freesurfer-7.3.2/sub-{sub}/mri/"
+    f, tree, _ = fiff_open(io.BytesIO(read(
+        f"derivatives/mne-ieeg/sub-{sub}/ieeg/sub-{sub}_task-{TASK}_info.fif")), preload=True)
+    info = read_meas_info(f, tree)[0]
+    lines = read(fs + "transforms/talairach.xfm").decode().split("Linear_Transform =")[1].replace(";", "").split()
+    tal = np.vstack([np.array(lines[:12], float).reshape(3, 4), [0, 0, 0, 1]])       # scanner RAS to MNI, mm
+    head = MGHImage.from_bytes(gzip.decompress(read(fs + "aparc+aseg.mgz"))).header
+    to_scanner = head.get_vox2ras() @ np.linalg.inv(head.get_vox2ras_tkr())          # surface RAS to scanner RAS
+    fid, _ = read_fiducials(os.path.join(os.path.dirname(mne.__file__), "data", "fsaverage", "fsaverage-fiducials.fif"))
+    mni = {int(p["ident"]): p["r"] * 1000 for p in fid}                              # 1 LPA, 2 nasion, 3 RPA
+    surf = {k: (np.linalg.inv(tal @ to_scanner) @ np.r_[v, 1])[:3] for k, v in mni.items()}
+    inv = np.linalg.inv(get_ras_to_neuromag_trans(surf[2] / 1000, surf[1] / 1000, surf[3] / 1000))
+    pos = np.array([c["loc"][:3] for c in info["chs"]])
+    surface = pos @ inv[:3, :3].T + inv[:3, 3]
+    scanner = (surface * 1000) @ to_scanner[:3, :3].T + to_scanner[:3, 3]
+    return pd.DataFrame(scanner / 1000, [clean(c) for c in info["ch_names"]], ["x", "y", "z"])
+
 
 NOT_GRAY = ("unknown", "-vent", "choroid-plexus", "vessel", "white-matter", "wm-", "cc_",
             "cerebellum", "brain-stem")                     # 4_plotting.py ignore_keywords
