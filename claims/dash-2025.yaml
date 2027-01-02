@@ -57,8 +57,11 @@
 #    by the sign of each voxel's first sample.
 # P4 Hybrid space: the 148 parcels and all voxels of 8 regions, bilateral superior frontal, middle
 #    frontal, pre-central and post-central, 1295 +- 20 features (Methods, Hybrid spatial approach).
-#    Open: which atlas labels these are. The readings are the gyri alone, or the gyri with the
-#    sulci named after them; the printed 1147 +- 20 regional voxels shows which applies.
+#    The regions are 8 single labels of the 148, since the regions are ranked from 1 to 148 and the
+#    features removed in Figure 3 supplement 6 are 8 parcels. The code ranks and joins single
+#    Destrieux labels (do_KP_decoding_hybrid_ROI_post.m), so these are the superior frontal, middle
+#    frontal, precentral and postcentral gyri of each hemisphere, without the sulci named after
+#    them. The printed 1147 +- 20 regional voxels is a check on this.
 # D1 Feature: MEG averaged over a window at each keypress. Windows start 0 to 100 ms after KeyDown in
 #    10 ms steps and last 25 to 350 ms in 25 ms steps; each participant's best window by
 #    cross-validation is used, per band and spatial scale (Methods, Temporal analysis). The code
@@ -67,7 +70,8 @@
 #    (get_kp_MEG_data_post.m).
 # D2 Decoder: per participant, keypresses of correct sequences only, 8 random splits into 90%
 #    training and 10% test, 8-fold cross-validation in the training part to choose the
-#    configuration, keypresses 1 to 3 oversampled in training folds only, LDA classifier with
+#    configuration, keypresses 1 to 3 oversampled in training folds only (the code enters each of
+#    their training samples twice), LDA classifier with
 #    hyperparameters by Bayesian optimization, accuracy as the mean test accuracy over the 8 splits
 #    (Methods, Decoding analysis). Variant: the code has one 8-fold split and keeps the accuracy of
 #    the best fold. Seeds of the splits follow the protocol.
@@ -87,11 +91,13 @@
 # N2 Open: the space the distance is taken in. The readings are (a) the hybrid features, as the
 #    Methods and the code have it, and (b) the LDA manifold of a decoder trained with the group
 #    parameters, as Results, Neural representation of keypress sequence location, paragraph 1 can be
-#    read.
+#    read and as the legend of Figure 3 supplement 5 says (LDA dimensionality reduction "was utilized
+#    for all contextualization analyses"). For (b) the paper does not say which classes the manifold
+#    separates; the 5-class one, with 4 dimensions, is the one that tells Index_OP1 from Index_OP5.
 #
 # Readings. Where a criterion names readings of a reported number, it is reproduced if one of them
 # matches. Where it names readings of a method, the outcome is the one they all give (protocol,
-# Reader, step 3). The readings of B1, B2, P4 and N2 apply to every claim that uses them.
+# Reader, step 3). The readings of B1, B2 and N2 apply to every claim that uses them.
 #
 # Tolerances. Decoding accuracies take the SD across participants the paper prints, its stated
 # spread. Behavioural means on the same participants take the half-width of the 95% interval of the
@@ -127,6 +133,7 @@ claims:
     at least 95% of the highest group mean of the 36 trials ("95% of peak performance", Figure 1B legend).
     Reproduced when one reading gives trial 10, 11 or 12. The tolerance is 10% of 11, as whole trials.
     The fitted C1, C2 and k are reported next to the printed 0.5, 0.15 and 0.2, whose unit is not stated.
+    The paper gives no test of the plateau; the group means of trials 12 to 36 are shown and do not decide.
 - id: fig1b-micro-offline-accounts-for-learning
   statement: Total early learning is accounted for by micro-offline gains over rest. Cumulative micro-online
     gains are lower than both micro-offline gains and total learning, which do not differ from each
@@ -340,6 +347,25 @@ claims:
     compared with the parcel-space and voxel-space decoders by paired t-tests, one-tailed as the printed
     p implies (D4). Reproduced when the best regional accuracy is within tolerance and both whole-brain
     decoders are higher at p < 0.05; partially reproduced when one of them is.
+- id: fig2bc-contralateral-importance
+  statement: Whole-brain parcel-space and voxel-space decoders rely more on regions contralateral to
+    the typing hand (right hemisphere), while regional voxel-space decoders do about equally well in the
+    sensorimotor regions of both hemispheres.
+  source: Figure 2B, 2C and 2D, legend; Results, Keypress actions are represented in multi-scale hybrid-space
+    manifolds, paragraphs 1 and 2
+  quote: Note that while whole-brain parcel- and voxel-space decoders relied more on information from
+    brain regions contralateral to the engaged hand, regional voxel-space decoders performed similarly
+    for bilateral sensorimotor regions
+  criterion: MRMR feature importance scores for the keypress label (Methods, Feature importance scores)
+    of the 148 parcels and of all voxels, broadband, per participant (P1 to P3, D1). The paper shows maps
+    and names no summary of a hemisphere and no test. The mean score of the right hemisphere is compared
+    with that of the left by a paired t-test over participants, the paper's test for paired comparisons,
+    for parcels and for voxels. For the regional decoders of figs2-1-top-regions, right and left accuracy
+    are compared by the same test in each of the four regions (superior frontal, middle frontal, pre-central,
+    post-central; P4). Reproduced when right exceeds left at p < 0.05 for parcels and for voxels and none
+    of the four regions differs at p < 0.05. Partially reproduced when right exceeds left at p < 0.05
+    for parcels or for voxels but another part fails. The summary by hemisphere is not the paper's, so
+    the outcome rests on an assumption.
 - id: figs2-1-top-regions
   statement: Broadband regional decoding is best in bilateral superior frontal, middle frontal, pre-central
     and post-central cortex. In narrow bands only delta activity of bilateral superior frontal cortex
@@ -473,7 +499,8 @@ claims:
   criterion: 4-class decoders with LDA reduction fitted on training data only (D1 to D3), per participant.
     Reproduced when the four values are within tolerance. Partially reproduced when accuracy rises in
     hybrid and parcel space and falls in voxel space against the decoders without reduction, but a value
-    is outside. The code's variant, in which the reduction sees the test labels, is shown next to it
+    is outside. That LDA gives the largest gain of the methods is tested in figs3-2-dimension-reduction-methods.
+    The code's variant, in which the reduction sees the test labels, is shown next to it
     and does not decide the outcome.
 - id: figs3-2-dimension-reduction-methods
   statement: PCA and LDA improve parcel-space decoding, no method improves voxel-space decoding, and
@@ -510,8 +537,11 @@ claims:
     n: 26 participants
   criterion: 4-class broadband accuracies with all features and after PCA, MDS, MRMR and LDA, each fitted
     on training data (D1 to D3), compared within each space by a one-way ANOVA and post hoc Tukey tests
-    (legend). PCA components and MRMR features are added one by one until accuracy saturates (Methods,
-    Dimension reduction); the saturation rule and the number of MDS dimensions are open, read as (a)
+    (legend). PCA components are added iteratively, and MRMR features one by one until accuracy saturates
+    (Methods, Dimension reduction). MDS has no mapping for new samples and the paper does not say how
+    test samples were placed; the readings are an out-of-sample projection from the training samples and
+    one MDS of all samples without their labels. The saturation rule, whether it holds for PCA, and the
+    number of MDS dimensions are open, read as (a)
     the number with the best cross-validated training accuracy, or (b) the smallest number within 1
     SE of it. Reproduced when, at p < 0.05, PCA and LDA improve parcel space and MDS and MRMR do not,
     nothing improves voxel space, and all four improve hybrid space with LDA highest. Partially reproduced
@@ -644,7 +674,9 @@ claims:
     1 and applied to the correct keypresses of the nine Retest trials and the nine Control trials. Which
     trained decoder is applied is open. The readings are (a) the mean accuracy of the decoders of the
     eight splits and (b) one decoder refitted on all Day 1 keypresses. Day 2 data go through the Day
-    1 pipeline (P1 to P4) with that day's head position. Reproduced when both values are within tolerance
+    1 pipeline (P1 to P4). Head position is that of the Day 2 recording, as the Methods align the sensors
+    by the head coils of each recording. No rest before the Day 2 task is described, so the noise covariance
+    for Day 2 is open, read as that of Day 1 rest or of Day 2 rest if the dataset has one. Reproduced when both values are within tolerance
     under one reading; partially reproduced when one value is.
 - id: fig4-importance-shift
   statement: Contralateral (right) pre-central cortex contributes most to decoding in early trials,
@@ -669,6 +701,17 @@ claims:
   quote: Individual keypress manifold representation clustering in trial 11 (top-center; end of early
     learning) depicts sub-clustering for the index finger keypress performed at the two different ordinal
     positions in the sequence (Index OP1 and Index OP5 ), which remains present by trial 36
+  criterion: t-SNE of the hybrid features of each keypress, one map per trial, for trials 1, 11 and 36,
+    with index finger keypresses labelled by position (Methods, Decoding during skill learning progression).
+    From do_contextualization.m, the features are those of N1 before the z-score, without LDA reduction,
+    and t-SNE has MATLAB's default settings. The participant is the seventh of the authors' list of
+    26 (the same script), which the paper does not identify; the seventh analysed participant in the dataset's
+    order is taken, and all 26 are shown. The paper judges the maps by eye and names no measure. The
+    rule taken is the ratio of the mean Euclidean distance between groups to the mean distance within
+    them, on the map. Reproduced when the ratio for Index_OP1 against Index_OP5 is above 1 at trials 11
+    and 36 and the ratio over the four fingers is higher at trials 11 and 36 than at trial 1; partially
+    reproduced when one of the two holds. The participant and the rule are not the paper's, so the outcome
+    rests on an assumption.
 - id: fig4b-context-improves-decoding
   statement: Splitting the index finger keypresses by sequence position (5-class decoding) raises accuracy
     from 90.47% to 94.15%.
@@ -726,7 +769,8 @@ claims:
     value: 96
     tolerance: 9.6
     unit: '%'
-  criterion: Hybrid features in the 200 ms window from KeyDown, LDA reduction, LDA classifier, accuracy
+  criterion: Hybrid features in the 200 ms window from KeyDown, LDA reduction to 1 dimension (number
+    of classes less 1, Methods, Dimension reduction; the code asks for 4), LDA classifier, accuracy
     per trial with the same number of first keypresses k in each trial (Methods). From do_contextualization.m,
     each trial is the test set of a decoder trained on the other 35. k is not given. The readings are
     the smallest number of index finger keypresses in any trial (a) of that participant and (b) of the
@@ -1026,7 +1070,7 @@ claims:
     say which are used. The readings are (a) every pair of consecutive correct sequences of Day 1 Training,
     (b) those of trials 1 to 11, (c) those of trials 12 to 36; and the distance is that of the sequence
     before or after the transition. Reproduced when R2 is at most 0.06 under every reading. The number
-    of observations is reported next to 3204.
+    of observations is reported next to 3204, and F next to the printed F(1,3202) = 16.3.
 - id: figs5-7-typing-speed-between-subjects
   statement: Across participants, plateau typing speed is not related to the degree of online contextualization
     (R2 = 0.028, p = 0.41).
@@ -1106,3 +1150,39 @@ claims:
     controls have, and (b) the mean of its online and offline distances ("across both rest and practice").
     Reproduced when all three reductions are within tolerance under one reading. Partially reproduced
     when all three controls are lower at p < 0.05 but a value is outside.
+checks:
+- date: 2027-01-02
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and the code at the commit the opening comment names. The two p-values
+    the checker does not find (1.8326e-04 and 5.3013e-04) are in the text as recorded.
+  - Opening comment, P4, the reading that adds the sulci to the gyri is removed. The paper ranks 148 single
+    regions and counts 8 overlapping parcels, and the code joins single Destrieux labels.
+  - Opening comment, N2, the legend of Figure 3 supplement 5 says LDA reduction was used for all contextualization
+    analyses; cited as support for reading (b), and its classes named as open.
+  - Opening comment, D2, how the code oversamples is added.
+  - fig1b-early-learning-trial-11, the criterion did not say that the plateau in the statement is untested
+    in the paper; added.
+  - fig2bc-contralateral-importance, new claim; the Results and the Figure 2 legend state the contralateral
+    weighting of whole-brain decoders and no claim covered it.
+  - fig3b-lda-reduction-gains, the criterion did not say where "largest gain" is tested; it now names
+    the claim.
+  - figs3-2-dimension-reduction-methods, the Methods state the saturation rule for MRMR only, not for
+    PCA; corrected. How MDS places test samples is open and was not named; added with readings.
+  - figs3-4-day2-generalization, the source of the Day 2 head position is given, and the Day 2 noise covariance
+    is named as open.
+  - fig4a-tsne-subclusters, had no criterion; added from the Methods and do_contextualization.m, with
+    the parts that are not the paper's marked.
+  - fig4c-op1-op5-decoding-rises, the number of LDA dimensions was missing; 1 by the Methods, 4 in the
+    code.
+  - figs5-6-adjacent-transitions, the printed F was not recorded; added to the criterion, since the paper
+    prints no p and the statistics field needs one.
+  - Not settled, fig4a-tsne-subclusters, the paper judges the maps by eye and does not identify the participant.
+  - Not settled, fig2bc-contralateral-importance, the paper gives maps only, with no number or test.
+  - Not settled, N2, the Methods and the code take distances on hybrid features, the Figure 3 supplement
+    5 legend says LDA reduction was used. Both readings are run.
+  - Not settled, figs3-2-dimension-reduction-methods, the legend's post hoc p-values are misplaced against
+    the method names. The reading kept (PCA 0.032, LDA below 0.001) fits its sentence that both improve.
+  - Not settled, figures were not seen by either reader, so values shown only in figures are not checked.
