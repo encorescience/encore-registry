@@ -1,0 +1,51 @@
+# Questions from attempt rockhill-2023-01 (author, 2027-01-02) about the claims file
+# claims/rockhill-2023.yaml, asked under docs/protocol.md, Author, step 1.6, after verification rounds 1 and 2.
+# The attempt applied the criterion as written.
+dataset: openneuro:ds004473
+paper: doi:10.1088/1741-2552/acae0a
+questions:
+- claim: table1-response-times
+  asked: 2027-01-02
+  question: The criterion describes reading (a) as "all trials with a response time, as the code has
+    it", and keeps the mean over all trials as a variant that does not decide. The code averages the
+    column RT over every row it keeps, including rows with no key press, which are stored with a
+    response time of 0. Table 1 holds the mean over every row for all eight patients, Subject 11
+    included, without the cut to 153 trials. Should the mean over every row of the behavioral table
+    be a reading of its own for this claim?
+  passage: Table 1, column Response Time, Subject 11, "0.595" with an SD of 0.485; in the code,
+    -1_convert_to_bids.py, np.mean(df['RT']) and np.std(df['RT']) after df = df[:153] for Subject 11.
+  why: Under the three readings of the criterion seven of eight means match and the claim is partially
+    reproduced. Over every row all eight means and all eight SDs match (Subject 11, 0.595 s with an SD
+    of 0.485 s, where the first 153 trials give 0.875 s), and it would be reproduced.
+- claim: contacts-analyzed
+  asked: 2027-01-02
+  question: O1 in the opening comment explains the 925 contacts as 979 less the 54 contacts of
+    params.EXCLUDE_CH. In the files one of the 979 localized contacts (LAH10 of Subject 10) is a bad
+    channel, and one of the 54 names (LSTGPH6 of Subject 12) is a bad channel too, so the code drops
+    53 of 978. Should O1 say 978 less 53, and its reading (b) say 978?
+  passage: Results, the same t-test with 977 degrees of freedom, which is 978 contacts, and Figure 3
+    legend with 924, which is 925; Methods, Participants, "The total number of electrode contacts
+    analyzed was 979".
+  why: No outcome changes, as the attempt runs 925 and 978 contacts. The explanation of the paper's
+    numbers would be right. Reported by the verifier in rounds 1 and 2.
+- claim: table1-events-used
+  asked: 2027-01-02
+  question: The list of inconsistencies in the opening comment names Subject 5 only (12 missed trials
+    and 291 events used of 300). Events Used equals the number of trials with photodiode timing in all
+    eight patients, so it includes trials with a wrong key or no key wherever there are any. Should the
+    list say that the column as a whole contradicts the exclusions stated in the Methods?
+  passage: Table 1, column Events Used; Methods, Task, on the exclusion of trials with the wrong button
+    or no response.
+  why: The outcome stays reproduced, as all counts are within 10% after the exclusions. The point bears on
+    which trials the paper's 41.5% of significant contacts rests on. Reported by the verifier in round 2.
+- claim: fig9-gamma-more-frontal-less-temporal
+  asked: 2027-01-02
+  question: The criterion asks for gamma to be higher than beta in frontal and lower in temporal areas
+    under both measures (a) and (b). Measure (b) is measure (a) divided by the lobe's share of all
+    labelled contacts, a constant for the lobe, so the two always order gamma and beta alike. Is one
+    measure meant to be something else, or should the criterion keep one?
+  passage: Discussion, Interpretation of Movement-Related Oscillatory Patterns, paragraph 1, "was observed
+    to have a different distribution with greater frontal and less temporal activation". The paper gives no
+    measure.
+  why: The outcome does not change with either measure, but requiring both adds no test. Reported by the
+    verifier in rounds 1 and 2.
