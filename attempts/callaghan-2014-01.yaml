@@ -1,0 +1,1428 @@
+schema_version: 3
+id: callaghan-2014-01
+datasets:
+- archive: openneuro
+  id: ds005851
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds005851.v1.0.1
+  relation: primary
+paper: doi:10.1016/j.neurobiolaging.2014.02.008
+date: 2027-01-02
+entry: callaghan-2014
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53279943907
+inputs:
+- what: The AAL atlas (ROI_MNI_V4, 116 areas), which the paper names, as distributed with FieldTrip.
+  source: https://github.com/fieldtrip/fieldtrip at commit ee55cf48f327f10eb62396733f85fe3c3873def1
+- what: Talairach Daemon labels (red nucleus, substantia nigra, lobes), the source of the labels of the
+    WFU toolbox the paper names, and the JHU ICBM-DTI-81 and Juelich atlases for white matter tracts,
+    as distributed with FSL.
+  source: https://git.fmrib.ox.ac.uk/fsl/data_atlases at commit b3ad6133f723052d8295c48c68bbc8ab05961874
+- what: The published R2* values of Khalil (2011), Peran (2007) and Ordidge (1994), as printed in Table
+    1 of the paper and given in the claims file.
+  source: doi:10.1016/j.neurobiolaging.2014.02.008
+outcomes:
+- claim: all-aal-areas-affected
+  outcome: partially_reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:all-aal-areas-affected
+  measured:
+  - 115
+  notes: 115 of the 116 AAL areas contain a significant voxel, under every reading. The exception is vermis
+    1 and 2, whose largest effect is an MT decrease at t = -5.05 where the limit is 5.36. It is the area
+    with fewest tested voxels (223 in the GM mask and 23 in the WM mask), and none of them was left out
+    for holding a zero. Testing the left-out voxels of the other areas with their zeros kept also gives
+    115. With the other rule for resampling the atlas the same area reaches t = -5.34, still below the
+    limit, and vermis 10 is missed as well, whether its GM-masked voxels or all its tested voxels are
+    counted.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+- claim: fig3-gm-atrophy
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:fig3-gm-atrophy
+  notes: GM volume falls in the putamen (2574 voxels left, 1678 right) and in all four lobes, and the
+    frontal lobe leads by count (78176 voxels) and by share of its GM (31.6%, against 13.0% parietal,
+    3.6% temporal and 1.1% occipital). Every reading agrees, and so does counting the paracentral lobule
+    as frontal. No voxel was left out of the GM volume maps.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+  - The paracentral lobule is counted with the parietal lobe (a choice of this attempt). Counting it as
+    frontal is shown and gives the same outcome.
+- claim: thalamus-atrophy-with-mt-decrease
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:thalamus-atrophy-with-mt-decrease
+  notes: The thalamus has 84 GM voxels with a volume loss and 3225 with an MT decrease, and 82 voxels
+    show both, so the effects coincide under both readings. The volume loss is small, 84 of 6427 GM-masked
+    voxels.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+- claim: table1-r2s-khalil
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:table1-r2s-khalil
+  measured:
+  - 25.74
+  - 20.59
+  - 18.78
+  - 18.04
+  notes: The criterion asks for about 93 people. Ages within one SD of 36.7 years give 44, so only the
+    second reading of the ages, the 93 youngest (19 to 64 years), meets it. With medians and GM-masked
+    voxels their values are 25.74, 20.59, 18.78 and 18.04 per second, all within 10%. Three of the four
+    combinations with these people agree. The mean over all voxels puts the pallidum too high (31.49).
+    The 44 people give the same outcome in three of their four combinations. The measured values are those
+    of the 93 youngest, with medians and GM-masked voxels.
+  deviations:
+  - Table 1's note says the measures are from areas defined by the AAL atlas and does not say which voxels
+    were averaged. Both readings of the criterion are run, and the normalized, unsmoothed maps are shown
+    as a variant.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+  - Ages within one SD of 36.7 years give 44 people, not 93. The lowest ages upward (19 to 64) give exactly
+    93.
+- claim: table1-r2s-peran
+  outcome: partially_reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:table1-r2s-peran
+  measured:
+  - 26.34
+  - 24.23
+  - 20.76
+  - 19.66
+  - 18.08
+  - 18.58
+  - 18.01
+  - 18.13
+  - 24.55
+  - 24.16
+  - 23.83
+  - 23.46
+  notes: 8 of the 12 values are within 10% under each reading. With GM-masked voxels all eight values
+    of the pallidum, putamen, caudate and thalamus match, but the substantia nigra and red nucleus have
+    no GM-masked voxel. With all voxels the substantia nigra matches (24.55 and 24.16 per second), the
+    pallidum is too high (30.48 and 29.69), and the red nucleus is 23.83 and 23.46 where the paper has
+    17.39 and 16.36. No outline tried explains that gap, and it remains open, since the WFU toolbox's
+    own outline could not be tried. Moved by up to 3 mm in any direction, eroded, dilated or placed by
+    another transform, it gives 20.8 per second or more, above the 10% bounds of 19.13 and 18.00. The
+    first eight measured values are from GM-masked voxels and the last four, where there are none, from
+    all voxels.
+  deviations:
+  - Table 1's note says the measures are from areas defined by the AAL atlas and does not say which voxels
+    were averaged. Both readings of the criterion are run, and the normalized, unsmoothed maps are shown
+    as a variant.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+  - The red nucleus and substantia nigra are the Talairach Daemon labels distributed with FSL, the source
+    of the WFU toolbox's labels, since no pinned public copy of the WFU atlas was found. On this cohort's
+    mean R2* map the red nucleus label lies on the nucleus, while the substantia nigra label lies partly
+    beside the brightest tissue. Neither was compared with the WFU file.
+- claim: table1-r2s-ordidge
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:table1-r2s-ordidge
+  measured:
+  - 27.39
+  notes: R2* in the substantia nigra of the 63 people aged 47 to 72 is 27.39 per second over all its voxels,
+    1.026 times the paper's 26.70. It has no GM-masked voxel, so reading (a) gives no value.
+  deviations:
+  - Table 1's note says the measures are from areas defined by the AAL atlas and does not say which voxels
+    were averaged. Both readings of the criterion are run, and the normalized, unsmoothed maps are shown
+    as a variant.
+  - The red nucleus and substantia nigra are the Talairach Daemon labels distributed with FSL, the source
+    of the WFU toolbox's labels, since no pinned public copy of the WFU atlas was found. On this cohort's
+    mean R2* map the red nucleus label lies on the nucleus, while the substantia nigra label lies partly
+    beside the brightest tissue. Neither was compared with the WFU file.
+- claim: table1-r2s-lower-than-literature
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:table1-r2s-lower-than-literature
+  notes: Every recomputed value is below the published one, 17 of 17 over all voxels. The ratios run from
+    0.73 to 0.96 with medians in the 93 youngest, where the paper's run from 0.59 to 0.90.
+  deviations:
+  - Table 1's note says the measures are from areas defined by the AAL atlas and does not say which voxels
+    were averaged. Both readings of the criterion are run, and the normalized, unsmoothed maps are shown
+    as a variant.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+  - The red nucleus and substantia nigra are the Talairach Daemon labels distributed with FSL, the source
+    of the WFU toolbox's labels, since no pinned public copy of the WFU atlas was found. On this cohort's
+    mean R2* map the red nucleus label lies on the nucleus, while the substantia nigra label lies partly
+    beside the brightest tissue. Neither was compared with the WFU file.
+- claim: fig4-r2s-increase-deep-nuclei
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:fig4-r2s-increase-deep-nuclei
+  notes: R2* increases in the putamen (4775 and 3695 voxels, left and right), pallidum (926 and 1352),
+    caudate (1422 and 2195) and red nucleus (184 and 149), so in all four structures and in both hemispheres,
+    under every reading.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+  - The red nucleus and substantia nigra are the Talairach Daemon labels distributed with FSL, the source
+    of the WFU toolbox's labels, since no pinned public copy of the WFU atlas was found. On this cohort's
+    mean R2* map the red nucleus label lies on the nucleus, while the substantia nigra label lies partly
+    beside the brightest tissue. Neither was compared with the WFU file.
+- claim: fig4-r2s-increase-cortex
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:fig4-r2s-increase-cortex
+  notes: R2* increases in all four lobes (2.8 to 5.5% of their GM voxels), and in a larger share of the
+    motor cortex, 11.7% of the precentral gyrus and 15.4% with the supplementary motor area. Every reading
+    agrees. Shares of the tested voxels only, and counting the paracentral lobule as frontal, give the
+    same order.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+  - The paracentral lobule is counted with the parietal lobe (a choice of this attempt). Counting it as
+    frontal is shown and gives the same outcome.
+- claim: fig5-r2s-increase-regions
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:fig5-r2s-increase-regions
+  notes: All eight regional means rise with age and all four regions have significant voxels in both hemispheres,
+    under every reading. Over the significant voxels the slopes, left and right, are 0.041 and 0.040 per
+    second per year in the supplementary motor area, 0.087 and 0.093 in the caudate, 0.222 and 0.202 in
+    the pallidum, and 0.146 and 0.139 in the putamen. Reading (a), which the criterion prescribes, averages
+    voxels chosen for the same effect, so its slopes are larger than the region's and its direction is
+    no independent evidence. Reading (b), over all GM-masked voxels, is free of that and agrees.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+- claim: r2s-increase-rate-range
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:r2s-increase-rate-range
+  measured:
+  - 0.0301
+  - 0.2217
+  notes: With each area's slope averaged over its significant voxels, which is how the Methods say the
+    data were extracted, all 89 slopes lie in the widened range and run from 0.0301 to 0.2217 per second
+    per year, where the paper has 0.03 to 0.22. Over all GM-masked voxels 41.4% do, and of single voxels
+    95.7%.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+  - The red nucleus and substantia nigra are the Talairach Daemon labels distributed with FSL, the source
+    of the WFU toolbox's labels, since no pinned public copy of the WFU atlas was found. On this cohort's
+    mean R2* map the red nucleus label lies on the nucleus, while the substantia nigra label lies partly
+    beside the brightest tissue. Neither was compared with the WFU file.
+  - What the range runs over is not stated. Three readings are run and one matches.
+- claim: suppfig1-r2s-peak-t
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:suppfig1-r2s-peak-t
+  measured:
+  - 5.36
+  - 11.25
+  notes: The peak t per area runs from 5.36 to 11.25 over 87 areas, where the paper has 5.4 to 11.2. Every
+    reading is within tolerance.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+- claim: fig6-r2s-decrease
+  outcome: partially_reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:fig6-r2s-decrease
+  assumed: true
+  notes: Decreases are far fewer than increases (4706 against 66600 voxels), and occur in the ventral
+    medial frontal cortex (87 voxels), the superior occipitofrontal fascicle and the optic radiation under
+    every set of outlines. The corpus callosum and the corticospinal tract depend on the outlines. Within
+    15 mm of the midline neither outline of the callosum has a voxel with a decrease. The paper does report
+    decreases in the callosum, so this counts against the assumption for this claim. The whole JHU label
+    has 149, all 16 to 30 mm from the midline, 100 in the genu and 49 in the splenium. The Juelich corticospinal
+    tract has 35 voxels and the JHU tract from the brainstem to the internal capsule none. The outcome
+    takes the callosum near the midline, as genu-not-splenium does, with the Juelich tracts. With the
+    whole JHU callosum and the Juelich tracts all five places show a decrease and the claim would be reproduced,
+    but then genu-not-splenium would not be. Question for the paper's authors. How were the corpus callosum,
+    optic radiation, superior occipitofrontal fascicle and corticospinal tract identified?
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+  - The paper names no atlas for white matter structures (Methods, Labeled analysis in the brain). Three
+    sets of outlines are run. They are the JHU ICBM-DTI-81 atlas, the Juelich atlas at 25% probability
+    with the callosum drawn on the cohort's mean MT map (split as in Hofer and Frahm 2006), and the Juelich
+    tracts with the JHU callosum. Optic radiation, superior occipitofrontal fascicle and corticospinal
+    tract were not drawn by hand on the mean MT map.
+  - Choices made for the JHU outlines. The label named corticospinal tract covers the brainstem only,
+    so it is joined with the cerebral peduncle and the posterior limb of the internal capsule. The optic
+    radiation is the label of the whole posterior thalamic radiation, which includes it.
+  - Assumed that the callosum is the part within 15 mm of the midline, as in genu-not-splenium, and that
+    the tracts are the Juelich ones. The paper reports R2* decreases in the callosum and none is found
+    within 15 mm, which counts against this for the present claim. In its favour, the paper places the
+    splenium next to its comparison of rates, and the rates near the midline are the closer to the paper's
+    for the splenium and for the JHU genu. They are not for the genu drawn on the mean MT map, whose rate
+    is 0.00212 within 5 mm and comes within tolerance only when cut at 30 mm, 0.00209 (mt-genu-faster-than-splenium).
+    The choice was made after the results of all readings were seen.
+- claim: r2s-mt-r1-decrease-coincide
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:r2s-mt-r1-decrease-coincide
+  notes: The optic radiation and the superior occipitofrontal fascicle show decreases of R2*, MT and R1
+    under every set of outlines, and 78.4% of the voxels with an R2* decrease also have an MT decrease.
+    The overlap is in white matter (90.8% of 3725 voxels); in GM it is 31.1% of 981.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+  - The paper names no atlas for white matter structures (Methods, Labeled analysis in the brain). Three
+    sets of outlines are run. They are the JHU ICBM-DTI-81 atlas, the Juelich atlas at 25% probability
+    with the callosum drawn on the cohort's mean MT map (split as in Hofer and Frahm 2006), and the Juelich
+    tracts with the JHU callosum. Optic radiation, superior occipitofrontal fascicle and corticospinal
+    tract were not drawn by hand on the mean MT map.
+  - Choices made for the JHU outlines. The label named corticospinal tract covers the brainstem only,
+    so it is joined with the cerebral peduncle and the posterior limb of the internal capsule. The optic
+    radiation is the label of the whole posterior thalamic radiation, which includes it.
+- claim: fig7-mt-decrease-white-matter
+  outcome: partially_reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:fig7-mt-decrease-white-matter
+  notes: MT falls in both hemispheres in the optic radiation, genu, body and corticospinal tract under
+    every set of outlines. The corticospinal tract has 5676 and 5533 voxels in the Juelich atlas, and
+    129 and 18 in the JHU labels from the brainstem to the internal capsule. The JHU label named corticospinal
+    tract has none, but it covers the brainstem only and is not taken as the tract. Frontal and parietal
+    white matter do not lead together. By Talairach lobes the frontal lobe leads (17.2% of its white matter)
+    but the parietal lobe is lowest (4.8%), and by nearest AAL area the occipital lobe is as high as the
+    frontal (12.5 and 12.1%). Shares of the tested voxels keep this order. Many of the left-out WM voxels
+    are parietal, and testing them too adds at most 7 voxels to any lobe. Question for the paper's authors.
+    Which outlines were used for the corticospinal tract and for frontal and parietal white matter?
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - The paper names no atlas for white matter structures (Methods, Labeled analysis in the brain). Three
+    sets of outlines are run. They are the JHU ICBM-DTI-81 atlas, the Juelich atlas at 25% probability
+    with the callosum drawn on the cohort's mean MT map (split as in Hofer and Frahm 2006), and the Juelich
+    tracts with the JHU callosum. Optic radiation, superior occipitofrontal fascicle and corticospinal
+    tract were not drawn by hand on the mean MT map.
+  - Choices made for the JHU outlines. The label named corticospinal tract covers the brainstem only,
+    so it is joined with the cerebral peduncle and the posterior limb of the internal capsule. The optic
+    radiation is the label of the whole posterior thalamic radiation, which includes it.
+  - The lobes of white matter are the Talairach Daemon labels distributed with FSL (the source of the
+    WFU toolbox's lobes) and the lobe of the nearest AAL area.
+- claim: mt-decrease-mainly-white-matter
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:mt-decrease-mainly-white-matter
+  notes: More white matter than grey matter voxels show an MT decrease (81383 against 70283), and a larger
+    share of the mask (13.38 against 6.92%) and of the tested voxels (14.39 against 7.09%). R1 gives the
+    same order.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+- claim: mt-decrease-cortex-thalamus
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:mt-decrease-cortex-thalamus
+  notes: MT falls in all four cortical lobes (4662 to 7117 voxels each) and in the thalamus (1599 left
+    and 1626 right GM voxels, 452 more in the WM mask). In the thalamus 74% of the voxels within 5 mm
+    of the midline and 55% of those at y below -30 mm are significant, against 14% at 15 to 20 mm from
+    the midline, which fits the medial and posterior edge. Focal spots further in are seen in the plot.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+- claim: fig8-mt-decrease-regions
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:fig8-mt-decrease-regions
+  notes: All eight regional means fall with age and all four regions have significant voxels in both hemispheres,
+    under every reading. Over the significant voxels the slopes, left and right, are -0.0023 and -0.0026
+    per year in Heschl's gyrus, -0.0023 and -0.0022 in the caudate, -0.0022 and -0.0023 in crus I, and
+    -0.0027 and -0.0025 in the thalamus. Reading (a), which the criterion prescribes, averages voxels
+    chosen for the same effect, so its slopes are larger than the region's and its direction is no independent
+    evidence. Reading (b), over all GM-masked voxels, is free of that and agrees.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+- claim: mt-decrease-rate-range
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:mt-decrease-rate-range
+  measured:
+  - 0.00128
+  - 0.00309
+  notes: With each area's slope averaged over its significant voxels all 110 slopes lie in the widened
+    range and run from 0.00128 to 0.00309 per year, where the paper has 0.0013 to 0.0031. The four regions
+    of Figure 8 also lie inside it when averaged that way. Over all GM-masked voxels 13.6% of the areas
+    do, and of single voxels 91.3%.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+  - What the range runs over is not stated. Four readings are run and two match.
+- claim: suppfig2-mt-peak-t
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:suppfig2-mt-peak-t
+  measured:
+  - 5.39
+  - 13.98
+  notes: The peak t per area runs from 5.39 to 13.98 over 110 areas, where the paper has 5.7 to 13.9.
+    Both are within tolerance under every reading.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+- claim: mt-genu-faster-than-splenium
+  outcome: partially_reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:mt-genu-faster-than-splenium
+  measured:
+  - 0.00212
+  - 0.00086
+  notes: MT falls significantly faster in the genu than in the splenium under every reading (two-sided
+    p from 1.1e-06 to 0.007). The rates miss their tolerances. With the callosum drawn on the mean MT
+    map they are 0.00212 and 0.00086 per year, and with the JHU atlas 0.00292 and 0.00111, where the paper
+    has 0.0019 and 0.0005. Cut at 5 to 30 mm from the midline, neither outline brings both rates within
+    tolerance. The splenium's rate is lowest near the midline, 0.00071 for the JHU outline cut at 5 or
+    10 mm.
+  deviations:
+  - The callosum is outlined in two ways, from the JHU atlas and by drawing it on the cohort's mean MT
+    map within 5 mm of the midline, split as in Hofer and Frahm (2006), since the paper does not say how
+    it was outlined.
+  - The post hoc test is not named. A regression of the within-person difference and an age by region
+    interaction are both run.
+  - The brightness level that bounds the drawn callosum is varied from 1.4 to 1.6 percent; the outcome
+    does not change.
+- claim: genu-not-splenium
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:genu-not-splenium
+  assumed: true
+  notes: In the cited slices both MT and R1 fall in the genu and neither has a significant voxel in the
+    splenium, for both outlines of the callosum cut at 5, 10 or 15 mm from the midline. For the callosum
+    drawn on the mean MT map within 5 mm the genu has 33 MT and 14 R1 voxels. The whole JHU splenium,
+    which reaches 29 mm from the midline in these slices, has 46 MT and 44 R1 voxels, and with it the
+    claim would not be reproduced. All of them lie 16 mm or more from the midline, and the plot shows
+    them at the edge of the large decrease along the optic radiation. A cut at 20 mm already includes
+    some under both outlines and would give not reproduced. The limit of 15 mm was set after these results
+    were seen, and the first significant voxels lie just beyond it, at 16 mm for MT and 17 mm for R1.
+    Away from the cited slices the drawn splenium has 86 significant MT and 40 R1 voxels. Question for
+    the paper's authors. How far from the midline does the splenium of the Discussion extend, and how
+    was it outlined?
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - The callosum is outlined in two ways, from the JHU atlas and by drawing it on the cohort's mean MT
+    map within 5 mm of the midline, split as in Hofer and Frahm (2006), since the paper does not say how
+    it was outlined.
+  - Assumed that the splenium is its part within 15 mm of the midline. The paper states the absence in
+    one sentence with the splenium's lower rate of MT reduction (Discussion, paragraph 2), and the rates
+    near the midline are the closer to the paper's for the splenium and for the JHU genu. They are not
+    for the genu drawn on the mean MT map, whose rate is 0.00212 within 5 mm and comes within tolerance
+    only when cut at 30 mm, 0.00209 (mt-genu-faster-than-splenium). Further out the label runs along the
+    optic radiation, where the paper does report decreases. The choice was made after the results were
+    seen.
+- claim: fig9-r1-decrease
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:fig9-r1-decrease
+  notes: R1 falls in the left and right optic radiation (2859 and 2647 voxels) and the genu (1836), with
+    the JHU outlines, and in all three under the other outlines too. Of their voxels in the GM or WM mask,
+    72.1 and 66.6% of the JHU optic radiation and 23.0% of the genu are significant, against 18.4% of
+    the body, 3.4% of the splenium and 3.4% of the WM mask. These structures hold 24.4% of all the voxels
+    with a decrease.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - The paper names no atlas for white matter structures (Methods, Labeled analysis in the brain). Three
+    sets of outlines are run. They are the JHU ICBM-DTI-81 atlas, the Juelich atlas at 25% probability
+    with the callosum drawn on the cohort's mean MT map (split as in Hofer and Frahm 2006), and the Juelich
+    tracts with the JHU callosum. Optic radiation, superior occipitofrontal fascicle and corticospinal
+    tract were not drawn by hand on the mean MT map.
+  - Choices made for the JHU outlines. The label named corticospinal tract covers the brainstem only,
+    so it is joined with the cerebral peduncle and the posterior limb of the internal capsule. The optic
+    radiation is the label of the whole posterior thalamic radiation, which includes it.
+- claim: r1-decrease-rate-range
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:r1-decrease-rate-range
+  measured:
+  - 0.00075
+  - 0.00155
+  notes: With each area's slope averaged over its significant voxels all 73 slopes lie in the widened
+    range and run from 0.00075 to 0.00155 per second per year, where the paper has 0.0007 to 0.0016. Over
+    all GM-masked voxels none does, and of single voxels 85.8%.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+  - What the range runs over is not stated. Three readings are run and one matches.
+- claim: suppfig3-r1-grey-matter
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:suppfig3-r1-grey-matter
+  measured:
+  - 16.94
+  - 5.32
+  - 10.91
+  notes: Of the thalamus's GM-masked voxels 16.94% show an R1 decrease, every other area is below 6% (Heschl's
+    gyrus 5.76%), and the peak t per area runs from 5.32 to 10.91. With the whole area as the denominator
+    the thalamus is at 6.28%, still the highest.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+- claim: fig10a-pd-decrease
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:fig10a-pd-decrease
+  notes: PD* falls in the putamen (5284 and 4341 voxels, left and right), pallidum (1199 and 1490), caudate
+    (2298 and 3466) and red nucleus (77 and 65), under every reading.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+  - The red nucleus and substantia nigra are the Talairach Daemon labels distributed with FSL, the source
+    of the WFU toolbox's labels, since no pinned public copy of the WFU atlas was found. On this cohort's
+    mean R2* map the red nucleus label lies on the nucleus, while the substantia nigra label lies partly
+    beside the brightest tissue. Neither was compared with the WFU file.
+- claim: fig10b-pd-increase
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:fig10b-pd-increase
+  notes: PD* rises in the optic radiation (2620 and 2380 voxels with the JHU outlines) and in white matter
+    above the body of the callosum (2837 voxels), under every reading.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - The paper names no atlas for white matter structures (Methods, Labeled analysis in the brain). Three
+    sets of outlines are run. They are the JHU ICBM-DTI-81 atlas, the Juelich atlas at 25% probability
+    with the callosum drawn on the cohort's mean MT map (split as in Hofer and Frahm 2006), and the Juelich
+    tracts with the JHU callosum. Optic radiation, superior occipitofrontal fascicle and corticospinal
+    tract were not drawn by hand on the mean MT map.
+  - Choices made for the JHU outlines. The label named corticospinal tract covers the brainstem only,
+    so it is joined with the cerebral peduncle and the posterior limb of the internal capsule. The optic
+    radiation is the label of the whole posterior thalamic radiation, which includes it.
+  - Superior white matter is taken as all white matter above the highest voxel of the callosal body, and
+    as its frontal and parietal part.
+- claim: suppfig4-pd-grey-matter
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:suppfig4-pd-grey-matter
+  measured:
+  - 0.72
+  - 5.29
+  - 11.89
+  notes: No area has more than 0.72% of its GM-masked voxels with an increase, four areas have more than
+    10% with a decrease (pallidum 95.0%), and the peak t per area runs from 5.29 to 11.89. Every reading
+    agrees.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+- claim: pd-decrease-overlaps-r2s-increase
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:pd-decrease-overlaps-r2s-increase
+  notes: The putamen, pallidum and caudate each show both effects and share voxels (7673, 2172 and 3477).
+    Over the brain 38.7% of the voxels with a PD* decrease also have an R2* increase.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+- claim: motor-cortex-iron-not-myelin
+  outcome: not_reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:motor-cortex-iron-not-myelin
+  notes: The precentral gyrus has the R2* increase (2596 voxels, 11.4%) but also an MT decrease in 2786
+    voxels (12.21%), in both hemispheres, with a lowest t of -11.9. The mean MT slope of the area is -0.00086
+    per year (t = -4.51). It ranks 14th of 62 areas by share of voxels with an MT decrease. R1 falls in
+    379 voxels.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+- claim: demyelination-with-iron-only-red-nucleus
+  outcome: partially_reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:demyelination-with-iron-only-red-nucleus
+  notes: The red nucleus contains voxels with both an MT decrease and an R2* increase (146), but 2759
+    voxels elsewhere show both too, 4.1% of those with an R2* increase. Of these, 921 lie in the occipital
+    lobe, 458 outside the AAL areas, 438 in the temporal lobe, 348 in the basal ganglia and thalamus,
+    331 in the cerebellum and 112 in the parietal lobe. So the pattern is rare but not confined to the
+    red nucleus. Moving the red nucleus outline by up to 3 mm leaves 34 to 153 such voxels in it and at
+    least 2752 elsewhere.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+  - The red nucleus and substantia nigra are the Talairach Daemon labels distributed with FSL, the source
+    of the WFU toolbox's labels, since no pinned public copy of the WFU atlas was found. On this cohort's
+    mean R2* map the red nucleus label lies on the nucleus, while the substantia nigra label lies partly
+    beside the brightest tissue. Neither was compared with the WFU file.
+- claim: hippocampus-no-r2s-increase
+  outcome: not_reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:hippocampus-no-r2s-increase
+  notes: One voxel of the AAL hippocampus shows an R2* increase (left, t = 6.18 where the limit is 4.98).
+    It lies in the WM mask, 1 mm inside the area's edge. The criterion counts any significant voxel of
+    the area in the tests of M3 and M4, which cover the GM and the WM mask, so a single voxel decides.
+    The miss is marginal. None of the area's GM-masked voxels is significant (highest t 5.23, limit 5.33),
+    and on those alone the claim would be reproduced. With the other resampling of the atlas 16 WM voxels
+    and no GM voxel are significant, so this is an effect at the border that does not depend on one resampling.
+    The mean R2* of the hippocampus also rises, by 0.0163 (left, t = 3.51) and 0.0154 (right, t = 3.03)
+    per second per year, as the region studies the paper cites report. Question for the paper's authors.
+    Was the hippocampus judged on its GM voxels only, and was a significant voxel in adjacent white matter
+    seen?
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+  - The area's voxels in the GM and the WM mask are both tested, as M3 and M4 test both tissue classes.
+    The result on GM-masked voxels alone is shown as a variant.
+- claim: nonlinear-mt-after-60
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:nonlinear-mt-after-60
+  notes: MT falls faster after 60 in all four regions, and the quadratic age term is negative in all four,
+    under both readings of the voxels. Over GM-masked voxels the slope changes from 0.0002 to -0.0093
+    per year in Heschl's gyrus, 0.0000 to -0.0058 in the caudate, -0.0009 to -0.0058 in crus I and -0.0006
+    to -0.0068 in the thalamus (p for the change 5e-06 to 0.0049).
+  deviations:
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+  - The slopes before and after 60 are fitted with the other regressors of the model; slopes on age alone
+    are shown and give the same result.
+- claim: nonlinear-r2s-putamen
+  outcome: not_reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:nonlinear-r2s-putamen
+  notes: The quadratic age term is far from significant in the putamen (p = 0.968 over significant voxels,
+    0.822 over GM-masked voxels). A variant that compares the slope up to 35 years with the slope after
+    it finds it steeper early (0.247 against 0.127 per second per year), without significance (p = 0.254).
+    The age of the break is this attempt's choice. Breaks at 25 and 30 years give the same (p = 0.579
+    and 0.281).
+  deviations:
+  - AAL is read from the copy distributed with FieldTrip at a pinned commit and resampled from 2 mm to
+    the maps' 1 mm grid by nearest neighbour (a standard choice).
+  - The paper makes no test and does not say what ages are early; the criterion's quadratic term decides.
+- claim: scanner-negligible
+  outcome: reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:scanner-negligible
+  measured:
+  - 0.0576
+  - 31.5
+  - 25.0
+  - 36.48
+  - 33.32
+  - 55.53
+  notes: Scanner differences cover at most 0.0576% of a mask, and the five peak F values are 31.50 (R2*
+    in GM), 25.00 (R2* in WM), 36.48 (MT in WM), 33.32 (PD* in GM) and 55.53 (R1 in GM), all within 10%
+    of the paper's. The voxel counts are also close (326 for MT against 383, 112 for R1 against 126, 28
+    for PD* against 31). One part of the statement does not hold here. R2* in WM has no voxel over the
+    limit (25.00, limit 26.63), where the paper has 2. The criterion tests the peak F only. The 24 MT
+    clusters are spread over the white matter.
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+- claim: scanner-no-effect-maps
+  outcome: partially_reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:scanner-no-effect-maps
+  assumed: true
+  notes: MT in GM, R1 in WM and GM volume have no voxel that differs between the scanners. PD* in WM has
+    one, at F = 28.222 where the limit is 28.210. Without that voxel the claim would be reproduced, so
+    the outcome rests on a margin of 0.012 in F, and two choices can move it. The first is intracranial
+    volume. Summed from the tissue maps, it gives a peak of 28.174 and no voxel. The second is the smoothness
+    estimate that sets the limit. It uses all 138 residual images here, where SPM8 takes at most 64. With
+    64 images in the order of participants.tsv the limit is 28.092, and the voxel is significant with
+    either volume. With the people in five shuffled orders the limit runs from 28.124 to 28.295, and with
+    the recorded volume the voxel is significant in three of the five. The other three analyses have no
+    voxel with 64 images in file order either. Question for the paper's authors. Is the TIV of participants.tsv
+    the regressor of the paper's model, and in what order were the people entered?
+  deviations:
+  - SPM8's regression, random field correction and thresholds are re-implemented in Python. Residual roughness
+    is estimated from all 138 residual images, where SPM8 takes at most 64. A voxel where any person's
+    map is 0 is left out, as SPM's implicit mask does by default.
+  - Assumed that the intracranial volume recorded in participants.tsv, which the paper's authors deposited,
+    is the paper's regressor. The paper does not say how it was obtained.
+  - Assumed that the limit follows from the smoothness of all 138 residual images. SPM8 takes at most
+    64, evenly spaced in the order in which the people were entered, and the paper does not give that
+    order. The limits from 64 images are shown, in file order and in five orders shuffled with the claim's
+    seeds. The outcome itself rests on no random draw.
+- claim: spinal-cord-area
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The spinal cord from C2 upward is not in the dataset. The maps are in MNI space and end at z
+    = -72 mm, the averaged T1-weighted volumes in native space are not given (each T1w.nii is a 1-byte
+    placeholder), and no table of cord measures is included. The README says that no raw data are provided,
+    and the paper names no other deposit.
+- claim: spinal-cord-area-men-women
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The spinal cord from C2 upward is not in the dataset. The maps are in MNI space and end at z
+    = -72 mm, the averaged T1-weighted volumes in native space are not given (each T1w.nii is a 1-byte
+    placeholder), and no table of cord measures is included. The README says that no raw data are provided,
+    and the paper names no other deposit.
+- claim: spinal-cord-area-no-age-decrease
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The spinal cord from C2 upward is not in the dataset. The maps are in MNI space and end at z
+    = -72 mm, the averaged T1-weighted volumes in native space are not given (each T1w.nii is a 1-byte
+    placeholder), and no table of cord measures is included. The README says that no raw data are provided,
+    and the paper names no other deposit.
+- claim: spinal-cord-r2s-increase
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The spinal cord from C2 upward is not in the dataset. The maps are in MNI space and end at z
+    = -72 mm, the averaged T1-weighted volumes in native space are not given (each T1w.nii is a 1-byte
+    placeholder), and no table of cord measures is included. The README says that no raw data are provided,
+    and the paper names no other deposit.
+- claim: spinal-cord-mt-no-decrease
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The spinal cord from C2 upward is not in the dataset. The maps are in MNI space and end at z
+    = -72 mm, the averaged T1-weighted volumes in native space are not given (each T1w.nii is a 1-byte
+    placeholder), and no table of cord measures is included. The README says that no raw data are provided,
+    and the paper names no other deposit.
+- claim: head-position-related-to-age
+  outcome: partially_reproduced
+  notebook: reproduce_callaghan_2014.ipynb
+  output: claim:head-position-related-to-age
+  measured:
+  - 0.1661
+  notes: The head's rotation about x changes by 0.166 degrees per year (0.172 with the other regressors),
+    as the paper's 0.17, and its position along y is related to age (p = 0.0026). Its position along z
+    is not (p = 0.36, and 0.72 with the other regressors). Measuring from the centre of the brain gives
+    the same. In a third variant, the scanner's origin expressed in the head, y is not related to age
+    either (p = 0.13), and the outcome is the same. Position rests on the flow field's qform holding the
+    scanner coordinates. The dataset has no raw image to check it against, but nobody has a translation
+    within 5 mm of 0 on all three axes, and y is at least 13.4 mm in everyone. Origins moved to the anterior
+    commissure by hand would put all three near 0, so this was not done. Such a move would change y and
+    z and not the rotation.
+  deviations:
+  - Head position is taken from the rigid transform to MNI-aligned space that the qform of each person's
+    Dartel flow field holds. The paper does not say how position was measured. That this transform keeps
+    the scanner coordinates is assumed, since the dataset has no raw image to check it against.
+findings:
+- kind: data_missing
+  severity: major
+  statement: The spinal cord is not in the dataset. The maps are in MNI space and end at z = -72 mm, and
+    there is no table of cord area, MT or R2*. The five findings of the paper on the cord cannot be tested.
+    Snapshot 1.0.0 differs from 1.0.1 only in CHANGES, dataset_description.json and README.md, as this
+    cell and the sanity cell show.
+  notebook: reproduce_callaghan_2014.ipynb
+  output: finding-no-spinal-cord
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: metadata_insufficient
+  severity: minor
+  statement: The parameter maps have no sidecar files and no stated units. From their values R2* is per
+    millisecond (median 0.020 in white matter) and R1 is per 1000 seconds (median 965 in white matter),
+    where the paper uses per second for both.
+  notebook: reproduce_callaghan_2014.ipynb
+  output: finding-units-missing
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: format_error
+  severity: minor
+  statement: The 138 files named sub-*/anat/sub-*_T1w.nii hold one zero byte each and are not NIfTI images.
+    The README says that no raw data are provided but does not say that these files are placeholders.
+  notebook: reproduce_callaghan_2014.ipynb
+  output: finding-t1w-placeholders
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: metadata_error
+  severity: minor
+  statement: The JSON description of the white matter mask gives its threshold as an a priori probability
+    higher than .2 "to be GM". The mask holds white matter voxels (mean WM probability 0.64, GM 0.13).
+  notebook: reproduce_callaghan_2014.ipynb
+  output: finding-wm-mask-description
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: metadata_insufficient
+  severity: minor
+  statement: The Dartel flow fields carry two different positions with the same code. The sform is the
+    MNI grid, and the qform is the head's rigid position in the scanner (2 to 32 degrees and 16 to 65
+    mm away). This is not documented, and software that reads the qform misplaces the fields. The qform
+    is useful, as it is the only record of head position.
+  notebook: reproduce_callaghan_2014.ipynb
+  output: finding-flow-field-position
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: metadata_insufficient
+  severity: minor
+  statement: participants.json describes the two scanners only as "quatro machine" and "trio machine",
+    while the paper says that both were Siemens TIM Trio systems. Which scanner each label means is not
+    stated.
+  notebook: reproduce_callaghan_2014.ipynb
+  output: finding-flow-field-position
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: methods_unavailable
+  statement: The paper does not say how the corpus callosum and its parts, the optic radiation, the superior
+    occipitofrontal fascicle, the corticospinal tract and the lobes of white matter were identified. The
+    outcomes of fig6-r2s-decrease and genu-not-splenium depend on the outlines. Question for the authors.
+    Which atlas or outlines were used, and how far from the midline did the genu and splenium extend?
+- kind: methods_unavailable
+  statement: The paper does not say which voxels of an AAL area were considered when it reports no R2*
+    increase in the hippocampus. No GM voxel is significant here, but one voxel of the area in the white
+    matter mask is, and the outcome of hippocampus-no-r2s-increase turns on it. Question for the authors.
+    Was the hippocampus judged on its GM voxels only?
+- kind: methods_unavailable
+  statement: The paper does not say how total intracranial volume was obtained, nor in what order the
+    people were entered in the model, which decides the 64 residual images SPM8 takes for its smoothness
+    estimate. Whether PD* in white matter has a voxel that differs between scanners depends on both, by
+    a margin of 0.012 in F. The limit is 28.210 with all 138 images and 28.092 to 28.295 with 64, against
+    a peak of 28.222 with the recorded volume and 28.174 with the summed one. Questions for the authors.
+    Is the TIV of participants.tsv the regressor of the paper's model, and in what order were the people
+    entered?
+verifications:
+- date: '2027-01-02'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper's full text, in GitHub Actions run 53285007551. The verifier
+    compared the regression with statsmodels, tested the smoothness estimate and the family-wise error
+    rate on synthetic noise, checked the atlas labels, and listed the files of the archive for the blocked
+    claims. It did not have the protocol text. The cell numbers in its reasons are those of that first
+    notebook and do not match the present one.
+  results:
+  - claim: all-aal-areas-affected
+    agrees: true
+    outcome: partially_reproduced
+    reason: 115 of 116 areas in all 8 rows; `Vermis_1_2` is missing (cell 16). Tolerance is 0, and at
+      least 105 gives partial.
+    response: Added the tested and left-out voxels per AAL area and the count with the zeros kept. Vermis_1_2
+      has no left-out voxel, and 115 areas qualify with the zeros kept too.
+  - claim: fig3-gm-atrophy
+    agrees: true
+    outcome: reproduced
+    reason: Putamen L/R 2574/1678 voxels. All four lobes are affected, and frontal leads by count and
+      by percentage (31.6%) in every row (cell 18).
+    response: The verifier noted that the percentages divide by the full mask. No voxel is left out of
+      the GM volume maps, which the cell now prints, so these are right as they stand. Added the variant
+      with the paracentral lobule as frontal.
+  - claim: thalamus-atrophy-with-mt-decrease
+    agrees: true
+    outcome: reproduced
+    reason: 58–84 atrophy voxels and about 3220 MT voxels, overlapping in 58–82 (cell 20). The atrophy
+      is only about 1% of 6427 GM voxels.
+    response: No change.
+  - claim: table1-r2s-khalil
+    agrees: true
+    outcome: reproduced
+    reason: All four values are within 10% under 6 of 8 combinations, including the 93 youngest with the
+      median (cell 24). The criterion needs one.
+    response: The conclusion now rests on the 93 youngest, since the first age reading gives 44 people,
+      and the measured values are theirs.
+  - claim: table1-r2s-peran
+    agrees: true
+    outcome: partially_reproduced
+    reason: 8 of 12 within 10% under both readings (cell 26). The red nucleus is about 40% too high.
+    response: Added the red nucleus and substantia nigra outlines on this cohort's mean R2* map, a second
+      transform of the labels, and the values after shifting, eroding and dilating them. No outline gives
+      the paper's red nucleus values. The match with the WFU file remains unchecked and is stated as such.
+  - claim: table1-r2s-ordidge
+    agrees: true
+    outcome: reproduced
+    reason: 27.39 against 26.70 over all voxels (cell 28). No substantia nigra voxel is in the GM mask,
+      so reading (a) is empty.
+    response: No change.
+  - claim: table1-r2s-lower-than-literature
+    agrees: true
+    outcome: reproduced
+    reason: 17 of 17 below the published values (12 of 12 where GM-only leaves gaps). Ratios 0.71–0.97
+      (cell 30).
+    response: No change.
+  - claim: fig4-r2s-increase-deep-nuclei
+    agrees: true
+    outcome: reproduced
+    reason: All four structures, both hemispheres, every row (cell 32).
+    response: No change.
+  - claim: fig4-r2s-increase-cortex
+    agrees: true
+    outcome: reproduced
+    reason: All lobes affected. Precentral 11.7% against at most 5.5% in any lobe (cell 34).
+    response: Added shares of the tested voxels and the variant with the paracentral lobule as frontal.
+      No change of outcome.
+  - claim: fig5-r2s-increase-regions
+    agrees: true
+    outcome: reproduced
+    reason: All 8 slopes positive, with significant voxels in both hemispheres (cell 36).
+    response: The conclusion now says that reading (a) is circular and that reading (b) is not and agrees.
+  - claim: r2s-increase-rate-range
+    agrees: true
+    outcome: reproduced
+    reason: 'Reading (a): 0.0301–0.2217, 100% inside (cell 38).'
+    response: No change.
+  - claim: suppfig1-r2s-peak-t
+    agrees: true
+    outcome: reproduced
+    reason: 5.36–11.25 against 5.4–11.2 (cell 40).
+    response: No change.
+  - claim: fig6-r2s-decrease
+    agrees: true
+    outcome: partially_reproduced
+    reason: Part 1 holds (4706 against 66600 voxels). All five places show a decrease only with Juelich
+      tracts plus the JHU callosum; the other 16 of 24 rows miss the CST or the callosum (cell 42). See
+      B1.
+    response: Added the decrease voxels with the callosum cut at 5 to 30 mm from the midline, for both
+      outlines. There are none within 15 mm. The outcome stays, resting on the assumption that the callosum
+      is its part near the midline, the same one genu-not-splenium uses. The notes say that the whole
+      JHU callosum would make this claim reproduced and that one not. The protocol settles readings that
+      differ by adopting the best supported one as an assumption.
+  - claim: r2s-mt-r1-decrease-coincide
+    agrees: true
+    outcome: reproduced
+    reason: All three parameters fall in both tracts, and 78% of R2* decrease voxels also have an MT decrease
+      (cell 44).
+    response: No change.
+  - claim: fig7-mt-decrease-white-matter
+    agrees: true
+    outcome: partially_reproduced
+    reason: Part 1 holds with Juelich tracts. Part 2 fails in every row, because parietal never beats
+      both temporal and occipital (cell 46). The `not_reproduced` rows come from the JHU CST label (B1).
+    response: The JHU corticospinal tract now runs from the brainstem to the internal capsule, and its
+      MT counts are 129 and 18 voxels. Every set of outlines now gives partially reproduced, so the outcome
+      no longer rests on an assumption. The notebook says that the label alone covers the brainstem only.
+      Added shares of the tested voxels and a test of the left-out ones, which do not change the order
+      of the lobes.
+  - claim: mt-decrease-mainly-white-matter
+    agrees: true
+    outcome: reproduced
+    reason: WM 81383 voxels (13.4%) against GM 70283 (6.9%) (cell 48).
+    response: Added the percentages of the tested voxels.
+  - claim: mt-decrease-cortex-thalamus
+    agrees: true
+    outcome: reproduced
+    reason: All lobes, and thalamus 1599/1626 voxels. Medial and posterior shares are highest (cell 50).
+    response: No change.
+  - claim: fig8-mt-decrease-regions
+    agrees: true
+    outcome: reproduced
+    reason: All 8 slopes negative, with significant voxels everywhere (cell 52).
+    response: The conclusion now says that reading (a) is circular and that reading (b) is not and agrees.
+  - claim: mt-decrease-rate-range
+    agrees: true
+    outcome: reproduced
+    reason: 'Reading (a): 0.00128–0.00309, 100% inside (cell 54).'
+    response: No change.
+  - claim: suppfig2-mt-peak-t
+    agrees: true
+    outcome: reproduced
+    reason: 5.39–13.98 against 5.7–13.9 (cell 56).
+    response: No change.
+  - claim: mt-genu-faster-than-splenium
+    agrees: true
+    outcome: partially_reproduced
+    reason: The difference is significant in every row (p ≤ 0.007). The splenium rate is 0.0008–0.0011,
+      never near 0.0005 (cell 58).
+    response: Added the rates with the callosum cut at 5 to 30 mm from the midline. No cut brings both
+      rates within tolerance.
+  - claim: genu-not-splenium
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'JHU outline: 46 MT and 44 R1 splenium voxels in the cited slices, all at |x| ≥ 16 mm. MT-map
+      outline: none (cell 60). The criterion has no clause for this split. See B2.'
+    response: Outcome kept and the disagreement recorded. The verifier gave partial because the criterion
+      has no clause for outlines that disagree and it could not read the protocol's rule, which is to
+      adopt the best supported reading as an assumption. As it asked, the outlines are now cut at 5 to
+      30 mm from the midline, and the level of the drawn one is varied. Up to 15 mm both outlines have
+      genu voxels and no splenium voxel for MT and for R1. The assumption is restated as the splenium
+      within 15 mm of the midline, and the result for the whole JHU label stays in the notes.
+  - claim: fig9-r1-decrease
+    agrees: true
+    outcome: reproduced
+    reason: Both optic radiations and the genu in every row (cell 62). The body has more significant voxels
+      than the genu, so "primarily" is weaker for the genu.
+    response: No change. The notes already give the body's share beside the genu's.
+  - claim: r1-decrease-rate-range
+    agrees: true
+    outcome: reproduced
+    reason: 'Reading (a): 0.00075–0.00155, 100% inside (cell 64).'
+    response: No change.
+  - claim: suppfig3-r1-grey-matter
+    agrees: true
+    outcome: reproduced
+    reason: 'Reading (a): thalamus 16.9%, next area 5.8%, peaks 5.32–10.91 (cell 66).'
+    response: Added the percentages of the tested voxels, which are the same to two decimals for the thalamus
+      and the next area.
+  - claim: fig10a-pd-decrease
+    agrees: true
+    outcome: reproduced
+    reason: All four structures, every row (cell 68).
+    response: No change.
+  - claim: fig10b-pd-increase
+    agrees: true
+    outcome: reproduced
+    reason: Optic radiation and superior WM in every row (cell 70).
+    response: No change.
+  - claim: suppfig4-pd-grey-matter
+    agrees: true
+    outcome: reproduced
+    reason: Largest increase 0.72%, largest decrease 95%, peaks 5.29–11.89 (cell 72).
+    response: No change.
+  - claim: pd-decrease-overlaps-r2s-increase
+    agrees: true
+    outcome: reproduced
+    reason: All three regions share voxels. Overall, 39% of PD* decrease voxels also have an R2* increase
+      (cell 74).
+    response: No change.
+  - claim: motor-cortex-iron-not-myelin
+    agrees: true
+    outcome: not_reproduced
+    reason: 2786 precentral voxels (12.2%) show an MT decrease, lowest t −11.9 (cell 76).
+    response: No change.
+  - claim: demyelination-with-iron-only-red-nucleus
+    agrees: true
+    outcome: partially_reproduced
+    reason: 146 voxels in the red nucleus and 2759 elsewhere, 4.1% of R2* increase voxels (cell 78).
+    response: Added the counts for shifted outlines of the red nucleus and a second transform of the labels.
+      The outcome does not depend on them.
+  - claim: hippocampus-no-r2s-increase
+    agrees: false
+    outcome: not_reproduced
+    reason: '"Not reproduced when any is": one WM-mask voxel, t 6.18 against 4.98 (cell 80). GM only gives
+      none. See B3.'
+    response: Changed from reproduced to not_reproduced. The criterion says that any significant voxel
+      decides, and M3 and M4 test both masks. The restriction to GM voxels was this attempt's own choice,
+      made after the result was seen. GM only is now a variant, and the plot shows each mask with its
+      own limit.
+  - claim: nonlinear-mt-after-60
+    agrees: true
+    outcome: reproduced
+    reason: Steeper after 60 and a negative quadratic term in 4 of 4 regions, every row (cell 82).
+    response: No change.
+  - claim: nonlinear-r2s-putamen
+    agrees: true
+    outcome: not_reproduced
+    reason: Quadratic p = 0.82–0.97. The early-age variant also gives p = 0.25 (cell 84).
+    response: The break at 35 years is now named as a choice, and breaks at 25 and 30 years are shown.
+      None is significant.
+  - claim: scanner-negligible
+    agrees: true
+    outcome: reproduced
+    reason: Largest share 0.058%, and 5 of 5 peak F within 10% (cell 86).
+    response: The conclusion now says that the statement's R2* difference in WM does not hold here.
+  - claim: scanner-no-effect-maps
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Recorded TIV: one PD* WM voxel, F 28.222 against 28.210. Summed TIV: none (cell 88).'
+    response: No change. The outcome takes the recorded intracranial volume, as an assumption.
+  - claim: spinal-cord-area
+    agrees: true
+    outcome: blocked
+    reason: No file holds cord data. All 138 T1w.nii files are 1 byte, in 1.0.0 as well. The README says
+      no raw data are provided. In the headers sampled, the per-person maps and the 1.5 mm unmasked group
+      mean start at z = -72 mm, above C2. participants.tsv has no cord measures. No part of the five claims
+      can be tested.
+    response: No change.
+  - claim: spinal-cord-area-men-women
+    agrees: true
+    outcome: blocked
+    reason: No file holds cord data. All 138 T1w.nii files are 1 byte, in 1.0.0 as well. The README says
+      no raw data are provided. In the headers sampled, the per-person maps and the 1.5 mm unmasked group
+      mean start at z = -72 mm, above C2. participants.tsv has no cord measures. No part of the five claims
+      can be tested.
+    response: No change.
+  - claim: spinal-cord-area-no-age-decrease
+    agrees: true
+    outcome: blocked
+    reason: No file holds cord data. All 138 T1w.nii files are 1 byte, in 1.0.0 as well. The README says
+      no raw data are provided. In the headers sampled, the per-person maps and the 1.5 mm unmasked group
+      mean start at z = -72 mm, above C2. participants.tsv has no cord measures. No part of the five claims
+      can be tested.
+    response: No change.
+  - claim: spinal-cord-r2s-increase
+    agrees: true
+    outcome: blocked
+    reason: No file holds cord data. All 138 T1w.nii files are 1 byte, in 1.0.0 as well. The README says
+      no raw data are provided. In the headers sampled, the per-person maps and the 1.5 mm unmasked group
+      mean start at z = -72 mm, above C2. participants.tsv has no cord measures. No part of the five claims
+      can be tested.
+    response: No change.
+  - claim: spinal-cord-mt-no-decrease
+    agrees: true
+    outcome: blocked
+    reason: No file holds cord data. All 138 T1w.nii files are 1 byte, in 1.0.0 as well. The README says
+      no raw data are provided. In the headers sampled, the per-person maps and the 1.5 mm unmasked group
+      mean start at z = -72 mm, above C2. participants.tsv has no cord measures. No part of the five claims
+      can be tested.
+    response: No change.
+  - claim: head-position-related-to-age
+    agrees: true
+    outcome: partially_reproduced
+    reason: Rotation 0.166–0.172° per year matches and y is related to age. z is not (p = 0.36 and 0.72)
+      (cell 90).
+    response: Added the spread of the translations, which shows no origin set at the anterior commissure
+      by hand, and stated the assumption on the qform.
+- date: '2027-01-02'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook after the first revision, in GitHub Actions run 53291044816, with
+    the helper module, the claims file, the README and this record. The verifier compared the outcomes,
+    the conclusions and the summary with the printed outputs, opened all 40 plots, and reviewed the severity
+    of the findings. No finding is rated critical, and it saw none that should be. It reported no place
+    where the claims file misreads the paper. It did not have the protocol text or the paper's figures.
+  results:
+  - claim: all-aal-areas-affected
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree with all 42 outcomes. Cell 18: "vermis 10 is missed as well". Cell 17 tests this
+      in GM-masked voxels only, not for reading (b), GM or WM. In the plot the areas are numbered, not
+      named, so the missing Vermis_1_2 cannot be found.'
+    response: Cell 17 now tests the other resampling under reading (b) too, and vermis 10 is missed there
+      as well. The plot names every area and marks Vermis_1_2.
+  - claim: fig3-gm-atrophy
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes.
+    response: No change.
+  - claim: thalamus-atrophy-with-mt-decrease
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes.
+    response: No change.
+  - claim: table1-r2s-khalil
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes.
+    response: No change.
+  - claim: table1-r2s-peran
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 42 outcomes. The red nucleus gap is unexplained. The WFU outline could still
+      differ, but partial would stand unless the other misses also changed. The red nucleus and substantia
+      nigra labels "lie on the matching structures". The plot in cell 28 supports this for the red nucleus.
+      For the substantia nigra it is overstated.
+    response: The notes now say that no outline tried explains the gap and that it remains open. Reworded
+      the deviation on the labels. The red nucleus label lies on the nucleus and the substantia nigra
+      label partly beside the brightest tissue. Cell 29 no longer says that the two transforms coincide
+      for the substantia nigra.
+  - claim: table1-r2s-ordidge
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes. The red nucleus and substantia nigra labels "lie on the matching
+      structures". The plot in cell 28 supports this for the red nucleus. For the substantia nigra it
+      is overstated.
+    response: Reworded the deviation on the labels. The red nucleus label lies on the nucleus and the
+      substantia nigra label partly beside the brightest tissue. Cell 29 gives the values under both transforms,
+      which differ little.
+  - claim: table1-r2s-lower-than-literature
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes. The red nucleus and substantia nigra labels "lie on the matching
+      structures". The plot in cell 28 supports this for the red nucleus. For the substantia nigra it
+      is overstated.
+    response: Reworded the deviation on the labels. The red nucleus label lies on the nucleus and the
+      substantia nigra label partly beside the brightest tissue.
+  - claim: fig4-r2s-increase-deep-nuclei
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes. The red nucleus and substantia nigra labels "lie on the matching
+      structures". The plot in cell 28 supports this for the red nucleus. For the substantia nigra it
+      is overstated.
+    response: Reworded the deviation on the labels. The red nucleus label lies on the nucleus and the
+      substantia nigra label partly beside the brightest tissue.
+  - claim: fig4-r2s-increase-cortex
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes. There is no chart of the motor cortex share against the lobes.
+    response: Added the chart.
+  - claim: fig5-r2s-increase-regions
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes.
+    response: No change.
+  - claim: r2s-increase-rate-range
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes. The single-voxel rows are thinned without saying so, and the
+      largest values are missing. In cell 51 the plot ends near 0.40, while the printed maximum is 0.4352.
+    response: The plot now says that the single voxels are thinned and includes the 20 largest. Reworded
+      the deviation on the labels. The red nucleus label lies on the nucleus and the substantia nigra
+      label partly beside the brightest tissue.
+  - claim: suppfig1-r2s-peak-t
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes.
+    response: No change.
+  - claim: fig6-r2s-decrease
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 42 outcomes. The assumption is acceptable, but weaker. The paper itself reports
+      R2* decreases in the callosum, and there are none within 15 mm of the midline (cell 57). This counts
+      against the assumption for this claim. The callosum, the 15 mm limit and the corticospinal tract
+      are not drawn, though they decide the outcome.
+    response: The notes and the deviation now say that the absence within 15 mm counts against the assumption.
+      The argument from the rates is corrected, since it does not hold for the genu drawn on the mean
+      MT map. The plot now draws the callosum, the 15 mm limit and the corticospinal tract, and marks
+      the decreases inside them.
+  - claim: r2s-mt-r1-decrease-coincide
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes.
+    response: No change.
+  - claim: fig7-mt-decrease-white-matter
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 42 outcomes. Every fig7 reading now gives partial (cell 63). There is no
+      chart of the share by lobe, which is the part that fails. The tracts are not outlined.
+    response: Added a chart of the share and count by lobe for both readings of the lobes, and outlined
+      the tracts on the map.
+  - claim: mt-decrease-mainly-white-matter
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes.
+    response: No change.
+  - claim: mt-decrease-cortex-thalamus
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes.
+    response: No change.
+  - claim: fig8-mt-decrease-regions
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes.
+    response: No change.
+  - claim: mt-decrease-rate-range
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes. The single-voxel rows are thinned without saying so, and the
+      largest values are missing.
+    response: The plot now says that the single voxels are thinned and includes the 20 largest.
+  - claim: suppfig2-mt-peak-t
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes.
+    response: No change.
+  - claim: mt-genu-faster-than-splenium
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 42 outcomes. "The rates found near the midline are the closer to the paper's"
+      is true for the splenium, and for the JHU genu. It is false for the genu drawn on the MT map. Its
+      rate is 0.00212 at 5 mm but 0.00209 at 30 mm, the only cut within tolerance of 0.0019 (cell 81).
+    response: No change to this claim. The sentence is corrected in the two claims that used it, fig6-r2s-decrease
+      and genu-not-splenium.
+  - claim: genu-not-splenium
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes. I now accept `reproduced`, conditional on the assumption. It
+      is reasonable, with a reservation. Both outlines agree at 5, 10 and 15 mm (cell 84). However, the
+      15 mm limit was set after the results were seen, and the first significant voxels lie at 16 mm (MT)
+      and 17 mm (R1). At 20 mm both outlines give `not_reproduced`. In the plot, significant voxels inside
+      the JHU splenium cannot be told from those outside it, and that is the deciding point.
+    response: The notes now state the reservation in full. The argument from the rates is limited to the
+      splenium and the JHU genu. The plot is enlarged and gives decreases inside the splenium, inside
+      the genu and elsewhere their own colours, with the counts within 15 mm.
+  - claim: fig9-r1-decrease
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes. Cell 87 prints "percent of each structure's tested voxels",
+      but the code divides by the masked voxels. Cell 88 does not repeat the label.
+    response: The label now says voxels in the GM or WM mask, and so does the conclusion. The numbers
+      are unchanged.
+  - claim: r1-decrease-rate-range
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes. The single-voxel rows are thinned without saying so, and the
+      largest values are missing.
+    response: The plot now says that the single voxels are thinned and includes the 20 largest.
+  - claim: suppfig3-r1-grey-matter
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes.
+    response: No change.
+  - claim: fig10a-pd-decrease
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes. The red nucleus and substantia nigra labels "lie on the matching
+      structures". The plot in cell 28 supports this for the red nucleus. For the substantia nigra it
+      is overstated.
+    response: Reworded the deviation on the labels. The red nucleus label lies on the nucleus and the
+      substantia nigra label partly beside the brightest tissue.
+  - claim: fig10b-pd-increase
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes.
+    response: No change.
+  - claim: suppfig4-pd-grey-matter
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes. The increases (at most 0.72%) are practically invisible on an
+      axis reaching 95%. They need their own panel.
+    response: The increases now have their own panel with the paper's bound of 1.2%.
+  - claim: pd-decrease-overlaps-r2s-increase
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes.
+    response: No change.
+  - claim: motor-cortex-iron-not-myelin
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 42 outcomes.
+    response: No change.
+  - claim: demyelination-with-iron-only-red-nucleus
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 42 outcomes. The other voxels "lie mostly in" the named areas. Of the ten
+      areas printed, the named ones hold 1449 of 2759 voxels (53%). Another 604 lie outside AAL, which
+      is not mentioned (cell 111). There is no chart of where the 2759 voxels outside the red nucleus
+      lie. The red nucleus and substantia nigra labels "lie on the matching structures". The plot in cell
+      28 supports this for the red nucleus. For the substantia nigra it is overstated.
+    response: The conclusion now gives the counts by lobe and structure, which add up to 2759 in the cell,
+      and a chart shows them. The 604 voxels printed as outside AAL included the 146 of the red nucleus,
+      which the cell did not say. Without them 458 lie outside AAL, and the cell now prints both. Reworded
+      the deviation on the labels. The red nucleus label lies on the nucleus and the substantia nigra
+      label partly beside the brightest tissue.
+  - claim: hippocampus-no-r2s-increase
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 42 outcomes. The outcome is now `not_reproduced`, which is what the criterion
+      gives. One WM-mask voxel has t 6.18 against a limit of 4.98 (cell 114). In the plot, the last GM
+      bar crosses the GM limit line, although the highest GM t is 5.23 and the limit is 5.33. This is
+      an effect of bin width.
+    response: The bins now start at each mask's limit, so that no bar crosses it.
+  - claim: nonlinear-mt-after-60
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes.
+    response: No change.
+  - claim: nonlinear-r2s-putamen
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 42 outcomes.
+    response: No change.
+  - claim: scanner-negligible
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 42 outcomes.
+    response: No change.
+  - claim: scanner-no-effect-maps
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 42 outcomes. The recorded TIV is the better supported regressor. The outcome
+      rests on a margin of 0.012 in F, which the record attributes only to the TIV. The limit also depends
+      on the smoothness estimate. That uses all 138 residual images, where SPM8 uses at most 64. The PD*
+      WM excess of 0.012 cannot be seen in the plot, and the plot does not give the number.
+    response: Added the limits from 64 residual images. In the order of participants.tsv the PD* WM limit
+      is 28.092 and the voxel is significant with either intracranial volume, so SPM8's own setting supports
+      the outcome. In five shuffled orders the limit runs from 28.124 to 28.295 and, with the recorded
+      volume, two of the five leave no voxel. The notes, a deviation and finding 9 now state this dependence.
+      The plot prints the numbers and has a panel for the margin. No change of outcome is proposed.
+  - claim: spinal-cord-area
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 42 outcomes. The notes say what the README of the dataset states about raw
+      data. No notebook output prints it. I confirmed it in round 1.
+    response: The cell on the spinal cord now prints the README's sentence, and the same check of file
+      names for snapshot 1.0.0.
+  - claim: spinal-cord-area-men-women
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 42 outcomes. The notes say what the README of the dataset states about raw
+      data. No notebook output prints it. I confirmed it in round 1.
+    response: The cell on the spinal cord now prints the README's sentence, and the same check of file
+      names for snapshot 1.0.0.
+  - claim: spinal-cord-area-no-age-decrease
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 42 outcomes. The notes say what the README of the dataset states about raw
+      data. No notebook output prints it. I confirmed it in round 1.
+    response: The cell on the spinal cord now prints the README's sentence, and the same check of file
+      names for snapshot 1.0.0.
+  - claim: spinal-cord-r2s-increase
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 42 outcomes. The notes say what the README of the dataset states about raw
+      data. No notebook output prints it. I confirmed it in round 1.
+    response: The cell on the spinal cord now prints the README's sentence, and the same check of file
+      names for snapshot 1.0.0.
+  - claim: spinal-cord-mt-no-decrease
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 42 outcomes. The notes say what the README of the dataset states about raw
+      data. No notebook output prints it. I confirmed it in round 1.
+    response: The cell on the spinal cord now prints the README's sentence, and the same check of file
+      names for snapshot 1.0.0.
+  - claim: head-position-related-to-age
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 42 outcomes. "The translations are spread widely and none is near 0". Cell
+      129 shows only that nobody is within 5 mm of 0 on all three axes at once. Only y stays away from
+      0 (minimum 13.4 mm). "Measuring from the centre of the brain gives the same." This is true, but
+      the third variant is left out. With the scanner origin expressed in the head, y is not related to
+      age either (p = 0.13, cell 129). The outcome does not change.
+    response: Both sentences are corrected. The notes now say that nobody is within 5 mm of 0 on all three
+      axes and that y is at least 13.4 mm in everyone, and give the third variant.
