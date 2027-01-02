@@ -1,0 +1,1007 @@
+# Claims for Lindenmuth et al. (2025), "Maltreatment effects on cognitive control functional
+# connectivity across adolescence: Prospective links to young adult mental health", Development and
+# Psychopathology, doi:10.1017/s0954579425100643. Data in OPENNEURO:ds007584.
+#
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2027-01-02, protocol as stated in docs/protocol.md.
+#
+# Text read: the article as served by PubMed Central (PMC12752472, JATS flattened), main text with
+# Methods and Table 1, and its supplement (sup001.docx: models with baseline covariates, latent growth
+# curves). No PDF or figure image was at hand. Figures 2 to 5 give standardized path estimates that
+# the text does not repeat, so they are not recorded here; every claim rests on the unstandardized
+# values (b) of the Results. Of the dataset, only its title on the archive, "ROI Dataset", was seen
+# (the archive returned no README text); its files were neither opened nor listed.
+#
+# Code: the paper links none. It names SPM8, the gPPI toolbox, WFU PickAtlas and Mplus (no version).
+#
+# Data the paper used: 167 adolescents (53% male), seven yearly assessments, mean ages 14.07, 15.05,
+# 16.07, 17.01, 18.89, 20.17 and 21.26. 157 took part at Time 1, 150 at Time 2, 147 at Time 3, 150 at
+# Time 4, 126 at Time 5 and 124 at Time 6. Measures per participant:
+#   - MACE maltreatment questionnaire (52 items), filled in at 18 and again at 19 to 20, severity per year
+#     of age 1 to 18, for physical neglect, emotional neglect, physical, sexual, verbal and emotional abuse;
+#   - Adult Self-Report (ASR) DSM-oriented depression scale and substance use scale, ages 20 and 21;
+#   - fMRI of the Multi-Source Interference Task (MSIT) at Times 1 to 6 (3T Siemens Tim Trio, TR 2 s,
+#     TE 30 ms, 34 slices, 3.4 x 3.4 x 4 mm), from which one dACC-insula connectivity value per time;
+#   - sex, race, family income; baseline depressive symptoms and substance use (supplement only).
+#
+# METHODS SHARED BY THE CRITERIA (a criterion names them by letter)
+# [G] Connectivity. Methods, Imaging acquisition and analysis; Neural cognitive control; gPPI. SPM8:
+#     realignment, coregistration, segmentation, normalization to MNI at 3 mm, 6 mm FWHM smoothing,
+#     high-pass cutoff 168 s, interference and neutral blocks as boxcars convolved with the canonical
+#     HRF, six motion regressors, one regressor per volume with FD > 0.9 mm (Power FD, 50 mm
+#     sphere). gPPI with a dACC seed, 5 mm sphere at MNI -3, 8, 25; connectivity values taken from the
+#     insula, 5 mm spheres at MNI -30, 14, 13 and 33, 20, 7.
+#     Open: (1) the interaction value is (a) the interference minus neutral contrast of the gPPI
+#     terms, or (b) the beta of one interaction term for interference versus neutral. (2) The two
+#     insula spheres are (a) averaged, or (b) one mask of all their voxels. (3) The seed and insula
+#     summaries are (a) means over voxels, or (b) first eigenvariates.
+# [T] Composites. Methods, Statistical analysis: early connectivity is the average of Times 1 and 2,
+#     late connectivity the average of Times 5 and 6. Methods, Depressive symptoms and Substance use: the
+#     average of the scores at ages 20 and 21.
+#     Open: (4) a participant with one of the two times (a) keeps the one value, or (b) is
+#     missing. The paired test of the two connectivity composites has 114 degrees of freedom, so 115
+#     participants had both; the rule that gives 115 is the better supported. (5) The
+#     scale of the two ASR scores. Table 1 gives depression M .55, SD .48, and substance use M 54.54, SD 10.20.
+#     The substance use values look like T-scores and fit the printed b. The depression values do
+#     not fit the printed b: b = 3.28 with SDs of .32 and .48 would be a standardized path of about 2.2.
+#     The depression score in the models is thus on another scale than in Table 1: (a) the raw
+#     sum, or (b) the T-score. The Table 1 scale itself (an item mean, or a transformed
+#     score) is not stated. The scale changes b and not its sign, and a linear rescaling does not
+#     change p.
+# [M] Maltreatment. Methods, Maltreatment: severity per age by the algorithm of Teicher and Parigger
+#     (2015); the maximum of the two reports per age and subtype; periods are ages 1 to 5, 6 to 12 and
+#     13 to 18. Results, Confirmatory factor analysis: per period one factor for neglect (physical,
+#     emotional) and one for abuse (physical, emotional, verbal, sexual; sexual abuse left out at ages 1
+#     to 5). Table 1 gives these six variables means of 0, and the path models' df (see [P]) leave
+#     no room for indicators, so the models are read as using the factor scores.
+#     Open: (6) a subtype's period score is (a) the maximum, (b) the mean, or (c) the sum of its yearly scores.
+#     (7) How a factor with two indicators was identified; df = 0 implies one constraint beyond the
+#     factor's scale, either (a) equal loadings, or (b) equal residual variances. (8) The factor score
+#     method, read as the regression method (a standard choice; with complete data other methods
+#     differ for one factor only by a linear rescaling).
+# [K] Chronicity. Methods, Maltreatment: the number of periods (0 to 3) in which maltreatment occurred, for
+#     abuse and neglect apart. Table 1 (means 2.20 and 1.36) shows that the count was used.
+#     Open: (9) what counts as occurring: (a) any severity score above 0 in any subtype at any age
+#     of the period, or (b) a score at or above the subtype's cutoff in Teicher and Parigger (2015), the
+#     scoring source the paper cites; the paper itself names no cutoff. (10) Whether sexual abuse counts at ages 1 to 5: (a) yes, (b) no, as in
+#     the factor. The reading whose means come closest to Table 1 is the better supported.
+# [P] Path model. Methods, Statistical analysis, paragraphs 2 and 3: four separate models in Mplus,
+#     one each for chronicity and ages 13 to 18, 6 to 12 and 1 to 5; maximum likelihood with full information
+#     for missing data (FIML). Late connectivity on abuse, neglect and early connectivity; depressive
+#     symptoms and substance use each on abuse, neglect and late connectivity. The printed df = 2 is met by
+#     this model when the three predictors covary freely, the residuals of the two outcomes covary,
+#     and only the two paths from early connectivity to the outcomes are left out; the paper does
+#     not write this out. No covariates (Results, paragraph 1).
+#     Open: (11) cases with a missing predictor are (a) kept, the predictors being part of the
+#     likelihood, or (b) dropped, as Mplus does by default. The sample size of the models is not given.
+#     (12) Standard errors and p-values of the paths are (a) from maximum likelihood, or (b) from the
+#     bootstrap of [B]; p is two-sided from b / SE in both.
+# [B] Indirect effects. Methods, Statistical analysis, paragraph 3: product of the path from
+#     maltreatment to late connectivity and the path from late connectivity to the outcome, with a
+#     bias-corrected bootstrap 95% confidence interval from 10,000 samples. Significant when the
+#     interval leaves out 0. The random seed is not given (a standard choice serves).
+# [F] Fit. Methods, Statistical analysis, paragraph 2: acceptable when RMSEA < .08 and CFI > .90.
+#
+# RULES. Open details that could change an outcome are run under every reading listed; the outcome is the one
+# they all give, and where they differ the protocol's rule for assumptions applies (Reader, step 3).
+# A detail that bears on a step the dataset already gives as a result needs no readings. Significance is
+# p < .05, the level of the figure legends. The tolerance of a path estimate is its printed SE, the
+# paper's own spread; of other values, 10%. "Partially reproduced" is the reader's grading, not a
+# method of the paper.
+#
+# Points where the paper disagrees with itself, found while reading:
+# - Connectivity means are -.037 and .002 in the Results, -.01 and -.01 in Table 1. With the SDs and r of
+#   Table 1, the Results' means give t of about -1.1 on 115 participants, as printed.
+# - Abuse at ages 1 to 5 is said to predict substance use "significantly" with p = .052.
+# - Saturated factor models (df = 0) are printed with p < .001, and a CFI of 1.86 is above its maximum of 1.
+# - Supplement: chronic model, connectivity to depression, b = 3.28, SE = 2.92, p = .035 (b / SE gives about
+#   .26); the same fit (2.59, df = 4, p = .629) is printed for two different models.
+# The supplement's conditional growth models did not converge or had negative variances and were not
+# interpreted by the authors; they have no claim here.
+schema_version: 2
+paper: doi:10.1017/s0954579425100643
+claims:
+- id: connectivity-no-mean-change
+  statement: dACC-insula connectivity during cognitive control is numerically higher at ages 18 to 20
+    than at ages 14 to 15, but the increase is not statistically significant.
+  source: Results, paragraph 1
+  quote: dACC–insula connectivity increased from ages 14–15 ( M = −.037) to ages 18–20 ( M = .002),
+    suggesting that dACC–insula connectivity became stronger across adolescence, although these increases
+    were not statistically significant
+  statistics:
+  - test: t-test, early against late connectivity (type not named)
+    statistic: t(114) = -1.11
+    p: 0.269
+    n: 115 participants, from the degrees of freedom
+  criterion: Composites by [G] and [T]. The paper prints t(114) and does not name the test; the degrees
+    of freedom and the design make it a two-sided paired t-test of early against late connectivity over
+    the participants with both. A claim of absence, reproduced when p is .05 or more and not reproduced
+    otherwise. The means, their direction and n are reported, against the Results (-.037 and .002) and
+    Table 1 (-.01 and -.01), which disagree; a mean that matches neither is noted and does not decide
+    the outcome.
+- id: table1-connectivity-correlations
+  statement: Late adolescent dACC-insula connectivity (ages 18 to 20) correlates positively with early
+    adolescent connectivity (.22) and with young adult substance use (.27), and negatively with neglect
+    at ages 1 to 5 (-.19) and 13 to 18 (-.19).
+  source: Table 1, row 10 and column 10
+  inferred: Numbers from Table 1; no sentence of the paper states these correlations.
+  statistics:
+  - about: early against late connectivity
+    test: bivariate correlation
+    statistic: r = .22
+    p: 0.05
+    p_relation: <
+  - about: late connectivity against substance use
+    test: bivariate correlation
+    statistic: r = .27
+    p: 0.01
+    p_relation: <
+  - about: neglect ages 1 to 5 against late connectivity
+    test: bivariate correlation
+    statistic: r = -.19
+    p: 0.05
+    p_relation: <
+  - about: neglect ages 13 to 18 against late connectivity
+    test: bivariate correlation
+    statistic: r = -.19
+    p: 0.05
+    p_relation: <
+  expected:
+  - quantity: r, early and late connectivity
+    value: 0.22
+    tolerance: 0.05
+  - quantity: r, late connectivity and substance use
+    value: 0.27
+    tolerance: 0.05
+  - quantity: r, neglect ages 1 to 5 and late connectivity
+    value: -0.19
+    tolerance: 0.05
+  - quantity: r, neglect ages 13 to 18 and late connectivity
+    value: -0.19
+    tolerance: 0.05
+  criterion: Pairwise correlations of the variables of [G], [T] and [M]. Table 1 does not name the coefficient
+    or the handling of missing data. Readings are Pearson's r on (a) the participants with both variables,
+    or (b) the FIML covariance matrix. Reproduced when all four have the printed sign, p < .05 and lie
+    within tolerance; partially reproduced when two or three do. The tolerance is .05, as 10% of so
+    small a correlation (.02) is close to its rounding.
+- id: table1-abuse-depression-correlations
+  statement: Abuse in each developmental period, and its chronicity, correlates positively with depressive
+    symptoms at ages 20 to 21 (.43, .45, .36 and .23), while none of them correlates significantly with
+    substance use.
+  source: Table 1, rows 11 and 12, columns 1, 3, 5 and 7
+  inferred: Numbers from Table 1; no sentence of the paper states these correlations.
+  statistics:
+  - about: abuse ages 1 to 5 against depressive symptoms
+    test: bivariate correlation
+    statistic: r = .43
+    p: 0.01
+    p_relation: <
+  - about: abuse ages 6 to 12 against depressive symptoms
+    test: bivariate correlation
+    statistic: r = .45
+    p: 0.01
+    p_relation: <
+  - about: abuse ages 13 to 18 against depressive symptoms
+    test: bivariate correlation
+    statistic: r = .36
+    p: 0.05
+    p_relation: <
+  - about: abuse chronicity against depressive symptoms
+    test: bivariate correlation
+    statistic: r = .23
+    p: 0.05
+    p_relation: <
+  expected:
+  - quantity: r, abuse ages 1 to 5 and depression
+    value: 0.43
+    tolerance: 0.043
+  - quantity: r, abuse ages 6 to 12 and depression
+    value: 0.45
+    tolerance: 0.045
+  - quantity: r, abuse ages 13 to 18 and depression
+    value: 0.36
+    tolerance: 0.036
+  - quantity: r, abuse chronicity and depression
+    value: 0.23
+    tolerance: 0.023
+  criterion: Correlations as in table1-connectivity-correlations, with the variables of [M], [K] and
+    [T]. Reproduced when the four correlations with depression are positive with p < .05 and within
+    tolerance and the four with substance use have p of .05 or more; partially reproduced when the signs
+    and significance hold but a value is outside tolerance.
+- id: demographics-covariates
+  statement: Sex and race do not predict substance use and depressive symptoms, while family income
+    predicts substance use.
+  source: Results, paragraph 1
+  quote: sex ( p = .540 ) and race ( p = .729) were not significant predictors of substance use and
+    depressive symptoms, and thus were not included in subsequent models. Family income was a significant
+    predictor of substance use ( p < .001) in the GLM
+  statistics:
+  - about: sex
+    test: multivariate GLM
+    p: 0.54
+  - about: race
+    test: multivariate GLM
+    p: 0.729
+  - about: family income on substance use
+    test: multivariate GLM
+    p: 0.001
+    p_relation: <
+  criterion: A multivariate general linear model (Methods, Statistical analysis, paragraph 1) of the
+    two outcomes of [T] on sex, race and family income. Open are the multivariate statistic (Wilks'
+    lambda and Pillai's trace are both shown) and the coding of race, (a) the four groups of Methods,
+    Participants, or (b) White against all others. Reproduced when sex and race have p of .05 or more
+    in the multivariate test and income has p < .05 for substance use; partially reproduced when one
+    of the three fails.
+- id: income-covariate-no-change
+  statement: Adding family income as a covariate leaves the findings of the path models unchanged, and
+    income does not predict substance use in those models.
+  source: Results, paragraph 1
+  quote: Subsequent models were tested with family income as a covariate, but the findings were consistent,
+    and income was not a significant predictor of substance use in the models
+  depends_on:
+  - chronic-indirect-abuse
+  - adolescent-indirect-neglect
+  criterion: The four models of [P] with family income added. Open is where income enters, (a) as a
+    predictor of substance use only, (b) of both outcomes, or (c) of both outcomes and late connectivity.
+    Reproduced when income has p of .05 or more for substance use in all four models and the four significant
+    indirect effects of chronic-indirect-abuse and adolescent-indirect-neglect keep their sign and leave
+    out 0; partially reproduced when only one of these two parts holds.
+- id: cfa-sexual-abuse-early-removed
+  statement: For abuse at ages 1 to 5 a one-factor model with four subtypes does not fit acceptably;
+    with the rarely endorsed and highly skewed sexual abuse score removed, the other three subtypes
+    load significantly on one factor.
+  source: Results, Confirmatory factor analysis for maltreatment subtypes and developmental periods,
+    paragraph 1
+  quote: had a model fit that was not acceptable ... Skewness (9.65) and kurtosis (98.67) for the sexual
+    abuse factor was high, and the prevalence (19.2% endorsed) was notably low, therefore this subscale
+    was removed for the following model ... all three indicators significantly loaded onto one factor
+  statistics:
+  - about: fit of the four-indicator model, df = 2
+    test: chi-square test of model fit
+    statistic: chi-square = 15.37
+    p: 0.001
+    p_relation: <
+  - about: loadings of the three-indicator model
+    test: factor loadings in the CFA
+    p: 0.001
+    p_relation: <
+  expected:
+  - quantity: chi-square of the four-indicator model
+    value: 15.37
+    tolerance: 1.537
+  - quantity: RMSEA of the four-indicator model
+    value: 0.22
+    tolerance: 0.022
+  - quantity: skewness of sexual abuse, ages 1 to 5
+    value: 9.65
+    tolerance: 0.965
+  - quantity: kurtosis of sexual abuse, ages 1 to 5
+    value: 98.67
+    tolerance: 9.867
+  - quantity: participants endorsing sexual abuse, ages 1 to 5
+    value: 19.2
+    tolerance: 1.92
+    unit: '%'
+  criterion: Period scores by [M], one-factor CFA by maximum likelihood with FIML. Reproduced when the
+    four-indicator model fails [F] and the three loadings of the second model have p < .05. The fit
+    statistics, skewness, kurtosis and prevalence are compared with the expected values and decide between
+    reproduced and partially reproduced (at least the chi-square and the prevalence within tolerance
+    for reproduced).
+- id: cfa-abuse-later-periods
+  statement: For abuse at ages 6 to 12 and at ages 13 to 18, sexual, physical, emotional and verbal
+    abuse load significantly on one factor with acceptable fit.
+  source: Results, Confirmatory factor analysis for maltreatment subtypes and developmental periods,
+    paragraph 1
+  quote: For abuse at ages 6 to 12, model fit was acceptable ... and all four indicators significantly
+    loaded onto one factor ... For abuse ages at 13 to 18, model fit was acceptable ... and all four
+    indicators significantly loaded onto one factor
+  statistics:
+  - about: fit, ages 6 to 12, df = 2
+    test: chi-square test of model fit
+    statistic: chi-square = 0.03
+    p: 0.986
+  - about: fit, ages 13 to 18, df = 2
+    test: chi-square test of model fit
+    statistic: chi-square = 1.45
+    p: 0.474
+  - about: loadings, both periods
+    test: factor loadings in the CFA
+    p: 0.001
+    p_relation: <
+  criterion: Period scores by [M], one-factor CFA by maximum likelihood with FIML, df = 2. Reproduced
+    when both models pass [F] and all eight loadings have p < .05; partially reproduced when one period
+    does. The chi-square values (0.03 and 1.45) are reported alongside and do not decide, as they are
+    close to 0 and move with open detail (6).
+- id: cfa-neglect
+  statement: In each of the three periods physical and emotional neglect load significantly on one neglect
+    factor, in a saturated model.
+  source: Results, Confirmatory factor analysis for maltreatment subtypes and developmental periods,
+    paragraph 1
+  quote: both physical neglect and emotional neglect significantly loaded onto one factor ... for neglect
+    at ages 6 to 12, the model was fully saturated ... both indicators significantly loaded onto one
+    factor ... for neglect at ages 13 to 18, the model was fully saturated ... both indicators significantly
+    loaded onto one factor
+  statistics:
+  - about: loadings, each period
+    test: factor loadings in the CFA
+    p: 0.001
+    p_relation: <
+  criterion: Period scores by [M], one factor with two indicators, df = 0, identified as in [M] detail
+    (7). Reproduced when the loadings have p < .05 in all three periods; partially reproduced in two.
+- id: path-models-fit
+  statement: The four path models (chronicity, ages 13 to 18, ages 6 to 12, ages 1 to 5) all fit acceptably.
+  source: Results, Path analysis models, paragraphs 1 to 4, first sentence of each
+  quote: The model including chronic abuse and neglect (occurring in more than one developmental period)
+    had acceptable fit ... The model including abuse and neglect occurring during adolescence (ages
+    13 to 18) had acceptable fit ... The model including abuse and neglect occurring during middle childhood
+    (ages 6 to 12) had acceptable fit ... The model including abuse and neglect occurring during early
+    childhood (ages 1 to 5) had acceptable fit
+  statistics:
+  - about: chronicity
+    test: chi-square test of model fit, df = 2
+    statistic: chi-square = 1.5
+    p: 0.471
+  - about: ages 13 to 18
+    test: chi-square test of model fit, df = 2
+    statistic: chi-square = 1.48
+    p: 0.478
+  - about: ages 6 to 12
+    test: chi-square test of model fit, df = 2
+    statistic: chi-square = 1.51
+    p: 0.471
+  - about: ages 1 to 5
+    test: chi-square test of model fit, df = 2
+    statistic: chi-square = 0.92
+    p: 0.632
+  criterion: Models by [P]. Reproduced when all four pass [F]; partially reproduced when two or three
+    do. The chi-square values against those printed show whether the same model was fitted, and are
+    reported without deciding the outcome.
+- id: chronic-abuse-connectivity
+  statement: Chronic abuse marginally predicts stronger late adolescent dACC-insula connectivity, controlling
+    for early adolescent connectivity.
+  source: Results, Path analysis models, paragraph 1
+  quote: Chronic abuse marginally predicted stronger dACC–insula connectivity during late adolescence
+    ( b = 0.06, SE = .03, p = .055)
+  statistics:
+  - about: chronic abuse to late connectivity
+    test: path coefficient in the structural equation model
+    statistic: b = 0.06, SE = .03
+    p: 0.055
+  expected:
+  - quantity: b, chronic abuse to late connectivity
+    value: 0.06
+    tolerance: 0.03
+  criterion: Model [P] with the chronicity counts of [K]. The paper does not define "marginally"; it
+    uses the word for p = .055 here and for .054 and .057 in the supplement, so it is read as p < .10.
+    Reproduced when b is positive with p < .10 and within tolerance; partially reproduced when sign
+    and p hold but b is outside tolerance. Whether p falls below .05 is stated.
+- id: chronic-neglect-connectivity-null
+  statement: Chronic neglect does not predict changes in dACC-insula connectivity.
+  source: Results, Path analysis models, paragraph 1
+  quote: Chronic neglect did not predict changes in dACC–insula connectivity (b = -0.04, SE = .02, p
+    = .102)
+  statistics:
+  - about: chronic neglect to late connectivity
+    test: path coefficient in the structural equation model
+    statistic: b = -0.04, SE = .02
+    p: 0.102
+  criterion: With the chronicity counts of [K]. A claim of absence, judged on the paper's test, the
+    two-sided p of the path in model [P] at .05. Reproduced when chronic neglect to late connectivity
+    has p of .05 or more; not reproduced otherwise. The estimates are given either way.
+- id: chronic-connectivity-outcomes
+  statement: In the chronicity model, stronger late adolescent dACC-insula connectivity predicts higher
+    substance use and higher depressive symptoms in young adulthood.
+  source: Results, Path analysis models, paragraph 1
+  quote: Stronger dACC–insula connectivity significantly predicted substance use ( b = 9.62, SE = 4.33,
+    p = .026) and depressive symptoms ( b = 3.28, SE = 1.43, p = .021) in young adulthood
+  statistics:
+  - about: late connectivity to substance use
+    test: path coefficient in the structural equation model
+    statistic: b = 9.62, SE = 4.33
+    p: 0.026
+  - about: late connectivity to depressive symptoms
+    test: path coefficient in the structural equation model
+    statistic: b = 3.28, SE = 1.43
+    p: 0.021
+  expected:
+  - quantity: b, connectivity to substance use
+    value: 9.62
+    tolerance: 4.33
+  - quantity: b, connectivity to depressive symptoms
+    value: 3.28
+    tolerance: 1.43
+  criterion: Model [P] with the chronicity counts of [K]. Reproduced when both paths from late connectivity
+    are positive with p < .05 and within tolerance; partially reproduced when sign and significance
+    hold but a value is outside tolerance. The depression value is compared on the scales of [T] detail
+    (5). Partially reproduced also when only one of the two paths is significant.
+- id: chronic-direct-effects
+  statement: Chronic abuse directly predicts higher depressive symptoms but not substance use, and chronic
+    neglect directly predicts higher substance use but not depressive symptoms.
+  source: Results, Path analysis models, paragraph 1
+  quote: chronic abuse directly predicted higher levels of depressive symptoms ( b = 0.85, SE = .41,
+    p = .039), but not substance use ( b = -0.34, SE = .68, p = .621). Chronic neglect directly predicted
+    higher levels of substance use ( b = 1.62, SE = .73, p = .027), but not depressive symptoms ( b
+    = 0.50, SE = .34, p = .138)
+  statistics:
+  - about: chronic abuse to depressive symptoms
+    test: path coefficient in the structural equation model
+    statistic: b = 0.85, SE = .41
+    p: 0.039
+  - about: chronic abuse to substance use
+    test: path coefficient in the structural equation model
+    statistic: b = -0.34, SE = .68
+    p: 0.621
+  - about: chronic neglect to substance use
+    test: path coefficient in the structural equation model
+    statistic: b = 1.62, SE = .73
+    p: 0.027
+  - about: chronic neglect to depressive symptoms
+    test: path coefficient in the structural equation model
+    statistic: b = 0.50, SE = .34
+    p: 0.138
+  expected:
+  - quantity: b, chronic abuse to depressive symptoms
+    value: 0.85
+    tolerance: 0.41
+  - quantity: b, chronic neglect to substance use
+    value: 1.62
+    tolerance: 0.73
+  criterion: Model [P] with the chronicity counts of [K]. Reproduced when abuse to depression and neglect
+    to substance use are positive with p < .05 and within tolerance, and the other two paths have p
+    of .05 or more; partially reproduced when the pattern holds outside tolerance, or for only one of
+    abuse and neglect. Depression on the scales of [T] detail (5).
+- id: chronic-indirect-abuse
+  statement: Chronic abuse has significant indirect effects, through stronger dACC-insula connectivity,
+    on higher depressive symptoms and higher substance use.
+  source: Results, Path analysis models, paragraph 1; Figure 2
+  quote: chronic abuse predicted higher depressive symptoms (95% CI [0.008; 0.561]) as well as higher
+    substance use (95% CI [0.041;1.545]) through stronger dACC–insula connectivity
+  statistics:
+  - about: chronic abuse to depressive symptoms through connectivity
+    test: bias-corrected bootstrap, 10,000 samples
+    ci:
+      level: 0.95
+      low: 0.008
+      high: 0.561
+  - about: chronic abuse to substance use through connectivity
+    test: bias-corrected bootstrap, 10,000 samples
+    ci:
+      level: 0.95
+      low: 0.041
+      high: 1.545
+  criterion: Model [P] with the chronicity counts of [K]. Indirect effects of chronic abuse by [B].
+    Reproduced when both 95% intervals lie wholly above 0; partially reproduced when one does. The bounds
+    are reported next to those printed; that for depression depends on its scale, [T] detail (5), which
+    cannot move it across 0.
+- id: adolescent-neglect-connectivity
+  statement: Neglect during adolescence (ages 13 to 18) predicts weaker late adolescent dACC-insula
+    connectivity, controlling for early adolescent connectivity.
+  source: Results, Path analysis models, paragraph 2
+  quote: Neglect during adolescence significantly predicted weaker dACC–insula connectivity ( b = −0.09,
+    SE = .04, p = .022)
+  statistics:
+  - about: neglect to late connectivity
+    test: path coefficient in the structural equation model
+    statistic: b = -0.09, SE = .04
+    p: 0.022
+  expected:
+  - quantity: b, neglect to late connectivity
+    value: -0.09
+    tolerance: 0.04
+  criterion: Model [P] with the factor scores of [M] for ages 13 to 18. Reproduced when the path from
+    neglect to late connectivity is negative with p < .05 and within tolerance; partially reproduced
+    when sign and significance hold but a value is outside tolerance.
+- id: adolescent-abuse-connectivity-null
+  statement: Abuse during adolescence does not predict changes in dACC-insula connectivity.
+  source: Results, Path analysis models, paragraph 2
+  quote: Abuse during adolescence did not predict changes in dACC–insula connectivity ( b = 0.04, SE
+    = .03, p = .171)
+  statistics:
+  - about: abuse to late connectivity
+    test: path coefficient in the structural equation model
+    statistic: b = 0.04, SE = .03
+    p: 0.171
+  criterion: With the factor scores of [M] for ages 13 to 18. A claim of absence, judged on the paper's
+    test, the two-sided p of the path in model [P] at .05. Reproduced when abuse to late connectivity
+    has p of .05 or more; not reproduced otherwise. The estimates are given either way.
+- id: adolescent-connectivity-outcomes
+  statement: In the ages 13 to 18 model, stronger late adolescent dACC-insula connectivity predicts
+    higher substance use and higher depressive symptoms in young adulthood.
+  source: Results, Path analysis models, paragraph 2
+  quote: Higher dACC–insula connectivity significantly predicted higher levels of substance use ( b
+    = 10.04 SE = 4.49, p = .026) and higher depressive symptoms ( b = 3.19, SE = 1.36, p = .019)
+  statistics:
+  - about: late connectivity to substance use
+    test: path coefficient in the structural equation model
+    statistic: b = 10.04, SE = 4.49
+    p: 0.026
+  - about: late connectivity to depressive symptoms
+    test: path coefficient in the structural equation model
+    statistic: b = 3.19, SE = 1.36
+    p: 0.019
+  expected:
+  - quantity: b, connectivity to substance use
+    value: 10.04
+    tolerance: 4.49
+  - quantity: b, connectivity to depressive symptoms
+    value: 3.19
+    tolerance: 1.36
+  criterion: Model [P] with the factor scores of [M] for ages 13 to 18. Reproduced when both paths from
+    late connectivity are positive with p < .05 and within tolerance; partially reproduced when sign
+    and significance hold but a value is outside tolerance. The depression value is compared on the
+    scales of [T] detail (5). Partially reproduced also when only one of the two paths is significant.
+- id: adolescent-direct-effects
+  statement: Neglect during adolescence directly predicts higher substance use but not depressive symptoms,
+    while abuse during adolescence directly predicts higher depressive symptoms but not substance use.
+  source: Results, Path analysis models, paragraph 2
+  quote: neglect during adolescence directly predicted higher substance use ( b = 2.38, SE = .99, p
+    = .016), but not depressive symptoms ( b = 0.11, SE = .53, p = .840). In contrast, abuse during
+    adolescence predicted higher depressive symptoms during young adulthood ( b = 1.49, SE = .48, p
+    = .002), but not substance use ( b = 0.13, SE = .73, p = .857)
+  statistics:
+  - about: neglect to substance use
+    test: path coefficient in the structural equation model
+    statistic: b = 2.38, SE = .99
+    p: 0.016
+  - about: neglect to depressive symptoms
+    test: path coefficient in the structural equation model
+    statistic: b = 0.11, SE = .53
+    p: 0.84
+  - about: abuse to depressive symptoms
+    test: path coefficient in the structural equation model
+    statistic: b = 1.49, SE = .48
+    p: 0.002
+  - about: abuse to substance use
+    test: path coefficient in the structural equation model
+    statistic: b = 0.13, SE = .73
+    p: 0.857
+  expected:
+  - quantity: b, neglect to substance use
+    value: 2.38
+    tolerance: 0.99
+  - quantity: b, abuse to depressive symptoms
+    value: 1.49
+    tolerance: 0.48
+  criterion: Model [P] with the factor scores of [M] for ages 13 to 18. Reproduced when neglect to substance
+    use and abuse to depression are positive with p < .05 and within tolerance, and the other two paths
+    have p of .05 or more; partially reproduced when the pattern holds outside tolerance, or for only
+    one of abuse and neglect. Depression on the scales of [T] detail (5).
+- id: adolescent-indirect-neglect
+  statement: Neglect during adolescence has significant indirect effects, through weaker dACC-insula
+    connectivity, on lower substance use and lower depressive symptoms.
+  source: Results, Path analysis models, paragraph 2; Figure 3
+  quote: higher levels of neglect during adolescence predicted lower substance use (95% CI [−2.478 to
+    −0.097]) and lower depressive symptoms through weaker dACC–insula connectivity (95% CI [−0.822 to
+    −0.035])
+  statistics:
+  - about: neglect to substance use through connectivity
+    test: bias-corrected bootstrap, 10,000 samples
+    ci:
+      level: 0.95
+      low: -2.478
+      high: -0.097
+  - about: neglect to depressive symptoms through connectivity
+    test: bias-corrected bootstrap, 10,000 samples
+    ci:
+      level: 0.95
+      low: -0.822
+      high: -0.035
+  criterion: Model [P] with the factor scores of [M] for ages 13 to 18. Indirect effects of neglect
+    by [B]. Reproduced when both 95% intervals lie wholly below 0; partially reproduced when one does.
+    The bounds are reported next to those printed; that for depression depends on its scale, [T] detail
+    (5), which cannot move it across 0.
+- id: middle-direct-effects
+  statement: Abuse during middle childhood (ages 6 to 12) predicts higher depressive symptoms but not
+    substance use, and neglect in that period predicts neither.
+  source: Results, Path analysis models, paragraph 3
+  quote: Abuse occurring during middle childhood significantly predicted depressive symptoms during
+    young adulthood ( b = 4.54, SE = 1.28, p < .001), but not substance use ( b = 2.12 SE = 1.71, p
+    = .217). Neglect during middle childhood did not significantly predict depressive symptoms ( b =
+    −0.14 SE = .54, p = .800) or substance use ( b = 0.76, SE = .82, p = .359)
+  statistics:
+  - about: abuse to depressive symptoms
+    test: path coefficient in the structural equation model
+    statistic: b = 4.54, SE = 1.28
+    p: 0.001
+    p_relation: <
+  - about: abuse to substance use
+    test: path coefficient in the structural equation model
+    statistic: b = 2.12, SE = 1.71
+    p: 0.217
+  - about: neglect to depressive symptoms
+    test: path coefficient in the structural equation model
+    statistic: b = -0.14, SE = .54
+    p: 0.8
+  - about: neglect to substance use
+    test: path coefficient in the structural equation model
+    statistic: b = 0.76, SE = .82
+    p: 0.359
+  expected:
+  - quantity: b, abuse to depressive symptoms
+    value: 4.54
+    tolerance: 1.28
+  criterion: Model [P] with the factor scores of [M] for ages 6 to 12. Reproduced when abuse to depression
+    is positive with p < .05 and within tolerance and the other three paths have p of .05 or more; partially
+    reproduced when the abuse to depression path is positive and significant but its value or one of
+    the other paths fails. Depression on the scales of [T] detail (5).
+- id: middle-connectivity-outcomes
+  statement: In the ages 6 to 12 model, stronger late adolescent dACC-insula connectivity predicts higher
+    substance use and higher depressive symptoms in young adulthood.
+  source: Results, Path analysis models, paragraph 3
+  quote: Stronger dACC–insula connectivity significantly predicted higher depressive symptoms ( b =
+    3.01, SE = 1.31, p = .022) and substance use ( b = 9.10, SE = 4.39, p = .038)
+  statistics:
+  - about: late connectivity to substance use
+    test: path coefficient in the structural equation model
+    statistic: b = 9.1, SE = 4.39
+    p: 0.038
+  - about: late connectivity to depressive symptoms
+    test: path coefficient in the structural equation model
+    statistic: b = 3.01, SE = 1.31
+    p: 0.022
+  expected:
+  - quantity: b, connectivity to substance use
+    value: 9.1
+    tolerance: 4.39
+  - quantity: b, connectivity to depressive symptoms
+    value: 3.01
+    tolerance: 1.31
+  criterion: Model [P] with the factor scores of [M] for ages 6 to 12. Reproduced when both paths from
+    late connectivity are positive with p < .05 and within tolerance; partially reproduced when sign
+    and significance hold but a value is outside tolerance. The depression value is compared on the
+    scales of [T] detail (5). Partially reproduced also when only one of the two paths is significant.
+- id: middle-connectivity-null
+  statement: Neither abuse nor neglect during middle childhood predicts dACC-insula connectivity.
+  source: Results, Path analysis models, paragraph 3
+  quote: There were no significant associations of abuse ( b = 0.08, SE = .07, p = .244) or neglect
+    ( b = −0.04, SE = .03, p = .207) with dACC–insula connectivity
+  statistics:
+  - about: abuse to late connectivity
+    test: path coefficient in the structural equation model
+    statistic: b = 0.08, SE = .07
+    p: 0.244
+  - about: neglect to late connectivity
+    test: path coefficient in the structural equation model
+    statistic: b = -0.04, SE = .03
+    p: 0.207
+  criterion: With the factor scores of [M] for ages 6 to 12. A claim of absence, judged on the paper's
+    test, the two-sided p of the path in model [P] at .05. Reproduced when abuse and neglect to late
+    connectivity both have p of .05 or more; not reproduced otherwise. The estimates are given either
+    way.
+- id: middle-no-indirect
+  statement: Abuse and neglect during middle childhood have no significant indirect effects on substance
+    use or depressive symptoms through dACC-insula connectivity.
+  source: Results, Path analysis models, paragraph 3; Figure 4
+  quote: There were no significant indirect effects from abuse to substance use (95% CI [−0.235 to 2.683])
+    or depression (95% CI [−0.095 to 0.943]) and from neglect to substance use (95% CI [−1.543 to 0.080])
+    or depression (95% CI [−0.482 to 0.029])
+  statistics:
+  - about: abuse to substance use
+    test: bias-corrected bootstrap, 10,000 samples
+    ci:
+      level: 0.95
+      low: -0.235
+      high: 2.683
+  - about: abuse to depression
+    test: bias-corrected bootstrap, 10,000 samples
+    ci:
+      level: 0.95
+      low: -0.095
+      high: 0.943
+  - about: neglect to substance use
+    test: bias-corrected bootstrap, 10,000 samples
+    ci:
+      level: 0.95
+      low: -1.543
+      high: 0.08
+  - about: neglect to depression
+    test: bias-corrected bootstrap, 10,000 samples
+    ci:
+      level: 0.95
+      low: -0.482
+      high: 0.029
+  criterion: Model [P] with the factor scores of [M] for ages 6 to 12. A claim of absence, judged on
+    the paper's test, the intervals of [B]. Reproduced when all four contain 0; not reproduced otherwise.
+    The estimates and intervals are given either way.
+- id: early-abuse-depression
+  statement: Abuse during early childhood (ages 1 to 5) predicts higher depressive symptoms in young
+    adulthood.
+  source: Results, Path analysis models, paragraph 4
+  quote: Abuse occurring during childhood significantly predicted depressive symptoms ( b = 2.12, SE
+    = .63, p = .001)
+  statistics:
+  - about: abuse to depressive symptoms
+    test: path coefficient in the structural equation model
+    statistic: b = 2.12, SE = .63
+    p: 0.001
+  expected:
+  - quantity: b, abuse to depressive symptoms
+    value: 2.12
+    tolerance: 0.63
+  criterion: Model [P] with the factor scores of [M] for ages 1 to 5. Reproduced when the path from
+    abuse to depressive symptoms is positive with p < .05 and within tolerance; partially reproduced
+    when sign and significance hold but a value is outside tolerance. Depression on the scales of [T]
+    detail (5).
+- id: early-abuse-substance
+  statement: Abuse during early childhood predicts higher substance use in young adulthood; the paper
+    calls this significant and prints p = .052.
+  source: Results, Path analysis models, paragraph 4
+  quote: Abuse occurring during childhood significantly predicted depressive symptoms ... and substance
+    use ( b = 1.70, SE = .87, p = .052) during young adulthood
+  statistics:
+  - about: abuse to substance use
+    test: path coefficient in the structural equation model
+    statistic: b = 1.70, SE = .87
+    p: 0.052
+  expected:
+  - quantity: b, abuse to substance use
+    value: 1.7
+    tolerance: 0.87
+  criterion: Model [P] with the factor scores of [M] for ages 1 to 5. The word and the printed p disagree.
+    The readings are (a) the printed value, met when b is positive, within tolerance and p < .10; (b)
+    the word, met when b is positive and within tolerance with p < .05. Reproduced when (a) is met;
+    whether (b) is met is stated.
+- id: early-neglect-outcomes-null
+  statement: Neglect during early childhood predicts neither depressive symptoms nor substance use.
+  source: Results, Path analysis models, paragraph 4
+  quote: neglect during early childhood did not predict depressive symptoms ( b = −0.39, SE = .51, p
+    = .437) or substance use ( b = 1.48, SE = .86, p = .087)
+  statistics:
+  - about: neglect to depressive symptoms
+    test: path coefficient in the structural equation model
+    statistic: b = -0.39, SE = .51
+    p: 0.437
+  - about: neglect to substance use
+    test: path coefficient in the structural equation model
+    statistic: b = 1.48, SE = .86
+    p: 0.087
+  criterion: With the factor scores of [M] for ages 1 to 5. A claim of absence, judged on the paper's
+    test, the two-sided p of the path in model [P] at .05. Reproduced when neglect to each of the two
+    outcomes has p of .05 or more; not reproduced otherwise. The estimates are given either way.
+- id: early-connectivity-outcomes
+  statement: In the ages 1 to 5 model, stronger late adolescent dACC-insula connectivity predicts higher
+    substance use and higher depressive symptoms in young adulthood.
+  source: Results, Path analysis models, paragraph 4
+  quote: Stronger dACC–insula connectivity significantly predicted higher depressive symptoms ( b =
+    3.37, SE = 1.32, p = .011) and substance use ( b = 9.86, SE = 4.27, p = .021)
+  statistics:
+  - about: late connectivity to substance use
+    test: path coefficient in the structural equation model
+    statistic: b = 9.86, SE = 4.27
+    p: 0.021
+  - about: late connectivity to depressive symptoms
+    test: path coefficient in the structural equation model
+    statistic: b = 3.37, SE = 1.32
+    p: 0.011
+  expected:
+  - quantity: b, connectivity to substance use
+    value: 9.86
+    tolerance: 4.27
+  - quantity: b, connectivity to depressive symptoms
+    value: 3.37
+    tolerance: 1.32
+  criterion: Model [P] with the factor scores of [M] for ages 1 to 5. Reproduced when both paths from
+    late connectivity are positive with p < .05 and within tolerance; partially reproduced when sign
+    and significance hold but a value is outside tolerance. The depression value is compared on the
+    scales of [T] detail (5). Partially reproduced also when only one of the two paths is significant.
+- id: early-connectivity-null
+  statement: Neither abuse nor neglect during early childhood predicts dACC-insula connectivity.
+  source: Results, Path analysis models, paragraph 4
+  quote: There were no significant associations of abuse ( b = −0.01, SE = .04, p = .780) or neglect
+    ( b = −0.06, SE = .04 p = .152) with dACC–insula connectivity
+  statistics:
+  - about: abuse to late connectivity
+    test: path coefficient in the structural equation model
+    statistic: b = -0.01, SE = .04
+    p: 0.78
+  - about: neglect to late connectivity
+    test: path coefficient in the structural equation model
+    statistic: b = -0.06, SE = .04
+    p: 0.152
+  criterion: With the factor scores of [M] for ages 1 to 5. A claim of absence, judged on the paper's
+    test, the two-sided p of the path in model [P] at .05. Reproduced when abuse and neglect to late
+    connectivity both have p of .05 or more; not reproduced otherwise. The estimates are given either
+    way.
+- id: early-no-indirect
+  statement: Abuse and neglect during early childhood have no significant indirect effects on substance
+    use or depressive symptoms through dACC-insula connectivity.
+  source: Results, Path analysis models, paragraph 4; Figure 5
+  quote: There were no significant indirect effects from abuse to substance use (95% CI [−0.994 to 0.562])
+    or depression (95% CI [−0.331 to 0.232]) and from neglect to substance use (95% CI [−1.891 to 0.090])
+    or depression (95% CI [−0.621 to 0.041])
+  statistics:
+  - about: abuse to substance use
+    test: bias-corrected bootstrap, 10,000 samples
+    ci:
+      level: 0.95
+      low: -0.994
+      high: 0.562
+  - about: abuse to depression
+    test: bias-corrected bootstrap, 10,000 samples
+    ci:
+      level: 0.95
+      low: -0.331
+      high: 0.232
+  - about: neglect to substance use
+    test: bias-corrected bootstrap, 10,000 samples
+    ci:
+      level: 0.95
+      low: -1.891
+      high: 0.09
+  - about: neglect to depression
+    test: bias-corrected bootstrap, 10,000 samples
+    ci:
+      level: 0.95
+      low: -0.621
+      high: 0.041
+  criterion: Model [P] with the factor scores of [M] for ages 1 to 5. A claim of absence, judged on
+    the paper's test, the intervals of [B]. Reproduced when all four contain 0; not reproduced otherwise.
+    The estimates and intervals are given either way.
+- id: adolescent-neglect-specific
+  statement: Neglect during adolescence may be more evident in predicting depression and substance use
+    through changes in dACC-insula connectivity than neglect in earlier periods or abuse in any period.
+  source: Discussion, paragraph 5
+  quote: neglect occurring between ages 13 and 18 (i.e., adolescence) may be more evident in predicting
+    both depression and substance use through developmental changes of dACC–insula connectivity across
+    adolescence, compared to neglect in earlier developmental periods or abuse experienced in any developmental
+    period
+  depends_on:
+  - adolescent-indirect-neglect
+  - middle-no-indirect
+  - early-no-indirect
+  criterion: The paper compares the three period models by which indirect effects are significant and
+    reports no test of the difference between them. Indirect effects by [B] of abuse and neglect on
+    both outcomes in the models for ages 1 to 5, 6 to 12 and 13 to 18. Reproduced when the two intervals
+    of adolescent neglect leave out 0 and the other ten contain 0; partially reproduced when adolescent
+    neglect holds and one or two others also leave out 0. The intervals of adolescent abuse are not
+    printed in the paper.
+- id: supp-baseline-indirect-remain
+  statement: The significant indirect effects of chronic abuse and of adolescent neglect through dACC-insula
+    connectivity remain when baseline substance use and depressive symptoms are controlled.
+  source: Results, Supplemental analyses, paragraph 1; Supplement, Testing Hypothesized Models with
+    Baseline Depressive Symptoms and Substance Use as Covariates, paragraphs 1 and 2
+  quote: all the significant indirect pathways remained. This finding suggests that the predictive effects
+    of maltreatment and dACC–insula connectivity were robust even after controlling for baseline substance
+    use and depressive symptoms
+  statistics:
+  - about: chronic abuse to depressive symptoms
+    test: bias-corrected bootstrap, 10,000 samples
+    ci:
+      level: 0.95
+      low: 0.012
+      high: 0.54
+  - about: chronic abuse to substance use
+    test: bias-corrected bootstrap, 10,000 samples
+    ci:
+      level: 0.95
+      low: 0.025
+      high: 1.386
+  - about: adolescent neglect to substance use
+    test: bias-corrected bootstrap, 10,000 samples
+    ci:
+      level: 0.95
+      low: -2.625
+      high: -0.091
+  - about: adolescent neglect to depressive symptoms
+    test: bias-corrected bootstrap, 10,000 samples
+    ci:
+      level: 0.95
+      low: -0.823
+      high: -0.04
+  criterion: Models [P] with baseline depressive symptoms and baseline substance use added as covariates
+    (Supplement, first section). Open are the measure and time of the baseline, which neither text names
+    beyond "early adolescence", and the placement of the covariates. The printed df = 4 is met when
+    (a) each baseline predicts its own outcome and late connectivity, or (b) both baselines predict
+    both outcomes and not connectivity. Indirect effects by [B]. Reproduced when the two intervals of
+    chronic abuse lie above 0 and the two of adolescent neglect below 0; partially reproduced when two
+    or three do.
+- id: supp-baseline-chronic-neglect-indirect
+  statement: With baseline symptoms controlled, chronic neglect predicts lower depressive symptoms through
+    weaker dACC-insula connectivity.
+  source: Supplement, Testing Hypothesized Models with Baseline Depressive Symptoms and Substance Use
+    as Covariates, paragraph 1
+  quote: chronic neglect predicted lower depressive symptoms (95% CI [-0.392; -0.004]) through weaker
+    dACC-insula connectivity
+  statistics:
+  - about: chronic neglect to depressive symptoms
+    test: bias-corrected bootstrap, 10,000 samples
+    ci:
+      level: 0.95
+      low: -0.392
+      high: -0.004
+  criterion: Models [P] with baseline depressive symptoms and baseline substance use added as covariates
+    (Supplement, first section). Open are the measure and time of the baseline, which neither text names
+    beyond "early adolescence", and the placement of the covariates. The printed df = 4 is met when
+    (a) each baseline predicts its own outcome and late connectivity, or (b) both baselines predict
+    both outcomes and not connectivity. Chronicity by [K], indirect effect by [B]. Reproduced when the
+    interval lies below 0.
+- id: supp-baseline-substance-path-weakens
+  statement: With baseline symptoms controlled, dACC-insula connectivity no longer significantly predicts
+    substance use in the models for ages 13 to 18 and ages 6 to 12, while it still predicts depressive
+    symptoms in both.
+  source: Supplement, Testing Hypothesized Models with Baseline Depressive Symptoms and Substance Use
+    as Covariates, paragraphs 2 and 3
+  quote: Higher dACC-insula connectivity significantly predicted higher depressive symptoms (b = 2.82,
+    SE = 1.34, p = .036). However, dACC-insula connectivity did not significantly predict substance
+    use (b = 8.59 SE = 4.77, p = .072) ... Stronger dACC-insula connectivity significantly predicted
+    higher depressive symptoms (b = 2.78, SE = 1.32, p = .035). However, dACC-insula connectivity did
+    not significantly predict substance use (b = 8.12, SE = 4.51, p = .072)
+  statistics:
+  - about: ages 13 to 18, connectivity to depressive symptoms
+    test: path coefficient in the structural equation model
+    statistic: b = 2.82, SE = 1.34
+    p: 0.036
+  - about: ages 13 to 18, connectivity to substance use
+    test: path coefficient in the structural equation model
+    statistic: b = 8.59, SE = 4.77
+    p: 0.072
+  - about: ages 6 to 12, connectivity to depressive symptoms
+    test: path coefficient in the structural equation model
+    statistic: b = 2.78, SE = 1.32
+    p: 0.035
+  - about: ages 6 to 12, connectivity to substance use
+    test: path coefficient in the structural equation model
+    statistic: b = 8.12, SE = 4.51
+    p: 0.072
+  criterion: Models [P] with baseline depressive symptoms and baseline substance use added as covariates
+    (Supplement, first section). Open are the measure and time of the baseline, which neither text names
+    beyond "early adolescence", and the placement of the covariates. The printed df = 4 is met when
+    (a) each baseline predicts its own outcome and late connectivity, or (b) both baselines predict
+    both outcomes and not connectivity. Reproduced when, in both models, the path to depression is positive
+    with p < .05 and the path to substance use has p of .05 or more; partially reproduced when that
+    holds in one model. The estimates are reported next to those printed.
+- id: supp-growth-six-times
+  statement: A latent basis growth model of dACC-insula connectivity over Times 1 to 6 does not fit
+    acceptably even with residual correlations between consecutive times, and the mean and variance
+    of its slope are not significant.
+  source: Supplement, Unconditional Growth Curve Models of dACC-insula Connectivity, paragraph 1
+  quote: The resulting model fit was still not acceptable ... both the variance (b = .03, SE = 0.02,
+    p = .244) and the mean (b = .02, SE = 0.02, p = .507) of the slope factor were not significant
+  statistics:
+  - about: slope variance
+    test: growth model parameter
+    statistic: b = .03, SE = 0.02
+    p: 0.244
+  - about: slope mean
+    test: growth model parameter
+    statistic: b = .02, SE = 0.02
+    p: 0.507
+  criterion: Latent growth model by maximum likelihood with FIML (Supplement, Data Analytic Plan), intercept
+    at the last time, slope loadings fixed to -1 at the first and 0 at the last time and free between.
+    The printed df are met only with one residual variance shared by all times, which the paper does
+    not write out. Connectivity by [G], residual correlations between consecutive times added, df =
+    12. Reproduced when the model fails [F] (the paper has RMSEA .03 and CFI .72) and the slope mean
+    and variance have p of .05 or more; partially reproduced when only the slope part holds.
+- id: supp-growth-parceled
+  statement: With connectivity averaged over pairs of consecutive times (Times 1 and 2, 3 and 4, 5 and
+    6), a latent basis growth model fits well and better than intercept-only and linear models; the
+    intercept varies between individuals, but the mean and variance of the slope are not significant.
+  source: Supplement, Unconditional Growth Curve Models of dACC-insula Connectivity with Parceled Scores,
+    paragraph 1
+  quote: provided the best fit compared to the intercept-only model ... The variance (b = .03, SE =
+    0.01 p = .033) of the intercept was significant ... The variance of the slope (b = .01, SE = 0.01,
+    p = .469), and the means of the intercept (b = -.00, SE = 0.02, p = .970) and slope (b = .01, SE
+    = 0.01, p = .520) were not significant
+  statistics:
+  - about: intercept variance
+    test: growth model parameter
+    statistic: b = .03, SE = 0.01
+    p: 0.033
+  - about: slope variance
+    test: growth model parameter
+    statistic: b = .01, SE = 0.01
+    p: 0.469
+  - about: slope mean
+    test: growth model parameter
+    statistic: b = .01, SE = 0.01
+    p: 0.52
+  criterion: Latent growth model by maximum likelihood with FIML (Supplement, Data Analytic Plan), intercept
+    at the last time, slope loadings fixed to -1 at the first and 0 at the last time and free between.
+    The printed df are met only with one residual variance shared by all times, which the paper does
+    not write out. Connectivity by [G], pairs averaged as in [T]. The models are compared by chi-square
+    difference tests and [F], as the Supplement says. The printed values (10.49 with df 6, 5.31 with
+    df 3, 0.08 with df 2) give no difference between intercept-only and linear at .05, so "best fit"
+    is read as (a) the only model that passes [F], or (b) chosen by the difference tests. Reproduced
+    when the latent basis model is best under one reading, the intercept variance has p < .05, and the
+    slope mean and variance have p of .05 or more; partially reproduced when the slope part holds and
+    another part fails.
