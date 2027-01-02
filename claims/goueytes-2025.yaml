@@ -50,6 +50,11 @@
 #     PMdm; dlPFC Pfrdli, Pfrdls; IFC PFrvl, PMrv; OFC OFCv, OFCvm, OFCvl; insula Insula. Grey matter only
 #     (code: a pair is dropped when both contacts are in white matter). Channels checked by hand against the
 #     MRI [Methods, Channel selection] are listed in cf.py: AI_el move to the insula, RM_el are dropped.
+#     The code applies the move to responsive channels only. It files EA-candidate channels (02a), and so the
+#     region models (03a, 03b), under the atlas label again, which puts a moved channel back in its first
+#     region. Table S2 fits this: the IFC has responsive channels in 3 patients but EA-candidate channels in
+#     4. The Methods are the main result (moved channels are insula everywhere); the code's filing is a
+#     variant, to be shown for every claim on EA-candidate channels by region.
 #   E Responsive channels. Three descriptions disagree. (a) Methods, Channel selection: one-sided t test,
 #     mean HGA from 200 ms to median DT above that of the 500 ms before the stimulus. (b) Results,
 #     Identification of task-selective sEEG channels: Mann-Whitney U test, baseline -500 to -100 ms. (c) The
@@ -71,13 +76,19 @@
 #     excluded participants. Peak latency is the time in the window where the coefficient is most negative
 #     (DT) or most positive (confidence).
 #   I Race model [Methods, Evidence accumulation model; Model/*.m]. Two accumulators, noise correlation
-#     -sqrt(0.5), non-decision time sd 60 ms, 1 ms steps, lower bound 0, 1000 simulated trials. Free: drift,
+#     -sqrt(0.5), non-decision time sd 60 ms, 1000 simulated trials; from the code, 1 ms steps, noise of
+#     variance 1 per step, lower bound 0, 7 s simulated, decision times cut to 0.1 to 2.5 s. Free: drift,
 #     bound, non-decision time, fitted per participant by Nelder-Mead from 24 starting points on a
-#     Kolmogorov-Smirnov likelihood of DT signed by accuracy. Then a confidence threshold, for each of 11 readout
-#     times from 0 to 1 s after the decision, on the balance of evidence. Trials as A, errors kept.
+#     Kolmogorov-Smirnov likelihood of DT signed by accuracy. Then, on the balance of evidence, a confidence
+#     threshold and a readout time, both free, from 11 starting readout times (0 to 1 s after the decision in
+#     steps of 0.1 s); at the start of 0 s the readout stays at 0 and only the threshold is fitted
+#     (step2_fitconf.m, paramset.m). A fitted readout time can so lie between the 11 values. The likelihood
+#     adds a binomial term for the share of high confidence and a Kolmogorov-Smirnov term for DT, per
+#     confidence level and accuracy. Trials as A, errors kept.
 #     Open: how confidence is split into two bins. The readings are a median split per participant (as the
 #     paper's figures do for HGA) and a split at the middle of each participant's range of ratings. Figure S1C
-#     shows near 0.55 to 0.6 of correct trials as high confidence in every patient, which fits the first.
+#     shows near 0.5 to 0.6 of correct trials as high confidence in every patient, which fits the first. The
+#     code reads the split ready made, from the column biconf of Model/data_summary_pat.csv (not opened).
 #
 # NOT GIVEN A CLAIM: the simulations of Figures S12 and S13, which use no recorded data.
 schema_version: 2
@@ -216,10 +227,13 @@ claims:
     corrected: Benjamini-Hochberg
   data: with_inputs
   criterion: A claim of absence, judged on the paper's test, two-sided Mann-Whitney U tests on one value per
-    person. Trials as method A with errors kept. Confidence is cut in three per person at the
+    person (U is that of the controls in the code). Trials as method A with errors kept. Confidence is cut in three per person at the
     0.33 and 0.66 quantiles (code, 01a) and the six comparisons are corrected together
     by Benjamini-Hochberg. Patients are those of the model (method I); controls are 13 in the text
-    and 12 in the code's list (Model/config.m). Reproduced when no test has p < 0.05, corrected for
+    and 12 in the code's list (Model/config.m). The printed numbers do not fit these sizes. With 15 and 13
+    people U = 125 has p near 0.2, and p = 0.60 needs groups whose sizes multiply to about 225, so which
+    people entered is open; the 17 patients of the confidence analyses are shown as a variant.
+    Reproduced when no test has p < 0.05, corrected for
     confidence. The printed bound for confidence is p > 0.01, so a corrected p between 0.01 and 0.05 there
     gives partially reproduced. The controls' trials are in the paper's code repository
     (Model/data_summary_ctr.csv); the dataset is described as patients only.
@@ -256,8 +270,9 @@ claims:
     value: 13
     tolerance: 1.3
     unit: of 15 patients
-  criterion: Model as method I. Per patient, the readout time with the highest log-likelihood among the 11
-    (balance of evidence model); counted when it is not 0 s (Model/step3_modelcomp.m). The comparison
+  criterion: Model as method I. Per patient, the fit with the highest log-likelihood among the 11 starting
+    readout times (balance of evidence model); counted when it is not the one held at 0 s
+    (Model/step3_modelcomp.m). The comparison
     has no penalty for the extra parameter in the Methods or the code.
 - id: model-readout-time
   statement: The fitted confidence readout came on average 0.30 s after the decision.
@@ -269,7 +284,7 @@ claims:
     value: 0.30
     tolerance: 0.09
     unit: s
-  criterion: Model as method I, mean over the 15 patients of the readout time of the best model, patients with
+  criterion: Model as method I, mean over the 15 patients of the fitted readout time of the best model, patients with
     a readout of 0 s included (Model/step3_modelcomp.m). The tolerance is the printed SE.
 - id: model-parameters
   statement: The fitted model had a mean bound of 45.50, drift rate of 0.019, non-decision time of 0.16 s and
@@ -463,9 +478,12 @@ claims:
     "Pearson Rank Correlation", read as Spearman, with Pearson as a variant. Permutations as method G with
     confidence shuffled. The null has two readings, (a) shuffles over the EA-candidate channels, as the text
     says; (b) the code's (02c), shuffles over all responsive channels and in the window after the decision,
-    compared with the count among EA-candidate channels. Reproduced when the count is within
-    tolerance, the permutation p < 0.05 under one reading, and the channels lie in the three named regions;
-    partially reproduced when only the permutation test holds.
+    compared with the count among EA-candidate channels. The text and Table S2 disagree on where the 9 lie.
+    Table S2 has only 5 EA-candidate channels with a confidence effect in either window in the three named
+    regions (visual 2, parietal 1, pSMA 2), so at least 4 of the 9 lie elsewhere. Reproduced when the count is
+    within tolerance, the permutation p < 0.05 under one reading, and each of the three named regions
+    has at least one of the channels; partially reproduced when only the permutation test holds. Channels in
+    other regions are reported and not held against the claim.
 - id: fig3-confidence-channels-after-decision
   statement: In 11 EA-candidate channels (26.82%) high-gamma activity in the 400 ms after the decision
     correlated positively with confidence, more than expected by chance.
@@ -520,14 +538,17 @@ claims:
     pre-decisional correlation with confidence; 9 + 11 - 5 = 15 is the number of mixed channels in Table S2.
     The regions named (pSMA and OFC) do not fit the other counts of the same paragraph, which place no channel
     of the later set in the pSMA and none of the earlier set in the OFC, so they are reported and not judged.
+    With Table S2 they fit the channels found only before the decision (9 - 5 = 4, as pSMA 2, OFC 1
+    and parietal 1).
 - id: confidence-channels-outside-ea
   statement: Among all 102 responsive channels, 10 further channels reflected confidence before the decision
-    and 5 after it without being EA-candidate channels, more than expected by chance.
+    and 5 after it without being EA-candidate channels, more than expected by chance; those found after it
+    were in the OFC (2) and the insula (3).
   source: Results, Identification of sEEG channels reflecting confidence, paragraph 1
   quote: We also performed a similar analysis, including all 102 responsive channels, and found that 10
     additional channels reflected confidence preceding the decision, and 5 following the decision, which were
     not labelled as EA-candidate channels (permutation test on all responsive channels, p = 0.001, see
-    methods)
+    methods). All of these channels were also located in the OFC (2 channels) and the insula (3 channels
   statistics:
   - test: permutation test on all responsive channels
     p: 0.001
@@ -544,7 +565,10 @@ claims:
     tolerance: 0.5
   criterion: The two selections of the claims above run on all responsive channels, less the EA-candidate
     channels. Permutations as method G with confidence shuffled, over all responsive channels. One p is
-    printed for two windows, so it is computed for each. Reproduced when both counts are within tolerance and
+    printed for two windows, so it is computed for each. The code for the window before the decision (02c)
+    averages 0 to 400 ms after it when it runs on all responsive channels, against the text; the text is
+    followed. "All of these channels" is read as the 5 after the decision, since 2 + 3 = 5; their
+    regions are reported and not judged. Reproduced when both counts are within tolerance and
     both p < 0.05; partially reproduced when the permutation test holds in at least one window.
 - id: confidence-stronger-than-decision-time
   statement: In channels reflecting confidence after the decision, high-gamma activity correlated more strongly
@@ -560,7 +584,8 @@ claims:
     prints no p. Reproduced when p < 0.05 with confidence larger; partially reproduced when the mean is larger
     without significance. The selection favours confidence, as channels are chosen on that correlation; this is
     the paper's design and is to be stated. The same test in the window before the decision, for which the
-    Supplementary Information reports the same result, is shown as well.
+    Supplementary Information reports the same result, is shown as well (the code for it, 02c, averages
+    0 to 400 ms after the decision, so the text is followed).
 - id: fig4-roi-evidence-accumulation
   statement: At the level of regions, high-gamma activity after the stimulus decreased with decision time in the
     pSMA, the IFC and the insula.
@@ -730,7 +755,9 @@ claims:
   - fig5-roi-confidence
   criterion: Hga ~ Confidence * Decision Time + (1|Participant/channel), gamma with log link, on HGA averaged
     from the first to the last significant time point of the simple confidence model, both predictors centred
-    per participant (SI_r1). Regions are the pSMA and the insula in one sentence of the Supplementary
+    per participant (SI_r1). The code does this apart for the stimulus-aligned and the movement-aligned
+    window and the paper does not say which it reports; the movement-aligned one is judged, as in
+    fig5-roi-confidence, and the other is reported. Regions are the pSMA and the insula in one sentence of the Supplementary
     Information and "all ROI" in the next. The readings are (a) those two; (b) the four of fig5-roi-confidence.
     Reproduced when confidence keeps a positive coefficient with p < 0.05 in every region of one reading.
     The interaction is reported; "minimal" has no threshold.
@@ -762,7 +789,8 @@ claims:
   depends_on:
   - fig4-roi-evidence-accumulation
   criterion: HGA ~ decision time * sensory evidence, with the random effects and steps of method H, in the pSMA,
-    IFC and insula. Sensory evidence is the motion coherence of the trial (00, SI_fig07). Reproduced when DT
+    IFC and insula. Sensory evidence is the motion coherence of the trial, z-scored per participant (00,
+    SI_fig07). Each of the three effects is corrected on its own, and both windows of method B count. Reproduced when DT
     keeps a corrected time point with p < 0.05 and a negative coefficient in all three, no interaction point has
     a corrected p < 0.05, and sensory evidence reaches it in the insula only; partially reproduced when the
     first holds and one of the others fails. The absences are judged on this test alone.
@@ -820,7 +848,11 @@ claims:
   - fig1c-model-fit
   criterion: Simulations with the fitted parameters (method I), difference of winning and losing accumulator for
     high against low confidence, with 100 ms of non-decision time before accumulation and the rest after the
-    decision (Methods, Evidence accumulation model), averaged over patients, aligned to movement. The paper
+    decision (Methods, Evidence accumulation model), averaged over patients, aligned to movement. In both
+    simulations high and low confidence are set at the fitted readout time, after the decision; the first
+    only removes the accumulation after the decision from the traces (Discussion, Evidence accumulation and
+    confidence, paragraph 1; step5_simulate.m, cutpostdec). The code uses correct trials only and scales each
+    patient by the maximum of the mean accumulator trace, which is followed as the Methods are silent. The paper
     compares traces by eye. Its words "early", "transient", "late" and "sustained" are read as
     follows, with Figure S6A and S6C as the guide. Reproduced when the high minus low difference peaks before
     movement onset and is back near zero (below 10% of its peak) at 500 ms in the first simulation, and in the
@@ -874,9 +906,12 @@ claims:
   - quantity: EA-candidate channels among them
     value: 31
     tolerance: 3.1
+  - quantity: channels reflecting confidence among them
+    value: 3
+    tolerance: 0.3
   criterion: Methods E, F and G on channels with a MarsAtlas label outside the seven regions (SI_r2a), and the
     correlation with confidence after the decision as in fig3-confidence-channels-after-decision (SI_r2b).
-    Reproduced when the three counts are within tolerance, the permutation p is below 0.05 for EA-candidate
+    Reproduced when the four counts are within tolerance, the permutation p is below 0.05 for EA-candidate
     channels and not for confidence channels; partially reproduced when the two permutation results
     hold. The paper prints p > 0.01 for confidence, so a p between 0.01 and 0.05 there also gives partially
     reproduced.
@@ -960,7 +995,8 @@ claims:
   depends_on:
   - fig6b-com-timing-model
   criterion: A claim of absence, judged on the paper's test, a Spearman correlation over patients of simulated
-    and observed mean CoM onset minus DT, patients with at least 10 CoM trials (Figure6B.m). Reproduced when
+    and observed mean CoM onset minus DT, patients with at least 10 CoM trials (Figure6B.m). Figure S1D
+    draws about eight points, and R = -0.24 with p = 0.58 fits that number. Reproduced when
     p > 0.05. The coefficient is reported.
 - id: fig6c-roi-com
   statement: High-gamma activity ramped up before a change of mind, differed from trials without one aligned to
@@ -990,7 +1026,8 @@ claims:
     correct ones; for CoM trials the Methods do not say, and the code uses correct ones to count and fit times
     and all of them in the test, which is followed. In the second comparison the code enters CoM trials at DT
     where the Methods name trials without CoM; the Methods are followed. Condition 1 holds when a corrected
-    time point before 0 ms has p < 0.05 with higher activity for CoM and the mean rises from -400 to 0 ms.
+    time point before 0 ms has p < 0.05 and the mean of CoM trials rises from -400 to 0 ms. The paper says
+    "different" and gives no direction, so the sign is reported and not judged.
     Condition 2, "similar pattern", has no threshold. It is read as (i) no corrected time point with p < 0.05
     before 0 ms in the second comparison, or (ii) a mean rising to 0 ms in both. Reproduced when the regions
     that meet both conditions are those of (T) or (B) under one reading; partially reproduced when the pSMA,
@@ -1025,3 +1062,56 @@ claims:
   criterion: A claim of absence for which the paper gives no method, in the text, the supplement or the code.
     The features, the decoder, the training and test sets and the threshold are all open, and no reading can be
     drawn from the paper, so the claim cannot be decided as published (methods_underspecified).
+checks:
+- date: 2027-01-02
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the main text, the supplement (text extracted from the PDF, pages 1 to 4, 6 and 7 also as
+    images) and the code at the commit named above (sources only, no saved outputs, no trial tables). With
+    the supplement's text as a second file the quote checker reports 0 problems; against the main text
+    alone it reports 11, all from quotes and p-values of the supplement.
+  - Method I, model-postdecisional-better and model-readout-time, the readout time was described as a choice
+    among 11 fixed values. The Methods say the threshold and the readout time are both optimised, and the
+    code fits the readout from 11 starting values, holding only the one at 0 s. Corrected.
+  - Method I, the noise variance, the simulated duration, the limits on decision times and the terms of the
+    confidence likelihood were missing; added from the Methods and the code. The column that holds the split
+    of confidence in the code's table is now named, and the range read from Figure S1C is 0.5 to 0.6.
+  - Method D, the code files EA-candidate channels under the atlas label, which undoes the move of hand-checked
+    channels to the insula; Table S2 fits this (IFC, 3 patients with responsive and 4 with EA-candidate
+    channels). Added as a variant, the Methods staying the main result.
+  - behaviour-patients-controls, the printed U and p cannot come from 15 patients and 13 controls; said so,
+    and the group sizes are named as open.
+  - confidence-channels-before-decision, the criterion asked that all channels lie in the three named regions,
+    which Table S2 rules out for 9 channels (it has 5 there). Now each named region must have at least one,
+    and the others are reported.
+  - confidence-channels-overlap-windows, added that the regions named in the text fit the four channels found
+    only before the decision, by Table S2.
+  - confidence-channels-outside-ea, the statement and quote left out where the channels were (OFC 2, insula 3);
+    added, reported and not judged, as the sentence does not say which window it means.
+  - confidence-channels-outside-ea and confidence-stronger-than-decision-time, the code meant for the window
+    before the decision averages the window after it; noted, and the text is followed.
+  - roi-effects-with-decision-time-interaction, the alignment of the averaged window was not named; the code
+    runs both, and the movement-aligned one is judged as in fig5-roi-confidence.
+  - figs7-sensory-evidence-covariate, added from the code that coherence is z-scored per participant and that
+    each effect is corrected on its own.
+  - fig5-simulated-confidence-traces, added that both simulations sort trials by confidence read out after the
+    decision (Discussion and code), without which the first could be simulated wrongly, and that the code uses
+    correct trials and scales each patient.
+  - channels-outside-rois, the count of 3 confidence channels is in the statement but was not among the expected
+    values; added, with the criterion to match.
+  - figs1d-com-timing-not-correlated, added the number of points drawn in Figure S1D.
+  - fig6c-roi-com, condition 1 asked for higher activity in CoM trials; the paper says only "different", so
+    the sign is reported and not judged.
+  - Not settled, the text and Table S2 disagree on the regions of the channels reflecting confidence before the
+    decision, and the text and Tables 1 and S2 disagree on the regions reflecting CoM (parietal cortex or dlPFC).
+  - Not settled, which people entered the comparison of patients and controls.
+  - Not settled, whether the peak at "-134 ms after decision time" is before or after the decision; both
+    readings stay.
+  - Not settled, how confidence was split in two for the model, and which data and scaling gave the
+    standardized coefficients; the readings stay.
+  - Not settled, no image of a main figure was at hand, so what the criteria take from Figures 4 to 6 rests on
+    their legends, the text and the supplement's figures.
+  - Not settled, no-signature-of-motion-direction and no-common-code-ea-com have no method in the paper or the
+    code and cannot be decided as published.
