@@ -90,7 +90,8 @@ def tissue_name(sub, tissue):
 
 
 def load_maps(files, subs, param, tissue, flat):
-    """(people by voxels in the paper's units, the voxels kept) for one parameter in one tissue class.
+    """(people by voxels in the paper's units, the voxels kept, the voxels left out and their values) for one
+    parameter in one tissue class.
 
     A voxel where any person's map is 0 has no value for that person (the smoothed maps are 0 where the
     tissue is absent). It is left out, as SPM's implicit mask does by default for integer images.
@@ -103,7 +104,7 @@ def load_maps(files, subs, param, tissue, flat):
     with ThreadPoolExecutor(THREADS) as ex:
         list(ex.map(one, range(len(subs))))
     ok = (out != 0).all(0)
-    return out[:, ok], flat[ok]
+    return out[:, ok], flat[ok], (flat[~ok], out[:, ~ok])
 
 
 def load_tissue(files, subs, tissue, flat=None, fwhm=6):
@@ -174,6 +175,25 @@ def ols(X, y, col=0):
     df = X.shape[0] - np.linalg.matrix_rank(X)
     s2 = ((y - X @ b) ** 2).sum(0) / df
     return b[col], b[col] / np.sqrt(s2 * np.linalg.inv(X.T @ X)[col, col]), df
+
+
+def t_without_zeros(X, y, least=100):
+    """t of the first column at each voxel, using only the people whose value there is not 0.
+
+    nan where fewer than ``least`` people have a value (a choice of this attempt, for a check on the voxels that
+    ``load_maps`` leaves out).
+    """
+    w = (y != 0).astype(float)
+    y = np.asarray(y, float)
+    n = w.sum(0)
+    out = np.full(y.shape[1], np.nan)
+    k = np.flatnonzero(n >= least)
+    w, y, n = w[:, k], y[:, k], n[k]
+    inv = np.linalg.pinv(np.einsum("iv,ia,ib->vab", w, X, X, optimize=True))
+    b = np.einsum("vab,vb->va", inv, np.einsum("ia,iv->va", X, y))
+    rss = (w * (y - X @ b.T) ** 2).sum(0)
+    out[k] = b[:, 0] / np.sqrt(rss / (n - X.shape[1]) * inv[:, 0, 0])
+    return out
 
 
 def ec_density(t, df):
@@ -291,12 +311,16 @@ def xyz():
 
 def load_tracts():
     """{set: {structure: mask}}. Set "JHU" is the ICBM-DTI-81 atlas; set "Juelich" is the histological atlas,
-    at its usual 25% probability, for the tracts only."""
+    at its usual 25% probability, for the tracts only.
+
+    The JHU label named "corticospinal tract" covers the brainstem only (z = -55 to -22 mm; kept as "stem"), so
+    the JHU tract is that label with the cerebral peduncle and the posterior limb of the internal capsule, which the
+    tract runs through. The JHU "optic radiation" is the label "posterior thalamic radiation (include optic
+    radiation)". Both are choices of this attempt; the paper names no atlas for tracts."""
     j = _fsl("JHU/JHU-ICBM-labels-1mm.nii.gz")
-    lab = {"genu": [3], "body": [4], "splenium": [5], "CST_L": [8], "CST_R": [7],
+    lab = {"genu": [3], "body": [4], "splenium": [5], "CST_L": [8, 16, 20], "CST_R": [7, 15, 19], "stem_L": [8], "stem_R": [7],
            "OR_L": [30], "OR_R": [29], "SOF_L": [44], "SOF_R": [43]}
     jhu = {k: np.isin(j, v) for k, v in lab.items()}
-    jhu["CSTlong_L"], jhu["CSTlong_R"] = np.isin(j, [8, 16, 20]), np.isin(j, [7, 15, 19])
     m = _fsl("Juelich/Juelich-prob-1mm.nii.gz")
     jue = {k: m[..., i] >= 25 for k, i in {"CST_R": 97, "CST_L": 98, "OR_R": 107, "OR_L": 108,
                                          "SOF_R": 111, "SOF_L": 112}.items()}
@@ -318,6 +342,28 @@ def load_talairach():
     return out, {k: np.isin(d, v) for k, v in lobes.items()}
 
 
+def brett_outline(mask):
+    """A Talairach label of FSL placed in MNI space by another transform (a check on the atlas, not the main outline).
+
+    FSL brings the Talairach Daemon labels to MNI space with the affine of Lancaster et al. (2007). Other tools use
+    the piecewise affine of Brett (mni2tal). Here each MNI voxel goes to Talairach space by Brett's transform, and
+    from there to FSL's atlas by the inverse of Lancaster's.
+    """
+    lanc = np.array([[.9464, .0034, -.0026, -1.0680], [-.0083, .9479, -.0580, -1.0239], [.0053, .0617, .9010, 3.1883], [0, 0, 0, 1]])
+    inv = np.linalg.inv(lanc)
+    above = np.array([[.99, 0, 0], [0, .9688, .0460], [0, -.0485, .9189]])
+    below = np.array([[.99, 0, 0], [0, .9688, .0420], [0, -.0485, .8390]])
+    b = np.argwhere(mask)
+    sl = tuple(slice(lo - 12, hi + 13) for lo, hi in zip(b.min(0), b.max(0)))
+    g = np.stack(np.meshgrid(*[a[q] for a, q in zip(xyz(), sl)], indexing="ij"), -1).astype(float)
+    tal = np.where(g[..., 2:] >= 0, g @ above.T, g @ below.T)
+    m = tal @ inv[:3, :3].T + inv[:3, 3]
+    i = np.rint(np.stack([90 - m[..., 0], m[..., 1] + 126, m[..., 2] + 72], -1)).astype(int)
+    out = np.zeros(SHAPE, bool)
+    out[sl] = mask[i[..., 0], i[..., 1], i[..., 2]]
+    return out
+
+
 AAL_LOBES = {  # AAL areas of each lobe; insula, cingulate, medial temporal and deep nuclei belong to none
     "Frontal": ["Precentral", "Frontal_", "Rolandic", "Supp_Motor", "Olfactory", "Rectus"],
     "Parietal": ["Postcentral", "Parietal_", "SupraMarginal", "Angular", "Precuneus", "Paracentral"],
@@ -332,16 +378,18 @@ def lobe_of(name):
             return k
 
 
-def callosum_from_mt(mt, level):
+def callosum_from_mt(mt, level, width=5):
     """Genu, body and splenium drawn on the cohort's mean MT map (reading (a) of M5).
 
-    The callosum is the bright connected band within 5 mm of the midline above ``level``, found from the
-    brightest voxel of the anterior part. Its front-to-back length is divided as in Hofer and Frahm
-    (2006): the anterior sixth is the genu, the posterior quarter the splenium. The paper gives no rule.
+    The callosum is the bright connected band within ``width`` mm of the midline above ``level``, found from
+    the brightest voxel of the anterior part. Its front-to-back length within 5 mm of the midline is divided as in
+    Hofer and Frahm (2006): the anterior sixth is the genu, the posterior quarter the splenium. The paper gives no
+    rule, so the level, the width and the division are choices of this attempt; the notebook varies the first two.
+    Beyond about 15 mm the band runs into the white matter around the callosum, which is as bright.
     """
     x, y, z = xyz()
     box = np.zeros(SHAPE, bool)
-    box[np.ix_(abs(x) <= 5, (y > -50) & (y < 45), (z > -5) & (z < 40))] = True
+    box[np.ix_(abs(x) <= width, (y > -50) & (y < 45), (z > -5) & (z < 40))] = True
     hot = (mt > level) & box
     # the fornix, thalamus and brainstem are cut off by opening along z at the midline slab
     lab, n = ndimage.label(ndimage.binary_erosion(hot))
@@ -349,7 +397,7 @@ def callosum_from_mt(mt, level):
     seed[np.ix_(abs(x) <= 3, (y > 20) & (y < 35), (z > 0) & (z < 15))] = True
     counts = np.bincount(lab[seed & (lab > 0)], minlength=n + 1)
     cc = ndimage.binary_dilation(lab == counts.argmax()) & hot
-    yy = np.flatnonzero(cc.any((0, 2)))
+    yy = np.flatnonzero(cc[abs(x) <= 5].any((0, 2)))
     lo, hi = y[yy[0]], y[yy[-1]]
     Y = np.broadcast_to(y[None, :, None], SHAPE)
     L = hi - lo

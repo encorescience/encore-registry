@@ -2,7 +2,7 @@
 
 Tests the findings of [Callaghan et al. (2014)](https://doi.org/10.1016/j.neurobiolaging.2014.02.008) on
 [OPENNEURO:ds005851](https://openneuro.org/datasets/ds005851/versions/1.0.1), the processed quantitative MRI
-maps of its 138 volunteers. Of 42 claims, 27 are reproduced, 8 partially reproduced, 2 not reproduced and
+maps of its 138 volunteers. Of 42 claims, 26 are reproduced, 8 partially reproduced, 3 not reproduced and
 5 blocked, because the spinal cord is not in the dataset.
 
 | Claim | Outcome |
@@ -21,7 +21,7 @@ maps of its 138 volunteers. Of 42 claims, 27 are reproduced, 8 partially reprodu
 | suppfig1-r2s-peak-t | Reproduced |
 | fig6-r2s-decrease | Partially reproduced (assumption) |
 | r2s-mt-r1-decrease-coincide | Reproduced |
-| fig7-mt-decrease-white-matter | Partially reproduced (assumption) |
+| fig7-mt-decrease-white-matter | Partially reproduced |
 | mt-decrease-mainly-white-matter | Reproduced |
 | mt-decrease-cortex-thalamus | Reproduced |
 | fig8-mt-decrease-regions | Reproduced |
@@ -38,7 +38,7 @@ maps of its 138 volunteers. Of 42 claims, 27 are reproduced, 8 partially reprodu
 | pd-decrease-overlaps-r2s-increase | Reproduced |
 | motor-cortex-iron-not-myelin | Not reproduced |
 | demyelination-with-iron-only-red-nucleus | Partially reproduced |
-| hippocampus-no-r2s-increase | Reproduced (assumption) |
+| hippocampus-no-r2s-increase | Not reproduced |
 | nonlinear-mt-after-60 | Reproduced |
 | nonlinear-r2s-putamen | Not reproduced |
 | scanner-negligible | Reproduced |
