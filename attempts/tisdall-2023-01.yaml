@@ -24,7 +24,8 @@ inputs:
   - what: The paper's table of participants, cabn_wide_175.Rdata, version 1 (md5 e1c659c4ca1a0ea9d4ef2a62d1e2f016).
       Used for education, income, numeracy and working memory, and for which participants are in the sample. Its
       activation values and task indices are used only to link rows and to check the pipeline.
-    source: https://osf.io/download/aj5v4/?version=1 (OSF project fwezy, /data)
+    source: https://osf.io/download/aj5v4/?version=1 (OSF project fwezy, /data; when that address fails, the same file from
+      OSF's storage service, checked by its md5)
   - what: Harvard-Oxford cortical and subcortical probability atlases at 2 mm, for the volumes of interest.
     source: https://git.fmrib.ox.ac.uk/fsl/data_atlases at commit b3ad6133f723052d8295c48c68bbc8ab05961874
   - what: Neuromorphometrics labels (tpm/labels_Neuromorphometrics), for naming regions of the group maps.
@@ -143,13 +144,16 @@ outcomes:
     outcome: partially_reproduced
     notebook: reproduce_tisdall_2023.ipynb
     output: claim:figb5-bart-average-map
-    notes: Threshold t = 5.18 over 177097 voxels. Largest t 18.8 in anterior insula and 13.2 in anterior cingulate;
-      lowest -11.9 in medial frontal cortex and gyrus rectus. In nucleus accumbens the largest t is 4.15, so three
-      of four effects are found. All four readings agree. With the 0.8 mask no accumbens voxel has data in all participants.
-      In the half of the participants with the brighter accumbens the largest t is 5.11 (d = 0.55), in the dimmer
-      half 2.03 (d = 0.22). In the better and the worse aligned half d is 0.40 and 0.32. The paper's own values
-      for this region are well above zero in the same people (t = 8.04, against 0.59 here), so signal loss weakens
-      the effect but the larger part of the gap between the pipelines is not explained.
+    notes: Threshold t = 5.18 over 177097 voxels. Largest t 18.8 in anterior insula and 13.2 in anterior
+      cingulate; lowest -11.9 in medial frontal cortex and gyrus rectus. In nucleus accumbens the largest t is
+      4.15, so three of four effects are found. All four readings agree. With the 0.8 mask no accumbens voxel
+      has data in all participants. In the half of the participants with the brighter accumbens the largest t
+      is 5.11 (d = 0.55), in the dimmer half 2.03 (d = 0.22). Only 61 of the region's 153 voxels have data in
+      all participants and could be tested. Split by likeness of the functional image to the others near the
+      region, which also depends on signal loss, d is 0.40 and 0.32, and split by likeness of the T1w to the
+      template, which does not, 0.41 and 0.33. The paper's own values for this region are well above zero in
+      the same people (t = 8.04, against 0.59 here), so signal loss appears to weaken the effect, misalignment
+      may add to it, and the larger part of the gap between the pipelines is not explained.
     deviations:
       - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement, Preprocessing
         of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not unified segmentation. Settings
@@ -165,9 +169,10 @@ outcomes:
     notebook: reproduce_tisdall_2023.ipynb
     output: claim:figb5-bart-parametric-map
     notes: Threshold t = 5.19. Largest t 18.8 in anterior insula and 14.2 in anterior cingulate. Medial frontal
-      cortex and gyrus rectus show a decrease (-8.9) and no increase (largest t 3.33). Nucleus accumbens shows no
-      increase (largest t 0.82) and a decrease (-6.4). All four readings agree. The outcome is the same under a
-      second seed of the registration.
+      cortex and gyrus rectus show a decrease (-8.9) and no increase (largest t 3.33). Nucleus accumbens shows
+      no increase (largest t 0.82) and a decrease (-6.4). All four readings agree. Only 61 of the region's 153
+      voxels have data in all participants and could be tested. The outcome is the same under a second seed of
+      the registration.
     deviations:
       - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement, Preprocessing
         of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not unified segmentation. Settings
@@ -750,7 +755,7 @@ findings:
       little motion.
     severity: major
     notebook: reproduce_tisdall_2023.ipynb
-    output: finding-sample-and-covariates
+    output: finding-excluded-participants
   - kind: data_missing
     about: data
     statement: Education, income, numeracy and working memory, which the paper's specification curve uses, are not
@@ -966,24 +971,29 @@ verifications:
         agrees: true
         outcome: reproduced
         reason: 641 null against 624 ± 62.4, and 631 to 650 over all readings.
-        response: No change.
+        response: No change. The copy reviewed in round 1 came from another type of processor, which is
+          most likely why it had 641 null effects where the next one has 646.
       - claim: table1-significant-effects
         agrees: true
         outcome: partially_reproduced
         reason: No combination meets both counts. 60 of 96 combinations with mask 0.2 meet one. The deciding readings
           (26 and 101) meet neither (B5). The criterion's wording supports taking the best combination, so partial
           is accepted, but the conclusion should say that the deciding readings meet neither count.
-        response: The conclusion, notes and deviations now say that the deciding readings meet neither count and
-          would by themselves give not reproduced. Outcome unchanged.
+        response: The conclusion, notes and deviations now say that the deciding readings meet neither
+          count and would by themselves give not reproduced. Outcome unchanged. The copy reviewed in round
+          1 came from another type of processor, which is most likely why it had 101 negative effects where
+          the next one has 96.
       - claim: table1-permutation
         agrees: true
         outcome: reproduced
         reason: 127 significant, p = 0.042, and 0.030 to 0.044 over five seeds. This is close to 0.05 (B4). It is
           run only under the deciding readings, and under some readings p could pass 0.05 (B4).
-        response: The test is now run under all 192 combinations of readings and masks with the same shuffles. p
-          stays below 0.05 in all 96 with the main mask and in 91 of 96 with the 0.8 mask. A second notebook (registration_seed.ipynb)
-          repeats all images under a second registration seed. There p is 0.052, so the outcome is marked as sensitive
-          to the seed. Outcome kept, as the protocol takes the one under the first seed.
+        response: The test is now run under all 192 combinations of readings and masks with the same
+          shuffles. p stays below 0.05 in all 96 with the main mask and in 91 of 96 with the 0.8 mask. A
+          second notebook (registration_seed.ipynb) repeats all images under a second registration seed.
+          There p is 0.052, so the outcome is marked as sensitive to the seed. Outcome kept, as the
+          protocol takes the one under the first seed. The copy reviewed in round 1 came from another type
+          of processor, which is most likely why it had 127 significant effects where the next one has 122.
       - claim: fig6-age-insula-average
         agrees: true
         outcome: partially_reproduced
@@ -1012,12 +1022,14 @@ verifications:
         agrees: true
         outcome: partially_reproduced
         reason: 29 of 32 negative. The paper has 6.
-        response: No change.
+        response: No change. The copy reviewed in round 1 came from another type of processor, which is
+          most likely why it had 29 of 32 where the next one has 24.
       - claim: fig6-age-mpfc-linear-exponential
         agrees: true
         outcome: partially_reproduced
         reason: 6 of 32 negative. The paper has 16.
-        response: No change.
+        response: No change. The copy reviewed in round 1 came from another type of processor, which is
+          most likely why it had 6 of 32 where the next one has 7.
       - claim: fig6-age-mpfc-delay
         agrees: true
         outcome: partially_reproduced
@@ -1074,4 +1086,329 @@ verifications:
         agrees: true
         outcome: reproduced
         reason: SD 0.112 against 0.008, and 0.296 against 0.072. It holds in every row.
+        response: No change.
+  - date: '2027-01-02'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: The full executed notebooks with their conclusions and summaries, the helper module, the attempt
+      record, the README and the claims file, as of commit 90fc821b. The record then rated no finding critical,
+      and the verifier would not raise any to critical. The report is
+      transcripts/tisdall-2023/verifier-2-report.md.
+    results:
+      - claim: osf-participant-link
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. The one gap is
+          still that reading E1 does not list the run-means scoring.
+        response: The gap stays with the reader, in questions/tisdall-2023.yaml. Outcome unchanged.
+      - claim: tableb1-risk-taking-no-difference
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. 'The behavior
+          reproduces to the printed digits' is too strong, for example 6.19 against 6.21 (cell 16). All are
+          within tolerance.
+        response: The summary now says that the behavior reproduces within tolerance and mostly to the
+          second digit. Outcome unchanged.
+      - claim: tableb1-earnings
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159.
+        response: No change.
+      - claim: figb1-earnings-by-age-group
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159.
+        response: No change.
+      - claim: figb2-bart-index-correlations
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. 'The behavior
+          reproduces to the printed digits' is too strong, for example r 0.70 against 0.69 and 0.43 against
+          0.44 (cell 25). All are within tolerance.
+        response: The summary sentence is corrected. Outcome unchanged.
+      - claim: fig4a-immediacy-choice
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159.
+        response: No change.
+      - claim: fig4c-reward-difference-choice
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. 'The behavior
+          reproduces to the printed digits' is too strong, for example 0.873 against 0.88 (cell 32). All
+          are within tolerance.
+        response: The summary sentence is corrected. Outcome unchanged.
+      - claim: fig4def-reaction-times-flat
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. In cell 35 the
+          1% condition is labelled 'difference True', in the plot and in the printed table.
+        response: The conditions now have written labels, and the 1% condition reads 'difference 1%'.
+          Outcome unchanged.
+      - claim: figb4-dd-index-correlations
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159.
+        response: No change.
+      - claim: figb5-bart-average-map
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. The accumbens
+          gap to the paper is unexplained (VOI t = 0.59 here, 8.04 with the paper's values, cell 54).
+          'Alignment explains little of the weak effect' is stronger than the test allows, as the 'better
+          aligned' split uses likeness of the functional image near the accumbens, which also depends on
+          signal loss. The text says the largest t is 4.15 and the dimmer half 2.03, where the outputs give
+          4.14 and 2.02. In cell 59 the accumbens, the region that fails, is not outlined, and the strong
+          striatal activation at y = 12 can be read as the effect being found.
+        response: The likely cause is found. numpy uses AVX-512 instructions where the processor has them,
+          which changes the images slightly, and the helper did not fix this. It does now, and without them
+          the text's own numbers come back, so the text was most likely written from a run on a processor
+          without them and the copy reviewed came from one with them. The new run gives 4.15 and 2.03, as
+          the text says. The plot outlines the accumbens and adds a close-up without a threshold, which
+          shows that much of the region has no test (61 of 153 voxels do). Alignment is now measured a
+          second way, by likeness of the T1w to the template, which has no signal loss, and the text says
+          that alignment and signal loss cannot be fully separated. The gap to the paper stays unexplained.
+          Outcome unchanged.
+      - claim: figb5-bart-parametric-map
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. The accumbens
+          gap to the paper is unexplained (VOI t = 0.59 here, 8.04 with the paper's values, cell 54). The
+          text says the largest t is 0.82, where the output gives 0.83 (cell 62). The accumbens, the region
+          that fails, is not outlined.
+        response: The likely cause is found. numpy uses AVX-512 instructions where the processor has them,
+          which changes the images slightly, and the helper did not fix this. It does now, and without them
+          the text's own numbers come back, so the text was most likely written from a run on a processor
+          without them and the copy reviewed came from one with them. The new run gives 0.82, as the text
+          says. The plot outlines the accumbens and adds a close-up without a threshold. Outcome unchanged.
+      - claim: figb5-linear-exponential-no-difference
+        agrees: true
+        outcome: not_reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. Four voxels,
+          also under the second seed. One reading gives none (cells 65 and 71). The text says FWE p =
+          0.073, where the output gives 0.0737. The map is at p < 0.001 uncorrected, but the outcome rests
+          on four corrected voxels that are not marked, and the colour scale makes them indistinguishable
+          from the rest.
+        response: The likely cause is found. numpy uses AVX-512 instructions where the processor has them,
+          which changes the images slightly, and the helper did not fix this. It does now, and without them
+          the text's own numbers come back, so the text was most likely written from a run on a processor
+          without them and the copy reviewed came from one with them. The new run gives 0.0734, or 0.073,
+          as the text says. The plot now has slices through the four voxels, circles them, uses a scale of
+          6 and shows the 40 largest t values each way against the threshold. The summary names the outcome
+          among those that depend on a choice. Outcome unchanged.
+      - claim: figb5-immediacy-map
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. The occipital
+          pole decrease, one of the four effects tested, is not in the slices shown.
+        response: A slice through the lowest t of the occipital pole is added, with the region outlined.
+          Outcome unchanged.
+      - claim: figb5-delay-no-difference
+        agrees: true
+        outcome: not_reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. Four voxels,
+          also under the second seed. One reading gives none (cells 65 and 71). The record says 'the 0.8
+          mask 1', where the output gives 2 voxels, and FWE p = 0.082, where the output gives 0.0811. The
+          outcome rests on four corrected voxels that are not marked in the map.
+        response: The likely cause is found. numpy uses AVX-512 instructions where the processor has them,
+          which changes the images slightly, and the helper did not fix this. It does now, and without them
+          the text's own numbers come back, so the text was most likely written from a run on a processor
+          without them and the copy reviewed came from one with them. The new run gives 1 voxel and 0.0819,
+          or 0.082, as the text says. The plot now has slices through the four voxels, circles them, uses a
+          scale of 6 and shows the 40 largest t values each way against the threshold. The summary names
+          the outcome among those that depend on a choice. Outcome unchanged.
+      - claim: fig5-behaviour-converges-within-task
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. The 0.93
+          correlation and two of the three cross-task pairs are not plotted.
+        response: All six pairs are now plotted. Outcome unchanged.
+      - claim: fig5-average-and-parametric-similar
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. Conditional on
+          the 0.2 mask (cell 79). The assumption is stated and reasonable. The correlations with linear
+          against exponential, which the criterion also uses, are not plotted.
+        response: A panel now shows all three same-region correlations for each region, with the paper's
+          values. The summary names the outcome among those that depend on a choice. Outcome unchanged.
+      - claim: fig5-dd-contrasts-separate
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. Exactly 12 of
+          16, the minimum. Four of 12 main-mask combinations are only partial (cell 82). The assumption is
+          stated and reasonable. The summary omits this outcome from those that change with the reading.
+        response: The summary now names it. Outcome unchanged.
+      - claim: fig5-pumps-sporadic-dd-choice-uncorrelated
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159.
+        response: No change.
+      - claim: fig5-age-bart-activation
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159.
+        response: No change.
+      - claim: fig5-age-no-association
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159.
+        response: No change.
+      - claim: fig5-age-covariates
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. The record gives
+          the n = 168 values (-0.227, -0.447, 0.555), while cells 94 and 159 print the pairwise values as
+          'measured'. The outcome rests on the former. The panels show the pairwise r.
+        response: Cells 94 and 159 now print the n = 168 values as measured. The panels give r for the 168,
+          mark the seven participants left out and give the pairwise r beside it. Outcome unchanged.
+      - claim: table1-mostly-null
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. The number of
+          null effects changed from 641 to 646 between the copy reviewed in round 1 and this one, and the
+          response does not mention it.
+        response: The two copies came from different types of processor. The likely cause is found. numpy
+          uses AVX-512 instructions where the processor has them, which changes the images slightly, and
+          the helper did not fix this. It does now, and without them the text's own numbers come back, so
+          the text was most likely written from a run on a processor without them and the copy reviewed
+          came from one with them. The new run gives 646. The round-1 response now says so. Outcome
+          unchanged.
+      - claim: table1-significant-effects
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. The deciding
+          readings meet neither count. The criterion allows 'one combination', and 64 of 96 meet one count
+          (cell 102). The summary omits this outcome from those that change with the reading. Negative
+          effects changed from 101 to 96 between the two copies.
+        response: The summary now names this outcome. The two copies came from different types of
+          processor. The likely cause is found. numpy uses AVX-512 instructions where the processor has
+          them, which changes the images slightly, and the helper did not fix this. It does now, and
+          without them the text's own numbers come back, so the text was most likely written from a run on
+          a processor without them and the copy reviewed came from one with them. The new run gives 96
+          negative effects. The round-1 response now says so. Outcome unchanged.
+      - claim: table1-permutation
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. p = 0.044 under
+          the first registration seed and 0.052 under the second (cell 105, S8). The record marks it
+          seed_sensitive. Total significant effects changed from 127 to 122 between the two copies.
+        response: The two copies came from different types of processor. The likely cause is found. numpy
+          uses AVX-512 instructions where the processor has them, which changes the images slightly, and
+          the helper did not fix this. It does now, and without them the text's own numbers come back, so
+          the text was most likely written from a run on a processor without them and the copy reviewed
+          came from one with them. The new run gives 122 effects and p = 0.044, and 0.052 under the second
+          registration seed. The round-1 response now says so. Outcome unchanged.
+      - claim: fig6-age-insula-average
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159.
+        response: No change.
+      - claim: fig6-age-insula-parametric
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159.
+        response: No change.
+      - claim: fig6-age-mpfc-average
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. The text says
+          'Other readings give 6 to 11', where the output gives 6 to 12 (cell 115).
+        response: The likely cause is found. numpy uses AVX-512 instructions where the processor has them,
+          which changes the images slightly, and the helper did not fix this. It does now, and without them
+          the text's own numbers come back, so the text was most likely written from a run on a processor
+          without them and the copy reviewed came from one with them. The new run gives 6 to 11, as the
+          text says. Outcome unchanged.
+      - claim: fig6-age-mpfc-parametric
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159.
+        response: No change.
+      - claim: fig6-age-nacc-average
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. The record gives
+          R2 0.0051 and effects to -0.146, where the output gives 0.0052 and -0.147 (cell 121). The
+          accumbens gap to the paper is unexplained and bears on this outcome. The count changed from 29 to
+          24 between the two copies.
+        response: The likely cause is found. numpy uses AVX-512 instructions where the processor has them,
+          which changes the images slightly, and the helper did not fix this. It does now, and without them
+          the text's own numbers come back, so the text was most likely written from a run on a processor
+          without them and the copy reviewed came from one with them. The new run gives 0.0051 and -0.146,
+          as the text says. The count is 24 again, and the round-1 response now says why it was 29. Outcome
+          unchanged.
+      - claim: fig6-age-mpfc-linear-exponential
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. The text says
+          'Other readings give 2 to 13', where the output gives 1 to 13 (cell 124). The count changed from
+          6 to 7 between the two copies.
+        response: The likely cause is found. numpy uses AVX-512 instructions where the processor has them,
+          which changes the images slightly, and the helper did not fix this. It does now, and without them
+          the text's own numbers come back, so the text was most likely written from a run on a processor
+          without them and the copy reviewed came from one with them. The new run gives 2 to 13, as the
+          text says. The count is 7 again, and the round-1 response now says why it was 6. Outcome
+          unchanged.
+      - claim: fig6-age-mpfc-delay
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. 2 of 32 under
+          the first seed, 0 of 32 under the second. Nine of 12 reading and mask combinations give none
+          (cell 127, S8). Marked seed_sensitive. The assumption is stated and reasonable.
+        response: The new run gives 2 of 32 under the first seed and 0 of 32 under the second, as before.
+          Outcome unchanged.
+      - claim: fig6-age-exponential-pumps
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159.
+        response: No change.
+      - claim: fig6-no-age-effect-bart-pumps
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159.
+        response: No change.
+      - claim: fig6-no-age-effect-immediate-choice
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159.
+        response: No change.
+      - claim: fig6-no-age-effect-immediacy
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. The text says
+          'smallest p 0.086', where the output gives 0.087.
+        response: The likely cause is found. numpy uses AVX-512 instructions where the processor has them,
+          which changes the images slightly, and the helper did not fix this. It does now, and without them
+          the text's own numbers come back, so the text was most likely written from a run on a processor
+          without them and the copy reviewed came from one with them. The new run gives 0.086, as the text
+          says. Outcome unchanged.
+      - claim: fig6-no-age-effect-nacc-dd
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. The text says
+          'smallest p 0.086', where the output gives 0.087.
+        response: The likely cause is found. numpy uses AVX-512 instructions where the processor has them,
+          which changes the images slightly, and the helper did not fix this. It does now, and without them
+          the text's own numbers come back, so the text was most likely written from a run on a processor
+          without them and the copy reviewed came from one with them. The new run gives 0.086, as the text
+          says. Outcome unchanged.
+      - claim: fig6-no-age-effect-nacc-parametric
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159.
+        response: No change.
+      - claim: fig6-no-age-effect-thalamus
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159. Smallest p is
+          0.0511. It rests on the 0.2 mask, B2 (a) and the sub-013 rule (cells 148 and 154). The
+          assumptions are stated and reasonable, and the sub-013 rule is disclosed as added after results
+          were known. Cell 45 shows sub-013 for the BART only, although the rule also applies to its delay
+          discounting run.
+        response: The overlay and the likeness values now show sub-013 in both tasks. With the rule off,
+          likeness to the others is -0.02 in the BART and -0.04 in delay discounting, and with it 0.60 and
+          0.56. The new run gives a smallest p of 0.051. Outcome unchanged.
+      - claim: fig6-outcome-matters-more-than-covariates
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 39 outcomes. They match the outcomes printed in cell 159.
         response: No change.

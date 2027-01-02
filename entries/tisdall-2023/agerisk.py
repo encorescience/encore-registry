@@ -40,17 +40,20 @@ import os
 import struct
 import time
 import warnings
+import zipfile
 import zlib
 
 for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
            "ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS", "NUMBA_NUM_THREADS"):
     os.environ.setdefault(_k, "1")
-# The same instructions on every machine. Without this the realignment differs in its last digits from one
-# processor to the next, and counts of specifications near p = 0.05 differ by a few.
+# The same instructions on every machine, for numba, OpenBLAS and numpy. Without this the images differ in their last
+# digits from one processor to the next, and counts of specifications near p = 0.05 differ by a few. It works only
+# when this module is imported before numpy, so the notebooks import it first.
 os.environ.setdefault("NUMBA_CPU_NAME", "haswell")
 os.environ.setdefault("NUMBA_CPU_FEATURES", "+avx2,+fma,+bmi,+bmi2,+f16c,+popcnt,+sse4.2")
 os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")
 os.environ.setdefault("OPENBLAS_L2_SIZE", "2048")      # avoids a crash on AMD Zen 4 and 5 (OpenBLAS#6021)
+os.environ.setdefault("NPY_DISABLE_CPU_FEATURES", "AVX512F AVX512CD AVX512_KNL AVX512_KNM AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR")
 
 import numba as nb
 import numpy as np
@@ -73,6 +76,10 @@ HO_URL = ("https://git.fmrib.ox.ac.uk/api/v4/projects/fsl%2Fdata_atlases/reposit
           "HarvardOxford%2F{}/raw?ref=b3ad6133f723052d8295c48c68bbc8ab05961874&lfs=true")
 SPM_URL = "https://raw.githubusercontent.com/spm/spm12/3085dac00ac804adb190a7e82c6ef11866c8af02/tpm/{}"
 OSF_TABLE = "https://osf.io/download/aj5v4/?version=1"          # cabn_wide_175.Rdata, version 1
+# the same file at OSF's storage service, alone and in a zip of its folder, for when the first address answers with a
+# server error; OSF_MD5 makes sure that it is version 1
+OSF_TABLE_STORE = "https://files.osf.io/v1/resources/fwezy/providers/osfstorage/63973e3c4cc86c06ba115b0a?version=1"
+OSF_FOLDER = "https://files.osf.io/v1/resources/fwezy/providers/osfstorage/63973e276647da0660d366c4/?zip="     # /data, zipped
 OSF_MD5 = "e1c659c4ca1a0ea9d4ef2a62d1e2f016"
 
 
@@ -125,8 +132,21 @@ def load_osf_table():
     import hashlib
     import warnings
     import rdata
-    raw = fetch(OSF_TABLE)
-    assert hashlib.md5(raw).hexdigest() == OSF_MD5
+    until, raw = time.time() + 720, b""                # OSF answers with server errors for minutes at a time
+    while hashlib.md5(raw).hexdigest() != OSF_MD5:
+        for read in (lambda: fetch(OSF_TABLE, tries=1), lambda: fetch(OSF_TABLE_STORE, tries=1),
+                     lambda: zipfile.ZipFile(io.BytesIO(fetch(OSF_FOLDER, tries=1))).read("cabn_wide_175.Rdata")):
+            try:
+                raw = read()
+                break
+            except (RuntimeError, zipfile.BadZipFile, KeyError) as e:
+                error = e
+        else:
+            if time.time() > until:
+                raise error
+            time.sleep(15)
+            continue
+        assert hashlib.md5(raw).hexdigest() == OSF_MD5
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         d = rdata.conversion.convert(rdata.parser.parse_data(raw))["cabn_osf_df"].reset_index(drop=True)

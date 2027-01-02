@@ -55,6 +55,7 @@ against activity in the left motor cortex, and the coverage of each region.
 - `reproduce_tisdall_2023.ipynb`: the analysis, which decides every outcome. It takes about 50 minutes on 4 CPUs and
   10 GB of memory, most of it preprocessing the images of 178 participants, which are streamed and not stored.
 - `registration_seed.ipynb`: the images and every imaging claim again under a second random seed of the registration. It
-  takes about 50 minutes too. Two outcomes change (see below).
+  takes about 50 minutes too. Two outcomes change, the permutation test and the age effect on
+  MPFC for the delay contrast (see above).
 - `agerisk.py`: reading the files, the preprocessing and first-level models, the regions, the group test and
   the specification curve. Other notebooks on this dataset can import it.
