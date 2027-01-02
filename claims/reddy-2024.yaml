@@ -8,7 +8,8 @@
 # paper/10.1093-cercor-bhae273.txt (main text, Methods, figure legends), and the supplement as a PDF
 # (Supplementary Table 1, Figures 1 to 5, the tSNR methods), read in full. The main figures were not
 # supplied. Figures 2 and 3 were read as images from the same PMC deposit, through Europe PMC.
-# Figure 4 was seen only as a thumbnail, so the claims on it rest on its legend and the Results.
+# Figure 4 was seen only as a thumbnail, so the claims on it rest on its legend and the Results. The
+# second reader saw Figures 2 to 4 at 800 pixels wide (PMC), and Figure 4 agrees with those claims.
 #
 # Code read.
 # - BrightLab-ANVIL/Reddy_SensoryWholeBrain at b4f5aac35459b076f20a72baab2b8d0aebf1c84a (2024-04-15):
@@ -16,7 +17,10 @@
 #   (x.GLM_Group_Brainstem.sh). It has no script for clustering, the paired tests, tSNR, the
 #   regressor or the medulla mask, and no component labels.
 # - BrightLab-ANVIL/PreProc_BRAIN at 4cbe1dc3b704b6532ba6435cc17a8406333581f0 (2025-10-08): a shared
-#   preprocessing library. It holds no script for the tedana call or the percent signal change.
+#   preprocessing library. It holds no script for the tedana call or the percent signal change. Its
+#   x.PreProc_ME_Conservative_Model.sh makes rejected components orthogonal to the accepted ones. That
+#   script is written for breath-hold data (it needs a CO2 trace), and neither the paper nor
+#   x.GLM_REML_ICA.sh mentions such a step, so the components are used as they are (M2).
 # - Both group scripts loop over "subject" but build file names from "sub_ID", which is never set in
 #   them. As published they would not find the subjects' files. One map per subject is meant.
 #
@@ -49,8 +53,11 @@
 #   6.0.7.2, AFNI 23.2.12. First 10 volumes removed (225 left). 3dvolreg of echo 1 to the SBRef, its
 #   transform applied to all echoes with 3dAllineate. bet, then FUGUE. tedana 23.0.1 for the optimal
 #   combination (ME-OC) and the ICA. Components accepted or rejected by hand (O1). ME-OC to percent
-#   signal change. No smoothing. From the code: bet with -R; field map by fsl_prepare_fieldmap with
-#   a TE difference of 2.46 ms; fugue with its default direction.
+#   signal change. No smoothing. From the code: bet with -R for a 3D image
+#   (x.PreProc_BET-3D, for the T1 or the SBRef) and with -F, then one erosion, for a 4D series
+#   (x.PreProc_BET-4D). The paper does not say which was used on the functional scans, and the first
+#   script asks for its flags to be adjusted by eye. Field map by fsl_prepare_fieldmap with a TE
+#   difference of 2.46 ms; fugue with its default direction.
 # - M2, subject model (Subject-level model; x.GLM_REML_ICA.sh). One model per subject and stimulus over
 #   both runs, 3dREMLfit: Legendre polynomials to order 4 per run (-polort 4), six motion parameters
 #   demeaned per run and stacked over runs, each run's rejected components as they are, padded with
@@ -88,8 +95,8 @@
 #   two-run model needs. (a) both runs realigned to the SBRef of run 1; (b) each run realigned to
 #   its own SBRef ("taken at the start of the scan"), then run 2 registered to run 1.
 # - O4, cluster settings. Neighbours touching by (a) faces, (b) faces or edges, (c) faces, edges or
-#   corners (3dClusterize needs one and the paper names none). Smoothness from 3dFWHMx on the subject
-#   residuals, averaged, as (i) the ACF parameters or (ii) a Gaussian FWHM. The cluster test is
+#   corners (3dClusterize needs one and the paper names none). The paper does not say what 3dFWHMx was run on. The
+#   subject residuals, averaged, are the standard choice, as (i) the ACF parameters or (ii) a Gaussian FWHM. The cluster test is
 #   one-sided, as the t-tests are. The group mask is not named; the MNI152 1 mm brain mask is the
 #   standard choice.
 # - O5, the top of the medulla mask, cut by hand at a level not given, and the shape of its downward
@@ -188,12 +195,15 @@ claims:
     p_relation: "<"
     corrected: cluster level, alpha < 0.05
     n: 10 participants
-  criterion: Right-hand map by M1 to M4. The paper does not bound the region. The readings are (a) a
-    significant right-hand cluster, separate from the lateral hand cluster, that shares at least one
-    voxel with the significant right-foot cluster in S1; (b) such a cluster inside the left pre- or
-    postcentral gyrus (Harvard-Oxford, 25%) whose nearest voxel is within 10 mm of the midline.
-    Supplementary Figure 1 labels it "Primary somatosensory cortex (foot)". Reproduced when both hold.
-    Partially reproduced when one does. Open details O1 to O4.
+  criterion: Right-hand map by M1 to M4. The paper does not bound the region, and Supplementary Figure 1
+    labels it "Primary somatosensory cortex (foot)". It is taken as the part of the left pre- and
+    postcentral gyri (Harvard-Oxford, 25%) within 10 mm of the midline. The 10 mm is the registry's
+    bound, not the paper's, and the result at 5 and 15 mm is shown. Reproduced when a significant
+    right-hand cluster, separate from the lateral hand cluster, has voxels there. Partially reproduced
+    when significant right-hand voxels lie there but belong to the lateral cluster. Whether the
+    cluster shares voxels with the significant right-foot cluster in S1 is reported and does not
+    decide, since the paper compares it with the homunculus and not with the foot map. Open details
+    O1 to O4.
 - id: m1-contralateral
   statement: All three stimuli give significant activation in the contralateral primary motor cortex
     (M1), in the precentral gyrus.
@@ -364,8 +374,10 @@ claims:
     at 50% (legend of Supplementary Figure 1). Reproduced when the right foot has significant voxels in
     the left insula, their center of mass lies in the posterior half of that region (split at the
     middle of its MNI y extent, as the paper gives no border), and neither hand has significant
-    voxels in the contralateral insula. Partially reproduced when the foot part holds and a hand is
-    active there too. Whether the foot voxels form a cluster apart from the one in S2 is reported.
+    voxels in the posterior half of the left insula (Results) nor of its contralateral insula
+    (Discussion, Whole-brain sensory activation, paragraph 5, which for the left hand is the right
+    one). Partially reproduced when the foot part holds and a hand is active there too. Hand voxels in
+    the anterior half are reported. Whether the foot voxels form a cluster apart from the one in S2 is reported.
     Open details O1 to O4.
 - id: whole-brain-medulla-hands
   statement: In the whole-brain analysis both hand stimuli activate the ipsilateral medulla, over a large
@@ -398,7 +410,7 @@ claims:
     subcortical atlas at 50%, extended down as in M6); not reproduced when any does. Clusters centered in
     the cerebellum that touch the mask's edge are reported apart, as Figure 2 shows cerebellar clusters
     beside the medulla. The highest t in the right medulla is given either way, since the Discussion
-    says activity was "similarly seen in the ipsilateral medulla". Open details O1 to O4.
+    says activity was "similarly seen in the ipsilateral medulla". Open details O1 to O5.
 - id: brainstem-ipsilateral-clusters
   statement: The brainstem-specific analysis finds significant activation in the medulla for the right
     hand, the left hand and the right foot, each on the side of the stimulus.
@@ -452,7 +464,7 @@ claims:
   criterion: Count of 1 mm voxels significant (M5) for each pair of stimuli. The tolerance is one voxel, as
     10% of a count of 1 has no meaning. Reproduced when the right hand and right foot share 0 to 2
     voxels and the other two pairs share none. Partially reproduced when a pair shares more, but fewer
-    than half of the voxels of its smaller cluster. The sizes of all clusters are reported. Open
+    than half of the voxels of its smaller cluster (the registry's bound, the paper gives none). The sizes of all clusters are reported. Open
     details O1 to O3 and O5.
   depends_on:
   - brainstem-ipsilateral-clusters
@@ -482,10 +494,10 @@ claims:
   criterion: Paired right-sided t-tests with 3dttest++ on the beta maps of M1 to M3 for sub-01 to sub-10,
     left minus right and right minus left, p < 0.001 and cluster alpha < 0.05 (legend of Supplementary
     Figure 2). "Similar" is not defined. It is read from the regions outlined for both contrasts in
-    Supplementary Figure 2A, which are, for the hand that is favoured, contralateral S1, thalamus and
-    putamen and ipsilateral cerebellar lobules V/VI and VIIIa/b, by M7. Reproduced when all five are
-    active in both contrasts. Partially reproduced when at least three are in each. M1 and S2 are
-    reported. Open details O1 to O4 and O6.
+    Supplementary Figure 2A, which are, for the hand that is favoured, contralateral S1, M1, S2,
+    thalamus and putamen and ipsilateral cerebellar lobules V/VI and VIIIa/b, by M7 (M1 and S2 are
+    labelled for left minus right only, but outlined in both). Reproduced when all seven are active in
+    both contrasts. Partially reproduced when at least four are in each (the registry's bound). Open details O1 to O4 and O6.
 - id: paired-hands-brainstem
   statement: In the brainstem-specific paired tests, right hand over left hand gives significant activation
     and left hand over right hand does not.
@@ -572,7 +584,7 @@ claims:
     all of a subject's scans as the other reading, since the legend also says "averaged across all
     subjects and scans". The regions are those of the other claims, S1, S2, thalamus, putamen,
     cerebellum (lobules I to VI and VIIIa/b) and the medulla mask M6, each by the median of its voxels on
-    both sides. Reproduced when all six medians lie in the reported range widened by 10% of each bound
+    both sides (the median is a standard choice, the paper names no summary). Reproduced when all six medians lie in the reported range widened by 10% of each bound
     (45 to 66 ms). Partially reproduced when at least four do. Open details O5 and O6 as well.
 - id: subject-level-hand-lateralization
   statement: In single subjects the cuneate activity of the right and the left hand can be told apart by
@@ -583,7 +595,7 @@ claims:
     was possible
   criterion: Subject t maps of M1 and M2 for sub-06 and sub-10, the subjects the legend of Supplementary
     Figure 5 names, in functional space, thresholded at FDR-corrected p < 0.001 (same legend), positive
-    effects only. The left-hand map and the medulla mask M6 are moved to the right-hand functional space
+    effects only (the legend does not say so; it follows the right-sided group tests). The left-hand map and the medulla mask M6 are moved to the right-hand functional space
     (same legend). Reproduced when, in both subjects, each hand has significant voxels in the medulla and
     more of them on the ipsilateral than on the contralateral side. Partially reproduced in one subject.
     The set of voxels over which the FDR is controlled is not given, either (a) the brain mask of the
@@ -596,12 +608,17 @@ claims:
   quote: right-foot stimulation did not yield significant clusters in any individual subject
   criterion: A claim of absence, judged on the paper's subject-level test (M2, FDR-corrected p < 0.001,
     positive effects, legend of Supplementary Figure 5) in the five subjects with all three stimuli,
-    sub-06 to sub-10. Reproduced when none has a significant right-foot cluster in the right half of the
-    medulla mask; not reproduced when any has. No cluster size is given, and Supplementary Figure 5 shows
-    right-foot voxels for sub-10 with "noise" around them, so single voxels cannot be what the sentence
-    excludes. A cluster is read as two or more voxels that touch by (a) faces or (b) faces, edges or
-    corners. Every significant voxel is listed either way. The FDR readings are those of
-    subject-level-hand-lateralization. Open details O1 to O3 and O5.
+    sub-06 to sub-10. The sentence is about the cuneate and gracile nuclei, so the region is the right
+    gracile nucleus, by the atlases of brainstem-nuclei, moved to right-hand functional space (same
+    legend). Reproduced when no subject has a significant right-foot cluster with a voxel in it; not
+    reproduced when any has. No cluster size is given. Supplementary Figure 5 shows, for sub-10, one
+    right-foot voxel beside the midline and a group of three that touch by faces far to the right,
+    which the legend calls activity with "noise" in the surrounding voxels. So neither a single voxel
+    nor a cluster elsewhere in the brainstem can be what the sentence excludes. A cluster is read as
+    two or more voxels that touch by (a) faces or (b) faces, edges or corners. The result for the whole
+    right half of the medulla mask is shown as a variant that does not decide, and every significant
+    voxel is listed. The FDR readings are those of subject-level-hand-lateralization. Open details O1
+    to O3 and O5.
 - id: subject-level-overlap
   statement: Subject-level maps resemble the group maps but vary between subjects and show more overlap
     between the regions of different stimuli.
@@ -615,6 +632,32 @@ claims:
     and putamen and right cerebellum, the views of Figure 3. The paper gives no measure of overlap. The
     readings are the voxels shared by hand and foot as a share of (a) those active for either or (b) the
     smaller of the two sets. Reproduced when the median over the five subjects exceeds the group value
-    under both. Partially reproduced under one. As the legend's example of variation, whether sub-10
+    under both. Partially reproduced under one. The resemblance to the group maps and the variation
+    between subjects have no measure in the paper, so the regions active in each subject are listed
+    beside those of the group and do not decide. As the legend's example of variation, whether sub-10
     lacks significant activation in the thalamus and the putamen is reported and does not decide. Open
     details O1 to O4 and O6.
+checks:
+- date: 2027-01-02
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Scope. Read the article text, the supplement PDF with its figures, Figures 2 to 4 from PMC at 800 pixels wide, and both code repositories at the commits named. The checker finds every quote. It does not find p < 0.0001 (tsnr-improvement) because the value is only in the supplement, in the legend of Supplementary Figure 3, where it was confirmed.
+  - Header, M1. "bet with -R" was given for all images. The code uses -R for 3D images and -F with an erosion for 4D series, and the paper does not say which was used on the functional scans. Both are now named.
+  - Header, code read. Added that the shared library has a script that orthogonalizes rejected components, and why it is not used here (neither the paper nor the subject-level script mentions it).
+  - Header, O4. The input of 3dFWHMx was stated as if the paper gave it. It is now marked as a standard choice.
+  - right-hand-fissure-cluster, criterion. It required an overlap with the right-foot cluster, which the paper does not report. The overlap no longer decides. The 10 mm bound is marked as the registry's, with 5 and 15 mm shown.
+  - insula-foot-only, criterion. The hands were tested in the whole contralateral insula, while the paper speaks of the posterior insula. They are now tested in the posterior half, on the left (Results) and contralaterally (Discussion).
+  - whole-brain-no-foot-brainstem, criterion. O5 added to the open details, since the region uses the downward extension of M6.
+  - brainstem-clusters-distinct, criterion. The bound of half a cluster for a partial outcome is marked as the registry's.
+  - paired-hands-whole-brain, criterion. It said five regions are outlined for both contrasts. Supplementary Figure 2A also outlines M1 and S2 in both, so seven regions decide, and the bound for a partial outcome is four, marked as the registry's.
+  - optimal-echo-time, criterion. The median per region is marked as a standard choice, as the paper names no summary.
+  - subject-level-hand-lateralization, criterion. "Positive effects only" was attributed to the legend, which does not say it. It is now marked as following the right-sided group tests.
+  - subject-level-no-foot-brainstem, criterion. The region was the right half of the medulla mask, where the three touching right-foot voxels that Supplementary Figure 5 shows for sub-10 could count as a cluster and make the paper's own result fail. The region is now the right gracile nucleus, which the sentence is about, and the wider region is a variant.
+  - subject-level-overlap, criterion. The statement also says the maps resemble the group maps and vary, which the criterion did not mention. It now says these parts are reported and do not decide.
+  - Not settled, thalamus-hand-medial-to-foot. The Results and the Discussion contradict each other. Figure 3 shows most foot voxels lateral to the hand voxels, with some above them, and supports the Discussion, which the claim follows. Only the authors can confirm it.
+  - Not settled, all activation claims. The manual component labels (O1) are not in the paper or its code, and every map rests on them.
+  - Not settled, region tests by M7. The paper sets no minimum extent, so one significant voxel is enough. This is a low bar, and a reproduced outcome should be read with the voxel counts.
+  - Not settled, m1-somatotopy. The precentral gyrus lies in front of the postcentral one, so the anterior part of the test holds almost by anatomy. The distance from the midline is the informative part.
+  - Not settled, optimal-echo-time. The paper does not name the "relevant regions", and the six used are a reading.
