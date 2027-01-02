@@ -1,0 +1,2131 @@
+schema_version: 3
+id: kamps-2025-01
+datasets:
+- archive: openneuro
+  id: ds005783
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds005783.v1.0.1
+  relation: primary
+paper: doi:10.1162/imag_a_00424
+date: '2027-01-02'
+entry: kamps-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53272855045
+inputs:
+- what: Names and movies of the stimulus conditions, which give the content of the condition codes.
+  source: OSF component 6mbrc (osf.io/6mbrc), files pinned by sha256 in affordance.py
+- what: Maps of V1 to V3 of the Wang et al. (2015) atlas in MNI space, the search space of EVC.
+  source: FieldTrip template/atlas/vtpm/vtpm.mat, https://github.com/fieldtrip/fieldtrip at commit 1dc3bf1d56f7641564e4dc2e9427fd2fd3140c80
+- what: Parcels of OPA, PPA and MPA of Julian et al. (2012), used as a guide to each region's location.
+  source: http://web.mit.edu/bcs/nklab/media/GSS/scene_parcels.zip, pinned by sha256 in affordance.py
+- what: MNI152NLin6Asym T1w template and brain mask at 2 mm.
+  source: TemplateFlow, tpl-MNI152NLin6Asym, pinned by sha256 in affordance.py
+- what: CSF, edge and out-of-brain masks of ICA-AROMA.
+  source: https://github.com/maartenmennes/ICA-AROMA at commit 302f30db73759725002f1dcc07e8e0194de6c561
+outcomes:
+- claim: stimulus-code-link
+  outcome: partially_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:stimulus-code-link
+  notes: Every code from 0 to 14 in the events files is in the movie names, the 18 movies listed on OSF
+    have the pinned sha256 (14 of them are named in the events files), and the turn codes carry their
+    direction in the name (11 and 13 left, 12 and 14 right). OSF did not serve the movies themselves while
+    this notebook was prepared (the server returned an error), so their motion and first frames are not
+    shown unless the cell above lists them, and the door side of codes 11 to 14 was read from the movies
+    by eye, outside this notebook. The data agree with that reading. In OPA a contralateral door raises
+    the response in forward and backward motion (t(12) = 4.16, p = 0.0013), and in turns with the door
+    sides used here (t(12) = 4.74, p = 4.8e-04), and not significantly with those of the claims file's
+    header (t(12) = 1.71, p = 0.11). PPA shows the same order (t(13) = 3.06, p = 0.0092 against t(13)
+    = 0.58, p = 0.57). The two differ in codes 12 and 14, which is asked of a reader. The dependent claims
+    are tested with the door sides used here.
+  deviations:
+  - The movies' motion and first frames could not be measured in the notebook, because OSF's file server
+    returned errors during this run. The door sides were read from the movies by eye earlier in the run.
+- claim: fig3b-affordance-overall-opa
+  outcome: not_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig3b-affordance-overall-opa
+  notes: 'OPA t(12) = 0.46, p = 0.33. All five registration seeds give this outcome. Of the 128 readings
+    with the retained CompCor set, 128 do not; of the 128 with five components, 88 reproduce, 40 do not.
+    Variants that change the outcome are: onsets aligned to V1, five CompCor components (reproduced).
+    The paper''s effect appears in OPA only when a fixed number of CompCor components is used, which leaves
+    far fewer nuisance regressors, and is then not stable over seeds. Open for the authors: the number
+    of CompCor components, which the paper does not state (see findings).'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig3b-affordance-overall-ppa
+  outcome: not_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig3b-affordance-overall-ppa
+  notes: 'PPA t(13) = -0.36, p = 0.64; OPA, for the size t(12) = 0.46, p = 0.33. All five registration
+    seeds give this outcome. Of the 128 readings with the retained CompCor set, 128 do not; of the 128
+    with five components, 48 reproduce, 80 do not. Variants that change the outcome are: onsets aligned
+    to V1, five CompCor components (reproduced). Open for the authors: the number of CompCor components,
+    which the paper does not state (see findings).'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig3b-affordance-overall-mpa-absent
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig3b-affordance-overall-mpa-absent
+  notes: 'MPA t(11) = 0.85, p = 0.21. All five registration seeds give this outcome. Of the 128 readings
+    with the retained CompCor set, 128 reproduce; of the 128 with five components, 128 reproduce. Variants
+    that change the outcome are: onsets aligned to V1 (not reproduced).'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig3b-affordance-overall-regions
+  outcome: not_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig3b-affordance-overall-regions
+  notes: 'OPA, PPA, MPA F(1.28, 14) = 0.47, p = 0.55; OPA-PPA F(1, 12) = 0.27, p = 0.62; OPA-MPA F(1,
+    11) = 0.06, p = 0.82; shown only: PPA-MPA F(1, 11) = 1.75, p = 0.21. All five registration seeds give
+    this outcome. Of the 128 readings with the retained CompCor set, 128 do not; of the 128 with five
+    components, 12 reproduce in part, 116 do not.'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig3b-affordance-generalize-opa
+  outcome: not_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig3b-affordance-generalize-opa
+  notes: 'OPA t(12) = 0.17, p = 0.43. All five registration seeds give this outcome. Of the 128 readings
+    with the retained CompCor set, 128 do not; of the 128 with five components, 36 reproduce, 92 do not.
+    Variants that change the outcome are: onsets aligned to V1, five CompCor components (reproduced).
+    Open for the authors: the number of CompCor components, which the paper does not state (see findings).'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig3b-affordance-generalize-ppa
+  outcome: not_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig3b-affordance-generalize-ppa
+  notes: 'PPA t(13) = 0.04, p = 0.48; OPA, for the size t(12) = 0.17, p = 0.43. All five registration
+    seeds give this outcome. Of the 128 readings with the retained CompCor set, 128 do not; of the 128
+    with five components, 128 do not. Variants that change the outcome are: onsets aligned to V1, five
+    CompCor components (reproduced).'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig3b-affordance-generalize-mpa-absent
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig3b-affordance-generalize-mpa-absent
+  notes: 'MPA t(11) = 0.30, p = 0.38. All five registration seeds give this outcome. Of the 128 readings
+    with the retained CompCor set, 128 reproduce; of the 128 with five components, 128 reproduce. Variants
+    that change the outcome are: onsets aligned to V1 (not reproduced).'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig3b-affordance-generalize-regions
+  outcome: not_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig3b-affordance-generalize-regions
+  notes: 'OPA, PPA, MPA F(2, 22) = 0.23, p = 0.8; OPA-PPA F(1, 12) = 0.01, p = 0.94; OPA-MPA F(1, 11)
+    = 0.07, p = 0.79; shown only: PPA-MPA F(1, 11) = 0.32, p = 0.58. All five registration seeds give
+    this outcome. Of the 128 readings with the retained CompCor set, 128 do not; of the 128 with five
+    components, 16 reproduce, 112 do not.'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig4a-doors-opa
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig4a-doors-opa
+  notes: OPA t(12) = 4.16, p = 6.6e-04. All five registration seeds give this outcome. Of the 128 readings
+    with the retained CompCor set, 128 reproduce; of the 128 with five components, 128 reproduce.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig4a-doors-ppa-mpa-absent
+  outcome: partially_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig4a-doors-ppa-mpa-absent
+  notes: 'PPA t(13) = 1.05, p = 0.16; MPA t(11) = 3.26, p = 0.0038. All five registration seeds give this
+    outcome. Of the 128 readings with the retained CompCor set, 48 reproduce, 80 reproduce in part; of
+    the 128 with five components, 8 reproduce, 40 reproduce in part, 80 do not. Variants that change the
+    outcome are: onsets aligned to V1, five CompCor components (not reproduced).'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig4a-doors-regions
+  outcome: partially_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig4a-doors-regions
+  notes: 'OPA, PPA, MPA F(1.28, 14.1) = 7.36, p = 0.012; OPA-PPA F(1, 12) = 10.30, p = 0.0075; OPA-MPA
+    F(1, 11) = 3.64, p = 0.083; shown only: PPA-MPA F(1, 11) = 7.22, p = 0.021. All five registration
+    seeds give this outcome. Of the 128 readings with the retained CompCor set, 112 reproduce, 16 reproduce
+    in part; of the 128 with five components, 48 reproduce, 48 reproduce in part, 32 do not. Variants
+    that change the outcome are: largest 3D blob, cut 10 mm around the parcel (reproduced); the published
+    parcel (not reproduced); onsets aligned to V1, five CompCor components (reproduced).'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig3b-affordance-evc-absent
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig3b-affordance-evc-absent
+  notes: overall EVC t(14) = -1.24, p = 0.88; generalizing EVC t(14) = -0.51, p = 0.69. All five registration
+    seeds give this outcome. Of the 128 readings with the retained CompCor set, 128 reproduce; of the
+    128 with five components, 88 reproduce, 32 reproduce in part, 8 do not. The outside input is the V1
+    map of the Wang et al. (2015) atlas, which only sets where EVC voxels are searched, so a difference
+    comes from the dataset's side or the method.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig3b-affordance-opa-evc-no-difference
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig3b-affordance-opa-evc-no-difference
+  notes: 'overall OPA-EVC F(1, 12) = 0.66, p = 0.43; generalizing OPA-EVC F(1, 12) = 0.31, p = 0.59. All
+    five registration seeds give this outcome. Of the 128 readings with the retained CompCor set, 128
+    reproduce; of the 128 with five components, 108 reproduce, 20 reproduce in part. Variants that change
+    the outcome are: onsets aligned to V1, five CompCor components (partially reproduced). The outside
+    input is the V1 map of the Wang et al. (2015) atlas, which only sets where EVC voxels are searched,
+    so a difference comes from the dataset''s side or the method.'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig4a-doors-evc-absent
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig4a-doors-evc-absent
+  notes: EVC t(14) = 0.47, p = 0.32. All five registration seeds give this outcome. Of the 128 readings
+    with the retained CompCor set, 124 reproduce, 4 do not; of the 128 with five components, 94 reproduce,
+    34 do not. The outside input is the V1 map of the Wang et al. (2015) atlas, which only sets where
+    EVC voxels are searched, so a difference comes from the dataset's side or the method.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig4a-doors-opa-evc
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig4a-doors-opa-evc
+  notes: 'OPA-EVC F(1, 12) = 8.18, p = 0.014. All five registration seeds give this outcome. Of the 128
+    readings with the retained CompCor set, 112 reproduce, 16 do not; of the 128 with five components,
+    66 reproduce, 62 do not. Variants that change the outcome are: the published parcel (not reproduced).
+    The outside input is the V1 map of the Wang et al. (2015) atlas, which only sets where EVC voxels
+    are searched, so a difference comes from the dataset''s side or the method.'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig5b-texture-all-regions
+  outcome: partially_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig5b-texture-all-regions
+  notes: 'OPA t(12) = 1.39, p = 0.094; PPA t(13) = 3.22, p = 0.0034; MPA t(11) = 0.37, p = 0.36; EVC t(14)
+    = 9.82, p = 5.8e-08. All five registration seeds give this outcome. Of the 128 readings with the retained
+    CompCor set, 80 reproduce in part, 48 do not; of the 128 with five components, 80 reproduce, 48 reproduce
+    in part. Variants that change the outcome are: onsets aligned to V1, five CompCor components (reproduced).
+    The outside input is the V1 map of the Wang et al. (2015) atlas, which only sets where EVC voxels
+    are searched, so a difference comes from the dataset''s side or the method.'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig5b-texture-evc-stronger
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig5b-texture-evc-stronger
+  notes: EVC-OPA F(1, 12) = 41.49, p = 3.2e-05; EVC-PPA F(1, 13) = 49.54, p = 8.8e-06; EVC-MPA F(1, 11)
+    = 52.13, p = 1.7e-05. All five registration seeds give this outcome. Of the 128 readings with the
+    retained CompCor set, 103 reproduce, 3 reproduce in part, 22 do not; of the 128 with five components,
+    103 reproduce, 25 do not. The outside input is the V1 map of the Wang et al. (2015) atlas, which only
+    sets where EVC voxels are searched, so a difference comes from the dataset's side or the method.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig3b-egomotion-overall-scene-regions
+  outcome: partially_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig3b-egomotion-overall-scene-regions
+  notes: 'OPA t(12) = 3.47, p = 0.0023; PPA t(13) = -0.24, p = 0.59; MPA t(11) = 1.91, p = 0.041. All
+    five registration seeds give this outcome. Of the 128 readings with the retained CompCor set, 100
+    reproduce in part, 28 do not; of the 128 with five components, 128 reproduce in part. Variants that
+    change the outcome are: the published parcel (not reproduced).'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig3b-egomotion-overall-regions-no-difference
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig3b-egomotion-overall-regions-no-difference
+  notes: 'OPA, PPA, MPA F(2, 22) = 3.34, p = 0.054. The outcome depends on the registration seed: reproduced,
+    reproduced, not reproduced, reproduced, reproduced in order (p of the first test 0.0542, 0.0631, 0.0496,
+    0.059, 0.0637). Of the 128 readings with the retained CompCor set, 100 reproduce, 28 do not; of the
+    128 with five components, 40 reproduce, 88 do not. Variants that change the outcome are: largest 3D
+    blob, cut 10 mm around the parcel (not reproduced); all voxels at p < 0.001 in the enlarged parcel
+    (not reproduced); each condition pair counted once (not reproduced); onsets aligned to V1, five CompCor
+    components (not reproduced).'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+  seed_sensitive: true
+- claim: fig3b-egomotion-generalize-opa-ppa
+  outcome: partially_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig3b-egomotion-generalize-opa-ppa
+  notes: 'OPA t(12) = 1.90, p = 0.041; PPA t(13) = -1.83, p = 0.95. All five registration seeds give this
+    outcome. Of the 128 readings with the retained CompCor set, 8 reproduce in part, 120 do not; of the
+    128 with five components, 84 reproduce in part, 44 do not. Variants that change the outcome are: the
+    published parcel (not reproduced); participants kept with fewer than 50 voxels (not reproduced); onsets
+    aligned to V1 (not reproduced); onsets aligned to V1, five CompCor components (reproduced).'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  - Door sides of codes 11 to 14 come from the stimulus movies and not from the claims file's header,
+    which differs for codes 12 and 14 (asked of a reader).
+  assumed: true
+- claim: fig3b-egomotion-generalize-mpa-absent
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig3b-egomotion-generalize-mpa-absent
+  notes: 'MPA t(11) = 1.61, p = 0.068. All five registration seeds give this outcome. Of the 128 readings
+    with the retained CompCor set, 128 reproduce; of the 128 with five components, 116 reproduce, 12 do
+    not. Variants that change the outcome are: onsets aligned to V1 (not reproduced).'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  - Door sides of codes 11 to 14 come from the stimulus movies and not from the claims file's header,
+    which differs for codes 12 and 14 (asked of a reader).
+  assumed: true
+- claim: fig3b-egomotion-generalize-regions-no-difference
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig3b-egomotion-generalize-regions-no-difference
+  notes: OPA, PPA, MPA F(2, 22) = 2.57, p = 0.099. All five registration seeds give this outcome. Of the
+    128 readings with the retained CompCor set, 128 reproduce; of the 128 with five components, 124 reproduce,
+    4 do not.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  - Door sides of codes 11 to 14 come from the stimulus movies and not from the claims file's header,
+    which differs for codes 12 and 14 (asked of a reader).
+  assumed: true
+- claim: fig4b-forward-scene-regions
+  outcome: not_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig4b-forward-scene-regions
+  notes: 'OPA t(12) = 2.03, p = 0.065; PPA t(13) = 0.27, p = 0.79; MPA t(11) = 2.72, p = 0.02. All five
+    registration seeds give this outcome. Of the 128 readings with the retained CompCor set, 104 reproduce
+    in part, 24 do not; of the 128 with five components, 68 reproduce, 60 reproduce in part. Variants
+    that change the outcome are: the published parcel (partially reproduced); onsets aligned to V1, five
+    CompCor components (reproduced).'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig4b-forward-regions
+  outcome: not_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig4b-forward-regions
+  notes: 'OPA, PPA, MPA F(1.37, 15) = 2.98, p = 0.095; OPA-PPA F(1, 12) = 4.61, p = 0.053; OPA-MPA F(1,
+    11) = 0.08, p = 0.78; shown only: PPA-MPA F(1, 11) = 11.27, p = 0.0064. All five registration seeds
+    give this outcome. Of the 128 readings with the retained CompCor set, 28 reproduce, 76 reproduce in
+    part, 24 do not; of the 128 with five components, 80 reproduce, 44 reproduce in part, 4 do not. Variants
+    that change the outcome are: onsets aligned to V1, five CompCor components (reproduced).'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig4c-turns-scene-regions
+  outcome: not_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig4c-turns-scene-regions
+  notes: OPA t(12) = 0.84, p = 0.21; PPA t(13) = -2.47, p = 0.99; MPA t(11) = -0.63, p = 0.73. All five
+    registration seeds give this outcome. Of the 128 readings with the retained CompCor set, 20 reproduce
+    in part, 108 do not; of the 128 with five components, 20 reproduce in part, 108 do not. The effect
+    the paper reports appears here when the four turn conditions are grouped by the side of their open
+    door and not by the direction of the turn (shown in the link claim's cell), which is a question for
+    the paper's authors.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig4c-turns-regions-no-difference
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig4c-turns-regions-no-difference
+  notes: 'OPA, PPA, MPA F(2, 22) = 2.48, p = 0.11. All five registration seeds give this outcome. Of the
+    128 readings with the retained CompCor set, 112 reproduce, 16 do not; of the 128 with five components,
+    92 reproduce, 36 do not. Variants that change the outcome are: onsets aligned to V1 (not reproduced);
+    onsets aligned to V1, five CompCor components (not reproduced).'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig3b-egomotion-overall-evc
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig3b-egomotion-overall-evc
+  notes: EVC t(14) = 2.71, p = 0.0084. All five registration seeds give this outcome. Of the 128 readings
+    with the retained CompCor set, 128 reproduce; of the 128 with five components, 128 reproduce. The
+    outside input is the V1 map of the Wang et al. (2015) atlas, which only sets where EVC voxels are
+    searched, so a difference comes from the dataset's side or the method.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig3b-egomotion-generalize-evc-absent
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig3b-egomotion-generalize-evc-absent
+  notes: 'EVC t(14) = 1.70, p = 0.056. The outcome depends on the registration seed: reproduced, not reproduced,
+    reproduced, reproduced, reproduced in order (p of the first test 0.0557, 0.0425, 0.0725, 0.0515, 0.0552).
+    Of the 128 readings with the retained CompCor set, 84 reproduce, 44 do not; of the 128 with five components,
+    128 do not. Variants that change the outcome are: onsets aligned to V1 (not reproduced); onsets aligned
+    to V1, five CompCor components (not reproduced). The outside input is the V1 map of the Wang et al.
+    (2015) atlas, which only sets where EVC voxels are searched, so a difference comes from the dataset''s
+    side or the method.'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  - Door sides of codes 11 to 14 come from the stimulus movies and not from the claims file's header,
+    which differs for codes 12 and 14 (asked of a reader).
+  assumed: true
+  seed_sensitive: true
+- claim: fig3b-egomotion-opa-evc-no-difference
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig3b-egomotion-opa-evc-no-difference
+  notes: overall OPA-EVC F(1, 12) = 0.94, p = 0.35; generalizing OPA-EVC F(1, 12) = 0.07, p = 0.79. All
+    five registration seeds give this outcome. Of the 128 readings with the retained CompCor set, 120
+    reproduce, 8 reproduce in part; of the 128 with five components, 128 reproduce. The outside input
+    is the V1 map of the Wang et al. (2015) atlas, which only sets where EVC voxels are searched, so a
+    difference comes from the dataset's side or the method.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  - Door sides of codes 11 to 14 come from the stimulus movies and not from the claims file's header,
+    which differs for codes 12 and 14 (asked of a reader).
+  assumed: true
+- claim: fig4b-forward-evc
+  outcome: not_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig4b-forward-evc
+  notes: EVC t(14) = 0.25, p = 0.81. All five registration seeds give this outcome. Of the 128 readings
+    with the retained CompCor set, 128 do not; of the 128 with five components, 128 do not. The outside
+    input is the V1 map of the Wang et al. (2015) atlas, which only sets where EVC voxels are searched,
+    so a difference comes from the dataset's side or the method.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig4b-forward-opa-evc-no-difference
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig4b-forward-opa-evc-no-difference
+  notes: 'OPA-EVC F(1, 12) = 3.12, p = 0.1. All five registration seeds give this outcome. Of the 128
+    readings with the retained CompCor set, 100 reproduce, 28 do not; of the 128 with five components,
+    62 reproduce, 66 do not. Variants that change the outcome are: onsets aligned to V1, five CompCor
+    components (not reproduced). The outside input is the V1 map of the Wang et al. (2015) atlas, which
+    only sets where EVC voxels are searched, so a difference comes from the dataset''s side or the method.'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig4c-turns-evc-absent
+  outcome: not_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig4c-turns-evc-absent
+  notes: EVC t(14) = 2.12, p = 0.026. All five registration seeds give this outcome. Of the 128 readings
+    with the retained CompCor set, 64 reproduce, 64 do not; of the 128 with five components, 60 reproduce,
+    68 do not. The outside input is the V1 map of the Wang et al. (2015) atlas, which only sets where
+    EVC voxels are searched, so a difference comes from the dataset's side or the method.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig4c-turns-opa-evc
+  outcome: not_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig4c-turns-opa-evc
+  notes: OPA-EVC F(1, 12) = 4.28, p = 0.061. All five registration seeds give this outcome. Of the 128
+    readings with the retained CompCor set, 128 do not; of the 128 with five components, 128 do not. The
+    outside input is the V1 map of the Wang et al. (2015) atlas, which only sets where EVC voxels are
+    searched, so a difference comes from the dataset's side or the method.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: fig6b-conflict-opa-ppa
+  outcome: partially_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig6b-conflict-opa-ppa
+  notes: 'OPA t(12) = 1.54, p = 0.075; PPA t(13) = 2.15, p = 0.025. All five registration seeds give this
+    outcome. Of the 128 readings with the retained CompCor set, 52 reproduce, 76 reproduce in part; of
+    the 128 with five components, 72 reproduce, 48 reproduce in part, 8 do not. Variants that change the
+    outcome are: the published parcel (reproduced); each condition pair counted once (reproduced); onsets
+    aligned to V1 (reproduced); onsets aligned to V1, five CompCor components (reproduced). Leaving out
+    the pairs of a condition with itself, the other reading the criterion names, gives not reproduced
+    (OPA t(12) = -0.10, p = 0.54; PPA t(13) = 0.89, p = 0.19).'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  - Door sides of codes 11 to 14 come from the stimulus movies and not from the claims file's header,
+    which differs for codes 12 and 14 (asked of a reader).
+  assumed: true
+- claim: fig6b-conflict-mpa-evc-absent
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig6b-conflict-mpa-evc-absent
+  notes: 'MPA t(11) = 0.69, p = 0.25; EVC t(14) = 1.51, p = 0.076. All five registration seeds give this
+    outcome. Of the 128 readings with the retained CompCor set, 62 reproduce, 28 reproduce in part, 38
+    do not; of the 128 with five components, 102 reproduce, 26 reproduce in part. Variants that change
+    the outcome are: each condition pair counted once (partially reproduced); onsets aligned to V1, five
+    CompCor components (partially reproduced). Leaving out the pairs of a condition with itself, the other
+    reading the criterion names, gives reproduced (MPA t(11) = -0.27, p = 0.6; EVC t(14) = -1.40, p =
+    0.91). The outside input is the V1 map of the Wang et al. (2015) atlas, which only sets where EVC
+    voxels are searched, so a difference comes from the dataset''s side or the method.'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  - Door sides of codes 11 to 14 come from the stimulus movies and not from the claims file's header,
+    which differs for codes 12 and 14 (asked of a reader).
+  assumed: true
+- claim: fig6b-conflict-regions-no-difference
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig6b-conflict-regions-no-difference
+  notes: 'OPA, PPA, MPA F(2, 22) = 1.16, p = 0.33; OPA-EVC F(1, 12) = 0.15, p = 0.71. All five registration
+    seeds give this outcome. Of the 128 readings with the retained CompCor set, 104 reproduce, 24 reproduce
+    in part; of the 128 with five components, 80 reproduce, 48 reproduce in part. Variants that change
+    the outcome are: onsets aligned to V1, five CompCor components (partially reproduced). Leaving out
+    the pairs of a condition with itself, the other reading the criterion names, gives reproduced (OPA,
+    PPA, MPA F(2, 22) = 0.06, p = 0.94; OPA-EVC F(1, 12) = 0.55, p = 0.47). The outside input is the V1
+    map of the Wang et al. (2015) atlas, which only sets where EVC voxels are searched, so a difference
+    comes from the dataset''s side or the method.'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  - Door sides of codes 11 to 14 come from the stimulus movies and not from the claims file's header,
+    which differs for codes 12 and 14 (asked of a reader).
+  assumed: true
+- claim: fig6c-contralateral-opa
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig6c-contralateral-opa
+  notes: OPA t(12) = 7.14, p = 5.9e-06. All five registration seeds give this outcome. Of the 128 readings
+    with the retained CompCor set, 128 reproduce; of the 128 with five components, 128 reproduce. This
+    is the strongest effect of this attempt on OPA, in the direction the paper reports.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  - Door sides of codes 11 to 14 come from the stimulus movies and not from the claims file's header,
+    which differs for codes 12 and 14 (asked of a reader).
+  assumed: true
+- claim: fig6c-ipsilateral-opa-absent
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig6c-ipsilateral-opa-absent
+  notes: OPA t(12) = 0.48, p = 0.32. All five registration seeds give this outcome. Of the 128 readings
+    with the retained CompCor set, 112 reproduce, 16 do not; of the 128 with five components, 128 reproduce.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  - Door sides of codes 11 to 14 come from the stimulus movies and not from the claims file's header,
+    which differs for codes 12 and 14 (asked of a reader).
+  assumed: true
+- claim: fig6c-contralateral-ppa-mpa
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig6c-contralateral-ppa-mpa
+  notes: PPA t(13) = 3.86, p = 9.9e-04; MPA t(11) = 2.48, p = 0.015. All five registration seeds give
+    this outcome. Of the 128 readings with the retained CompCor set, 88 reproduce, 40 reproduce in part;
+    of the 128 with five components, 128 reproduce.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  - Door sides of codes 11 to 14 come from the stimulus movies and not from the claims file's header,
+    which differs for codes 12 and 14 (asked of a reader).
+  assumed: true
+- claim: fig6c-ipsilateral-ppa-mpa-absent
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig6c-ipsilateral-ppa-mpa-absent
+  notes: 'PPA t(13) = 0.31, p = 0.38; MPA t(11) = 1.64, p = 0.064. All five registration seeds give this
+    outcome. Of the 128 readings with the retained CompCor set, 120 reproduce, 8 reproduce in part; of
+    the 128 with five components, 28 reproduce, 100 reproduce in part. Variants that change the outcome
+    are: onsets aligned to V1, five CompCor components (partially reproduced).'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  - Door sides of codes 11 to 14 come from the stimulus movies and not from the claims file's header,
+    which differs for codes 12 and 14 (asked of a reader).
+  assumed: true
+- claim: fig6c-field-by-region-absent
+  outcome: not_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig6c-field-by-region-absent
+  notes: 'field x region F(2, 22) = 7.28, p = 0.0037. All five registration seeds give this outcome. Of
+    the 128 readings with the retained CompCor set, 60 reproduce, 68 do not; of the 128 with five components,
+    56 reproduce, 72 do not. Variants that change the outcome are: the published parcel (reproduced);
+    participants kept with fewer than 50 voxels (reproduced).'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  - Door sides of codes 11 to 14 come from the stimulus movies and not from the claims file's header,
+    which differs for codes 12 and 14 (asked of a reader).
+  assumed: true
+- claim: fig6c-contralateral-evc-reversed
+  outcome: not_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig6c-contralateral-evc-reversed
+  notes: 'EVC t(14) = -1.66, p = 0.12. All five registration seeds give this outcome. Of the 128 readings
+    with the retained CompCor set, 128 do not; of the 128 with five components, 14 reproduce, 114 do not.
+    Variants that change the outcome are: onsets aligned to V1, five CompCor components (reproduced).
+    The outside input is the V1 map of the Wang et al. (2015) atlas, which only sets where EVC voxels
+    are searched, so a difference comes from the dataset''s side or the method.'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  - Door sides of codes 11 to 14 come from the stimulus movies and not from the claims file's header,
+    which differs for codes 12 and 14 (asked of a reader).
+  assumed: true
+- claim: fig6c-ipsilateral-evc-absent
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:fig6c-ipsilateral-evc-absent
+  notes: 'EVC t(14) = -1.17, p = 0.26. All five registration seeds give this outcome. Of the 128 readings
+    with the retained CompCor set, 124 reproduce, 4 do not; of the 128 with five components, 76 reproduce,
+    52 do not. Variants that change the outcome are: onsets aligned to V1, five CompCor components (not
+    reproduced). The outside input is the V1 map of the Wang et al. (2015) atlas, which only sets where
+    EVC voxels are searched, so a difference comes from the dataset''s side or the method.'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  - Door sides of codes 11 to 14 come from the stimulus movies and not from the claims file's header,
+    which differs for codes 12 and 14 (asked of a reader).
+  assumed: true
+- claim: figs2a-two-doors-absent
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:figs2a-two-doors-absent
+  notes: OPA t(12) = -0.07, p = 0.94; PPA t(13) = 0.91, p = 0.38; MPA t(11) = 0.49, p = 0.63; EVC t(14)
+    = -1.34, p = 0.2. All five registration seeds give this outcome. Of the 128 readings with the retained
+    CompCor set, 128 reproduce; of the 128 with five components, 128 reproduce. The outside input is the
+    V1 map of the Wang et al. (2015) atlas, which only sets where EVC voxels are searched, so a difference
+    comes from the dataset's side or the method.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: figs2b-affordance-forward-only-absent
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:figs2b-affordance-forward-only-absent
+  notes: OPA t(12) = -0.27, p = 0.6; PPA t(13) = -1.31, p = 0.89; MPA t(11) = 0.07, p = 0.47; EVC t(14)
+    = 0.54, p = 0.3. All five registration seeds give this outcome. Of the 128 readings with the retained
+    CompCor set, 128 reproduce; of the 128 with five components, 80 reproduce, 48 reproduce in part. The
+    outside input is the V1 map of the Wang et al. (2015) atlas, which only sets where EVC voxels are
+    searched, so a difference comes from the dataset's side or the method.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: figs3b-inverted-door-direction
+  outcome: partially_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:figs3b-inverted-door-direction
+  notes: OPA t(12) = -1.13, p = 0.86; PPA t(13) = -1.04, p = 0.84; MPA t(11) = -0.80, p = 0.78; EVC t(14)
+    = 2.78, p = 0.0074; OPA-EVC F(1, 12) = 12.22, p = 0.0044. All five registration seeds give this outcome.
+    Of the 128 readings with the retained CompCor set, 108 reproduce in part, 20 do not; of the 128 with
+    five components, 12 reproduce, 92 reproduce in part, 24 do not. The outside input is the V1 map of
+    the Wang et al. (2015) atlas, which only sets where EVC voxels are searched, so a difference comes
+    from the dataset's side or the method.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: figs3b-generalize-distractor
+  outcome: partially_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:figs3b-generalize-distractor
+  notes: 'OPA t(12) = -1.19, p = 0.87; PPA t(13) = 1.02, p = 0.16; MPA t(11) = 0.97, p = 0.18; EVC t(14)
+    = -1.47, p = 0.92. All five registration seeds give this outcome. Of the 128 readings with the retained
+    CompCor set, 128 reproduce in part; of the 128 with five components, 128 reproduce in part. Variants
+    that change the outcome are: onsets aligned to V1 (not reproduced). The outside input is the V1 map
+    of the Wang et al. (2015) atlas, which only sets where EVC voxels are searched, so a difference comes
+    from the dataset''s side or the method.'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: figs3b-other-layout
+  outcome: not_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:figs3b-other-layout
+  notes: 'OPA t(12) = -1.03, p = 0.84; PPA t(13) = 0.85, p = 0.21; MPA t(11) = 0.60, p = 0.28; EVC t(14)
+    = 3.62, p = 0.0014. All five registration seeds give this outcome. Of the 128 readings with the retained
+    CompCor set, 24 reproduce in part, 104 do not; of the 128 with five components, 116 reproduce in part,
+    12 do not. Variants that change the outcome are: onsets aligned to V1, five CompCor components (partially
+    reproduced). The outside input is the V1 map of the Wang et al. (2015) atlas, which only sets where
+    EVC voxels are searched, so a difference comes from the dataset''s side or the method.'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: figs4-forward-backward-patterns
+  outcome: partially_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:figs4-forward-backward-patterns
+  notes: OPA t(12) = 2.87, p = 0.007; PPA t(13) = -0.57, p = 0.71; MPA t(11) = 1.76, p = 0.053; EVC t(14)
+    = 0.99, p = 0.17. All five registration seeds give this outcome. Of the 128 readings with the retained
+    CompCor set, 22 reproduce, 74 reproduce in part, 32 do not; of the 128 with five components, 22 reproduce,
+    98 reproduce in part, 8 do not. The outside input is the V1 map of the Wang et al. (2015) atlas, which
+    only sets where EVC voxels are searched, so a difference comes from the dataset's side or the method.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: figs4-left-right-patterns
+  outcome: not_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:figs4-left-right-patterns
+  notes: OPA t(12) = 0.89, p = 0.2; PPA t(13) = 0.32, p = 0.38; MPA t(11) = 2.16, p = 0.027; EVC t(14)
+    = 3.96, p = 7.1e-04. All five registration seeds give this outcome. Of the 128 readings with the retained
+    CompCor set, 128 do not; of the 128 with five components, 128 do not. The outside input is the V1
+    map of the Wang et al. (2015) atlas, which only sets where EVC voxels are searched, so a difference
+    comes from the dataset's side or the method.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+- claim: figs4-affordance-forward-vs-backward-absent
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:figs4-affordance-forward-vs-backward-absent
+  notes: 'OPA t(12) = -0.97, p = 0.82; PPA t(13) = -0.82, p = 0.79; MPA t(11) = -0.90, p = 0.81; EVC t(14)
+    = 1.63, p = 0.063. The outcome depends on the registration seed: reproduced, reproduced, reproduced,
+    partially reproduced, reproduced in order (p of the first test 0.824, 0.823, 0.835, 0.816, 0.832).
+    Of the 128 readings with the retained CompCor set, 66 reproduce, 62 reproduce in part; of the 128
+    with five components, 124 reproduce, 4 reproduce in part. Variants that change the outcome are: onsets
+    aligned to V1 (partially reproduced). The outside input is the V1 map of the Wang et al. (2015) atlas,
+    which only sets where EVC voxels are searched, so a difference comes from the dataset''s side or the
+    method.'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  assumed: true
+  seed_sensitive: true
+- claim: supp-consistent-overall-regions
+  outcome: not_reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:supp-consistent-overall-regions
+  notes: 'OPA t(12) = 5.01, p = 3.0e-04; PPA t(13) = 3.09, p = 0.0087; MPA t(11) = 2.78, p = 0.018; EVC
+    t(14) = -1.53, p = 0.15. All five registration seeds give this outcome. Of the 128 readings with the
+    retained CompCor set, 4 reproduce in part, 124 do not; of the 128 with five components, 6 reproduce,
+    44 reproduce in part, 78 do not. Variants that change the outcome are: onsets aligned to V1, five
+    CompCor components (partially reproduced). The outside input is the V1 map of the Wang et al. (2015)
+    atlas, which only sets where EVC voxels are searched, so a difference comes from the dataset''s side
+    or the method.'
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  - Door sides of codes 11 to 14 come from the stimulus movies and not from the claims file's header,
+    which differs for codes 12 and 14 (asked of a reader).
+  assumed: true
+- claim: supp-consistent-overall-opa-evc
+  outcome: reproduced
+  notebook: reproduce_kamps_2025.ipynb
+  output: claim:supp-consistent-overall-opa-evc
+  notes: OPA-EVC F(1, 12) = 16.34, p = 0.0016. All five registration seeds give this outcome. Of the 128
+    readings with the retained CompCor set, 124 reproduce, 4 do not; of the 128 with five components,
+    126 reproduce, 2 do not. The outside input is the V1 map of the Wang et al. (2015) atlas, which only
+    sets where EVC voxels are searched, so a difference comes from the dataset's side or the method.
+  deviations:
+  - Preprocessing is done in Python (affordance.py) in place of fMRIPrep 21.0.1 and FSL, which cannot
+    be installed in the locked environment. ANTs registers the T1w image to MNI152NLin6Asym (SyNQuick,
+    where fMRIPrep uses its own ANTs settings) and the BOLD reference to the T1w image, where fMRIPrep
+    uses boundary-based registration. Realignment is this attempt's own. No slice timing or susceptibility
+    correction is applied.
+  - The regions are found by a rule and not drawn by hand (assumption). Voxels with scenes over objects
+    at p < 0.001 are divided between OPA, PPA and MPA by the nearest Julian et al. (2012) parcel, and
+    the contiguous cluster with the highest t within 10 mm of the parcel is taken. The paper (Methods,
+    ROI definition) says only that clusters were hand-defined. Other rules are shown as variants.
+  - Details the paper leaves open (claims file, O2 to O9) are fixed by assumption. Data smoothed at 6
+    mm, six motion parameters, CompCor components up to 50% of variance (the set the paper's Functional
+    data preprocessing section describes), events of 2.5 s, one-back repeats as their own regressor, voxels
+    ranked by t, V1 as EVC, room types over all trials. The other values are run in all 256 combinations
+    and change some outcomes, as the notes say.
+  - Prewhitening uses FILM's estimate averaged over bins of voxels with similar autocorrelation, in place
+    of FILM's spatial smoothing of it.
+  - 15 of the paper's 16 participants are in the dataset (1009 is absent). Regions are required to have
+    50 suprathreshold voxels in each hemisphere (preregistration, Amendment 2), which leaves 13 participants
+    with OPA, 14 with PPA, 12 with MPA and 15 with EVC.
+  - The seed of the registrations is shared by all claims, zlib.crc32 of kamps-2025/preprocessing, since
+    one preprocessing serves every claim. The other four seeds add 1000 to 4000.
+  - The numbers are those of the executed run. An earlier run of the same analysis, while preparing, gave
+    slightly different statistics (by at most 0.73 in F and less in most tests) and the same outcomes;
+    the cause was not traced.
+  - The deposited onsets are used as they are, although they differ from the images' clock by about one
+    repetition time in some runs (see findings). Onsets aligned to V1 are a variant.
+  - Door sides of codes 11 to 14 come from the stimulus movies and not from the claims file's header,
+    which differs for codes 12 and 14 (asked of a reader).
+  assumed: true
+findings:
+- kind: metadata_error
+  statement: The README numbers the conditions as the paper's text does (backward 4 to 6, left turn 7
+    and 8, right turn 9 and 10, inverted doors 11 to 14), but the codes in the stimulus file names follow
+    the stimulus script (inverted doors 4, 5, 9 and 10, backward 6 to 8, turns 11 to 14). Read with the
+    README, codes 4 to 14 get the wrong content. The names of codes 11 to 14 end in _left or _right, which
+    shows they are the turns.
+  severity: critical
+  notebook: reproduce_kamps_2025.ipynb
+  output: finding-condition-numbering
+- kind: metadata_error
+  statement: 'In some experimental runs the events and the volumes are on different clocks. V1''s response
+    to the movies fits the deposited onsets best after a shift that jumps by about 1.75 to 2 s, one repetition
+    time, between runs of the same participant. This is run 6 of 1003, runs 7 and 8 of 1004 against 1
+    to 6, runs 1 and 2 of 1006, run 1 of 1008 and run 1 of 1012. In 1002 all six runs fit best with onsets
+    1.5 to 2 s earlier. Nothing in the files marks these runs. Question for the data owners: how many
+    volumes were discarded, and which volume is time zero in each run?'
+  severity: critical
+  notebook: reproduce_kamps_2025.ipynb
+  output: finding-clock-steps
+- kind: metadata_insufficient
+  statement: The condition of a trial is given only inside the stimulus file name (stimfile). trial_type
+    holds the room type, and there is no events.json or other key to the codes, so the analysis of the
+    paper needs its stimulus movies or script to name them.
+  severity: major
+  notebook: reproduce_kamps_2025.ipynb
+  output: finding-condition-key
+- kind: metadata_error
+  statement: 'Two pairs of events files are byte-identical, run 4 of participants 1006 and 1014 and run
+    6 of 1002 and 1013, with the same onsets to the hundredth of a second. Separate runs differ in their
+    onsets, so one file of each pair was probably copied. Run 6 of 1013 is excluded for motion. Question
+    for the data owners: which participant does each file belong to?'
+  severity: major
+  notebook: reproduce_kamps_2025.ipynb
+  output: finding-copied-events
+- kind: data_missing
+  statement: The README states 17 participants and the files hold 16. The paper's participant 1009 is
+    absent, and 1001 is not one of the paper's participants (1002 to 1017). participants.tsv lists 6 women
+    among the paper's 15, where the paper reports 9 of 16.
+  severity: minor
+  notebook: reproduce_kamps_2025.ipynb
+  output: finding-participants
+- kind: data_missing
+  statement: Two runs are shorter than their events. Experimental run 1 of 1002 has 203 volumes (406 s)
+    for events up to 470 s, and localizer run 1 of 1008 has 94 volumes (188 s) for events up to 316 s.
+  severity: minor
+  notebook: reproduce_kamps_2025.ipynb
+  output: finding-short-runs
+- kind: metadata_error
+  statement: The images differ from the acquisition in the paper. They have 54 slices at 2.2 mm spacing
+    (the paper says 46 slices, 2 mm isotropic), and experimental runs have mostly 235 volumes (the paper
+    says 228).
+  severity: minor
+  notebook: reproduce_kamps_2025.ipynb
+  output: finding-acquisition
+- kind: format_error
+  statement: Three of 48 localizer events files start with a byte order mark, so a plain reader gives
+    the first column a wrong name. One experimental events file names a movie room2_cond8_A.mov with a
+    trail of plus signs.
+  severity: minor
+  notebook: reproduce_kamps_2025.ipynb
+  output: finding-byte-order-mark
+- kind: methods_unavailable
+  statement: 'The hand-drawn clusters of OPA, PPA and MPA are not shared, and the paper does not say how
+    a cluster was cut when it spanned two regions. Question for the authors: can the region masks be shared?'
+- kind: methods_unavailable
+  statement: 'The paper does not say how many CompCor components entered the GLM. With the set fMRIPrep
+    retains, no reading gives door-layout decoding in OPA; with five components, 88 of 128 readings give
+    the overall effect. Question for the authors: how many components were used, and were they the combined
+    or the separate white matter and CSF sets?'
+- kind: methods_unavailable
+  statement: 'The smoothing kernel of the GLM''s input, the use of the ICA-AROMA series, the motion regressors,
+    the event duration (2.5 or 3 s), the treatment of one-back repeats, the ranking of voxels, the EVC
+    search space and the room-type model are not stated. Question for the authors: which values were used?'
+- kind: methods_unavailable
+  statement: 'In this attempt contralateral turns raise the response in OPA and PPA only when the four
+    turn conditions are grouped by the side of their open door, and not by the direction of the turn,
+    which gives no increase (Figure 4C). Question for the authors: which condition codes entered the left-turn
+    and right-turn responses of Figure 4C?'
+- kind: paper_inconsistency
+  statement: The paper's text numbers the conditions differently from its Figure 2, its preregistration
+    and its stimulus script.
+- kind: paper_inconsistency
+  statement: The Data and Code Availability section names OpenNeuro ds005374, an unrelated study of aging.
+    The data are ds005783.
+- kind: paper_inconsistency
+  statement: The high-pass filter is printed as 120 Hz, which is impossible at a repetition time of 2
+    s, and was read as a cutoff of 120 s. The printed degrees of freedom disagree on how many participants
+    have PPA and MPA.
