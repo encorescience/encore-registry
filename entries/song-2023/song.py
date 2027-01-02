@@ -432,12 +432,6 @@ def designs(era, prep):
                 tr, te = [(c1, hand[c1][h]) for h in pair], [(c2, hand[c2][h]) for h in pair]
                 if all(hand[c1][h] != hand[c2][h] for h in pair):
                     out["movement"].append((*part(*tr), *part(*te)))
-    def context_pairs(c1, c2):
-        """Training: the same visual (or the same movement) direction in both contexts. Test: the other kind of
-        match, in directions that differ from training in both vision and movement (Figure 3)."""
-        vis = [((c1, d), (c2, d)) for d in range(4)]
-        mov = [((c1, hand[c1][h]), (c2, hand[c2][h])) for h in range(4)]
-        return vis, mov
     rot = []
     for v in (U, L, R, D):        # Step3_mvpa04, pairs 1 to 4; 5 to 8 swap training and test
         t = {U: (R, L), L: (U, D), R: (D, U), D: (L, R)}[v]
@@ -731,6 +725,8 @@ def process(s, outliers, url_bold, url_json, url_t1, url_events, template, icv, 
     mean = bold.mean(3); g0 = mean.mean()
     region = ndimage.binary_dilation(ndimage.binary_fill_holes(mean > g0 / 2), iterations=2)
     Y = reslice(bold, A, T, region); z = np.argwhere(region)[:, 2]
+    like_first = np.array([[np.corrcoef(bold[..., 0][region], bold[..., t][region])[0, 1], np.corrcoef(Y[:, 0], Y[:, t])[0, 1]]
+                           for t in range(n)])          # each volume against the first, before and after realignment
     del bold
     Y = slice_timing(Y, z, times)
     g = Y[mean[region] > g0 / 2].mean(0)
@@ -747,7 +743,7 @@ def process(s, outliers, url_bold, url_json, url_t1, url_events, template, icv, 
     coords, quality = normalise(t1, At, mean3, A, *template)
     wmean = warp(mean3, coords)
     res = {"subject": s, "params": params, "fd": fd, "bad": bad, "zg": zg, "quality": quality, "n": n,
-           "mask_voxels": int(mask.sum()), "mean": wmean, "mask1": (smooth8(wmean) > 80)[icv], "slice_times": times,
+           "mask_voxels": int(mask.sum()), "mean": wmean, "like_first": like_first, "mask1": (smooth8(wmean) > 80)[icv], "slice_times": times,
            "wmask": warp(mask, coords, 0) > 0.5, "maps": {}, "raw": {}, "con": {}, "rho": {}, "empty": {}}
     # lag check: fit of the task regressors with the events shifted in time, in the 5% of voxels it fits best at any lag
     idx = np.flatnonzero(keep)[::5]; y = S[idx] - S[idx].mean(1, keepdims=True)
@@ -815,23 +811,23 @@ def _order(v):
 
 
 @nb.njit(cache=True)
-def tfce(t, nbr):
-    """Threshold-free cluster enhancement of the positive part of t (Smith and Nichols 2009; E = 0.5, H = 2),
-    integrated exactly over height. nbr: (voxels, k) neighbours within the mask, -1 for none.
+def tfce(t, nbr, E=0.5, H=2.0):
+    """Threshold-free cluster enhancement of the positive part of t (Smith and Nichols 2009; E = 0.5, H = 2
+    unless given), integrated exactly over height. nbr: (voxels, k) neighbours within the mask, -1 for none.
     Voxels join from the highest down; each cluster is a tree, and node = (sum added to the cluster since the
-    voxel's branch joined, cube of the height down to which it is counted)."""
+    voxel's branch joined, power H + 1 of the height down to which it is counted)."""
     n = len(t); out = np.zeros(n, np.float32); pos = np.flatnonzero(t > 0).astype(np.int32)
-    o = _order(t[pos].astype(np.float32)); m = len(o)
-    rank = -np.ones(n, np.int32); parent = np.arange(m).astype(np.int32); size = np.ones(m, np.int32); node = np.zeros((m, 2))
-    for q in range(m):
-        v = pos[o[q]]; h = float(t[v]) ** 3
-        rank[v] = q; node[q, 1] = h; r = np.int32(q)
+    o = _order(t[pos].astype(np.float32)); half = E == 0.5; cube = H == 2.0
+    parent = -np.ones(n, np.int32); size = np.ones(n, np.int32); node = np.zeros((n, 2))
+    for q in range(len(o)):
+        v = pos[o[q]]; h = float(t[v]) ** 3 if cube else float(t[v]) ** (H + 1)
+        parent[v] = v; node[v, 1] = h; r = v
         for d in range(nbr.shape[1]):
-            w = nbr[v, d]
-            if w < 0:
-                continue
-            u = rank[w]
+            u = nbr[v, d]
             if u < 0:
+                continue
+            p = parent[u]
+            if p < 0 or p == r:                                    # not reached yet, or already joined
                 continue
             while True:
                 p = parent[u]
@@ -844,18 +840,19 @@ def tfce(t, nbr):
                 node[u, 0] += node[p, 0]; parent[u] = g; u = g     # path halving
             if u == r:
                 continue
-            node[u, 0] += np.sqrt(size[u]) * (node[u, 1] - h); node[u, 1] = h      # bring the older cluster down to h
-            if size[u] < size[r]:
+            su, sr = size[u], size[r]
+            node[u, 0] += (np.sqrt(su) if half else su ** E) * (node[u, 1] - h); node[u, 1] = h      # bring the older cluster down to h
+            if su < sr:
                 u, r = r, u
-            parent[r] = u; node[r, 0] -= node[u, 0]; size[u] += size[r]; r = u
-    for q in range(m):
-        if parent[q] == q:
-            node[q, 0] += np.sqrt(size[q]) * node[q, 1]
-    for q in range(m):
-        u = q; a = node[q, 0]
+            parent[r] = u; node[r, 0] -= node[u, 0]; size[u] = su + sr; r = u
+    for v in pos:
+        if parent[v] == v:
+            node[v, 0] += (np.sqrt(size[v]) if half else size[v] ** E) * node[v, 1]
+    for v in pos:
+        u = v; a = node[v, 0]
         while parent[u] != u:
             u = parent[u]; a += node[u, 0]
-        out[pos[o[q]]] = a / 3
+        out[v] = a / (H + 1)
     return out
 
 
@@ -870,9 +867,10 @@ def neighbours(mask, faces=True):
 
 class Model:
     """A one-sided t-test of one regressor x beside the covariates Z (possibly none), at every voxel.
-    how: "flip" for a test of the constant (sign flips), "freedman-lane" or "draper-stoneman" for a regressor."""
+    how: "flip" for a test of the constant (sign flips), "freedman-lane" or "draper-stoneman" for a regressor.
+    variance: None, or (mask, sigma in mm) to smooth the residual variance within the mask before t is formed (a pseudo-t)."""
 
-    def __init__(self, Y, x, Z=None, how="flip", sign=1):
+    def __init__(self, Y, x, Z=None, how="flip", sign=1, variance=None):
         n = len(x); x = np.asarray(x, float); Z = np.zeros((n, 0)) if Z is None else np.asarray(Z, float).reshape(n, -1)
         self.Q = np.linalg.qr(Z)[0] if Z.shape[1] else Z
         self.x, self.n, self.how, self.sign = x, n, how, sign
@@ -880,6 +878,13 @@ class Model:
         R = np.eye(n) - self.Q @ self.Q.T
         self.R = R; self.Y = (R @ Y).astype(np.float32)               # residuals of the model without x
         self.ss = (self.Y ** 2).sum(0)
+        self.variance = variance
+        if variance is not None:
+            self.weight = self._smooth(np.ones(Y.shape[1], np.float32))
+
+    def _smooth(self, v):
+        m, sigma = self.variance; o = np.zeros(m.shape, np.float32); o[m] = v
+        return ndimage.gaussian_filter(o, sigma / 2, mode="constant", truncate=3)[m]          # 2 mm voxels
 
     def t(self, rng=None):
         Y, n = self.Y, self.n; x = self.x; Q = self.Q; lost = 0.0
@@ -894,26 +899,40 @@ class Model:
             if Q.shape[1]:
                 lost = ((Q.T.astype(np.float32) @ Y) ** 2).sum(0)
         b = x.astype(np.float32) @ Y
-        return self.sign * b * np.sqrt(self.df / np.maximum(self.ss - lost - b * b, 1e-20)).astype(np.float32)
+        rss = self.ss - lost - b * b
+        if self.variance is not None:
+            rss = self._smooth(rss) / self.weight
+        return self.sign * b * np.sqrt(self.df / np.maximum(rss, 1e-20)).astype(np.float32)
 
 
-def tfce_test(model, nbr, seed, n_perm=5000):
+def tfce_test(model, nbr, seed, n_perm=5000, E=0.5, H=2.0):
     """T: familywise p of every voxel from the maximum TFCE over permutations, and its uncorrected permutation p."""
-    obs = tfce(model.t(), nbr); rng = np.random.default_rng(seed)
+    t = model.t(); obs = tfce(t, nbr, E, H); rng = np.random.default_rng(seed)
     top = np.empty(n_perm); count = np.zeros(len(obs), np.int32)
     for i in range(n_perm):
-        e = tfce(model.t(rng), nbr); top[i] = e.max(); count += e >= obs * (1 - 1e-6)
-    above = n_perm - np.searchsorted(np.sort(top), obs * (1 - 1e-6), side="left")
-    return {"t": model.t(), "fwe": ((1 + above) / (n_perm + 1)).astype(np.float32), "q": fdr_bh((1 + count) / (n_perm + 1)).astype(np.float32)}
+        e = tfce(model.t(rng), nbr, E, H); top[i] = e.max(); count += e >= obs * (1 - 1e-6)
+    return {"t": t, "obs": obs, "top": top, "count": count, **p_values(obs, top, count)}
+
+
+def p_values(obs, top, count):
+    """Familywise p and Benjamini-Hochberg q from the permutations' maxima and each voxel's count of exceedances."""
+    n = len(top); above = n - np.searchsorted(np.sort(top), obs * (1 - 1e-6), side="left")
+    return {"fwe": ((1 + above) / (n + 1)).astype(np.float32), "q": fdr_bh((1 + count) / (n + 1)).astype(np.float32)}
+
+
+def pool(tests):
+    """One test from several runs of the same model under different seeds, all their permutations taken together."""
+    obs = tests[0]["obs"]; top = np.concatenate([r["top"] for r in tests]); count = np.sum([r["count"] for r in tests], 0)
+    return {"t": tests[0]["t"], "obs": obs, "top": top, "count": count, **p_values(obs, top, count)}
 
 
 def _test(job):
-    key, model, nbr, seed, n_perm = job
-    return key, tfce_test(model, nbr, seed, n_perm)
+    key, model, nbr, seed, n_perm, *power = job
+    return key, tfce_test(model, nbr, seed, n_perm, *power)
 
 
 def test_all(jobs, workers=4):
-    """jobs: (key, Model, neighbours, seed, permutations). Runs them in parallel."""
+    """jobs: (key, Model, neighbours, seed, permutations[, E, H]). Runs them in parallel."""
     with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn")) as ex:
         return dict(ex.map(_test, jobs))
 

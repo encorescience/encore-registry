@@ -43,15 +43,20 @@ called significant. The notebook shows the other readings.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 The correlations of Figure 10 use accuracies whose training and test data come from the same blocks. The notebook also
-runs them with held-out blocks, where most of the effect is gone (section "Figure 10 uses maps without held-out blocks").
+runs them with held-out blocks, where most of the effect is gone, and shows with simulated data that signals of single blocks alone raise
+such accuracies (section "Figure 10 uses maps without held-out blocks").
+
+Other limits: the absence of a result for rotation against mirror is near the threshold, though it holds under every variant that keeps the
+performance difference in the model. The cerebellar voxels of the preparation map look like the edge of the occipital cluster. Several maps are so large that they touch nearly every region
+of the atlas, so a listed region is easily found.
 
 Checks of the data against their description: counts of subjects, blocks, trials and volumes, the direction sequence,
 the range of trial durations, the match of the raw files to the events tables, the start positions and range of the cursor,
-the slice spacing, images stored twice (none), and the clock shared by events and images. The attempt record, with the
+the slice spacing, images stored twice (none), the clock shared by events and images, the motion correction, and the registration of each subject. The attempt record, with the
 reasons and the differences from the paper's method, is
 [`attempts/song-2023-01.yaml`](../../attempts/song-2023-01.yaml).
 
-- `reproduce_song_2023.ipynb`: the analysis. It takes about 45 minutes on four processors, a third of it
+- `reproduce_song_2023.ipynb`: the analysis. It takes 50 to 60 minutes on four processors, a third of it
   from the raw images to each subject's maps and the rest for the permutation tests.
 - `song.py`: loading, preprocessing, first-level models, searchlight decoding, normalisation, permutation tests with
   TFCE, and the regions. Other notebooks on this dataset can import it.
