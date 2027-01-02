@@ -56,11 +56,17 @@ paper's, and its settings are not given. When the paper's own models are the tru
 criteria for a threshold age in at most 7 of 40 made-up data sets. An independent MARS program
 (`mars-earth`) selects other terms again, so a failure of the free models is weak evidence against the paper.
 
+Hippocampus CBF (Figure 2F) is close to reproduced. One reading of the free model meets the criterion at one
+of five seeds, and did so at all five in an earlier run on another processor type, for which the verifier would
+call the claim reproduced. Gray matter CBF (Figure 1D) is reproduced in 4 of 24 readings and fails at one of
+five seeds. Results once differed between machines because OpenBLAS picks its routines by processor. `bbb.py`
+now fixes them, and the notebook shows how much the processor matters.
+
 Ten of the 186 participants are repeat scans: sub-169 to sub-186 are 18 scans of 8 persons. The claims
 are tested on all 186 scans, as in the paper, and most are shown with one scan per person as well.
 
 Checks made of the data: counts by sex, age and race against the paper, ranges and units of the maps,
-duplicate files and images, whether the headers of the maps, the M0 image and the T1w image agree, voxel
+duplicate files and images, whether the maps lie on the T1w image and the M0 image by their headers, voxel
 sizes, the fit of every normalization, and the files of version 1.0.0 against 1.0.1. Five scans where CBF
 does not follow gray matter are shown, and the main results are repeated without them.
 

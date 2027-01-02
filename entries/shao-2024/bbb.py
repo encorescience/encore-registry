@@ -15,16 +15,24 @@ cite the paper.
   sanity cell), so this step of M1 is not repeated. M0 is not needed.
 - The T1w images are skull-stripped, many with part of the neck left. The target is therefore a brain
   made from the priors, and a fourth class takes what is left outside the brain.
+- Arithmetic (standard choice). OpenBLAS and numpy pick other routines on other processors. The last digits then
+  differ, and the searches inside the registration turn that into small differences in the maps. The
+  routines are fixed below, before numpy is loaded, so that runs on different machines agree (`under_core` shows it).
 """
 import os
 
 for _v in ("ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
+os.environ["OPENBLAS_CORETYPE"] = os.environ.get("BBB_CORETYPE", "Haswell")
+os.environ["OPENBLAS_L2_SIZE"] = "2048"  # avoids a crash of OpenBLAS 0.3.34 on some AMD processors
+os.environ["NPY_DISABLE_CPU_FEATURES"] = "AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR"
 
 import gzip
 import hashlib
 import io
 import json
+import subprocess
+import sys
 import tarfile
 import tempfile
 import time
@@ -250,6 +258,15 @@ def _dice(a, b):
     return float(2 * (a & b).sum() / (a.sum() + b.sum()))
 
 
+def _on_t1(k, A, head, B, move=0.0):
+    """Share of the map's brain voxels (k, affine A) that fall on the stripped T1w brain (head, affine B), by the
+    headers. `move` shifts the map to the left by so many mm first, as a reference for a wrong header."""
+    x = np.argwhere(k) @ A[:3, :3].T + A[:3, 3] - [move, 0, 0]
+    i = np.rint((x - B[:3, 3]) @ np.linalg.inv(B[:3, :3]).T).astype(int)
+    ok = ((i >= 0) & (i < head.shape)).all(1)
+    return float(head[tuple(i[ok].T)].sum() / len(i))
+
+
 _G = {}
 
 
@@ -305,9 +322,10 @@ def normalize(job):
             gm, wm = warp(seg[0], fwd), warp(seg[1], fwd)
             q = dict(affine_r=float(ncc), det=float(np.linalg.det(M[:3, :3])), dice_gm=_dice(gm > 0.5, G["tpm"][..., 0] > 0.5), dice_wm=_dice(wm > 0.5, G["tpm"][..., 1] > 0.5),
                      icv_est=float(sum(s.numpy().sum() for s in seg[:3]) * 8 / 1e6))
+            head = np.asarray(t1.dataobj) > 0
             for d in scans:
                 A, k = d["affine"], d["kw"] > 0
-                e = dict(s=d["s"], **q)
+                e = dict(s=d["s"], **q, on_t1=_on_t1(k, A, head, t1.affine), on_t1_moved=_on_t1(k, A, head, t1.affine, 20.0))
                 kk = warp(_ants_image(k.astype("float32"), A), fwd)
                 ok = kk > 0.5
                 for m in MAPS:
@@ -333,6 +351,18 @@ def normalize_all(files, subs, tpm, mask, workers=4):
         res = sorted((e for r in ex.map(normalize, jobs) for e in r), key=lambda e: e["s"])
     arr = {k: np.stack([e.pop(k) for e in res]) for k in MAPS + ("gm", "wm")}
     return arr, pd.DataFrame(res)
+
+
+def under_core(core, ids):
+    """The scans `ids` (numbers as text) normalized again in a fresh process with OpenBLAS's routines for the
+    processor type `core`: {measure: scans x voxels} with "gm" and "wm", to compare with the run's own maps."""
+    code = ("import sys, bbb, numpy as np\nf = bbb.list_files(); t = bbb.load_tpm(); m = t[..., :3].sum(-1) > 0.5\n"
+            "a, _ = bbb.normalize_all(f, [bbb.load_subject(f, s) for s in sys.argv[2:]], t, m, workers=2)\nnp.savez(sys.argv[1], **a)")
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, "maps.npz")
+        subprocess.run([sys.executable, "-c", code, out, *ids], check=True, env={**os.environ, "BBB_CORETYPE": core}, cwd=os.path.dirname(os.path.abspath(__file__)))
+        with np.load(out) as z:
+            return {k: z[k] for k in z.files}
 
 
 # ---------------------------------------------------------------- regions (M2)

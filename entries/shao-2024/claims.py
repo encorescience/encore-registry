@@ -20,7 +20,9 @@ ASSUMED. Two points the criteria leave open, each shown under every choice:
   "Slope for female and male". Females alone, males alone and the mean of the two are shown beside it (`knee_rules`).
 - The voxel-wise mask. "most" (covered in more than half of the scans) is adopted over "all", because 4 of the 15
   locations in Supplementary file 1d and 1e lie outside "all" and none outside "most". This was decided after the
-  results under both masks had been seen. It decides one outcome, fig5a.
+  results under both masks had been seen. It decides one outcome, fig5a. In fig5b both masks
+  agree here, but a cluster that decides it in "all" joined by faces is near the size limit, and on another processor
+  type that reading lost the hippocampus.
 
 THE SEX TERM. The criteria on a sex level ask for "the sex term" of the model. That is the coefficient of sex, whether
 or not the model also holds an age x sex term (`sex_level`). The difference averaged over the ages of the sample
@@ -449,6 +451,38 @@ def independent(V, tab):
                              average_pymars=av @ b, p_pymars=pv(av) if av.any() else np.nan, average_here=av2["est"], p_here=av2["p"],
                              gcv_pymars=s2 * dof / len(y) / (1 - (2 * len(b) - 1) / len(y)) ** 2, gcv_here=gcv(f), terms_pymars=" + ".join(str(t).replace("(Intercept) * ", "") for t in e.basis_[1:])))
     return pd.DataFrame(rows)
+
+
+def rounding(M, tests, noise, n=20):
+    """How often an outcome changes when the regional values change as much as they do between processor types.
+
+    tests: {claim: (measure, region, test, True when one reading is enough and False when the adopted one decides)}.
+    noise: {measure: SD, relative to the value}. Each of n copies multiplies every scan's regional values by 1 + normal
+    noise, drawn from the claim's second generator, and fits step A again with the claim's own folds."""
+    jobs, rng = [], {}
+    for c, (m, r, _, _) in tests.items():
+        g = np.random.default_rng(seed(c, 1))
+        for i in range(n):
+            for v in dict.fromkeys(variant(r, roi) for roi in ROI):
+                y = M.V[(m, r, v)] * (1 + noise[m] * g.normal(size=len(M.tab)))
+                for size, race in product(("cv", "gcv"), ("forced", "candidate")):
+                    jobs.append(((c, i, v, size, race), y, *M.v, size, race, seed(c)))
+    with ProcessPoolExecutor(M.workers) as ex:
+        terms = dict(ex.map(_fit, jobs, chunksize=8))
+    ys, hold, adopted = {j[0]: j[1] for j in jobs}, {c: np.zeros(n, int) for c in tests}, {c: np.zeros(n, bool) for c in tests}
+    for k, t in terms.items():
+        c, i, v, size, race = k
+        for sm in (False, True):
+            f = bbb.Refit(t, ys[k], *M.v, sex_main=sm)
+            if sm and f.terms == list(t):
+                continue
+            ok = bool(tests[c][2](f)[0])
+            hold[c][i] += ok
+            if v == variant(tests[c][1], ADOPTED_ROI) and (size, race, sm) == ADOPTED_MODEL:
+                adopted[c][i] = ok
+    return pd.DataFrame([dict(claim=c, copies=n, decided_by="any reading" if t[3] else "adopted reading",
+                              copies_in_which_it_holds=int(((hold[c] > 0) if t[3] else adopted[c]).sum()),
+                              readings_that_hold="/".join(map(str, hold[c]))) for c, t in tests.items()])
 
 
 # ---------------------------------------------------------------- plots

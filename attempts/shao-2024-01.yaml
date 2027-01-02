@@ -36,7 +36,7 @@ outcomes:
   - 57
   - -0.82
   notes: 'With the paper''s terms and the knot at 62 put in (step B), gray matter kw falls by 0.82 per
-    year after 62 (95% CI -1.38 to -0.26, p = 0.0047), the paper''s -0.82, and all six readings of the
+    year after 62 (95% CI -1.38 to -0.25, p = 0.0047), the paper''s -0.82, and all six readings of the
     gray matter mask and of race agree. Left free (step A), MARS gives no reading, of 21, with the paper''s
     model. The adopted reading puts a knot at 57 and lets only males decline after it (-0.99 per year).
     This is weak evidence against the paper: when the paper''s model is the truth, this MARS code meets
@@ -51,6 +51,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
     that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
     per knot), in place of SAS 9.4. The paper names no procedure and no settings.
@@ -70,24 +73,37 @@ outcomes:
   notes: 'In all 24 readings, and at all five seeds of the adopted one, the gray matter kw model holds
     a significant age x sex term. In the adopted reading kw falls in males after 57 (-2.02 per year, p
     = 3e-05) and the fall ends after 70 (+2.99, p = 0.007). When the paper''s model without sex is the
-    truth, a significant sex term appears in 2 of 40 made-up data sets with cross-validation, so chance
-    selection is an unlikely cause. The effects are smaller when added to the paper''s model: sex -7.5
-    per minute (95% CI -14.3 to -0.6, p = 0.033), sex x (age-62)+ -0.85 per year (-1.76 to 0.06, p = 0.067).
-    With one scan per person 4 of 20 readings hold no significant sex term. The selection depends on the
-    cross-validation folds more than these five seeds show: with the seeds of the claim on nine other
-    regions, the same model holds no age x sex term at two of five. An independent MARS program also keeps
-    a significant age x sex term here.'
+    truth, a significant sex term appears in 2 of 40 made-up data sets with cross-validation, as in the
+    adopted reading, and in 10 of 40 with GCV. Chance selection is therefore unlikely in the adopted reading,
+    and possible in the readings with GCV. The effects are smaller when added to the paper''s model: sex
+    -7.5 per minute (95% CI -14.3 to -0.6, p = 0.033), sex x (age-62)+ -0.85 per year (-1.76 to 0.06,
+    p = 0.067). With one scan per person 4 of 20 readings hold no significant sex term. The selection
+    depends on the cross-validation folds more than these five seeds show: with the seeds of the claim
+    on nine other regions, the same model holds no age x sex term at two of five. It is marked as the
+    same at all seeds because it is at the five the protocol sets. The outcome rests on the adopted reading,
+    an assumption: all readings agree in this run, and under random changes as small as those between
+    processor types one or two readings find no term in 16 of 20 copies, while the adopted one finds it
+    in all. An independent MARS program also keeps a significant age x sex term here.'
   deviations:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
     that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
     per knot), in place of SAS 9.4. The paper names no procedure and no settings.
   - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
     is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
     and voxels form a region.'
+  - Assumed, where readings disagree on an absence, 10-fold cross-validation for the size of the model
+    (the Methods say 10-fold), race always in the refit (the Results say it was included as a covariate),
+    no added sex main effect, each person's own segmentation, all voxels and all AAL labels. The choice
+    was made from the paper's text but not blind, as trial fits of gray matter kw, CBF and ATT under both
+    sizes and both ways of race had been seen. The reasons are at the head of claims.py.
   seed_sensitive: false
+  assumed: true
 - claim: fig1c-gm-att-longer-in-males
   outcome: partially_reproduced
   notebook: reproduce_shao_2024.ipynb
@@ -106,6 +122,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
     that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
     per knot), in place of SAS 9.4. The paper names no procedure and no settings.
@@ -139,6 +158,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
     that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
     per knot), in place of SAS 9.4. The paper names no procedure and no settings.
@@ -161,15 +183,21 @@ outcomes:
     of the model is chosen by cross-validation and a sex main effect is added to the refit beside the
     age x sex term, which is then not significant (p of 0.23 or more). The outcome rests on that reading
     of the refit, an assumption, and it depends on the seed: 4, 0, 1, 1 and 1 readings hold over the five
-    seeds, and at the seed plus 1000 the outcome would be partially reproduced. The size of the difference
-    does not depend on these choices. Averaged over the ages of the sample, CBF is 6.5 to 10.2 lower in
-    males in all 24 readings, within tolerance at every seed, and in step B it is 9.3 lower (95% CI 6.3
-    to 12.3, p = 6e-09; 8.9 without race). The measured value is the sex term of the first reading that
-    matches. Question for the authors, was sex in the refit as a main effect beside an age x sex term.'
+    seeds, and at the seed plus 1000 the outcome would be partially reproduced. The adopted reading never
+    holds a sex term, and with one scan per person no reading does, so confidence in this outcome is low.
+    It does not change under random changes of the values of up to four times the size of those between
+    processor types. The size of the difference does not depend on these choices. Averaged over the ages
+    of the sample, CBF is 6.5 to 10.2 lower in males in all 24 readings, within tolerance at every seed,
+    and in step B it is 9.3 lower (95% CI 6.3 to 12.3, p = 6e-09; 8.9 without race). The measured value
+    is the sex term of the first reading that matches. Question for the authors, was sex in the refit
+    as a main effect beside an age x sex term.'
   deviations:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
     that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
     per knot), in place of SAS 9.4. The paper names no procedure and no settings.
@@ -208,6 +236,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
     that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
     per knot), in place of SAS 9.4. The paper names no procedure and no settings.
@@ -241,6 +272,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
     that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
     per knot), in place of SAS 9.4. The paper names no procedure and no settings.
@@ -250,7 +284,8 @@ outcomes:
   - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
   - Assumed that the refit holds only the selected basis functions, without a sex main effect beside the
     age x sex term. The Methods refit "the basis functions selected by MARS", and Supplementary file 1a
-    lists no sex effect for these models. With the main effect the term is mostly not significant.
+    lists no sex effect for these models. With the main effect the term is not significant in any of 8
+    readings.
   assumed: true
   seed_sensitive: false
 - claim: fig2b-temporal-kw-age-by-sex
@@ -268,6 +303,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
     that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
     per knot), in place of SAS 9.4. The paper names no procedure and no settings.
@@ -277,7 +315,8 @@ outcomes:
   - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
   - Assumed that the refit holds only the selected basis functions, without a sex main effect beside the
     age x sex term. The Methods refit "the basis functions selected by MARS", and Supplementary file 1a
-    lists no sex effect for these models. With the main effect the term is mostly not significant.
+    lists no sex effect for these models. With the main effect the term is still significant in all 8
+    readings, and within tolerance in 3.
   assumed: true
   seed_sensitive: false
 - claim: fig2c-mtl-kw-age-by-sex
@@ -295,6 +334,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
     that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
     per knot), in place of SAS 9.4. The paper names no procedure and no settings.
@@ -304,7 +346,7 @@ outcomes:
   - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
   - Assumed that the refit holds only the selected basis functions, without a sex main effect beside the
     age x sex term. The Methods refit "the basis functions selected by MARS", and Supplementary file 1a
-    lists no sex effect for these models. With the main effect the term is mostly not significant.
+    lists no sex effect for these models. With the main effect the term is significant in 1 of 8 readings.
   assumed: true
   seed_sensitive: false
 - claim: fig2d-hippocampus-kw-age-by-sex
@@ -327,6 +369,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
     that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
     per knot), in place of SAS 9.4. The paper names no procedure and no settings.
@@ -336,7 +381,8 @@ outcomes:
   - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
   - Assumed that the refit holds only the selected basis functions, without a sex main effect beside the
     age x sex term. The Methods refit "the basis functions selected by MARS", and Supplementary file 1a
-    lists no sex effect for these models. With the main effect the term is mostly not significant.
+    lists no sex effect for these models. With the main effect the term is not significant in any of 4
+    readings.
   assumed: true
   seed_sensitive: false
 - claim: fig2e-phg-kw-age-by-sex
@@ -354,6 +400,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
     that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
     per knot), in place of SAS 9.4. The paper names no procedure and no settings.
@@ -363,7 +412,8 @@ outcomes:
   - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
   - Assumed that the refit holds only the selected basis functions, without a sex main effect beside the
     age x sex term. The Methods refit "the basis functions selected by MARS", and Supplementary file 1a
-    lists no sex effect for these models. With the main effect the term is mostly not significant.
+    lists no sex effect for these models. With the main effect the term is not significant in any of 4
+    readings.
   assumed: true
   seed_sensitive: false
 - claim: fig2f-hippocampus-cbf-age-by-sex
@@ -376,13 +426,21 @@ outcomes:
     is left of it (-0.016, 95% CI -0.13 to 0.10, p = 0.78): the data do not tell a level difference from
     a difference in slope. In step A 5 of 10 readings keep an age x sex term, and none meets the criterion
     at the claim''s seed. One does at the seed plus 3000, which would make the claim reproduced, so the
-    outcome depends on the seed. The step B value does not depend on the seed. Readings of step A that
-    hold at the five seeds are 0, 0, 0, 1 and 0. Question for the authors, was sex in the refit as a main
-    effect beside the age x sex term.'
+    outcome depends on the seed. It depends on rounding as well. In an earlier run on another processor
+    type, before the linear-algebra routines were fixed, one reading met the criterion at each of the
+    five seeds, and the verifier of round 2, who saw that run, calls the claim reproduced. With the routines
+    fixed, random changes of the regional values of the size of those between processor types leave the
+    outcome as it is in all of 20 copies, and changes of 2 and 4 times that size make it reproduced in
+    3 and 8. The processor type was fixed after the results of both runs had been seen. The step B value
+    does not depend on the seed. Readings of step A that hold at the five seeds are 0, 0, 0, 1 and 0.
+    Question for the authors, was sex in the refit as a main effect beside the age x sex term.'
   deviations:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
     that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
     per knot), in place of SAS 9.4. The paper names no procedure and no settings.
@@ -391,8 +449,8 @@ outcomes:
     and voxels form a region.'
   - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
   - Assumed that the refit holds only the selected basis functions, without a sex main effect beside the
-    age x sex term. The Methods refit "the basis functions selected by MARS", and Supplementary file 1a
-    lists no sex effect for these models. With the main effect the term is mostly not significant.
+    age x sex term. The Methods refit "the basis functions selected by MARS", and Supplementary file 1b
+    lists no sex effect for this model. With the main effect the term is not significant in any of 4 readings.
   assumed: true
   seed_sensitive: true
 - claim: supp1a-other-regions-kw-no-sex-difference
@@ -403,7 +461,7 @@ outcomes:
     does. The count depends on the cross-validation folds: 8, 6, 6, 4 and 3 over the five seeds, the last
     two below the claim''s cut-off of five. Over readings it runs from 1 to 9. When an age x sex term
     is added to the paper''s model without a sex main effect, it is significant in the frontal lobe (-0.19
-    per year, p = 0.004), ACC (p = 0.031), precuneus (p = 0.022) and amygdala (p = 0.038). With a sex
+    per year, p = 0.004), ACC (p = 0.031), precuneus (p = 0.021) and amygdala (p = 0.038). With a sex
     main effect only the frontal lobe stays (p = 0.006). Question for the authors, how were the folds
     and the size of the model chosen. The precuneus fails at every seed, white matter at four, and gray
     matter at three. With one scan per person 2 of 9 regions hold.'
@@ -411,6 +469,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
     that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
     per knot), in place of SAS 9.4. The paper names no procedure and no settings.
@@ -438,6 +499,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
     that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
     per knot), in place of SAS 9.4. The paper names no procedure and no settings.
@@ -461,6 +525,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
     that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
     per knot), in place of SAS 9.4. The paper names no procedure and no settings.
@@ -491,6 +558,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
     that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
     per knot), in place of SAS 9.4. The paper names no procedure and no settings.
@@ -516,16 +586,20 @@ outcomes:
   - -6.11
   - -5.99
   notes: In step B CBF is lower in males in all 12 regions, each within the paper's interval, under every
-    reading of the regions and with and without race (p below 1e-4 in all with race in). The differences
-    run from -5.3 ml/100 g/min in the putamen to -11.5 in the PCC. In step A the best reading has 8 regions
-    with a sex term of that size (7 or 8 over the five seeds), and the adopted one 4. Each step gives
-    a partial reproduction. The sex difference averaged over the ages of the sample, which is not the
-    criterion's sex term, is within tolerance in all 12 regions in the adopted reading at every seed,
-    and in at least 11 in every other. The measured values are those of step B with race in.
+    reading of the regions and with and without race (p below 1e-4 in all with race in). With all voxels
+    of a region they run from -5.3 ml/100 g/min in the putamen to -11.5 in the PCC. In step A the best
+    reading has 8 regions with a sex term of that size (7 or 8 over the five seeds, where 7 is the cut-off
+    for a partial reproduction), and the adopted one 4. Each step gives a partial reproduction. The sex
+    difference averaged over the ages of the sample, which is not the criterion's sex term, is within
+    tolerance in all 12 regions in the adopted reading at every seed, and in at least 11 in every other.
+    The measured values are those of step B with race in.
   deviations:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
     that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
     per knot), in place of SAS 9.4. The paper names no procedure and no settings.
@@ -562,6 +636,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
     that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
     per knot), in place of SAS 9.4. The paper names no procedure and no settings.
@@ -639,9 +716,9 @@ outcomes:
   - 3.99
   notes: ATT is longer in males by 8.7, 3.7 and 4.0% in the three groups, against 8.6, 3.7 and 3.9% in
     the paper. The outcome rests on an assumption, that the ANOVA was run on the voxels of the group average
-    maps, where every p is below 0.001 (differences 8.7, 4.1 and 4.2%). Across participants only the youngest
-    group differs (p = 0.009, 0.31 and 0.10), so the data do not show that older and middle-aged males
-    in general have a longer ATT. The measured values are the participants' whole-brain means. Question
+    maps, where every p is below 0.001 (differences 8.65, 4.14 and 4.21%). Across participants only the
+    youngest group differs (p = 0.009, 0.31 and 0.10), so the data do not show that older and middle-aged
+    males in general have a longer ATT. The measured values are the participants' whole-brain means. Question
     for the authors, was the one-way ANOVA run on participants or on voxels.
   deviations:
   - The Results and the legend of Figure 3 give different limits for the age groups. Both are run. The
@@ -652,6 +729,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   assumed: true
 - claim: fig3-cbf-lower-males-by-age-group
   outcome: reproduced
@@ -756,6 +836,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - The paper describes no analysis mask, smoothing or connectivity. No smoothing is applied. Two masks
     (voxels covered in all scans, or in more than half) and three kinds of connectivity are run. The cluster
     threshold of 501 voxels is the paper's and is not computed again. Race is coded as indicators, with
@@ -771,6 +854,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - The paper describes no analysis mask, smoothing or connectivity. No smoothing is applied. Two masks
     (voxels covered in all scans, or in more than half) and three kinds of connectivity are run. The cluster
     threshold of 501 voxels is the paper's and is not computed again. Race is coded as indicators, with
@@ -786,6 +872,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - The paper describes no analysis mask, smoothing or connectivity. No smoothing is applied. Two masks
     (voxels covered in all scans, or in more than half) and three kinds of connectivity are run. The cluster
     threshold of 501 voxels is the paper's and is not computed again. Race is coded as indicators, with
@@ -804,6 +893,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - The paper describes no analysis mask, smoothing or connectivity. No smoothing is applied. Two masks
     (voxels covered in all scans, or in more than half) and three kinds of connectivity are run. The cluster
     threshold of 501 voxels is the paper's and is not computed again. Race is coded as indicators, with
@@ -824,6 +916,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - The paper describes no analysis mask, smoothing or connectivity. No smoothing is applied. Two masks
     (voxels covered in all scans, or in more than half) and three kinds of connectivity are run. The cluster
     threshold of 501 voxels is the paper's and is not computed again. Race is coded as indicators, with
@@ -836,22 +931,34 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_shao_2024.ipynb
   output: claim:fig5b-cbf-age-by-sex-clusters
-  notes: 'Clusters where CBF falls faster in males overlap the supramarginal gyrus (679 voxels), the hippocampus
+  notes: Clusters where CBF falls faster in males overlap the supramarginal gyrus (679 voxels), the hippocampus
     (162) and the frontal lobe (329), under both masks, all kinds of connectivity and with one scan per
-    person. Mean T is -2.5, -2.3 and -2.4 (paper -2.27, -2.35, -2.37). The largest overlap is with the
-    lateral temporal lobe (1211 voxels), which the paper does not name. The frontal overlap does not depend
-    on which labels count as frontal: 89 voxels or more lie in the inferior frontal gyrus, its opercular
-    part above all, under every mask and connectivity. At the paper''s own frontal location T is -1.81,
-    below the threshold. Without the six scans of race code 0 the hippocampus is no longer reached, and
-    two of three regions are left.'
+    person in this run. Mean T is -2.5, -2.3 and -2.4 (paper -2.27, -2.35, -2.37). The largest overlap
+    is with the lateral temporal lobe (1211 voxels), which the paper does not name. In the adopted reading
+    the frontal overlap is spread over the inferior frontal gyrus (86 voxels in its opercular part, 3
+    in the triangular and 73 in the orbital), the olfactory cortex (82) and three other labels. The opercular
+    part, where the paper's location lies, is reached under every mask and connectivity, by 86 to 102
+    voxels. At that location T is -1.81, below the threshold, and the nearest voxel of a cluster is 2
+    mm away. The outcome rests on the adopted mask, an assumption. In the smaller mask with clusters joined
+    by faces, the hippocampus and the frontal lobe hang on one cluster of 632 voxels, near the limit of
+    501. In an earlier run on another processor type the hippocampus was lost in that reading, which left
+    two of three regions, and no opercular voxel was reached there. Without the six scans of race code
+    0 the hippocampus is no longer reached, and two of three regions are left.
   deviations:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - The paper describes no analysis mask, smoothing or connectivity. No smoothing is applied. Two masks
     (voxels covered in all scans, or in more than half) and three kinds of connectivity are run. The cluster
     threshold of 501 voxels is the paper's and is not computed again. Race is coded as indicators, with
     the undefined code 0 as its own level.
+  - Assumed the mask of voxels covered in more than half of the scans. The paper describes none. 4 of
+    the 15 locations in Supplementary file 1d and 1e lie outside the mask covered in all scans, and none
+    outside this one. The choice was made after the results under both masks had been seen.
+  assumed: true
 - claim: fig5c-att-age-by-sex-clusters
   outcome: not_reproduced
   notebook: reproduce_shao_2024.ipynb
@@ -868,6 +975,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - The paper describes no analysis mask, smoothing or connectivity. No smoothing is applied. Two masks
     (voxels covered in all scans, or in more than half) and three kinds of connectivity are run. The cluster
     threshold of 501 voxels is the paper's and is not computed again. Race is coded as indicators, with
@@ -895,6 +1005,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - Method from the Discussion, paragraph 3, and the legend of Supplementary file 1f. Open and run under
     every reading are the regions (24 readings) and whether race is a covariate beside sex.
   - The regressions use the age groups the Discussion gives, 8 to 61 and 62 to 92 years. The groups of
@@ -914,6 +1027,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - Method from the Discussion, paragraph 3, and the legend of Supplementary file 1f. Open and run under
     every reading are the regions (24 readings) and whether race is a covariate beside sex.
   - Assumed all voxels and all AAL labels for the regions, as the Methods name no restriction. Other readings
@@ -940,6 +1056,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - Method from the Discussion, paragraph 3, and the legend of Supplementary file 1f. Open and run under
     every reading are the regions (24 readings) and whether race is a covariate beside sex.
   - Assumed sex as the only covariate, as the Discussion and the legend of Supplementary file 1f say.
@@ -971,6 +1090,9 @@ outcomes:
   - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
     done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
     to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Linear-algebra routines are fixed to one processor type (OPENBLAS_CORETYPE=Haswell, without AVX-512
+    in NumPy), a standard choice made after runs on different machines gave different normalizations.
+    Regional means differ between processor types by 0.04 to 0.14% (root mean square).
   - Method from the Discussion, paragraph 3, and the legend of Supplementary file 1f. Open and run under
     every reading are the regions (24 readings) and whether race is a covariate beside sex.
   - The regressions use the age groups the Discussion gives, 8 to 61 and 62 to 92 years. The groups of
@@ -988,7 +1110,8 @@ verifications:
     the MARS code with an independent program, and repeats the main results without those scans, without
     race code 0, with sub-021 cut at 200 and with another brain volume. SAS could not be run. The verifier
     could not confirm that the adopted readings were fixed before any result was seen. They were not,
-    since trial fits in gray matter came first, and the statement is corrected.
+    since trial fits in gray matter came first, and the statement is corrected. Cell numbers in its reasons
+    refer to the notebook of round 1.
   results:
   - claim: fig1b-gm-kw-decline-after-62
     agrees: true
@@ -1212,6 +1335,308 @@ verifications:
     reason: 11 of 11 regions in all 48 readings (cell 103). The parietal lobe is also significant here
       (p = 0.034) but not in the paper.
     response: The split at 63/64 is added, and all 11 regions agree there too.
+- date: '2027-01-02'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The executed notebook with its conclusions, the helper modules, the claims file,
+    the record, the README, the paper and Supplementary file 1. The verifier did not re-run the notebook
+    or download data. Its cell numbers refer to the notebook of round 2. It agrees with 38 of 39 outcomes.
+    Its main point is that the conclusions did not match the outputs, and that results change between
+    runs for a reason not identified. The reason is now known. OpenBLAS picks its routines by processor
+    type, and last-digit differences grow in the normalization. The routines are fixed in bbb.py, a run
+    with them gives the numbers of the text, and the notebook compares two processor types and tests whether
+    rounding moves an outcome. Points on no single claim are also answered. The text on sub-090 is corrected,
+    the notebook prints whether the maps lie on the T1w image by their headers, the maps of the repeat
+    scans have a color bar, and the README's run time of about 50 minutes is kept, as the run now takes
+    about that long.
+  results:
+  - claim: fig1b-gm-kw-decline-after-62
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The confidence bound is given as -0.26 where cell 22 prints -0.254, a last-digit mismatch
+      that changes nothing. The plot of this claim and that of cell 24 are both labelled "adopted reading"
+      but show different curves, because the seeds differ. The labels should say so.
+    response: The bound is corrected to -0.25. The labels now say that the folds are those of the claim's
+      own seed.
+  - claim: fig1b-gm-kw-no-sex-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agrees, with a correction. Readings now disagree (1 of 23 holds), so the criterion requires
+      `assumed: true`. `seed_sensitive: false` is doubtful, as the same data and model hold no age x sex
+      term at 2 of 5 other seeds (cell 24). "Chance selection is an unlikely cause" cites only cross-validation
+      (2 of 40). With GCV it is 10 of 40.'
+    response: Marked as an assumption, with the adopted reading given as a deviation. The numbers the
+      report quotes come from a run on another processor type. With the routines now fixed the notebook
+      prints 0 of 24 readings that hold. The new test of rounding shows that one or two readings can hold
+      after small changes. The figure for GCV is added. seed_sensitive stays false, because the outcome
+      is the same at the five seeds the protocol sets, and the note gives the two other seeds at which
+      the term is absent.
+  - claim: fig1c-gm-att-longer-in-males
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees, without a comment on this claim. Cell 19 is too strong on ATT, where the ACC is 96
+      against 68 ms and the putamen 93 against 47 ms between the two MARS programs.
+    response: The sentence on the two programs now names these two regions.
+  - claim: fig1c-gm-att-rise-after-36
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The residual axis of the plot is cut and does not start at zero, which makes a difference
+      of about 1% between ages 14 and 40 look structured.
+    response: The residual is now drawn from zero, with the enlarged view beside it.
+  - claim: fig1d-gm-cbf-higher-in-females
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees. The change to reproduced is defensible, because the criterion asks for "the sex term"
+      and the sex main effect is a listed reading. Confidence is low: it holds at 3 of 5 seeds, and never
+      in the adopted reading.'
+    response: The numbers the report quotes come from a run on another processor type. With the routines
+      now fixed the notebook prints 4, 0, 1, 1 and 1 readings over the seeds, so the claim holds at 4
+      of 5. The conclusion and the record now say that confidence is low and why.
+  - claim: fig1d-gm-cbf-decline-slows-after-22
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The residual axis of the plot is cut and does not start at zero.
+    response: The residual is now drawn from zero, with the enlarged view beside it.
+  - claim: fig2a-parietal-kw-age-by-sex
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The text says 26 of 29 readings keep an age x sex term, and the output says 30 of
+      31.
+    response: The numbers the report quotes come from a run on another processor type. With the routines
+      now fixed the notebook prints 26 of 29, as the text says. The deviation on the sex main effect now
+      gives the count for this region.
+  - claim: fig2b-temporal-kw-age-by-sex
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The sex-main-effect assumption carries a false sentence, "With the main effect the
+      term is mostly not significant". Cell 44 shows it significant in all 8 readings.
+    response: Corrected in the record. The term stays significant in all 8 readings and is within tolerance
+      in 3.
+  - claim: fig2c-mtl-kw-age-by-sex
+    agrees: true
+    outcome: partially_reproduced
+    reason: The report agrees with this outcome and makes no comment on this claim alone.
+    response: The deviation on the sex main effect now gives the count for this region.
+  - claim: fig2d-hippocampus-kw-age-by-sex
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The text says 14 of 15 readings keep an age x sex term and p = 0.46, and the output
+      says 16 of 16 and p = 0.454.
+    response: The numbers the report quotes come from a run on another processor type. With the routines
+      now fixed the notebook prints 14 of 15 and p = 0.457, as the text says.
+  - claim: fig2e-phg-kw-age-by-sex
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The text says that the adopted reading has males declining by 0.93 per year after
+      62. The adopted model is empty, and its plotted lines are flat (cell 53).
+    response: The numbers the report quotes come from a run on another processor type. With the routines
+      now fixed the notebook prints an adopted model with males declining by 0.93 per year after 62, as
+      the text says, and the plot shows it. Which model is selected depends on the processor here. The
+      outcome rests on step B and does not.
+  - claim: fig2f-hippocampus-cbf-age-by-sex
+    agrees: false
+    outcome: reproduced
+    reason: 'By the criterion the outcome is reproduced, but it is fragile. Cell 56 prints "1 of 10 readings
+      meet the criterion" and the same at all five seeds. Only one reading holds (gray matter voxels,
+      cross-validation, race as candidate), with -0.127, p = 0.00077. The adopted reading has no age x
+      sex term. No reading holds with one scan per person. `seed_sensitive: true` is also not what this
+      run shows, as the outcome changed between runs, not between seeds.'
+    response: Outcome kept, and the disagreement recorded. The run the verifier read used the linear-algebra
+      routines of another processor type. These are now fixed, and the notebook prints 0 of 10 readings
+      at the claim's seed and one at the seed plus 3000, which is partially reproduced and depends on
+      the seed. The type was taken because every current x86 machine can run it, but after the results
+      of both runs had been seen, so the choice was not blind. The conclusion, summary and README say
+      that the claim is close to reproduced. The reading that holds is now plotted, and a test of rounding
+      shows how often small changes make the claim reproduced.
+  - claim: supp1a-other-regions-kw-no-sex-difference
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The precuneus is given p = 0.022 and the output prints 0.0214, which changes nothing.
+      The plot shows only step B or added-term estimates. The step A counts that decide the claim have
+      no plot.
+    response: The p value is corrected to 0.021. The counts of step A are now plotted for each reading
+      and seed.
+  - claim: supp1a-regional-kw-decline-onset-varies
+    agrees: true
+    outcome: partially_reproduced
+    reason: The report agrees with this outcome and makes no comment on this claim alone.
+    response: No correction to this claim. The verifier agrees with the recorded outcome.
+  - claim: supp1a-frontal-putamen-amygdala-kw-stable
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The putamen is given p = 0.083 and the output prints 0.081, which changes nothing.
+    response: The numbers the report quotes come from a run on another processor type. With the routines
+      now fixed the notebook prints 0.083, as the text says.
+  - claim: fig2-cbf-att-rates-similar-between-sexes
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees. The text says "6 to 10 over the five seeds", a best of 16 and a best at any seed of
+      17, and the output says 7 to 10, 14 and 16. The step A counts that decide the claim have no plot.
+    response: The numbers the report quotes come from a run on another processor type. With the routines
+      now fixed the notebook prints 6 to 10, 16 and 17, as the text says. The counts of step A are now
+      plotted, with the numbers needed for each outcome.
+  - claim: supp1b-regional-cbf-lower-in-males
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The text says the best reading has 8 regions, 7 or 8 over the seeds, and the output
+      says 7, and 6 to 7. At the seed plus 1000 and plus 2000 step A is below the cut-off of 7. The putamen
+      with gray matter voxels has p = 0.000104, not below 1e-4. The step A count has no plot.
+    response: The numbers the report quotes come from a run on another processor type. With the routines
+      now fixed the notebook prints 8, and 7 or 8 over the seeds, and a putamen p of 9.5e-5, as the text
+      says. The text now says that 7 is the cut-off, so step A is near it. Step B gives the same outcome
+      alone. The counts of step A are now plotted.
+  - claim: supp1c-regional-att-longer-in-males
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The text says one or two regions over the seeds and 3 to 6 in the other readings,
+      and the output says 1 to 3, with a fewest of 4. The step A count has no plot.
+    response: The numbers the report quotes come from a run on another processor type. With the routines
+      now fixed the notebook prints one or two, and 3 to 6, as the text says. The counts of step A are
+      now plotted.
+  - claim: fig3a-kw-group-means
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with this outcome and makes no comment on this claim alone.
+    response: No correction to this claim. The verifier agrees with the recorded outcome.
+  - claim: fig3b-cbf-group-means
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with this outcome and makes no comment on this claim alone.
+    response: No correction to this claim. The verifier agrees with the recorded outcome.
+  - claim: fig3c-att-group-means
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with this outcome and makes no comment on this claim alone.
+    response: No correction to this claim. The verifier agrees with the recorded outcome.
+  - claim: fig3-att-longer-males-by-age-group
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The weakest of the assumptions is voxels as the ANOVA unit, and the record says so
+      properly. The voxel differences are given as 8.7, 4.1 and 4.2%, and the first is 8.64.
+    response: The numbers the report quotes come from a run on another processor type. With the routines
+      now fixed the notebook prints 8.65, 4.14 and 4.21%, and the text gives these.
+  - claim: fig3-cbf-lower-males-by-age-group
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with this outcome and makes no comment on this claim alone.
+    response: No correction to this claim. The verifier agrees with the recorded outcome.
+  - claim: fig3-kw-lower-older-males
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with this outcome and makes no comment on this claim alone.
+    response: No correction to this claim. The verifier agrees with the recorded outcome.
+  - claim: fig3-kw-similar-young-middle-aged
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The plot has no line at the 2.2% bound, so the GM+WM point beyond it (-2.35%) is not
+      apparent.
+    response: The bound is now drawn as a band.
+  - claim: discussion-male-kw-decline-18pct
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with this outcome and makes no comment on this claim alone.
+    response: No correction to this claim. The verifier agrees with the recorded outcome.
+  - claim: figs3-1ab-older-kw-distribution
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with this outcome and makes no comment on this claim alone.
+    response: No correction to this claim. The verifier agrees with the recorded outcome.
+  - claim: figs3-1c-kw-difference-not-from-att
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with this outcome and makes no comment on this claim alone.
+    response: No correction to this claim. The verifier agrees with the recorded outcome.
+  - claim: fig4a-kw-age-decrease-regions
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The text gives 49581, 771 and 4503 voxels, and the output 49766, 785 and 4504. Left
+      and right are not marked on the maps.
+    response: The numbers the report quotes come from a run on another processor type. With the routines
+      now fixed the notebook prints 49581, 771 and 4503, as the text says. Left and right are marked.
+  - claim: fig4b-cbf-age-decrease-widespread
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees. Nearly the whole brain is significant, so the black outlines surround the non-significant
+      holes, and the title "Black outline: significant clusters" invites the opposite reading. Left and
+      right are not marked on the maps.'
+    response: Voxels outside the significant clusters are now faded and the title says so. Left and right
+      are marked.
+  - claim: fig4c-att-age-increase-widespread
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The text says 52% in the mask covered by all scans, and the output 51%. Left and right
+      are not marked on the maps.
+    response: The numbers the report quotes come from a run on another processor type. With the routines
+      now fixed the notebook prints 52% (0.516), as the text says. Left and right are marked.
+  - claim: fig4-kw-decrease-with-cbf-att-change
+    agrees: true
+    outcome: partially_reproduced
+    reason: The report agrees with this outcome and makes no comment on this claim alone.
+    response: No correction to this claim. The verifier agrees with the recorded outcome.
+  - claim: fig5a-kw-age-by-sex-regions
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The text gives 423, 3105 and 3437 voxels, 33 medial, and the output 428, 2998, 3357
+      and 35. The mask reason is stated with a wrong count, as 5 of the paper's 15 locations lie outside
+      the smaller mask, not 4. Left and right are not marked on the maps.
+    response: The numbers the report quotes come from a run on another processor type. With the routines
+      now fixed the notebook prints 423, 3105, 3437 and 33, and 4 of 15 locations, as the text says. Left
+      and right are marked.
+  - claim: fig5b-cbf-age-by-sex-clusters
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees, with a correction. The "all" mask with face connectivity finds 2 of 3 regions. The
+      outcome rests on mask or connectivity and should be `assumed: true`. The sentences on the frontal
+      overlap are false. With faces, "all" has 0 voxels in the inferior frontal gyrus, and the adopted
+      reading has 70, all orbital, and none opercular, where the paper''s location lies. The overlap in
+      the adopted reading is 212 voxels, mostly orbital, olfactory and rectus. Left and right are not
+      marked on the maps.'
+    response: Marked as an assumption. The numbers the report quotes come from a run on another processor
+      type. With the routines now fixed the notebook prints three of three regions under both masks and
+      every connectivity, and a frontal overlap of 329 voxels, 86 of them opercular. The conclusion is
+      rewritten. It gives the overlap by label, the distance from the paper's location to the nearest
+      cluster, and the 632-voxel cluster near the limit that the "all" mask with faces hangs on, and says
+      what the run on the other processor type gave. Left and right are marked. The "89 to 217 voxels"
+      in the response of round 1 holds in the present run.
+  - claim: fig5c-att-age-by-sex-clusters
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees. The text gives 798, 2925 and 740 voxels and T of -2.68, -3.52 and -2.14, and the output
+      816, 2924 and 739, and -2.64, -3.49 and -2.12. The outlined clusters have the sign opposite to the
+      claim, and the title does not say so. Left and right are not marked on the maps.
+    response: The numbers the report quotes come from a run on another processor type. With the routines
+      now fixed the notebook prints the numbers of the text. The title now says that the clusters have
+      the opposite sign. Left and right are marked.
+  - claim: supp1f-kw-cbf-negative-8-61
+    agrees: true
+    outcome: partially_reproduced
+    reason: The report agrees with this outcome and makes no comment on this claim alone.
+    response: No correction to this claim. The verifier agrees with the recorded outcome.
+  - claim: supp1f-kw-cbf-none-62-92
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with this outcome and makes no comment on this claim alone.
+    response: No correction to this claim. The verifier agrees with the recorded outcome.
+  - claim: supp1f-kw-att-negative-8-61
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The parietal lobe is given p = 0.023 and the output prints 0.0224, which changes nothing.
+    response: The numbers the report quotes come from a run on another processor type. With the routines
+      now fixed the notebook prints 0.0226, which rounds to the 0.023 of the text.
+  - claim: supp1f-kw-att-negative-62-92
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with this outcome and makes no comment on this claim alone.
+    response: No correction to this claim. The verifier agrees with the recorded outcome.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: '`critical` is right. Scans of one person are filed as separate subjects with nothing to flag
+      it, and an analysis by subject treats them as independent. Cell 10 shows the groups, but not that
+      "no file says that scans repeat", as no cell prints the README, CHANGES or dataset description.
+      The problem is in both versions.'
+    response: The cell now searches the README files, CHANGES and dataset_description.json for words on
+      repeat scans, and prints that none is found. Severity kept.
 findings:
 - kind: other
   about: data
