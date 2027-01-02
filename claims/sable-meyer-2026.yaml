@@ -93,7 +93,8 @@
 #    blinks, autoreject global, no baseline correction (code, baseline = None).
 # M10 Decoding (Methods, Decoding; the code's pipeline copy, scripts/msm/_04_sliding_estimator_
 #    ref_out_decode_per_shapes.py). Reference against oddball at each time point, first six trials of
-#    each block dropped, magnetometers (code), each channel standardized on the training data,
+#    each block dropped, magnetometers (code), each channel standardized on the training data (code;
+#    the Methods say only "Each epoch was normalized before training the classifier"),
 #    logistic regression (liblinear, default penalty), trained on all shapes, tested on each
 #    shape by ROC AUC, averaged over six train and test splits of the runs (odd and even; first and
 #    second half; 1, 2, 5, 6 and 3, 4, 7, 8; both directions). Averaged over a 100 ms sliding window.
@@ -106,7 +107,8 @@
 #    test across participants from 0 to 800 ms (2^13 permutations, mne default cluster-forming
 #    threshold, p < 0.05). The peak is that of the participants' mean.
 # M12 Source RSA (Methods, In source space; MEG/02_rsa/source). eLORETA on oct5 sources with
-#    empty-room noise covariance (regularization 1/9 in the code), 19 participants; patches of 2 cm
+#    empty-room noise covariance (lambda2 1/9 in the code; loose 0.2, depth 0.8 and the norm of the
+#    three orientations in the pipeline copy), 19 participants; patches of 2 cm
 #    geodesic radius; crossnobis and whitened correlation as M11; morphed to fsaverage; for each
 #    model one window, 60 to 320 ms for the CNN model and 128 to 400 ms for the geometric feature
 #    model; a one-tailed spatial cluster permutation test (2^10 permutations in the code), p < 0.05.
@@ -140,12 +142,17 @@
 #    correction this only moves the edges. (a) The Methods; (b) the code.
 # O9 Source RSA order. (a) Average the source signals over the window, then compute the distances, as
 #    the Methods say; (b) compute them at each time and average the model correlations over the
-#    window, as the code does. (a) is the main result and (b) the variant.
+#    window, as the code does. (a) is the main result and (b) the variant. The Methods reconstruct
+#    each reference trial, the code the average of each shape in each run; as the norm of the
+#    orientations is not linear, the two can differ. (a) goes with trials, (b) with averages.
 # O10 Distances and peaks across anatomical space. The paper gives no rule for when a new cluster is
 #    the paper's cluster. (a) Its significant voxels include the printed peak; (b) its peak lies
 #    within 8 mm of the printed one, 8 mm being the group smoothing kernel (M5). Region names without
 #    coordinates are read from a standard atlas (Harvard-Oxford for volumes, the HCP or Desikan atlas
 #    on fsaverage), a standard choice.
+# O11 Sensors in source space. (a) Magnetometers only, as the opening of Methods, RSA analysis says of
+#    the RSA analyses; (b) magnetometers and gradiometers, as the code runs (it picks no channel type
+#    in MEG/02_rsa/source/01_compute_rdms.py, and the configuration has both).
 # Random draws (sign swaps, permutations) follow the protocol's seeds.
 #
 # Tolerances are 10% of the printed value unless a claim says otherwise.
@@ -166,6 +173,10 @@
 #   Sources here use the legend's letters.
 # - Appendix 1, table 1 lists two positive clusters in children at z = -48.5 and -46.5 that the text
 #   does not mention, and the right aIPS and left aIPS peaks differ in place from the adults'.
+# - The Methods give 3 min 40 s for an intruder run, but 179 scans at 1.81 s last 5 min 24 s.
+# - The Figure 3C legend says the side panels show two ROIs where the correlation was also found in
+#   children after correction; Results, Experiment 3, paragraph 2 gives one (p = 0.049) and the left
+#   precentral gyrus at p = 0.06. The claim follows the Results.
 # - Skeleton models are said to do better than chance but worse than the geometric feature model
 #   (Experiment 1) and no better than the CNN models (Skeleton models).
 schema_version: 2
@@ -239,9 +250,14 @@ claims:
     tolerance: 0.36
     unit: ratio
   criterion: For each participant the z-scored dissimilarities are regressed without intercept on the
-    two z-scored model matrices (M8), and the weights are tested across participants by t-tests
-    (behavior_analysis.Rmd, mixedEffectRDMPrediction; the code's filters, age over 18 and a
-    mathematics rating given, are kept). Reproduced when both mean weights are above zero and
+    two z-scored model matrices (M8) (behavior_analysis.Rmd, mixedEffectRDMPrediction; the code's
+    filters, age over 18 and a mathematics rating given, are kept). A participant's dissimilarity is
+    0 or 1/RT averaged over the two orders of a pair (Methods); the code's mean success over mean RT
+    of the two trials is a variant. Each weight is tested against zero by a t-test across
+    participants, as the code does for the other CNNs (plotAllPairRDMs). The paper does not name the
+    test between the weights. Readings are (a) a t-test on each participant's difference, as the code
+    does for the five unnamed shapes; (b) the two-sample Wilcoxon test that ggsignif's geom_signif
+    runs by default in the code's figure. Reproduced when both mean weights are above zero and
     differ, each at p < 0.001, and the ratio of means is within tolerance. Partially reproduced when
     only the ratio fails.
   data: elsewhere
@@ -260,8 +276,8 @@ claims:
     p_relation: "<"
     n: 330 participants
   criterion: The regression of exp1-geometric-model-dominates with the CNN matrix replaced by each of
-    the seven in derive_theoretical_RDMs/CNN/output (behavior_analysis.Rmd, compareRDMsData), and a
-    paired t-test between the two weights. Reproduced when the geometric weight is larger at
+    the seven in derive_theoretical_RDMs/CNN/output (behavior_analysis.Rmd, compareRDMsData), and the
+    test between the two weights under that claim's readings (a) and (b). Reproduced when the geometric weight is larger at
     p < 0.001 in all seven; partially reproduced when in at least four.
   data: elsewhere
   where: GitHub mathias-sm/AGeometricShapeRegularityEffectHumanBrain, commit
@@ -282,7 +298,8 @@ claims:
     p_relation: "<"
   criterion: As exp1-geometric-model-dominates, on kite, right kite, hinge, rusted hinge and the
     irregular shape (10 pairs), with all matrices z-scored again over those pairs
-    (behavior_analysis.Rmd, plreg_not_named). Reproduced when both weights are above zero and the
+    (behavior_analysis.Rmd, plreg_not_named). The weights are compared by a t-test on each
+    participant's difference, as the code does here. Reproduced when both weights are above zero and the
     geometric weight is larger, each at p < 0.001; partially reproduced when one of the three fails.
   data: elsewhere
   where: GitHub mathias-sm/AGeometricShapeRegularityEffectHumanBrain, commit
@@ -1015,6 +1032,26 @@ claims:
     feature model and seven for the CNN model.
   source: Appendix 1, table 2
   inferred: The coordinates, peak values and volumes are printed only in the table; no sentence states them.
+  statistics:
+  - about: geometric features, the clusters with peak t 5.4, 5.38, 5.28, 4.79, 4.62 and 4.15, and CNN
+      encoding, those with 4.96, 4.54, 4.51 and 4.05
+    test: cluster-mass permutation test, one-tailed, whole brain
+    p: 0.01
+    p_relation: "<"
+    corrected: whole-brain cluster correction
+  - about: geometric features, peaks at (31.5, 31.5, -8.5) and (-10.5, 71.5, 3.5), and CNN encoding, peaks
+      at (23.5, -14.5, 57.5) and (45.5, -80.5, -2.5)
+    test: cluster-mass permutation test, one-tailed, whole brain
+    p: 0.03
+    corrected: whole-brain cluster correction
+  - about: geometric features, peak at (-46.5, -0.5, 33.5)
+    test: cluster-mass permutation test, one-tailed, whole brain
+    p: 0.04
+    corrected: whole-brain cluster correction
+  - about: geometric features, peak at (21.5, -98.5, -6.5), and CNN encoding, peak at (-30.5, -80.5, 25.5)
+    test: cluster-mass permutation test, one-tailed, whole brain
+    p: 0.02
+    corrected: whole-brain cluster correction
   expected:
   - quantity: geometric features, peak at (-0.5, 13.5, 49.5)
     value: 5.4
@@ -1201,6 +1238,7 @@ claims:
   criterion: M9 and M10. Reproduced when a significant positive cluster (p < 0.05) contains the peak and both times are
     within tolerance; partially reproduced when there is such a cluster and a time is off. The start
     is given as approximate, so its tolerance is half the 100 ms averaging window. Readings O6 to O8.
+    The p is the threshold of the cluster test in the Methods.
   data: with_inputs
   datasets:
   - openneuro-ds006012
@@ -1335,7 +1373,9 @@ claims:
     unit: clusters
   criterion: M8, M9 and M12 on all participants with an anatomical image. Reproduced when there are two significant
     clusters (p < 0.05), one per hemisphere, each covering part of the occipital cortex. Partially
-    reproduced when one is found, or more than two. Readings O4, O8 and O9. The p is the threshold the
+    reproduced when one is found, or more than two. One per hemisphere follows from "bilateral", as
+    the surface adjacency of the Methods joins no sources across hemispheres. Readings O4, O8, O9 and
+    O11. The p is the threshold the
     paper used (Video 1 legend).
   data: with_inputs
   datasets:
@@ -1363,7 +1403,8 @@ claims:
     covering part of the parietal and of the prefrontal cortex, and together more sources than the
     CNN clusters. Partially reproduced when a significant cluster covers part of the parietal or
     prefrontal cortex. The start at about 200 ms is described from Video 1 with no test of its own,
-    so the time course in the clusters is reported and does not decide. Readings O4, O8 and O9.
+    so the time course in the clusters is reported and does not decide. One per hemisphere is
+    read as in meg-source-cnn. Readings O4, O8, O9 and O11.
   data: with_inputs
   depends_on:
   - meg-source-cnn
@@ -1390,7 +1431,7 @@ claims:
     significant cluster, the second gives clusters overlapping both times, and only the first window
     gives a significant source cluster, occipital on both sides. Partially reproduced when the sensor
     results hold and the source results do not, or the second method gives one of the two clusters.
-    Readings O4, O8 and O9.
+    Readings O4, O8, O9 and O11.
   data: with_inputs
   datasets:
   - openneuro-ds006012
@@ -1409,7 +1450,7 @@ claims:
   criterion: M8, M9 and M11 with the DINOv2 matrix, and M12 in the 64 to 400 ms window. Reproduced when a significant cluster
     overlaps the significant times of both original models and covers more than half of 64 to 400 ms,
     and significant source clusters overlap those of both models. Partially reproduced when only the
-    sensor part holds. Readings O4, O8 and O9. The p is the threshold of the cluster test.
+    sensor part holds. Readings O4, O8, O9 and O11. The p is the threshold of the cluster test.
   data: with_inputs
   depends_on:
   - meg-rsa-cnn-early
@@ -1508,6 +1549,10 @@ claims:
   - about: intercept against 0
     test: mixed-effects model
     p: 0.42
+  - about: slope against 0
+    test: mixed-effects model
+    p: 1.0e-10
+    p_relation: "<"
   - about: slope against 1
     test: mixed-effects model
     p: 0.19
@@ -1528,3 +1573,24 @@ claims:
   data: elsewhere
   where: GitHub mathias-sm/AGeometricShapeRegularityEffectHumanBrain, commit
     133669b577b5ae341cd0842dfb0e7f0af85c0020, MEG/00_behavior/MEG_behavior_data.zip
+checks:
+- date: 2027-01-02
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - exp1-geometric-model-dominates. The criterion cited t-tests in behavior_analysis.Rmd for the difference between the weights, but the code there runs only geom_signif, whose default is a two-sample Wilcoxon test, and the paper names no test. Both are now readings. The per-participant dissimilarity of the Methods (0 or 1/RT, averaged over the two orders) is given, with the code's pooled ratio as a variant.
+  - exp1-other-cnns. The paired t-test between the weights is in neither the paper nor the code for this analysis. The criterion now uses the two readings of exp1-geometric-model-dominates.
+  - exp1-unnamed-shapes. Named the test between the weights, a t-test on each participant's difference, which the code does run for these five shapes.
+  - rsa-fmri-cluster-table. Added the corrected p-values of Appendix 1, table 2, which the claim left out.
+  - meg-participants-intruder-task. Added the test of the slope against 0 (p < 1e-10), printed in the same sentence as the two tests already recorded.
+  - meg-decoding-regularity. Said that p < 0.05 is the threshold of the cluster test, as the paper prints no p for this cluster.
+  - meg-source-cnn, meg-source-geometric, meg-rsa-skeleton, meg-rsa-dino. Added reading O11, as the Methods say RSA used magnetometers only and the source code uses both sensor types.
+  - meg-source-cnn, meg-source-geometric. Gave the reason for "one per hemisphere", which the paper does not say in those words.
+  - Opening comment, M10, M12 and O9. Added that channel standardization is the code's reading of "Each epoch was normalized", the code's source orientation settings, and that the Methods reconstruct single trials where the code reconstructs averages.
+  - Opening comment, disagreements. Added the length of an intruder run (3 min 40 s against 179 scans at 1.81 s) and the Figure 3C legend against the Results on how many adult ROIs hold in children.
+  - Open. exp1-models-uncorrelated. This check computed r2 from the two matrices stored in the code and got 0.035 (r = 0.186, 55 pairs), just under the printed 0.04. The claim is judged on p > 0.05, so nothing was changed.
+  - Open. The group statistic (t or z), the noise covariance in crossnobis, the high-variance confounds and the rule for matching a cluster to a printed peak are not settled by the paper. The file carries them as readings O1, O3, O4 and O10.
+  - Open. The counts that separate reproduced from partially reproduced (8 of 10 and 13 of 17 table clusters, at least four of seven CNNs, more than half of a time range) are this file's choices, not the paper's.
+  - Open. Three side remarks have no claim. They are that the two skeleton metrics do not correlate with each other, that neither predicts behavior better than the CNN models (Skeleton models, paragraph 2), and that aIPS responds most to shapes in children and to shapes and numbers in adults (Experiment 2, paragraph 5). The first two are given without numbers and the third without a test.
+  - Open. No PDF was supplied and no figure was seen, so values printed only in figures were not checked.
