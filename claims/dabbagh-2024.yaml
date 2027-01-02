@@ -35,7 +35,8 @@
 #   HPR: each interbeat interval given to its following R-peak, linear interpolation at 10 Hz,
 #     second-order Butterworth band-pass 0.01 to 0.5 Hz, baseline the mean of the 5 s before onset,
 #     minimum from 0 to 8 s.
-#   Where the code differs from the Methods it is a variant: PDR window 0 to 8 s (02_pupil.py); HPR at
+#   Where the code differs from the Methods it is a variant: PDR window 0 to 8 s (02_pupil.py, for the
+#   across-day Reliability Run only; the Combined Runs and within-run code use 0 to 4 s); HPR at
 #   100 Hz and set to zero again at onset after the baseline step (03_heart.py). The code settles what
 #   the Methods leave out: intervals outside 0.5 to 1.6 s are dropped; the filter runs forward and
 #   backward. The code divides by the overall maximum, which changes no t, r or ICC.
@@ -56,8 +57,10 @@
 # MASKS (Methods, Masks; 02_Masks.sh). Segments in PAM50 z slices: C5 850 to 882, C6 819 to 849, C7 788
 # to 818, C8 756 to 787. Horns are every non-zero voxel of PAM50 atlas 34 (left dorsal), 35 (right
 # dorsal), 30 (left ventral) and 31 (right ventral). Quadrants split the PAM50 cord mask at x = 70 and
-# y = 70. Dilated masks grow the cord mask by 6 voxels. Printed sizes serve as a check: left dorsal
-# horn C6 502, right ventral horn C6 719, dilated dorsal quadrants C6 5888, dilated ventral 6671.
+# y = 70. In the code both halves keep the plane at 70, so midline voxels belong to two quadrants.
+# Dilated masks grow the cord mask by 6 voxels, slice by slice (Methods, Spatial specificity); the code
+# calls sct_maths -dilate 6 with no dimension or shape named, so the shape is open.
+# Printed sizes serve as a check: left dorsal horn C6 502, right ventral horn C6 719, dilated dorsal quadrants C6 5888, dilated ventral 6671.
 # GROUP TEST (Methods, Average and day-wise BOLD responses; 03_GroupLevel.sh). FSL randomise, one-sample
 # t-test on 40 beta maps, positive contrast, voxel-wise p, maps cut to z 763 to 876. The number of
 # permutations is not given; the code sets none, which is randomise's default of 5000. A printed
@@ -77,6 +80,8 @@
 #   - Table 1 intervals for the dilated right ventral quadrant, 0.53 (0.02 to 0.58) and 0.45 (0.14 to
 #     0.46), for HPR, 0.77 (0.55 to 0.85), and Supplementary Table 2 for PDR, 0.19 (-0.16 to 0.81),
 #     are lopsided in a way the other intervals are not.
+#   - The Results find no active voxels in the ventral horns of C6; the Discussion (Spatial specificity,
+#     paragraph 1) says smaller numbers were seen in all horns of that segment.
 #   - The Methods give the group Dice thresholds as 0.01 and 0.5; the Results and the code use 0.05.
 schema_version: 2
 paper: doi:10.1162/imag_a_00273
@@ -262,10 +267,12 @@ claims:
     tolerance: 6.2
     unit: voxels
   criterion: Method B; group test on the across-day average within the PAM50 cord mask, uncorrected voxel
-    p < 0.001 (Methods, Spatial specificity), voxels counted per segment as the sum of its four
-    quadrants. 02_CordQuadrants.py sets 0.001 and then overwrites it with 0.1; the paper's 0.001 is
-    used. Reproduced when the order C5, C6, C7, C8 holds and the counts are within tolerance;
-    partially reproduced when the order holds and a count is outside.
+    p < 0.001 (Methods, Spatial specificity), voxels counted per segment. Two readings of the count are
+    (a) the sum of the four quadrants, as the code has it, where voxels on the shared midline planes
+    count more than once; (b) each voxel of the cord mask once, as the legend of Figure 4 words it.
+    02_CordQuadrants.py sets 0.001 and then overwrites it with 0.1; the paper's 0.001 is
+    used. Reproduced when, under one reading, the order C5, C6, C7, C8 holds and the counts are within
+    tolerance; partially reproduced when the order holds and a count is outside.
 - id: fig4-c6-c5-left-dorsal
   statement: Spatial specificity was highest in C6 and next in C5. In both, the majority of active
     voxels lay in the left dorsal quadrant (61.3% and 50.1%), fewer in the right dorsal (38.4% and
@@ -291,11 +298,13 @@ claims:
     value: 34.5
     tolerance: 3.45
     unit: "%"
-  criterion: Voxels as in fig4-segment-order, as percentages of the segment's active voxels. Reproduced
+  criterion: Voxels as in fig4-segment-order, as percentages of the segment's active voxels, with the
+    quadrants of 02_Masks.sh and the total of either reading there. Specificity is read as the left
+    dorsal share, since the Results take it from the percentages. Reproduced
     when, in both segments, the left dorsal share is the largest, the right dorsal share is second and
     the two ventral shares together are the smallest, when the left dorsal share of C6 exceeds that of
-    C5 and of the other segments, and when the values are within tolerance. Partially reproduced when
-    the left dorsal share is the largest in both segments but another part fails.
+    C5 and the share of C5 exceeds those of C7 and C8, and when the values are within tolerance.
+    Partially reproduced when the left dorsal share is the largest in both segments but another part fails.
 - id: fig4-c7-c8-elsewhere
   statement: In C7 the active voxels lay mostly in the right ventral quadrant (45.4%) and in C8 in the
     right dorsal quadrant (56.5%).
@@ -355,7 +364,9 @@ claims:
     masks (Methods, Spatial specificity; 01_GMhorns.py). Reproduced when the left dorsal horn has the
     highest count summed over C5 to C8, and in C6 it holds more than half of the horn voxels, the
     right dorsal horn holds fewer but some, and both ventral horns hold none. Partially reproduced
-    when the left dorsal horn leads over all segments and in C6 but another part fails.
+    when the left dorsal horn leads over all segments and in C6 but another part fails. The Discussion
+    speaks of smaller numbers in all horns of C6; the Results are followed, and the ventral counts are
+    reported.
 - id: fig5b-draining-veins
   statement: In a C6 mask that includes the venous plexus, the strongest responses lay at the dorsal
     surface of the cord, where the dorsal draining veins run, on both sides, with no responses in the
@@ -518,10 +529,12 @@ claims:
     tolerance: 0.11
   - quantity: ICC(3,1) of HPR
     value: 0.77
-    tolerance: 0.08
+    tolerance: 0.15
   criterion: ICC(3,1) across days of the single rating and of the Method P values. Reproduced when all
     three are 0.6 or more (good or excellent) and within tolerance; partially reproduced when at least
-    two are 0.6 or more.
+    two are 0.6 or more. The printed interval of HPR is not centred as the others are (an ICC of 0.77
+    with n = 40 gives 0.61 to 0.87) and may be a misprint, so its tolerance is half the width of the
+    interval, as in table1-icc-dilated-ventral.
 - id: table1-icc-pdr-poor
   statement: Pupil dilation responses had poor test-retest reliability across days (ICC 0.34).
   source: Results, Behavioral and peripheral physiological test-retest reliability, paragraph 1; Figure
@@ -664,6 +677,8 @@ claims:
   - quantity: ICC(3,1), beta, average
     value: 0.23
     tolerance: 0.28
+  depends_on:
+  - table1-icc-dorsal-horn-poor
   criterion: As table1-icc-dorsal-horn-poor, in the dilated left dorsal quadrant of C6. Reproduced when the
     top 10% ICC is 0.4 or more, each of the three exceeds its value in the left dorsal horn, and all are
     within tolerance; partially reproduced when the top 10% ICC exceeds that of the left dorsal horn
@@ -753,6 +768,8 @@ claims:
   - quantity: ICC(3,1), beta, average
     value: 0.41
     tolerance: 0.23
+  depends_on:
+  - table1-icc-ventral-horn-poor
   criterion: As table1-icc-dorsal-horn-poor, in the dilated right ventral quadrant of C6, beta estimates.
     The sentence says "poor to fair", while all three printed values are in the fair band, so the band
     is not used. Reproduced when all three exceed their values in the right ventral horn and are within
@@ -777,7 +794,8 @@ claims:
     uncorrected voxel p-maps of each day's group test in the left dorsal horn of C6 (03_DiceCoeff.py).
     The Methods print the second threshold as 0.5; the Results and the code have 0.05, which is used.
     Reproduced when both values are within tolerance. Partially reproduced when a value is outside but
-    the coefficient at 0.01 is below that at 0.05 and both are below 0.5.
+    the coefficient at 0.01 is below that at 0.05 and both are below 0.5. The paper sets no bound for
+    little overlap; 0.5 is a choice of this file.
 - id: dice-individual-level
   statement: In single participants (z maps at uncorrected p < 0.05), 35 had active voxels in the left
     dorsal horn of C6 but these overlapped across days in only 5. The mean Dice coefficient was 0.05
@@ -1014,8 +1032,9 @@ claims:
     higher band than in the Reliability Run, the six BOLD values are below 0.4, and all values are
     within tolerance. Partially reproduced when the top 10% of the beta estimates stays below 0.4 but
     another part fails. Variant from the code for HPR, which takes the maximum where the Methods have
-    the minimum, over all four trials of a day that share a trial number. Differences in ICC from the
-    Reliability Run are reported.
+    the minimum, over all four trials of a day that share a trial number. The printed interval of PDR,
+    -0.16 to 0.81, is lopsided at its upper end, so the tolerance rests on the lower end.
+    Differences in ICC from the Reliability Run are reported.
 - id: contralateral-regressor-no-icc-gain
   statement: Adding the right dorsal horn time course to the GLM, to remove spontaneous fluctuations, did
     not increase the reliability of the BOLD amplitude in the left dorsal horn of C6.
@@ -1407,3 +1426,23 @@ claims:
   criterion: A claim of absence, judged on the paper's test, as supp-table4-angulation with the mean refRMS
     of fig6d-motion-no-difference per participant and day. Reproduced when neither correlation has
     one-tailed p < 0.05 for a positive r; not reproduced when one does. Both r values are reported.
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Read against the full text, the supplement PDF and the code files the criteria rest on, in large part, at commit 9d49bcd. The 41 values the checker does not find are all in Supplementary Tables 2 to 4, where each was confirmed by reading; they are not errors.
+  - Header, METHOD P. The 0 to 8 s pupil window was given as the code's without limit. It is in 02_pupil.py only; 02_pupilCombined.py and 03_StatsinPyWithinRun.py use 0 to 4 s, as the Methods do.
+  - Header, MASKS. Added that the code's quadrants share the planes at x = 70 and y = 70, and that the Methods dilate slice by slice while the code names no shape.
+  - Header, printed values that do not fit. Added that the Results find no active voxels in the ventral horns of C6 while the Discussion speaks of smaller numbers in all horns.
+  - fig4-segment-order, criterion. The sum of four quadrants counts midline voxels more than once, while the legend of Figure 4 speaks of active voxels in the cord mask. Both readings are now named.
+  - fig4-c6-c5-left-dorsal, criterion. The statement puts C5 second in specificity and the criterion did not test it; added. Also said that specificity is read as the left dorsal share, and which totals are used.
+  - fig5a-gray-matter-horns, criterion. Named the conflict between Results and Discussion, and that the Results are followed.
+  - table1-icc-ratings-scr-hpr, HPR tolerance 0.08 changed to 0.15. The header calls the printed interval lopsided and says the claim deals with it, which it did not. Half the interval's width is used, as for the dilated ventral quadrant.
+  - table1-icc-dilated-dorsal-fair and table1-icc-dilated-ventral. Added depends_on, as both criteria compare with the ICCs of the gray matter horn claims.
+  - dice-group-level, criterion. The bound of 0.5 for a partial outcome is in no source; now marked as a choice of this file.
+  - combined-runs-no-icc-gain, criterion. Said how the lopsided PDR interval is treated, which the header promised.
+  - Not settled, combined-runs-overlap. The printed Dice of 0.80 cannot come from the printed voxel counts, which give 0.50. The readings in the criterion stand.
+  - Not settled, fig6e-tsnr-no-difference. The paper does not name the test behind F(1,38), and the code holds a paired t-test over slices. The reading as a repeated measures ANOVA is an assumption.
+  - Not settled, fig5b-draining-veins. The paper gives no measure for the strongest responses or the dorsal surface; the readings are this file's. The remark there that gray matter responses run through all of C6 has no claim of its own.
