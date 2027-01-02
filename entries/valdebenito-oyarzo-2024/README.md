@@ -12,7 +12,7 @@ that people take into account, tau_i, and looks for its computation in the parie
 | Probability and reward weigh on the choice; ambiguity lowers the weight of probability | Reproduced |
 | Ambiguity spares the weight of reward | Partially reproduced |
 | The tau_i model fits best; tau_i predicts the shift; no side bias; no reward bias | Reproduced |
-| The group mean of tau_i is above 1 | Not reproduced in the form the Methods give; the form of the deposited code gives the paper's values |
+| The group mean of tau_i is above 1 | Reproduced: 2.13 in the form the Methods give, and the paper's own values in the form of the deposited code |
 | A prediction error lowers the next tau_i | Not reproduced |
 | Winning does not change the next tau_i | Reproduced |
 | The tau_i model beats a discount model | Not reproduced |
@@ -37,6 +37,10 @@ holds in the group average and could not be confirmed in each participant.
 - `models.ipynb`: the prediction error model, the discount model, and the simulations.
 - `fmri.ipynb`: preprocessing, first-level and group models, connectivity, and trial-by-trial signals of 38 participants.
 - `pdm.py`: loading, mixed models, and the Bayesian models in JAGS. `pdm_fmri.py`: the fMRI analysis, in Python, after the steps of FSL's FEAT.
+
+The test of tau_i against 1 was first made on the parameter mu.tau_i, and gave not reproduced. A reader answered that in the Methods' form, where
+participants' values are cut at zero, the quantity to test is the mean of the cut distribution
+([`questions/valdebenito-oyarzo-2024.yaml`](../../questions/valdebenito-oyarzo-2024.yaml)), and the claim is now judged on that.
 
 The three notebooks take about 90 minutes together. The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/valdebenito-oyarzo-2024-01.yaml`](../../attempts/valdebenito-oyarzo-2024-01.yaml).

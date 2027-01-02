@@ -19,6 +19,9 @@ Where the methods come from:
 - Sampling: JAGS through pyjags, 3 chains, burn-in 10,000, 10,000 samples per chain thinned by 10
   (Methods, Statistical analysis of the behavior). The 1,000 steps of adaptation before the burn-in
   are the default of run.jags.
+- Group mean of tau_i: in the "methods" form participants' tau_i are normal and cut at zero, so the
+  group parameter mu.tau_i is the location and not the mean. `truncated_mean` gives the mean at each
+  posterior sample, as the criterion of fig2d-tau-i-above-one states it.
 - DIC is the mean deviance plus half its variance (fmri_paper_V2_OSF.R). LOOIC is Pareto smoothed
   importance sampling as in the loo package, written out in `looic`.
 
@@ -393,7 +396,7 @@ def _chain(job):
     for k, lo, hi in (("tau", .4, 1.2), ("alpha", .81, 1.1), ("gamma", .7, 1.5), ("t1", 4, 10), ("taub", .4, .6)):
         if k in par:
             init[f"mu.{k}"] = float(r.uniform(lo, hi))
-    mon = [f"mu.{k}" for k in par] + par
+    mon = [f"mu.{k}" for k in par] + (["sigma.tau"] if "tau" in par else []) + par
     m = pyjags.Model(code, data=data, chains=1, adapt=adapt, init=[init], progress_bar=False)
     m.sample(burn, vars=[])
     s = m.sample(n, vars=mon, thin=thin)
@@ -424,9 +427,10 @@ def run_jobs(jobs: dict, workers: int = 4, chains: int = 3) -> dict:
             out[key][c] = s
     res = {}
     for key, ch in out.items():
-        res[key] = {k: np.stack([c[k] if k.startswith("mu.") is False else c[k][0] for c in ch]) for k in ch[0]}
+        group = lambda k: k.startswith(("mu.", "sigma."))
+        res[key] = {k: np.stack([c[k][0] if group(k) else c[k] for c in ch]) for k in ch[0]}
         for k in res[key]:                                  # participants last
-            if not k.startswith("mu."):
+            if not group(k):
                 res[key][k] = np.moveaxis(res[key][k], 1, 2)
     return res
 
@@ -535,6 +539,13 @@ def hdi(x, mass=.95):
 def p_mcmc(x, ref=0.):
     x = np.ravel(x)
     return min(1., 2 * min((x > ref).mean(), (x < ref).mean()))
+
+
+def truncated_mean(mu, sigma):
+    """Mean of a normal(mu, sigma) cut at zero, at each posterior sample: mu + sigma * dnorm(mu / sigma) / pnorm(mu / sigma)
+    (criterion of fig2d-tau-i-above-one)."""
+    z = mu / sigma
+    return mu + sigma * np.exp(stats.norm.logpdf(z) - stats.norm.logcdf(z))
 
 
 def rhat(x):
