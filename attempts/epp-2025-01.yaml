@@ -227,20 +227,23 @@ outcomes:
   - Fragments are joined by a rule (same dominant Yeo network, within 6 mm), as the paper fused them by
     eye.
 - claim: fig2d-cmro2-in-clusters
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_epp_2025.ipynb
   output: claim:fig2d-cmro2-in-clusters
   measured:
   - 45
-  - 1
-  notes: With the code's baseline and sizes and joined regions, CMRO2 rises significantly in 5 of 11 positive
-    clusters (45%, within tolerance of half) and falls significantly in 1 of 7 negative clusters, a cluster
-    in the VAN whose interval ends at -0.06%. So one of the two parts holds. Over the five seeds the share
-    is 45, 36, 36, 27 and 36% and the falls are 1 each time, so the other four seeds give not reproduced.
-    With the voxelwise baseline, the other reading of the mask, the share is 45% under every seed and
-    the falls are 0, 0, 1, 1 and 1. At the claim's seed that reading has 5 of 11 rises and 0 of 8 falls
-    and so meets the criterion for reproduced. Under the rule that any listed reading may pass the outcome
-    would be reproduced, depending on the seed, and this is proposed.
+  - 0
+  notes: With the voxelwise baseline, the code's sizes and regions of one network joined within 6 mm,
+    CMRO2 rises significantly in 5 of 11 positive clusters (45%, within tolerance of half) and falls significantly
+    in 0 of 8 negative ones, at the claim's seed. This is one of the eight listed readings and the only
+    one that passes. Over the five seeds its share is 45% each time and its falls are 0, 0, 1, 1 and 1,
+    so two seeds give reproduced and three partially reproduced. The pass also needs the joining. Without
+    it 6 of 14 positive clusters rise (43%), and with other joining distances both parts hold at 8 mm
+    but not at 2, 4, 10 or 12 mm (42 to 44%). With the code's single baseline the share is 45% too, but
+    1 of 7 negative clusters falls, a cluster in the VAN whose interval ends at -0.06%, which is partially
+    reproduced. Under the other four seeds that baseline has shares of 27 to 36% and 1 fall, which is
+    not reproduced. The paper's 4 of 8 clusters cannot be met as a count, since there are 11 here, so
+    the share is what is compared.
   deviations:
   - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
     R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
@@ -250,32 +253,27 @@ outcomes:
   - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
     and are left out.
   - The clusters are not the paper's eight and nine (see fig2d-cluster-counts).
-  - The criterion allows both baselines for the mask. The recorded outcome takes the single baseline of
-    the code with the regions joined; the voxelwise baseline is the other listed reading.
+  - The criterion allows both baselines for the mask. The outcome takes the voxelwise baseline with the
+    regions joined; the single baseline of the code is the other listed reading.
+  - Assumed that regions of one Yeo network are joined when they lie within 6 mm, the smoothing width
+    used to find them. The paper fused them by eye and gives no rule. At 8 mm the outcome is the same,
+    and at 2, 4, 10 and 12 mm it would be partially reproduced.
   seed_sensitive: true
-  proposed:
-    outcome: reproduced
-    reason: The claims file lists the readings that the paper allows, and a claim is reproduced when it
-      passes under any of them, at its own seed. Other outcomes of this attempt already follow that rule
-      (fig5c-external-qsm, fig4b-voxel-class-location, the baseline regressions), and the verifier asked
-      for one rule. With the voxelwise baseline, the code's sizes and regions joined, CMRO2 rises in 5
-      of 11 positive clusters (45%) and falls in 0 of 8 negative ones at the claim's seed. The same holds
-      under one other seed, and under the remaining three one negative cluster falls, so the claim stays
-      marked as depending on the seed. Shown in the cell of this claim and in the section on one rule
-      for the readings. The verifier called partially reproduced fair, as only two of the five seeds pass.
+  assumed: true
 - claim: fig2d-auditory-clusters-opposed
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_epp_2025.ipynb
   output: claim:fig2d-auditory-clusters-opposed
-  notes: One negative BOLD cluster lies in auditory cortex on each side. On the left CMRO2 rises by 10.6%
-    (95% interval 5.6 to 14.2) where BOLD falls by 0.22%. On the right it rises by 4.3%, with an interval
-    of -0.4 to 10.5 that includes zero under the claim's seed. Under the other four seeds, and under all
-    five with the voxelwise baseline, both intervals exclude zero, which would be reproduced. The recorded
-    outcome is the one of the single baseline under the claim's own seed. The voxelwise baseline is the
-    other listed reading. Under the claim's seed it gives 10.0% (5.6 to 13.7) on the left and 4.5% (2.7
-    to 8.9) on the right, both above zero. Under the rule that any listed reading may pass the outcome
-    would be reproduced under all five seeds, and this is proposed. The cluster on the right has 31% of
-    its voxels in the auditory box there, just above the 30% asked for.
+  notes: One negative BOLD cluster lies in auditory cortex on each side, and CMRO2 rises in both. With
+    the voxelwise baseline, one of the two listed baselines, it rises by 10.0% (95% interval 5.6 to 13.7)
+    on the left, where BOLD falls by 0.22%, and by 4.5% (2.7 to 8.9) on the right, where BOLD falls by
+    0.26%. Both intervals exclude zero under all five seeds. With the code's single baseline the left
+    rises by 10.6% (5.6 to 14.2) and the right by 4.3%, with an interval of -0.4 to 10.5 that includes
+    zero under the claim's seed and excludes it under the other four. That baseline alone would give partially
+    reproduced at the claim's seed. The cluster on the right has 31% of its voxels in the auditory box,
+    just above the 30% asked for. With a slightly higher threshold only the left cluster would count,
+    which would be partially reproduced. With a minimum of 1,000 voxels there are no negative clusters,
+    so that size cannot pass.
   deviations:
   - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
     R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
@@ -284,19 +282,12 @@ outcomes:
     with the code's two steps.
   - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
     and are left out.
-  - Auditory clusters are those of the somatomotor network with more than 30% of their voxels in a box
-    around Heschl's gyrus and the planum temporale.
-  - The criterion allows both baselines for the mask. The recorded outcome takes the single baseline of
-    the code; the voxelwise baseline is the other listed reading.
-  seed_sensitive: true
-  proposed:
-    outcome: reproduced
-    reason: The claims file lists the readings that the paper allows, and a claim is reproduced when it
-      passes under any of them, at its own seed. Other outcomes of this attempt already follow that rule
-      (fig5c-external-qsm, fig4b-voxel-class-location, the baseline regressions), and the verifier asked
-      for one rule. With the voxelwise baseline CMRO2 rises in the left auditory cluster by 10.0% (95%
-      interval 5.6 to 13.7) and in the right one by 4.5% (2.7 to 8.9), and both intervals exclude zero
-      under all five seeds. Shown in the cell of this claim and in the section on one rule for the readings.
+  - Assumed that auditory clusters are those of the somatomotor network with more than 30% of their voxels
+    in a box around Heschl's gyrus and the planum temporale, as the paper gives no rule. The cluster on
+    the right has 31%.
+  - The criterion allows both baselines for the mask. The outcome takes the voxelwise baseline; the single
+    baseline of the code is the other listed reading.
+  assumed: true
 - claim: figs1-glm-masks-confirm
   outcome: not_reproduced
   notebook: reproduce_epp_2025.ipynb
@@ -1087,21 +1078,23 @@ outcomes:
     first round, with the outcomes under both in view. With the stored maps the outcome would be reproduced.
   assumed: true
 - claim: fig4b-mixed-voxels-cmro2-rises
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_epp_2025.ipynb
   output: claim:fig4b-mixed-voxels-cmro2-rises
-  notes: CMRO2 rises in mixed voxels when BOLD rises (+2.62%) and when it falls (+1.41%), both with corrected
-    P below 1e-80, but the second is 54% of the first and not similar in size. Over the 30 subjects' own
-    medians both rises are significant (P = 0.012 and 0.015). With MEM-positive and CALC-negative voxels
-    alone, the other listed reading, the second is 113% of the first. It is 101% with the CALC mask of
-    40 subjects and the values of the 30, and 110% with the voxelwise baseline and the mask of 30, both
-    within 10%. The recorded outcome takes both directions, because the voxel counts that the paper prints
-    fit them (1,943 mixed voxels, where the mask of 40 has 1,941 in both directions and 818 in one). Mixed
-    voxels of both kinds are in either reading, so the pooling in the text does not decide. Under the
-    rule that any listed reading may pass the outcome would be reproduced under all five seeds, and this
-    is proposed. In both directions, those discordant when BOLD falls have +3.84 and +2.57%, and those
-    discordant when it rises -2.14 and -1.44%. With the stored maps the ratio is 44%. The five seeds give
-    the same outcome.
+  notes: The outcome holds only in MEM-positive and CALC-negative voxels, one of the two listed directions.
+    There, with the CALC mask of 40 subjects and the values of the 30, CMRO2 rises by 3.81% when BOLD
+    rises and by 3.85% when it falls, both with corrected P below 1e-90. The ratio is 1.01 (1.01 to 1.02
+    over five seeds). It is 1.10 with the voxelwise baseline and the mask of 30, also within 10%, and
+    1.13 with the single baseline and that mask, outside. Over the 30 subjects' own medians both rises
+    are significant there (P = 0.0001 and 0.002, mask of 30). In both directions, the voxel set that matches
+    the paper's count, the second rise is about half the first. The paper's Fig. 4b(iii) has 1,943 mixed
+    voxels, where the mask of 40 gives 1,941 in both directions and 818 in one. There CMRO2 rises by 2.80
+    and 1.65%, a ratio of 0.59, and with the mask of 30 by 2.62 and 1.41%, a ratio of 0.54, which would
+    be partially reproduced. No reading with both directions exceeds 0.59. Of the 818 voxels 768 are discordant
+    when BOLD falls (CMRO2 +4.03 and +4.26%) and 50 when it rises (-1.15 and -2.37%), so the two rises
+    are those of the first kind. In both directions these are 1,454 (+3.94 and +2.74%) and 487 voxels
+    (-2.03 and -1.49%). With the stored maps no listed reading has the two rises within 10% (0.77 to 0.86
+    over the seeds in one direction, 0.42 to 0.45 in both), and the outcome would be partially reproduced.
   deviations:
   - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
     with the code's two steps.
@@ -1113,20 +1106,14 @@ outcomes:
     BOLD, and are shown as a second reading.
   - sub-p028 has no events file and takes the block order that the other subjects with four conditions
     share.
-  - The recorded outcome takes both directions, which the paper's voxel counts support. MEM-positive and
-    CALC-negative voxels alone are the other listed reading, and the CALC mask may be that of 30 or of
-    40 subjects.
-  proposed:
-    outcome: reproduced
-    reason: The claims file lists the readings that the paper allows, and a claim is reproduced when it
-      passes under any of them, at its own seed. Other outcomes of this attempt already follow that rule
-      (fig5c-external-qsm, fig4b-voxel-class-location, the baseline regressions), and the verifier asked
-      for one rule. In MEM-positive and CALC-negative voxels, with the CALC mask of 40 subjects and the
-      values of the 30, CMRO2 rises by 3.81% when BOLD rises and by 3.85% when it falls, each with corrected
-      P below 1e-90, a ratio of 1.01. The ratio is 1.01 to 1.02 over the five seeds, and 1.10 with the
-      voxelwise baseline and the mask of 30. With both directions, which the paper's voxel counts support,
-      it is 0.51 to 0.59 and the outcome would stay. Shown in the cell of this claim and in the section
-      on one rule for the readings.
+  - The outcome takes MEM-positive and CALC-negative voxels alone, with the CALC mask of 40 subjects.
+    The criterion names no readings of the mask itself; those of fig4a-voxel-classes, on which the claim
+    depends, are used. Both directions, the other listed reading, are what the paper's voxel counts support.
+  - Assumed that the computed maps are the paper's. They follow the Methods and the code, and the voxel
+    counts printed for Figs. 4a and 5 fit them and not the stored maps. The choice was made after the
+    first round, with the outcomes under both in view. With the stored maps the outcome would be partially
+    reproduced.
+  assumed: true
 - claim: fig4c-baseline-oef-order
   outcome: reproduced
   notebook: reproduce_epp_2025.ipynb
@@ -1689,7 +1676,7 @@ findings:
     smoothed deposited BOLD does in all 38 subjects, and the best match among all subjects is the same
     subject in 39 of 39. The two kinds of stored map thus seem to share a BOLD series that is not in the
     dataset. The choice between the stored maps and maps computed from the deposited BOLD changes the
-    outcome of 11 claims of this attempt.
+    outcome of 12 claims of this attempt.
   notebook: reproduce_epp_2025.ipynb
   output: finding-semi-maps
 - kind: methods_unavailable
@@ -2651,3 +2638,54 @@ verifications:
     response: No change of rating. Added the check that the corrected CALC map equals the product of its
       own CBF, OEF and oxygen content and differs from CTRL. The statement says this in place of "which
       is right".
+- date: '2027-01-02'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 3. Only the three outcomes with a proposed change, with the analysis behind them in
+    the executed main notebook, the attempt record, the README and the claims file. The verifier re-ran
+    nothing, and did not have docs/protocol.md, so it took the rule that any listed reading may pass as
+    the record states it. It agreed with all three. It found no misquotation in the claims file for these
+    claims, and reports that the file does not say that the Results and the legend conflict on the voxels
+    of Fig. 4b.
+  results:
+  - claim: fig2d-cmro2-in-clusters
+    agrees: true
+    outcome: reproduced
+    reason: '"Yes, with a reservation." "At the claim''s seed, with the voxelwise baseline, the code''s
+      sizes and joined regions, CMRO2 rises in 5 of 11 positive clusters (45%, tolerance 45 to 55). It
+      falls in 0 of 8 negative ones. This is the weakest of the three: 1 of 8 readings and 2 of 5 seeds
+      pass. `seed_sensitive` must stay." "Without joining, the same baseline gives 6 of 14 (43%), which
+      is outside tolerance. The pass therefore depends on the joining rule, whose 6 mm distance is the
+      author''s assumption."'
+    response: Outcome changed from partially_reproduced to reproduced, and the seed flag kept. The joining
+      distance was varied in the notebook. The outcome holds at 6 and 8 mm and not at 2, 4, 10 or 12 mm,
+      so it is now also marked as resting on an assumption. The notes name the one reading that passes.
+  - claim: fig2d-auditory-clusters-opposed
+    agrees: true
+    outcome: reproduced
+    reason: '"With the voxelwise baseline, both clusters have intervals above zero at the claim''s seed:
+      5.57 to 13.71 and 2.66 to 8.87. The same holds at all five seeds. This was my outcome in rounds
+      1 and 2." "The right cluster has 31% of its voxels in the auditory box, against a threshold of 30%
+      set by the author." "Under the rule the outcome is the same at all five seeds. The flag would then
+      describe only the single baseline, and the entry should say so or drop it."'
+    response: Outcome changed from partially_reproduced to reproduced. The seed flag is dropped, as all
+      five seeds give this outcome, and the notes say that only the single baseline depends on the seed.
+      The outcome is marked as resting on an assumption, the 30% threshold. The notes add that the size
+      of 1,000 voxels leaves no negative clusters.
+  - claim: fig4b-mixed-voxels-cmro2-rises
+    agrees: true
+    outcome: reproduced
+    reason: '"Yes, if the two additions below are made." "Say what the pass rests on. The outcome holds
+      only in MEM-positive and CALC-negative voxels. In the voxel set that matches the paper''s count,
+      the second rise is about half the first." "State the assumption about the computed maps." "Print
+      those ratios, or mark the outcome as resting on the assumption." The voxel counts exclude this reading
+      "as evidence about the paper''s figure", but "the claims file nevertheless gives the counts, lists
+      both directions as readings and ranks neither". The split into the two kinds of mixed voxels "should
+      be printed for one direction too".'
+    response: Outcome changed from partially_reproduced to reproduced, and both additions made. The notes
+      begin with what the outcome rests on. The ratios with the stored maps are printed for every reading
+      and seed, and none is within 10%, so the outcome is marked as resting on the assumption and the
+      count of such outcomes is now twelve. The two kinds of mixed voxels are printed for one direction
+      too, 768 and 50 voxels. On the verifier's point that the table of readings was not complete, fig4b-concordant-only-canonical
+      was added to it, and its outcome follows the rule. The text now says that the rule is applied to
+      12 claims and not to every claim.

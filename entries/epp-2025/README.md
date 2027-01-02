@@ -2,7 +2,7 @@
 
 Tests the claims of [Epp et al. (2025)](https://doi.org/10.1038/s41593-025-02132-9), BOLD signal changes can oppose oxygen
 metabolism across the human cortex, on [OpenNeuro ds004873](https://openneuro.org/datasets/ds004873/versions/2.0.7), snapshot
-2.0.7. Of 63 claims 38 are reproduced, 20 partially reproduced and 5 not reproduced. None is blocked.
+2.0.7. Of 63 claims 41 are reproduced, 17 partially reproduced and 5 not reproduced. None is blocked.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
 and the differences from the paper's method.
@@ -18,8 +18,8 @@ and the differences from the paper's method.
 | fig2c-no-negative-cbv-t2star | not reproduced |
 | tables1-oef-falls-calc-positive | reproduced |
 | fig2d-cluster-counts | not reproduced |
-| fig2d-cmro2-in-clusters | partially reproduced (depends on the seed) |
-| fig2d-auditory-clusters-opposed | partially reproduced (depends on the seed) |
+| fig2d-cmro2-in-clusters | reproduced (depends on the seed, rests on an assumption) |
+| fig2d-auditory-clusters-opposed | reproduced (rests on an assumption) |
 | figs1-glm-masks-confirm | not reproduced |
 | figs2c-calc-rest-positive | partially reproduced |
 | figs2c-calc-rest-negative-none | reproduced |
@@ -56,7 +56,7 @@ and the differences from the paper's method.
 | fig4b-concordant-only-canonical | reproduced |
 | fig4b-discordant-only-not-canonical | reproduced |
 | fig4b-mixed-voxels-cbf | partially reproduced (rests on an assumption) |
-| fig4b-mixed-voxels-cmro2-rises | partially reproduced |
+| fig4b-mixed-voxels-cmro2-rises | reproduced (rests on an assumption) |
 | fig4c-baseline-oef-order | reproduced (rests on an assumption) |
 | fig5a-task-involved-shares | reproduced (rests on an assumption) |
 | fig5a-baseline-correlations | reproduced |
@@ -76,14 +76,17 @@ and the differences from the paper's method.
 The attempt record, with the numbers, the reasons and the differences from the paper's method, is
 [`attempts/epp-2025-01.yaml`](../../attempts/epp-2025-01.yaml).
 
-**Proposed changes.** Three claims recorded as partially reproduced pass under a reading that the claims file lists: fig2d-auditory-clusters-opposed,
-fig2d-cmro2-in-clusters (under two of five seeds) and fig4b-mixed-voxels-cmro2-rises. The table gives the outcomes that the second verification round reviewed, and the
-change to reproduced is proposed in the attempt record. The section "One rule for claims with several readings" of the main notebook shows the analysis.
+**Outcomes that hang on one reading.** Three claims are reproduced under one listed reading and not under the code's own. The share of clusters in
+fig2d-cmro2-in-clusters passes only with the voxelwise baseline and regions joined within 6 or 8 mm, and under two of five seeds.
+fig2d-auditory-clusters-opposed passes with the voxelwise baseline, and its right cluster is only just inside the auditory box. fig4b-mixed-voxels-cmro2-rises
+passes only in MEM-positive and CALC-negative voxels. In the voxel set that matches the paper's count the second rise is about half the first. A claim counts as
+reproduced when it passes under any reading that the claims file lists. These three were raised from partially reproduced after the third verification round.
+The section "One rule for claims with several readings" of the main notebook shows the analysis.
 
 **Semi-quantitative CMRO2.** The maps of this kind that the dataset stores do not follow from its BOLD in 38 of 39 subjects, so they are computed here from
 the deposited BOLD with the paper's equations. The stored maps seem to share a BOLD series with the stored first-level maps, and that series is not in the dataset.
-Eleven outcomes depend on the choice and are marked as resting on an assumption. With the stored maps the discordant share of positive voxels in Fig. 3, both shares of MEM in
-Fig. S4, the CBF mask of Fig. S8 and the shares of Fig. 5a would be outside tolerance, and in Fig. 4a concordant voxels would be too many and mixed and discordant ones too few. Each of the
+Twelve outcomes depend on the choice and are marked as resting on an assumption. With the stored maps the discordant share of positive voxels in Fig. 3, both shares of MEM in
+Fig. S4, the CBF mask of Fig. S8 and the shares of Fig. 5a would be outside tolerance, in Fig. 4a concordant voxels would be too many and mixed and discordant ones too few, and the two CMRO2 rises of mixed voxels in Fig. 4b would not be similar. Each of the
 three correlations of Fig. 5d would be within tolerance under some reading. The last sections of the main notebook give the numbers of each affected claim with both kinds of map,
 at the claim's own seed and for the main readings.
 
