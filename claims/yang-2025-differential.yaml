@@ -1,0 +1,930 @@
+# Claims for Yang et al. (2025), "The Differential and Interactive Effects of Aging and Mental Fatigue
+# on Alpha Oscillations: A Resting-State Electroencephalography Study", Brain Sci 15(6) 546,
+# doi:10.3390/brainsci15060546, tested on OPENNEURO:ds005385.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2027-01-02,
+# protocol as stated in docs/protocol.md. The reader did not look at the dataset's data or files.
+#
+# Text read. The version of record, full text as served by PubMed Central (PMC12191227, JATS), in
+# paper/10.3390-brainsci15060546.txt, with Methods, Tables 1 and 2 and the legends. No PDF was
+# supplied; the publisher's open access PDF (mdpi.com/2076-3425/15/6/546) was fetched to read
+# Figures 1 to 5 and the equations. The paper names no supplement and links no analysis code, so no
+# detail below is settled by code.
+#
+# Data the paper used (Methods 2.1, 2.2; Figure 1a). Resting-state EEG of the Dortmund Vital Study,
+# 608 adults aged 20 to 70, recorded before (pre) and after (post) a 2 h cognitive task battery, 3 min
+# eyes closed (EC) then 3 min eyes open (EO) each time. 64 channels, reference FCz, 1000 Hz, online
+# low-pass 250 Hz. Analysed are 198 younger adults (20 to 34 years, mean 27.12, SD 3.92, 66.67%
+# female) and 227 older adults (51 to 70 years, mean 59.52, SD 5.75, 58.15% female), after 11
+# exclusions for artifacts or too little data. Variables are low-alpha (8 to 10 Hz) and high-alpha
+# (10 to 13 Hz) power, aperiodic offset and exponent, wPLI between electrodes, and weighted global
+# (Eglob) and local (Eloc) network efficiency. Every claim is on these data.
+#
+# Shared methods, cited in the criteria as M1 to M8. "Open" marks what the paper does not fix.
+# M1 Selection. Age groups as above (Methods 2.2). EC only, pre and post (Figure 1a draws "EC 3 min,
+#    2 Hours Task, EC 3 min"; the text does not say which condition was analysed). First visit only,
+#    as the paper calls the 5-year follow-up a future study (Limitations). Open, the identity of the
+#    11 excluded participants; the paper gives only the two reasons. Counts are to be compared with
+#    198 and 227.
+# M2 Preprocessing (Methods 2.2), in this order. Resample to 250 Hz; band-pass 0.5 to 45 Hz and 50 Hz
+#    notch; visual rejection of artifacts; ICA to remove eye movement, blink and muscle components;
+#    average reference; discard pieces beyond +/-100 uV; segment by the start and end markers. FCz is
+#    among the 64 electrodes of Figure 1a and 1b, so the reference channel is restored. Open, the
+#    artifacts and components removed by hand, for which the paper gives no list or rule; any
+#    automatic substitute is an assumption. Open, the length of a discarded "piece"; readings (a) the
+#    samples beyond the limit, (b) whole 6 s windows (the Welch window) that contain such a sample.
+# M3 Spectra (Methods 2.3). Per channel, Welch, 6 s Hamming window, 50% overlap; FOOOF on 1 to 30 Hz,
+#    peak width 1 to 8 Hz, at most 6 peaks, peak threshold 2, minimum peak height 0.1, fixed mode.
+#    Offset and exponent are the fit's. Alpha power is "1/f-corrected" (Results 3.1). Open, its
+#    formula. Readings (a) the spectrum divided by the aperiodic fit in linear units (10 to the power
+#    of log spectrum minus log fit), over the band; Figure 2b draws the corrected spectrum on a
+#    baseline near 1; (b) the same from the fitted peaks alone; the hard lower edge of the values in
+#    Figure 3a and 3b suggests it; (c) log spectrum minus log fit, over the band. Sum, mean or
+#    integral over the band differ by a near-constant factor and change no test here. The plotted
+#    levels (about 2.6 to 2.9 low alpha, 4.0 to 4.4 high alpha, a.u.) follow from no formula given.
+# M4 Regions (Figure 1b, electrodes named from Figure 1a). Frontal (F), 17 electrodes, Fp1 Fpz Fp2 AF7
+#    AF3 AFz AF4 AF8 F7 F5 F3 F1 Fz F2 F4 F6 F8. Middle (M), 27, FT7 FC5 FC3 FC1 FCz FC2 FC4 FC6 FT8
+#    T7 C5 C3 C1 Cz C2 C4 C6 T8 TP7 CP5 CP3 CP1 CPz CP2 CP4 CP6 TP8. Occipital (O), 20, P9 P7 P5 P3
+#    P1 Pz P2 P4 P6 P8 P10 PO7 PO3 POz PO4 PO8 O1 Oz O2 Iz. A participant's regional value is the mean
+#    over its electrodes of the per-channel values (fits are per channel, Methods 2.3; Figure 3 has
+#    one point per participant; the averaging itself is not stated).
+# M5 GLMM (Methods 2.6). One model per metric and region (Table 1) or per band and efficiency metric
+#    (Table 2), glmmTMB, beta family, logit link, fixed effects age group, task and their interaction,
+#    random effects for interindividual variability, taken as an intercept per participant (two
+#    values per participant support no more). Wald z, Pr < 0.05 uncorrected. Open, two points.
+#    Coding; readings (a) R's default treatment coding with younger and pre as references, so that
+#    "task" is post minus pre in the younger and "age" is older minus younger at pre; the signs in
+#    Table 1, and high-alpha task z near 0 beside flat younger means in Figure 3b, fit it; (b)
+#    sum-to-zero coding, where these are main effects. The interaction test is the same test. Scaling;
+#    a beta model needs values inside (0, 1), which all spectral metrics exceed, and no rescaling is
+#    described. Readings (a) min-max over all values of the model, then (y(n - 1) + 0.5)/n; (b)
+#    min-max with the two end values moved inside by a small constant. Efficiencies lie within
+#    (0, 1) and are used as they are.
+# M6 Post hoc tests (Methods 2.6; legends of Figures 3 and 5). Wilcoxon rank-sum, two-sided (sidedness
+#    not stated, R's default), Bonferroni-corrected p < 0.05. Open, the Bonferroni family; readings
+#    (a) the 4 comparisons drawn in each panel (younger against older at pre and at post; pre against
+#    post in each group), (b) those 4 over all panels of the metric (12 for a spectral metric, 8 for
+#    a band's Eglob and Eloc). For pre against post the named test ignores the pairing; readings (i)
+#    rank-sum as written, (ii) the paired signed-rank test, as the same participants are compared.
+# M7 wPLI (Methods 2.4). Band-pass to 8 to 10 or 10 to 13 Hz, Hilbert transform, cross-spectrum Z(t),
+#    wPLI per electrode pair, averaged over segments. Equation 6 as printed divides by |<imag(Z)>|,
+#    which makes it 1 always; the index of the reference it cites (Vinck et al. 2011) divides by
+#    <|imag(Z)|> and is used. Open, the filter (a zero-phase filter is standard) and the segments;
+#    readings (a) each uninterrupted piece left after M2, (b) 6 s segments, the only window length the
+#    paper states. Mean wPLI in Figure 4a and 4d is about 0.26 to 0.43, to be compared. Edge tests, over
+#    the 2016 pairs of 64 electrodes, "p < 0.05, Bonferroni-corrected" (Figure 4 legend); the test is
+#    not named there and is taken from Methods 2.6 (M6, readings (i) and (ii) for pre against post).
+#    Open, the family; readings (a) 2016 pairs, (b) 2016 pairs times 4 comparisons.
+# M8 Efficiency (Methods 2.5). Brain Connectivity Toolbox, weighted, on each participant's wPLI matrix
+#    thresholded from 0.20 to 0.45 in steps of 0.01, Eglob and Eloc averaged over thresholds. Open,
+#    what the threshold is; readings (a) the proportion of strongest edges kept (the paper cites van
+#    den Heuvel 2017 on proportional thresholding and Ginestet 2011 on cost integration), (b) an
+#    absolute wPLI value. Open, which weighted Eloc of the toolbox; readings (a) the plain mean
+#    efficiency of each node's neighbourhood subgraph, as Equation 8, (b) the toolbox's other
+#    weighted version.
+# Readings. A claim of presence is reproduced if it holds under any one combination of the readings,
+# used alike in all its regions or metrics; all are shown. A claim of absence is judged on the paper's
+# test as written, M5 coding (a) and scaling (a), M6 families (a) and rank-sum (i), M7 family (a);
+# the others are variants. Where the measure itself is open (M2, M3, M7 segments, M8) an absence must
+# hold under every reading, or the author adopts one as an assumption.
+#
+# z and p values are recorded as statistics, not as targets with a tolerance, because they depend on
+# hand-made artifact rejection and unlisted exclusions; the criteria ask for sign and significance.
+#
+# Places where the paper disagrees with itself, each noted in its claim. Table 1 prints the same age z
+# values for offset and exponent (-7.123, -8.448, -8.895), probably a copying slip. The text calls the
+# older group's post-task changes in offset and in middle high-alpha power decreases, while Figures 3b
+# and 3c draw higher means post-task. Results 3.1 names a "parietal" region where Figure 3c and the
+# Discussion have the frontal one. The Discussion says the older group's exponent steepens less, against
+# the positive interaction in Table 1. Results 3.3 gives significant high-alpha efficiency changes in
+# the older group, which Figure 5b marks ns. The Discussion finds a high-alpha wPLI decrease only in
+# older adults, the Results and Figure 4e in younger ones too.
+schema_version: 2
+paper: doi:10.3390/brainsci15060546
+claims:
+- id: table1-low-alpha-task
+  statement: Low-alpha (8 to 10 Hz) 1/f-corrected power is lower after the 2 h task than before it,
+    in all three regions.
+  source: Results 3.1, paragraph 2; Table 1
+  quote: GLMM analysis of spectral metrics showed significant reductions in low-alpha power under the
+    influence of both age and task factors (all Pr values < 0.05)
+  statistics:
+  - about: task, frontal
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -7.685
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: task, middle
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -8.555
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: task, occipital
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -8.551
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1 to M4, model as M5. Reproduced when the task coefficient (post minus pre)
+    is negative with Pr < 0.05 in all three regions; partially reproduced in one or two; not reproduced
+    in none.
+- id: table1-low-alpha-age
+  statement: Low-alpha power is lower in older than in younger adults in the GLMM, in all three regions.
+  source: Results 3.1, paragraph 2; Table 1
+  quote: GLMM analysis of spectral metrics showed significant reductions in low-alpha power under the
+    influence of both age and task factors (all Pr values < 0.05)
+  statistics:
+  - about: age, frontal
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -2.570
+    p: 0.01
+    n: 198 younger and 227 older adults, pre and post
+  - about: age, middle
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -3.112
+    p: 0.002
+    n: 198 younger and 227 older adults, pre and post
+  - about: age, occipital
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -2.170
+    p: 0.03
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1 to M4, model as M5. Reproduced when the age coefficient (older minus younger)
+    is negative with Pr < 0.05 in all three regions; partially reproduced in one or two; not reproduced
+    in none. The post hoc tests found no age difference (fig3a-low-alpha-no-age-difference), which is
+    judged apart.
+- id: table1-low-alpha-interaction
+  statement: Age and task interact in low-alpha power in all three regions, the post-task decrease being
+    smaller in older adults.
+  source: Results 3.1, paragraph 2; Table 1
+  quote: GLMM analysis of spectral metrics showed significant reductions in low-alpha power ... with
+    a significant interaction effect between age and task (all Pr values < 0.05)
+  statistics:
+  - about: age by task interaction, frontal
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 3.513
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: age by task interaction, middle
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 4.425
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: age by task interaction, occipital
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 3.662
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1 to M4, model as M5. Reproduced when the interaction coefficient is positive
+    (the sign in Table 1, a smaller decrease in older adults) with Pr < 0.05 in all three regions; partially
+    reproduced in one or two; not reproduced in none.
+- id: table1-high-alpha-age
+  statement: High-alpha (10 to 13 Hz) 1/f-corrected power is lower in older than in younger adults in
+    all three regions.
+  source: Results 3.1, paragraph 2; Table 1
+  quote: High-alpha power was significantly lower in the older group compared to in the young group
+    (all Pr values < 0.05)
+  statistics:
+  - about: age, frontal
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -6.141
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: age, middle
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -6.434
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: age, occipital
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -6.172
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1 to M4, model as M5. Reproduced when the age coefficient (older minus younger)
+    is negative with Pr < 0.05 in all three regions; partially reproduced in one or two; not reproduced
+    in none.
+- id: table1-high-alpha-no-task-effect
+  statement: High-alpha power shows no significant task effect in any region.
+  source: Results 3.1, paragraph 2; Table 1
+  quote: with no significant task-related changes ( Pr > 0.05)
+  statistics:
+  - about: task, frontal
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -0.089
+    p: 0.929
+    n: 198 younger and 227 older adults, pre and post
+  - about: task, middle
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -0.343
+    p: 0.732
+    n: 198 younger and 227 older adults, pre and post
+  - about: task, occipital
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -1.203
+    p: 0.229
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: A claim of absence. Measures as M1 to M4, model as M5. Judged on the task coefficient under
+    treatment coding (M5 coding (a), scaling (a)) at Pr < 0.05. Reproduced when it is not significant
+    in any region; not reproduced when it is in any. Estimates are reported per region, with sum-to-zero
+    coding as a variant.
+- id: table1-high-alpha-interaction-occipital
+  statement: Age and task interact in high-alpha power in the occipital region only.
+  source: Results 3.1, paragraph 2; Table 1
+  quote: with no significant task-related changes ( Pr > 0.05), except for a significant interaction
+    effect in the occipital region ( Pr = 0.019)
+  statistics:
+  - about: age by task interaction, frontal
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 1.367
+    p: 0.172
+    n: 198 younger and 227 older adults, pre and post
+  - about: age by task interaction, middle
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 1.894
+    p: 0.058
+    n: 198 younger and 227 older adults, pre and post
+  - about: age by task interaction, occipital
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 2.344
+    p: 0.019
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1 to M4, model as M5. Reproduced when the interaction has Pr < 0.05 with a
+    positive coefficient (the sign in Table 1) in the occipital region and Pr >= 0.05 in the frontal
+    and middle regions; partially reproduced when it is significant and positive in the occipital region
+    and also significant in another; not reproduced otherwise.
+- id: table1-offset-age
+  statement: The aperiodic offset is lower in older than in younger adults in all three regions.
+  source: Results 3.1, paragraph 2; Table 1
+  quote: Aperiodic offset was significantly lower in the older group (all Pr values < 0.05)
+  statistics:
+  - about: age, frontal
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -7.123
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: age, middle
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -8.448
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: age, occipital
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -8.895
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1 to M4, model as M5. Reproduced when the age coefficient (older minus younger)
+    is negative with Pr < 0.05 in all three regions; partially reproduced in one or two; not reproduced
+    in none. Table 1 prints the same three z values for the exponent, so one set is probably a copying
+    slip; the z values are not used to judge.
+- id: table1-offset-task-frontal
+  statement: The aperiodic offset shows a significant task effect in the frontal region only, positive
+    in sign.
+  source: Results 3.1, paragraph 2; Table 1
+  quote: with significant task-related effects observed only in the frontal region ( Pr = 0.021)
+  statistics:
+  - about: task, frontal
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 2.303
+    p: 0.021
+    n: 198 younger and 227 older adults, pre and post
+  - about: task, middle
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 1.877
+    p: 0.061
+    n: 198 younger and 227 older adults, pre and post
+  - about: task, occipital
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 1.083
+    p: 0.279
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1 to M4, model as M5. Reproduced when the task coefficient (post minus pre)
+    is positive (the sign in Table 1) with Pr < 0.05 in the frontal region and has Pr >= 0.05 in the
+    middle and occipital regions; partially reproduced when it is significant and positive in the frontal
+    region and also significant in another; not reproduced otherwise.
+- id: table1-offset-no-interaction
+  statement: Age and task do not interact in the aperiodic offset in any region.
+  source: Results 3.1, paragraph 2; Table 1
+  quote: There was no significant interaction effect between age and task for the aperiodic offset (all
+    Pr values > 0.05)
+  statistics:
+  - about: age by task interaction, frontal
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 1.089
+    p: 0.276
+    n: 198 younger and 227 older adults, pre and post
+  - about: age by task interaction, middle
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 1.575
+    p: 0.115
+    n: 198 younger and 227 older adults, pre and post
+  - about: age by task interaction, occipital
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 1.264
+    p: 0.206
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: A claim of absence. Measures as M1 to M4, model as M5. Judged on the interaction term at
+    Pr < 0.05 (M5 scaling (a)). Reproduced when it is not significant in any region; not reproduced
+    when it is in any. Estimates are reported per region.
+- id: table1-exponent-age
+  statement: The aperiodic exponent is lower in older than in younger adults in all three regions.
+  source: Results 3.1, paragraph 2; Table 1
+  quote: The aperiodic exponent was significantly lower in the older group (all Pr values < 0.05)
+  statistics:
+  - about: age, frontal
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -7.123
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: age, middle
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -8.448
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: age, occipital
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -8.895
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1 to M4, model as M5. Reproduced when the age coefficient (older minus younger)
+    is negative with Pr < 0.05 in all three regions; partially reproduced in one or two; not reproduced
+    in none. Table 1 prints the same three z values for the offset, so one set is probably a copying
+    slip; the z values are not used to judge.
+- id: table1-exponent-task
+  statement: The aperiodic exponent is higher after the task than before it in all three regions.
+  source: Results 3.1, paragraph 2; Table 1
+  quote: The aperiodic exponent was significantly lower in the older group (all Pr values < 0.05) and
+    significantly increased post-task in both age groups (all Pr values < 0.05)
+  statistics:
+  - about: task, frontal
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 4.378
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: task, middle
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 4.886
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: task, occipital
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 4.028
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1 to M4, model as M5. Reproduced when the task coefficient (post minus pre)
+    is positive with Pr < 0.05 in all three regions; partially reproduced in one or two; not reproduced
+    in none. The increase within each age group is judged in fig3d-exponent-task.
+- id: table1-exponent-interaction
+  statement: Age and task interact in the aperiodic exponent in all three regions.
+  source: Results 3.1, paragraph 2; Table 1
+  quote: The aperiodic exponent was significantly lower in the older group ... with a significant interaction
+    effect between age and task (all Pr values < 0.05)
+  statistics:
+  - about: age by task interaction, frontal
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 2.310
+    p: 0.021
+    n: 198 younger and 227 older adults, pre and post
+  - about: age by task interaction, middle
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 3.876
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: age by task interaction, occipital
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 2.270
+    p: 0.023
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1 to M4, model as M5. Reproduced when the interaction has Pr < 0.05 with a
+    positive coefficient (the sign in Table 1, a larger increase in older adults) in all three regions;
+    partially reproduced in one or two; not reproduced in none. The Discussion reads the direction the
+    other way, which is judged in discussion-exponent-older-steepen-less; the sign is reported either
+    way.
+- id: discussion-exponent-older-steepen-less
+  statement: Older adults show a smaller task-induced increase of the aperiodic exponent than younger
+    adults.
+  source: Discussion 4.2, paragraph 2
+  quote: The significant interaction between aging and mental fatigue on the aperiodic exponent suggests
+    that older adults exhibit less task-induced steepening of the aperiodic component compared to younger
+    individuals
+  data: dataset
+  criterion: Measures as M1 to M4, model as M5. The Discussion rests this on the interaction of Table
+    1. Reproduced when the interaction has Pr < 0.05 in at least one region with a smaller mean post
+    minus pre change in older than in younger adults there, and no region has a significant interaction
+    in the other direction; not reproduced otherwise. The paper disagrees with itself here. Table 1
+    has positive interaction z values with a positive task effect, and the means in Figure 3d rise more
+    in the older group, both against this sentence.
+- id: fig3a-low-alpha-no-age-difference
+  statement: In post hoc tests low-alpha power does not differ between younger and older adults before
+    or after the task, in any region.
+  source: Results 3.1, paragraph 3; Figure 3a
+  quote: For low-alpha power, no significant differences were observed between the young and older groups
+    before or after the task (all p values > 0.05)
+  statistics:
+  - about: younger against older, pre and post, each region
+    test: Wilcoxon rank-sum test
+    p: 0.05
+    p_relation: '>'
+    corrected: Bonferroni
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: A claim of absence. Measures as M1 to M4, tests as M6. Judged on the rank-sum test as written,
+    Bonferroni-corrected over the 4 comparisons of a panel (M6 (a)), at p < 0.05. Younger against older
+    at pre and at post in three regions (six comparisons). Reproduced when no such comparison is significant;
+    not reproduced when any is. Group differences are reported for each.
+- id: fig3a-low-alpha-younger-decrease
+  statement: In younger adults low-alpha power decreases after the task in all three regions.
+  source: Results 3.1, paragraph 3; Figure 3a
+  quote: in the young group, low-alpha power significantly decreased post-task across all brain regions
+    (all p values < 0.05)
+  statistics:
+  - about: pre against post in younger adults, each region
+    test: Wilcoxon rank-sum test
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+    n: 198 younger adults, pre and post
+  data: dataset
+  criterion: Measures as M1 to M4, tests as M6. Pre against post in younger adults. Reproduced when
+    post is lower with corrected p < 0.05 in all three regions; partially reproduced in one or two;
+    not reproduced in none.
+- id: fig3a-low-alpha-older-occipital-decrease
+  statement: In older adults low-alpha power decreases after the task in the occipital region only.
+  source: Results 3.1, paragraph 3; Figure 3a
+  quote: In the older group, significant decreases were only observed in the occipital region post-task
+    ( p = 0.019)
+  statistics:
+  - about: pre against post in older adults, occipital
+    test: Wilcoxon rank-sum test
+    p: 0.019
+    corrected: Bonferroni
+    n: 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1 to M4, tests as M6. Pre against post in older adults. Reproduced when post
+    is lower with corrected p < 0.05 in the occipital region and corrected p >= 0.05 in the frontal
+    and middle regions; partially reproduced when the occipital decrease is significant and another
+    region also differs; not reproduced otherwise. Figure 3a marks the occipital comparison ** (p <
+    0.01), against p = 0.019 in the text.
+- id: fig3b-high-alpha-age
+  statement: High-alpha power is lower in older than in younger adults both before and after the task.
+  source: Results 3.1, paragraph 3; Figure 3b
+  quote: For high-alpha power, the older group exhibited lower values than those of the young group
+    before and after the task (all p values < 0.05)
+  statistics:
+  - about: younger against older, pre and post, each region
+    test: Wilcoxon rank-sum test
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1 to M4, tests as M6. Younger against older at pre and at post in three regions
+    (six comparisons). Reproduced when older is lower with corrected p < 0.05 in all six; partially
+    reproduced in three to five; not reproduced below three.
+- id: fig3b-high-alpha-younger-no-change
+  statement: In younger adults high-alpha power does not change after the task in any region.
+  source: Results 3.1, paragraph 3; Figure 3b
+  quote: no significant task-related changes were observed in the young group (all p values > 0.05)
+  statistics:
+  - about: pre against post in younger adults, each region
+    test: Wilcoxon rank-sum test
+    p: 0.05
+    p_relation: '>'
+    corrected: Bonferroni
+    n: 198 younger adults, pre and post
+  data: dataset
+  criterion: A claim of absence. Measures as M1 to M4, tests as M6. Judged on the rank-sum test as written,
+    Bonferroni-corrected over the 4 comparisons of a panel (M6 (a)), at p < 0.05. Pre against post in
+    younger adults in three regions. Reproduced when no such comparison is significant; not reproduced
+    when any is. Group differences are reported for each. The paired signed-rank test is shown as a
+    variant.
+- id: fig3b-high-alpha-older-middle-change
+  statement: In older adults high-alpha power changes significantly after the task in the middle region
+    (a decrease in the text, a higher post-task mean in the figure).
+  source: Results 3.1, paragraph 3; Figure 3b
+  quote: while the older group showed a significant decrease in high-alpha power in the middle brain
+    region post-task ( p = 0.018)
+  statistics:
+  - about: pre against post in older adults, middle
+    test: Wilcoxon rank-sum test
+    p: 0.018
+    corrected: Bonferroni
+    n: 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1 to M4, tests as M6. The text calls the change a decrease, but the figure
+    draws the mean higher post-task than pre-task, in line with the positive interaction in Table 1.
+    Both directions are readings of the paper, (a) decrease as in the text, (b) increase as in Figure
+    3b. Pre against post in older adults, middle region. Reproduced when corrected p < 0.05 in either
+    direction, and the direction found is stated with the outcome; not reproduced otherwise. The frontal
+    and occipital comparisons, ns in Figure 3b, are reported.
+- id: fig3c-offset-age
+  statement: The aperiodic offset is lower in older than in younger adults both before and after the
+    task.
+  source: Results 3.1, paragraph 3; Figure 3c
+  quote: For aperiodic offset, the older group showed significantly lower values compared to those of
+    the young group before and after the task (all p values < 0.05)
+  statistics:
+  - about: younger against older, pre and post, each region
+    test: Wilcoxon rank-sum test
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1 to M4, tests as M6. Younger against older at pre and at post in three regions
+    (six comparisons). Reproduced when older is lower with corrected p < 0.05 in all six; partially
+    reproduced in three to five; not reproduced below three.
+- id: fig3c-offset-younger-no-change
+  statement: In younger adults the aperiodic offset does not change significantly after the task.
+  source: Results 3.1, paragraph 3; Figure 3c
+  quote: in the young group, no significant task-related differences were observed
+  data: dataset
+  criterion: A claim of absence. Measures as M1 to M4, tests as M6. Judged on the rank-sum test as written,
+    Bonferroni-corrected over the 4 comparisons of a panel (M6 (a)), at p < 0.05. Pre against post in
+    younger adults in three regions, all marked ns in Figure 3c. Reproduced when no such comparison
+    is significant; not reproduced when any is. Group differences are reported for each. The paired
+    signed-rank test is shown as a variant.
+- id: fig3c-offset-older-change
+  statement: In older adults the aperiodic offset changes significantly after the task in two regions,
+    the middle and the frontal one (a decrease in the text, higher post-task means in the figure).
+  source: Results 3.1, paragraph 3; Figure 3c; Discussion 4.2, paragraph 2
+  quote: in the older group, significant decreases were found in the parietal ( p = 0.017) and middle
+    brain regions ( p = 0.002)
+  statistics:
+  - about: pre against post in older adults, the region the text calls parietal (frontal in Figure 3c)
+    test: Wilcoxon rank-sum test
+    p: 0.017
+    corrected: Bonferroni
+    n: 227 older adults, pre and post
+  - about: pre against post in older adults, middle
+    test: Wilcoxon rank-sum test
+    p: 0.002
+    corrected: Bonferroni
+    n: 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1 to M4, tests as M6. The paper has no parietal region. Figure 3c marks the
+    frontal (*) and middle (**) comparisons and the occipital one ns, and the Discussion says frontal
+    and middle, so parietal is read as frontal. The text calls the change a decrease, but the figure
+    draws the mean higher post-task than pre-task, in line with the positive task effect in Table 1.
+    Both directions are readings of the paper, (a) decrease as in the text, (b) increase as in Figure
+    3c. Pre against post in older adults. Reproduced when corrected p < 0.05 in the frontal and middle
+    regions, in the same direction, and not in the occipital region; partially reproduced when only
+    one of the two is significant, or the occipital region is as well; not reproduced otherwise. The
+    direction found is stated with the outcome.
+- id: fig3d-exponent-age
+  statement: The aperiodic exponent is lower in older than in younger adults before and after the task.
+  source: Results 3.1, paragraph 3; Figure 3d
+  quote: For the aperiodic exponent, the older group showed significantly lower values compared to those
+    of the young group, and both groups showed significant increases in the exponent post-task (all
+    p values < 0.05)
+  statistics:
+  - about: younger against older, pre and post, each region
+    test: Wilcoxon rank-sum test
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1 to M4, tests as M6. Younger against older at pre and at post in three regions
+    (six comparisons, all *** in Figure 3d). Reproduced when older is lower with corrected p < 0.05
+    in all six; partially reproduced in three to five; not reproduced below three.
+- id: fig3d-exponent-task
+  statement: The aperiodic exponent increases after the task in both younger and older adults.
+  source: Results 3.1, paragraph 3; Figure 3d
+  quote: For the aperiodic exponent, the older group showed significantly lower values compared to those
+    of the young group, and both groups showed significant increases in the exponent post-task (all
+    p values < 0.05)
+  statistics:
+  - about: pre against post in each age group, each region
+    test: Wilcoxon rank-sum test
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1 to M4, tests as M6. Pre against post in each age group in three regions
+    (six comparisons, all *** in Figure 3d). Reproduced when post is higher with corrected p < 0.05
+    in all six; partially reproduced in three to five; not reproduced below three.
+- id: fig4b-low-alpha-wpli-younger-decrease
+  statement: In younger adults low-alpha wPLI decreases after the task across many electrode pairs.
+  source: Results 3.2, paragraph 1; Figure 4a and 4b
+  quote: For the low-alpha wPLI, the younger individuals showed a significant decrease in connectivity
+    post-task compared to pre-task
+  statistics:
+  - about: post against pre in younger adults, low alpha
+    test: pairwise comparison of wPLI per electrode pair, test not named in the legend
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+    n: 198 younger adults, pre and post
+  data: dataset
+  criterion: Measure and edge tests as M1, M2 and M7. Post against pre in younger adults. Every edge
+    in Figure 4b is a decrease; the count is not given. Reproduced when significant pairs exist and
+    most of them are decreases; not reproduced otherwise. The number of significant decreasing and increasing
+    pairs is reported.
+- id: fig4c-low-alpha-wpli-older-mixed
+  statement: In older adults low-alpha wPLI changes after the task in both directions, with some electrode
+    pairs increasing and others decreasing.
+  source: Results 3.2, paragraph 1; Figure 4a and 4c
+  quote: whereas older individuals exhibited mixed trends of both increases and decreases in connectivity
+  statistics:
+  - about: post against pre in older adults, low alpha
+    test: pairwise comparison of wPLI per electrode pair, test not named in the legend
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+    n: 227 older adults, pre and post
+  data: dataset
+  criterion: Measure and edge tests as M1, M2 and M7. Post against pre in older adults. Reproduced when
+    at least one pair increases and at least one decreases significantly; partially reproduced when
+    significant pairs exist in one direction only; not reproduced when none is significant. The number
+    of significant decreasing and increasing pairs is reported.
+- id: fig4e-high-alpha-wpli-younger-decrease
+  statement: In younger adults high-alpha wPLI decreases after the task, across most of the scalp.
+  source: Results 3.2, paragraph 1; Figure 4d and 4e
+  quote: For the high-alpha wPLI, the younger individuals showed a significant decrease in connectivity
+    post-task compared to pre-task
+  statistics:
+  - about: post against pre in younger adults, high alpha
+    test: pairwise comparison of wPLI per electrode pair, test not named in the legend
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+    n: 198 younger adults, pre and post
+  data: dataset
+  criterion: Measure and edge tests as M1, M2 and M7. Post against pre in younger adults. Every edge
+    in Figure 4e is a decrease; the count is not given. Reproduced when significant pairs exist and
+    most of them are decreases; not reproduced otherwise. The number of significant decreasing and increasing
+    pairs is reported. Discussion 4.3 says the decrease is observed only in older adults, against the
+    Results and Figure 4e, which are followed.
+- id: fig4f-high-alpha-wpli-older-decrease
+  statement: In older adults high-alpha wPLI mainly decreases after the task.
+  source: Results 3.2, paragraph 1; Figure 4d and 4f
+  quote: while older individuals mainly showed a decrease in connectivity post-task
+  statistics:
+  - about: post against pre in older adults, high alpha
+    test: pairwise comparison of wPLI per electrode pair, test not named in the legend
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+    n: 227 older adults, pre and post
+  data: dataset
+  criterion: Measure and edge tests as M1, M2 and M7. Post against pre in older adults. "Mainly" is
+    read as more than half of the significant pairs. Reproduced when significant pairs exist and more
+    than half are decreases; not reproduced otherwise. The number of significant decreasing and increasing
+    pairs is reported.
+- id: fig4g-high-alpha-wpli-age-pre
+  statement: Before the task high-alpha wPLI is lower in older than in younger adults.
+  source: Results 3.2, paragraph 1; Figure 4d and 4g
+  quote: Pre-task, the older group exhibited significantly lower connectivity compared to the young
+    group, but no significant differences were observed post-task
+  statistics:
+  - about: older against younger adults at pre, high alpha
+    test: pairwise comparison of wPLI per electrode pair, test not named in the legend
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: Measure and edge tests as M1, M2 and M7. Older against younger at pre (independent groups,
+    rank-sum). Every edge in Figure 4g is a decrease; the count is not given. Reproduced when significant
+    pairs exist and most of them are lower in older adults; not reproduced otherwise. The number of
+    significant decreasing and increasing pairs is reported.
+- id: fig4-high-alpha-wpli-no-age-post
+  statement: After the task high-alpha wPLI does not differ significantly between older and younger
+    adults.
+  source: Results 3.2, paragraph 1; Figure 4 (non-significant comparisons are omitted from it)
+  quote: Pre-task, the older group exhibited significantly lower connectivity compared to the young
+    group, but no significant differences were observed post-task
+  data: dataset
+  criterion: A claim of absence. Measure and edge tests as M1, M2 and M7. Older against younger at post,
+    rank-sum, Bonferroni-corrected over 2016 pairs (M7 family (a)), at p < 0.05. Reproduced when no
+    pair is significant; not reproduced when any is, with their number and direction. The sentence follows
+    those on high alpha and is read as about that band; low alpha, where Figure 4 shows no age comparison,
+    is reported as well.
+- id: table2-low-alpha-efficiency
+  statement: Low-alpha global and local network efficiency are lower after the task and in older adults,
+    with an interaction of age and task (a smaller decrease in older adults).
+  source: Results 3.3, paragraph 1; Table 2
+  quote: GLMM analysis of the efficiency metrics, Eglob (weighted global efficiency), and Eloc (local
+    efficiency) for the low- and high-alpha bands revealed the significant main effects for task and
+    age, as well as a significant interaction effect (all Pr values < 0.05)
+  statistics:
+  - about: task, low alpha Eglob
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -4.739
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: task, low alpha Eloc
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -4.587
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: age, low alpha Eglob
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -2.165
+    p: 0.03
+    n: 198 younger and 227 older adults, pre and post
+  - about: age, low alpha Eloc
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -2.216
+    p: 0.027
+    n: 198 younger and 227 older adults, pre and post
+  - about: age by task interaction, low alpha Eglob
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 2.784
+    p: 0.005
+    n: 198 younger and 227 older adults, pre and post
+  - about: age by task interaction, low alpha Eloc
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 2.845
+    p: 0.004
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1, M2, M7 and M8, model as M5. Six terms are judged, task, age and interaction
+    for Eglob and Eloc. Reproduced when all six have Pr < 0.05 with the signs of Table 2 (task negative,
+    age negative, interaction positive); partially reproduced when three to five do; not reproduced
+    below three.
+- id: table2-high-alpha-efficiency
+  statement: High-alpha global and local network efficiency are lower after the task and in older adults,
+    with an interaction of age and task (a smaller decrease in older adults).
+  source: Results 3.3, paragraph 1; Table 2
+  quote: GLMM analysis of the efficiency metrics, Eglob (weighted global efficiency), and Eloc (local
+    efficiency) for the low- and high-alpha bands revealed the significant main effects for task and
+    age, as well as a significant interaction effect (all Pr values < 0.05)
+  statistics:
+  - about: task, high alpha Eglob
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -6.912
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: task, high alpha Eloc
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -6.432
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: age, high alpha Eglob
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -6.049
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: age, high alpha Eloc
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = -5.786
+    p: 0.001
+    p_relation: <
+    n: 198 younger and 227 older adults, pre and post
+  - about: age by task interaction, high alpha Eglob
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 3.158
+    p: 0.002
+    n: 198 younger and 227 older adults, pre and post
+  - about: age by task interaction, high alpha Eloc
+    test: GLMM fixed effect (beta family, logit link), Wald z
+    statistic: z = 2.893
+    p: 0.004
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1, M2, M7 and M8, model as M5. Six terms are judged, task, age and interaction
+    for Eglob and Eloc. Reproduced when all six have Pr < 0.05 with the signs of Table 2 (task negative,
+    age negative, interaction positive); partially reproduced when three to five do; not reproduced
+    below three.
+- id: fig5a-low-alpha-efficiency-no-age-difference
+  statement: In post hoc tests low-alpha network efficiency does not differ between younger and older
+    adults before or after the task.
+  source: Results 3.3, paragraph 2; Figure 5a
+  quote: no significant differences in the low-alpha network efficiency between younger and older adults
+    across pre-task and post-task conditions (all p values > 0.05)
+  statistics:
+  - about: younger against older, pre and post, Eglob and Eloc
+    test: Wilcoxon rank-sum test
+    p: 0.05
+    p_relation: '>'
+    corrected: Bonferroni
+    n: 198 younger and 227 older adults, pre and post
+  data: dataset
+  criterion: A claim of absence. Measures as M1, M2, M7 and M8, tests as M6. Judged on the rank-sum
+    test as written, Bonferroni-corrected over the 4 comparisons of a panel (M6 (a)), at p < 0.05. Younger
+    against older at pre and at post for Eglob and Eloc (four comparisons). Reproduced when no such
+    comparison is significant; not reproduced when any is. Group differences are reported for each.
+- id: fig5a-low-alpha-efficiency-younger-decline
+  statement: In younger adults low-alpha global and local efficiency decline after the task.
+  source: Results 3.3, paragraph 2; Figure 5a
+  quote: A task-induced decline in low-alpha efficiency was observed exclusively in younger adults (all
+    p values < 0.01)
+  statistics:
+  - about: pre against post in younger adults, Eglob and Eloc
+    test: Wilcoxon rank-sum test
+    p: 0.01
+    p_relation: <
+    corrected: Bonferroni
+    n: 198 younger adults, pre and post
+  data: dataset
+  criterion: Measures as M1, M2, M7 and M8, tests as M6. Pre against post in younger adults. Reproduced
+    when post is lower with corrected p < 0.05 (the threshold of Methods 2.6) for both Eglob and Eloc;
+    partially reproduced for one; not reproduced for none. That older adults show no decline is judged
+    in fig5a-low-alpha-efficiency-older-no-change.
+- id: fig5a-low-alpha-efficiency-older-no-change
+  statement: In older adults low-alpha global and local efficiency do not change significantly after
+    the task.
+  source: Results 3.3, paragraph 2; Figure 5a
+  quote: In contrast, older adults showed no significant pre–post changes in low-alpha power (all p
+    values > 0.05)
+  statistics:
+  - about: pre against post in older adults, Eglob and Eloc
+    test: Wilcoxon rank-sum test
+    p: 0.05
+    p_relation: '>'
+    corrected: Bonferroni
+    n: 227 older adults, pre and post
+  data: dataset
+  criterion: A claim of absence. Measures as M1, M2, M7 and M8, tests as M6. Judged on the rank-sum
+    test as written, Bonferroni-corrected over the 4 comparisons of a panel (M6 (a)), at p < 0.05. The
+    sentence says "power" but describes Figure 5a, so it is read as efficiency; older low-alpha power
+    did change in the occipital region (Figure 3a). Pre against post in older adults for Eglob and Eloc.
+    Reproduced when no such comparison is significant; not reproduced when any is. Group differences
+    are reported for each. The paired signed-rank test is shown as a variant.
+- id: fig5b-high-alpha-efficiency-age-baseline
+  statement: Before the task high-alpha network efficiency is higher in younger than in older adults.
+  source: Results 3.3, paragraph 2; Figure 5b
+  quote: For high alpha, younger adults demonstrated superior baseline network efficiency compared to
+    older adults
+  data: dataset
+  criterion: Measures as M1, M2, M7 and M8, tests as M6. Younger against older at pre (*** for Eglob
+    and Eloc in Figure 5b). Reproduced when younger is higher with corrected p < 0.05 for both Eglob
+    and Eloc; partially reproduced for one; not reproduced for none. The post-task comparison, marked
+    * for Eglob and *** for Eloc in Figure 5b, is reported.
+- id: fig5b-high-alpha-efficiency-younger-decline
+  statement: In younger adults high-alpha global and local efficiency decline after the task.
+  source: Results 3.3, paragraph 2; Figure 5b
+  quote: In the younger group, significant decreases in high-alpha power were observed post-task (all
+    p values < 0.001)
+  statistics:
+  - about: pre against post in younger adults, Eglob and Eloc
+    test: Wilcoxon rank-sum test
+    p: 0.001
+    p_relation: <
+    corrected: Bonferroni
+    n: 198 younger adults, pre and post
+  data: dataset
+  criterion: Measures as M1, M2, M7 and M8, tests as M6. The sentence says "power" but describes Figure
+    5b, so it is read as efficiency; younger high-alpha power did not change (Figure 3b). Pre against
+    post in younger adults. Reproduced when post is lower with corrected p < 0.05 (the threshold of
+    Methods 2.6) for both Eglob and Eloc; partially reproduced for one; not reproduced for none.
+- id: fig5b-high-alpha-efficiency-older-change
+  statement: In older adults high-alpha global and local efficiency change significantly after the task,
+    according to the text; the figure marks both comparisons as not significant.
+  source: Results 3.3, paragraph 2; Figure 5b
+  quote: whereas in the older group, global weighted efficiency ( p = 0.005) and local efficiency (
+    p = 0.017) showed significant changes
+  statistics:
+  - about: pre against post in older adults, Eglob
+    test: Wilcoxon rank-sum test
+    p: 0.005
+    corrected: Bonferroni, by the Figure 5 legend
+    n: 227 older adults, pre and post
+  - about: pre against post in older adults, Eloc
+    test: Wilcoxon rank-sum test
+    p: 0.017
+    corrected: Bonferroni, by the Figure 5 legend
+    n: 227 older adults, pre and post
+  data: dataset
+  criterion: Measures as M1, M2, M7 and M8, tests as M6. The text is followed for the claim; Figure
+    5b marks both comparisons ns, and the paper does not explain the difference. Pre against post in
+    older adults. Reproduced when corrected p < 0.05 for both Eglob and Eloc, in either direction, as
+    the text gives none (the means in Figure 5b are slightly lower post-task); partially reproduced
+    for one; not reproduced for none. Uncorrected p values are shown as a variant, since a missing correction
+    could explain the conflict.
