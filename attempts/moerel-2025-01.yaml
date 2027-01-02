@@ -1,0 +1,443 @@
+schema_version: 3
+id: moerel-2025-01
+datasets:
+- archive: openneuro
+  id: ds006761
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds006761.v1.0.0
+  relation: primary
+paper: doi:10.1093/scan/nsaf101
+date: '2027-01-02'
+entry: moerel-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53340420353
+inputs:
+- what: Electrode positions biosemi64.mat, which the paper's code uses to repair noisy channels (sha256
+    a2f17d458f32...).
+  source: https://doi.org/10.17605/OSF.IO/YJXKN (code/helper_files/biosemi64.mat, https://osf.io/download/xekwy/)
+- what: The decoding output the authors stored for pair 1, both players, used only to check this implementation
+    (sha256 checked in rps.py).
+  source: https://doi.org/10.17605/OSF.IO/YJXKN (example_data/derivatives, https://osf.io/download/2ur4d/
+    and https://osf.io/download/jycsx/)
+outcomes:
+- claim: fig1c-winner-loser-close
+  outcome: reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig1c-winner-loser-close
+  measured:
+  - 35.07
+  - 31.72
+  - 33.48
+  notes: Medians over 31 pairs with games where both players responded are winner 35.07%, loser 31.72%,
+    draw 33.48%. The margin is below 4 points in 21 pairs and 7 or more in 5 (range -1.3 to 14.5). With
+    all 480 games the medians are 35.62, 31.67 and 32.71, and only the loser's matches.
+  deviations:
+  - Two readings of the games counted were run, as the criterion lists them; the first, the code's, matches
+    Figure 1C.
+- claim: fig1d-rock-most-played
+  outcome: reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig1d-rock-most-played
+  measured:
+  - 51.61
+  - 33.87
+  - 14.52
+  notes: Rock 32, Paper 21 and Scissors 9 of 62 participants, the same under both readings of the games
+    counted. Ties for most played, given to the first of Rock, Paper, Scissors, occur in 2 participants
+    (4 with all games).
+  deviations:
+  - The games counted are open in the text; both readings were run and both match.
+- claim: fig1d-response-bias-spread
+  outcome: reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig1d-response-bias-spread
+  measured:
+  - 35.65
+  - 33.61
+  - 30.74
+  notes: Medians of the most, mid and least played response are 35.65, 33.61 and 30.74% (35.64, 33.47
+    and 30.75 with all games). The most played response takes 33.6 to 45.7% of games, against about 34
+    to 46 in the figure.
+  deviations:
+  - The games counted are open in the text; both readings were run and both match.
+- claim: fig1d-scissors-under-selected
+  outcome: reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig1d-scissors-under-selected
+  notes: Scissors is most played in 9 participants (Rock 32, Paper 21) and least played in 27 (Rock 15,
+    Paper 20), under both readings. The mean share of games is Rock 35.34, Paper 32.56 and Scissors 32.10%,
+    so Scissors is barely below Paper on that measure.
+- claim: fig1e-bias-to-change
+  outcome: reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig1e-bias-to-change
+  measured:
+  - 75.48
+  - 72.69
+  - 72.88
+  notes: Median change after a win 75.48%, a loss 72.69% and a draw 72.88%. Above 66.7% are 47, 41 and
+    41 of 62 participants, and 25 after all three outcomes.
+- claim: fig1f-markov-above-chance
+  outcome: reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig1f-markov-above-chance
+  measured:
+  - 35.5
+  - 39.59
+  notes: Mean accuracy 35.50% at a window of 5 games and 39.59% at 100. The lower bound of the 95% interval
+    is at least 34.11% at every window. Above chance are (a) at least 36 of 62 at every window, (b) 58
+    averaged over windows, (c) 54 at window 100.
+  deviations:
+  - The Methods give only the window sizes; the rest of the model follows the paper's code ([S2b]), as
+    the criterion says.
+- claim: fig2a-own-response-decision
+  outcome: reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig2a-own-response-decision
+  notes: Largest Bayes factor 64.5 at 0.5 to 0.75 s (accuracy 35.73%), past both cuts; paper 57, code's
+    order 57.2. Over the five seeds 64.5, 18.9, 29.2, 15.2 and 14.9, all with this outcome. Of seeds 1
+    to 100, 92 give it and 8 stay below the low cut.
+  deviations:
+  - Main result in the order of the Methods (EEG acquisition and pre-processing, 'First, we re-referenced
+    the data to the common average', then the channel repair), as the claims file sets; the paper's code
+    ([S1], [S2a]) repairs first and is shown as a variant.
+  - Main seed 1, the seed of the paper's code named in the claims file ([DECODING] 5); its draws are repeated
+    exactly. The four further seeds are 1001, 2001, 3001 and 4001. The registry's own seed for the claim
+    and seeds 1 to 100 are shown as variants.
+  - FieldTrip and CoSMoMVPA steps are re-implemented in Python from the source of the releases the Methods
+    name (20240110 and 1.1.0). With the code's order all 160 decoding accuracies stored by the authors
+    for pair 1 are repeated.
+- claim: fig2a-own-response-response
+  outcome: reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig2a-own-response-response
+  notes: Largest Bayes factor 1,228,216 at 2.25 to 2.5 s (accuracy 38.58%); paper 729,735, code's order
+    729,735. Over the five seeds 81,190 to 1,228,216. All of seeds 1 to 100 give this outcome.
+  deviations:
+  - Main result in the order of the Methods (EEG acquisition and pre-processing, 'First, we re-referenced
+    the data to the common average', then the channel repair), as the claims file sets; the paper's code
+    ([S1], [S2a]) repairs first and is shown as a variant.
+  - Main seed 1, the seed of the paper's code named in the claims file ([DECODING] 5); its draws are repeated
+    exactly. The four further seeds are 1001, 2001, 3001 and 4001. The registry's own seed for the claim
+    and seeds 1 to 100 are shown as variants.
+  - FieldTrip and CoSMoMVPA steps are re-implemented in Python from the source of the releases the Methods
+    name (20240110 and 1.1.0). With the code's order all 160 decoding accuracies stored by the authors
+    for pair 1 are repeated.
+- claim: fig2a-own-response-feedback
+  outcome: reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig2a-own-response-feedback
+  notes: Largest Bayes factor 17,494 at 4.5 to 4.75 s (accuracy 36.75%); paper 16,028, code's order 16,098,
+    the only printed Bayes factor that the code's order and seed do not give after rounding. Over the
+    five seeds 1,925 to 17,494. All of seeds 1 to 100 give this outcome.
+  deviations:
+  - Main result in the order of the Methods (EEG acquisition and pre-processing, 'First, we re-referenced
+    the data to the common average', then the channel repair), as the claims file sets; the paper's code
+    ([S1], [S2a]) repairs first and is shown as a variant.
+  - Main seed 1, the seed of the paper's code named in the claims file ([DECODING] 5); its draws are repeated
+    exactly. The four further seeds are 1001, 2001, 3001 and 4001. The registry's own seed for the claim
+    and seeds 1 to 100 are shown as variants.
+  - FieldTrip and CoSMoMVPA steps are re-implemented in Python from the source of the releases the Methods
+    name (20240110 and 1.1.0). With the code's order all 160 decoding accuracies stored by the authors
+    for pair 1 are repeated.
+- claim: fig2b-opponent-response-absent-before-feedback
+  outcome: reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig2b-opponent-response-absent-before-feedback
+  notes: The largest of the 16 Bayes factors is 0.0009 and all 16 are below 1; the highest mean accuracy
+    is 33.94%. Over the five seeds the largest is 0.15. All of seeds 1 to 100 give this outcome.
+  deviations:
+  - Main result in the order of the Methods (EEG acquisition and pre-processing, 'First, we re-referenced
+    the data to the common average', then the channel repair), as the claims file sets; the paper's code
+    ([S1], [S2a]) repairs first and is shown as a variant.
+  - Main seed 1, the seed of the paper's code named in the claims file ([DECODING] 5); its draws are repeated
+    exactly. The four further seeds are 1001, 2001, 3001 and 4001. The registry's own seed for the claim
+    and seeds 1 to 100 are shown as variants.
+  - FieldTrip and CoSMoMVPA steps are re-implemented in Python from the source of the releases the Methods
+    name (20240110 and 1.1.0). With the code's order all 160 decoding accuracies stored by the authors
+    for pair 1 are repeated.
+- claim: fig2b-opponent-response-feedback
+  outcome: reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig2b-opponent-response-feedback
+  notes: Largest Bayes factor 95,107 at 4.25 to 4.5 s (accuracy 37.65%); paper 87,847, code's order 87,847.
+    Over the five seeds 38,526 to 95,107. All of seeds 1 to 100 give this outcome.
+  deviations:
+  - Main result in the order of the Methods (EEG acquisition and pre-processing, 'First, we re-referenced
+    the data to the common average', then the channel repair), as the claims file sets; the paper's code
+    ([S1], [S2a]) repairs first and is shown as a variant.
+  - Main seed 1, the seed of the paper's code named in the claims file ([DECODING] 5); its draws are repeated
+    exactly. The four further seeds are 1001, 2001, 3001 and 4001. The registry's own seed for the claim
+    and seeds 1 to 100 are shown as variants.
+  - FieldTrip and CoSMoMVPA steps are re-implemented in Python from the source of the releases the Methods
+    name (20240110 and 1.1.0). With the code's order all 160 decoding accuracies stored by the authors
+    for pair 1 are repeated.
+- claim: fig2c-own-previous-decision
+  outcome: reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig2c-own-previous-decision
+  assumed: true
+  notes: Largest Bayes factor 7.44 at 1.75 to 2 s, past the low cut and just short of the high one; paper
+    8 at 1 to 1.25 s, where this has 5.35; code's order 8.18. Over the five seeds 7.21 to 1,053, all reproduced
+    at the low cut (two fail the high one). Of seeds 1 to 100, 95 give this outcome. Question for the
+    authors. Which Bayes factor counts as information being present? The legend of Figure 2 says above
+    1, the Results call 4 anecdotal and 8 evidence.
+  deviations:
+  - Main result in the order of the Methods (EEG acquisition and pre-processing, 'First, we re-referenced
+    the data to the common average', then the channel repair), as the claims file sets; the paper's code
+    ([S1], [S2a]) repairs first and is shown as a variant.
+  - Main seed 1, the seed of the paper's code named in the claims file ([DECODING] 5); its draws are repeated
+    exactly. The four further seeds are 1001, 2001, 3001 and 4001. The registry's own seed for the claim
+    and seeds 1 to 100 are shown as variants.
+  - FieldTrip and CoSMoMVPA steps are re-implemented in Python from the source of the releases the Methods
+    name (20240110 and 1.1.0). With the code's order all 160 decoding accuracies stored by the authors
+    for pair 1 are repeated.
+  - 'Assumption: a Bayes factor of 4.5 or more counts as evidence (the low cut). The paper states no cut;
+    the claims file adopts the low one where the two readings differ, because it agrees with the Results
+    on presence and absence in Figures 2 and 3.'
+- claim: fig2c-own-previous-response-anecdotal
+  outcome: partially_reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig2c-own-previous-response-anecdotal
+  notes: The evidence is stronger than reported. Largest Bayes factor 9.53 at 2.5 to 2.75 s (accuracy
+    35.46%), past both cuts, where the paper has 4. The code's order with seed 1 gives 4.48, and would
+    be reproduced. Over the five seeds 9.53 to 82.7, all with this outcome. Of seeds 1 to 100, 91 give
+    it and 9 are anecdotal as in the paper; the registry's own seed for the claim gives 4.63, also reproduced.
+  deviations:
+  - Main result in the order of the Methods (EEG acquisition and pre-processing, 'First, we re-referenced
+    the data to the common average', then the channel repair), as the claims file sets; the paper's code
+    ([S1], [S2a]) repairs first and is shown as a variant.
+  - Main seed 1, the seed of the paper's code named in the claims file ([DECODING] 5); its draws are repeated
+    exactly. The four further seeds are 1001, 2001, 3001 and 4001. The registry's own seed for the claim
+    and seeds 1 to 100 are shown as variants.
+  - FieldTrip and CoSMoMVPA steps are re-implemented in Python from the source of the releases the Methods
+    name (20240110 and 1.1.0). With the code's order all 160 decoding accuracies stored by the authors
+    for pair 1 are repeated.
+- claim: fig2d-opponent-previous-decision
+  outcome: reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig2d-opponent-previous-decision
+  notes: Largest Bayes factor 38,644 at 0.5 to 0.75 s (accuracy 37.10%); paper 16,659, code's order 16,659.
+    Over the five seeds 12,027 to 631,643. All of seeds 1 to 100 give this outcome.
+  deviations:
+  - Main result in the order of the Methods (EEG acquisition and pre-processing, 'First, we re-referenced
+    the data to the common average', then the channel repair), as the claims file sets; the paper's code
+    ([S1], [S2a]) repairs first and is shown as a variant.
+  - Main seed 1, the seed of the paper's code named in the claims file ([DECODING] 5); its draws are repeated
+    exactly. The four further seeds are 1001, 2001, 3001 and 4001. The registry's own seed for the claim
+    and seeds 1 to 100 are shown as variants.
+  - FieldTrip and CoSMoMVPA steps are re-implemented in Python from the source of the releases the Methods
+    name (20240110 and 1.1.0). With the code's order all 160 decoding accuracies stored by the authors
+    for pair 1 are repeated.
+- claim: fig2-topographies
+  outcome: reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig2-topographies
+  assumed: true
+  notes: Posterior (P, PO, O, I) minus other channels in Feedback is 0.30 points for the own response
+    and 0.39 for the opponent's, against -0.06 or less in every earlier bin compared. With PO, O and I
+    only it is 0.49 and 0.35 against 0.02. The code's clusters and the four other seeds give the same
+    outcome (Feedback 0.22 to 0.46). The effect is small, above zero in 35 and 38 of 62 participants,
+    and both 95% intervals over participants include zero. The distributed pattern before Feedback is
+    not tested by the criterion; in the maps the own response at 2 to 3 s is highest at frontal channels
+    (F5, F3, F7). Question for the authors. How were the searchlight neighbours chosen, and by what measure
+    were the maps compared?
+  deviations:
+  - Main result in the order of the Methods (EEG acquisition and pre-processing, 'First, we re-referenced
+    the data to the common average', then the channel repair), as the claims file sets; the paper's code
+    ([S1], [S2a]) repairs first and is shown as a variant.
+  - Main seed 1, the seed of the paper's code named in the claims file ([DECODING] 5); its draws are repeated
+    exactly. The four further seeds are 1001, 2001, 3001 and 4001. The registry's own seed for the claim
+    and seeds 1 to 100 are shown as variants.
+  - FieldTrip and CoSMoMVPA steps are re-implemented in Python from the source of the releases the Methods
+    name (20240110 and 1.1.0). With the code's order all 160 decoding accuracies stored by the authors
+    for pair 1 are repeated.
+  - 'Assumption: the contribution of posterior channels is measured as their mean accuracy minus that
+    of the other channels, the measure of the claims file; the paper compares the maps by eye (Results,
+    Neural decoding of player and opponent decisions, paragraph 1).'
+  - Clusters of the centre and its 4 nearest channels in the 2D layout, and a fifth on ties (Methods,
+    Decoding analysis, 'the main channel and 4 or 5 neighbouring channels'). The code's clusters, 4 channels
+    with the centre, are a variant; they match the stored searchlight of pair 1 in about 94% of values,
+    the rest being ties that rounding breaks differently.
+- claim: fig3a-own-response-both-groups
+  outcome: reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig3a-own-response-both-groups
+  seed_sensitive: true
+  notes: Largest Bayes factors in Response and Feedback are 1,074 and 15.8 for winners and 5,889 and 353
+    for losers, past both cuts (paper 573 and 3,337; code's order 573 and 3,337). Winners in Feedback
+    are the weak cell. Over the five seeds it is 15.8, 5.46, 3.27, 27.9 and 4.04, so seeds 2001 and 4001
+    give partially reproduced. Of seeds 1 to 100, 57 reproduce the claim and 43 partially. The other three
+    cells pass in all. In the Decision phase the largest is 6.02 for winners and 2.85 for losers.
+  deviations:
+  - Main result in the order of the Methods (EEG acquisition and pre-processing, 'First, we re-referenced
+    the data to the common average', then the channel repair), as the claims file sets; the paper's code
+    ([S1], [S2a]) repairs first and is shown as a variant.
+  - Main seed 1, the seed of the paper's code named in the claims file ([DECODING] 5); its draws are repeated
+    exactly. The four further seeds are 1001, 2001, 3001 and 4001. The registry's own seed for the claim
+    and seeds 1 to 100 are shown as variants.
+  - FieldTrip and CoSMoMVPA steps are re-implemented in Python from the source of the releases the Methods
+    name (20240110 and 1.1.0). With the code's order all 160 decoding accuracies stored by the authors
+    for pair 1 are repeated.
+- claim: fig3b-opponent-response-feedback-only
+  outcome: reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig3b-opponent-response-feedback-only
+  notes: Largest Bayes factor in Feedback 908 for winners and 169 for losers; before it 0.029 and 0.032.
+    Over the five seeds winners have 209 to 1,009 and losers 22 to 169, all with this outcome, as do 99
+    of seeds 1 to 100.
+  deviations:
+  - Main result in the order of the Methods (EEG acquisition and pre-processing, 'First, we re-referenced
+    the data to the common average', then the channel repair), as the claims file sets; the paper's code
+    ([S1], [S2a]) repairs first and is shown as a variant.
+  - Main seed 1, the seed of the paper's code named in the claims file ([DECODING] 5); its draws are repeated
+    exactly. The four further seeds are 1001, 2001, 3001 and 4001. The registry's own seed for the claim
+    and seeds 1 to 100 are shown as variants.
+  - FieldTrip and CoSMoMVPA steps are re-implemented in Python from the source of the releases the Methods
+    name (20240110 and 1.1.0). With the code's order all 160 decoding accuracies stored by the authors
+    for pair 1 are repeated.
+- claim: fig3c-own-previous-losers-only
+  outcome: reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig3c-own-previous-losers-only
+  seed_sensitive: true
+  notes: Losers 10.5 in the Response phase (paper 11, code's order 11.1); winners 0.92 there and 1.53
+    over all 20 bins, so the claim holds under both readings and both cuts. Over the five seeds losers
+    and winners in Response are 10.5 and 0.92 (reproduced), 2.99 and 5.04 (not reproduced), 17.7 and 4.85
+    (partially), 22.5 and 0.62 (reproduced), 5.51 and 22.3 (partially). Of seeds 1 to 100, 70 reproduce
+    it, 29 partially and 1 not. Losers pass the low cut in 99 and winners in 29. That only losers show
+    this is a matter of the draw.
+  deviations:
+  - Main result in the order of the Methods (EEG acquisition and pre-processing, 'First, we re-referenced
+    the data to the common average', then the channel repair), as the claims file sets; the paper's code
+    ([S1], [S2a]) repairs first and is shown as a variant.
+  - Main seed 1, the seed of the paper's code named in the claims file ([DECODING] 5); its draws are repeated
+    exactly. The four further seeds are 1001, 2001, 3001 and 4001. The registry's own seed for the claim
+    and seeds 1 to 100 are shown as variants.
+  - FieldTrip and CoSMoMVPA steps are re-implemented in Python from the source of the releases the Methods
+    name (20240110 and 1.1.0). With the code's order all 160 decoding accuracies stored by the authors
+    for pair 1 are repeated.
+- claim: fig3d-opponent-previous-losers-only
+  outcome: partially_reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig3d-opponent-previous-losers-only
+  assumed: true
+  notes: Losers 3,174 in the Decision phase (paper 2,382, code's order 2,382). Winners reach 6.59, past
+    the low cut and not the high one, so the claim is reproduced at the high cut alone. In the code's
+    order with seed 1 winners reach 3.86 and the claim is reproduced at both. Over the five seeds winners
+    have 6.59, 32.8, 6.36, 7.59 and 12.4, all partially reproduced. Over seeds 1 to 100 winners have a
+    median of 16.7 (2.91 to 133), at least 4.5 in 90 and at least 7.5 in 79; losers are higher in all
+    100. Question for the authors. Which Bayes factor counts as information being present, and do winners
+    still show none when the pseudo-trials are drawn again?
+  deviations:
+  - Main result in the order of the Methods (EEG acquisition and pre-processing, 'First, we re-referenced
+    the data to the common average', then the channel repair), as the claims file sets; the paper's code
+    ([S1], [S2a]) repairs first and is shown as a variant.
+  - Main seed 1, the seed of the paper's code named in the claims file ([DECODING] 5); its draws are repeated
+    exactly. The four further seeds are 1001, 2001, 3001 and 4001. The registry's own seed for the claim
+    and seeds 1 to 100 are shown as variants.
+  - FieldTrip and CoSMoMVPA steps are re-implemented in Python from the source of the releases the Methods
+    name (20240110 and 1.1.0). With the code's order all 160 decoding accuracies stored by the authors
+    for pair 1 are repeated.
+  - 'Assumption: a Bayes factor of 4.5 or more counts as evidence (the low cut). The paper states no cut;
+    the claims file adopts the low one where the two readings differ, because it agrees with the Results
+    on presence and absence in Figures 2 and 3.'
+- claim: fig3-no-group-difference
+  outcome: not_reproduced
+  notebook: reproduce_moerel_2025.ipynb
+  output: claim:fig3-no-group-difference
+  seed_sensitive: true
+  notes: One of the 80 bins passes the low cut, the opponent's response at 4 to 4.25 s, with a Bayes factor
+    of 5.47 (winners minus losers 2.56 points, 95% interval 0.79 to 4.32, d = 0.53). The other 79 are
+    below 1 and 76 below 1/3, so that most bins favour no difference does hold. The code's order with
+    seed 1 gives 1.58 as the largest, with 78 bins below 1 as in the figure, and is reproduced. Over the
+    five seeds the largest is 5.47, 0.94, 11.1, 0.23 and 1.74 (not reproduced, reproduced, not reproduced,
+    reproduced, reproduced). Of seeds 1 to 100, 83 reproduce the claim. Averaging accuracies over the
+    100 draws gives 2.06, also reproduced. The outcome rests on one bin near the cut and is not evidence
+    of a strong group difference. Variants with no null interval and with independent groups have largest
+    values of 6.95 and 1.75.
+  deviations:
+  - Main result in the order of the Methods (EEG acquisition and pre-processing, 'First, we re-referenced
+    the data to the common average', then the channel repair), as the claims file sets; the paper's code
+    ([S1], [S2a]) repairs first and is shown as a variant.
+  - Main seed 1, the seed of the paper's code named in the claims file ([DECODING] 5); its draws are repeated
+    exactly. The four further seeds are 1001, 2001, 3001 and 4001. The registry's own seed for the claim
+    and seeds 1 to 100 are shown as variants.
+  - FieldTrip and CoSMoMVPA steps are re-implemented in Python from the source of the releases the Methods
+    name (20240110 and 1.1.0). With the code's order all 160 decoding accuracies stored by the authors
+    for pair 1 are repeated.
+findings:
+- kind: metadata_error
+  statement: The players are numbered the other way round in the EEG than in the other files. In every
+    BDF file the channels labelled 1-A1 to 1-B32 belong to player 2 of events.tsv and participants.tsv,
+    and 2-A1 to 2-B32 to player 1. Nothing in the dataset says so; only a comment in the paper's analysis
+    code on OSF does. Taken by number, a player's response cannot be decoded from the EEG in the Response
+    phase (33.52%, largest Bayes factor 0.0012); taken the other way it can (36.28%, 1.2 million). Of
+    51 channels listed as noisy, 14 stand out in the EEG with the other number and none in the EEG with
+    the same number. The evidence is for the group and for the seven pairs with a visibly noisy channel,
+    not for each pair separately.
+  severity: critical
+  notebook: reproduce_moerel_2025.ipynb
+  output: finding-player-numbers
+- kind: metadata_insufficient
+  statement: The dataset has no channels.tsv or electrodes.tsv. The BDF files name channels by socket
+    (1-A1), while participants.tsv names the noisy ones by 10-20 site (T8), and nothing maps one to the
+    other. The sidecar gives 64 EEG channels, where the files hold 128 EEG channels and more, 129 to 285
+    in all. The standard BioSemi 64 order is the mapping.
+  severity: minor
+  notebook: reproduce_moerel_2025.ipynb
+  output: finding-channel-names
+- kind: metadata_error
+  statement: The recording date of sub-22 is 15/10/2022 in participants.tsv and 05.10.22 in the header
+    of its BDF file.
+  severity: minor
+  notebook: reproduce_moerel_2025.ipynb
+  output: finding-date
+- kind: metadata_error
+  statement: In 15 games a response is recorded with a response time of 100 s, which events.json defines
+    as no response (sub-02, 04, 08, 18, 20, 22, 26, 27, 28 and 30).
+  severity: minor
+  notebook: reproduce_moerel_2025.ipynb
+  output: finding-rt-100
+- kind: metadata_insufficient
+  statement: The events give one row of 5 s per game and the trigger channel one value, at the Decision
+    screen. Neither they, events.json nor the README says that the Response screen follows at 2 s and
+    the Feedback screen at 4 s, which an analysis of either phase needs from the paper.
+  severity: minor
+  notebook: reproduce_moerel_2025.ipynb
+  output: finding-phases
+- kind: methods_unavailable
+  statement: The paper does not say which Bayes factor counts as information being present. The legend
+    of Figure 2 says above 1, under which winners would encode the opponent's previous response, and the
+    Results call 4 anecdotal and 8 evidence. Question for the authors. What is the cut? It decides fig2c-own-previous-decision
+    and fig3d-opponent-previous-losers-only.
+- kind: methods_unavailable
+  statement: The Methods do not say how the 4 or 5 neighbours of the channel searchlight are chosen, and
+    give no measure for the contribution of posterior channels. The code asks for a count of 4 that includes
+    the centre, so its clusters are smaller than described. Question for the authors. Which clusters were
+    used, and how were the maps compared?
+- kind: code_mismatch
+  statement: The Methods re-reference to the common average before the noisy channels are repaired; the
+    code repairs first. The printed Bayes factors come from the code's order. The Methods also do not
+    mention that the first game of each block is left out. Question for the authors. Which order was intended?
+    With seed 1 it decides three outcomes, fig2c-own-previous-response-anecdotal, fig3d-opponent-previous-losers-only
+    and fig3-no-group-difference.
+- kind: other
+  statement: The Results rest on one random draw of pseudo-trials (seed 1 in the code), which the paper
+    does not say. Over 100 draws the statements about one group change. Winners also show the opponent's
+    previous response in the Decision phase in 90 (largest Bayes factor at least 4.5) and their own previous
+    response in the Response phase in 29, where the paper finds neither; winners' own response in Feedback
+    is found in 57.
+  about: paper
+- kind: paper_inconsistency
+  statement: The Abstract says that losers uniquely represented information about prior trials, while
+    the Results report that the direct comparison of winners and losers mostly favours no difference.
