@@ -1,0 +1,718 @@
+# Claims for Bravo, Glogowski, Stamatakis & Herfert (2024), "Dissonant music engages early visual
+# processing", PNAS, doi:10.1073/pnas.2320378121, on OpenNeuro dataset ds006564.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2027-01-02,
+# protocol as stated in docs/protocol.md.
+#
+# Text read: the article as served by PubMed Central (PMC11287129, JATS XML flattened to text), with main
+# text, Tables 1 and 2, figure legends and Materials and Methods, and the SI Appendix (PDF, 15 pages:
+# Supplementary Methods, Figures S1 to S3, Tables S1 to S6). Not supplied: the images of Figures 1 to 4.
+# Their findings are stated in the Results and Table 2, and no value was read from those figures.
+# Code: the paper links no analysis code. It names SPM12, the WFU PickAtlas toolbox and, for the
+# stimuli, the MIDI Toolbox, which are general tools. So no open detail is settled by code. The paper
+# says that "model specification timings are available together with the fMRI data in the figshare
+# repository" (10.6084/m9.figshare.21345240.v1, one 13 GB archive). That archive was not opened.
+# Seen of the dataset: no data and no listing of its files. The registry's record of the match between
+# paper and dataset (papers/match/openneuro-ds006564.yaml) was read. It says that the dataset is the
+# first author's deposit and lists 43 subjects against the paper's 38. Only O6 below mentions this.
+#
+# Data the paper used (Materials and Methods; Fig. 4 legend; SI Appendix).
+# - 38 healthy right-handed native German speakers (18 female, 20 male, mean age 27 +/- 4), none a
+#   professional musician. A separate prestudy (n = 8) is not part of the results.
+# - Film clip "Man with pendulous arms" (125 s), shown four times to each subject in four conditions:
+#   consonance (ToM instruction, consonant music), dissonance (ToM instruction, dissonant music),
+#   visual alone (ToM instruction, no sound), control (instruction to attend to the physical
+#   appearance, with music). ToM is theory of mind.
+# - Order: consonance and dissonance first, counterbalanced; visual alone always third; control always
+#   last. The control clip has the music of the subject's first clip, so each subject has a consonant or
+#   a dissonant control, never both.
+# - Timing per condition (Fig. 4 legend): 180 s fixation, 10 s instruction, 125 s film, 10 s rating.
+# - Rating: valence of the character's intentions, four-point scale, 1 (good) to 4 (bad). The ends of the
+#   scale were counterbalanced (Procedure), so ratings must be on the 1 good to 4 bad scale before use.
+# - Music: four variations of 30 s, with 9, 9, 9 and 10 chords, 37 chord presentations per condition.
+#   The dissonant version has the second violin, viola and violoncello lowered by a semitone.
+# - MRI: 3 T General Electric Signa; T1-weighted 3D-FSPGR, 1 mm; EPI with TR 2 s, TE 25 ms, 3 x 3 mm in
+#   plane, 34 slices of 3.2 mm with 0.8 mm gap. The number of runs and volumes is not stated.
+#
+# Shared methods, cited in the criteria by letter. All are from Materials and Methods, fMRI data analysis,
+# and SI Appendix, fMRI Data analysis, unless noted.
+# M1 Preprocessing in SPM12: slice timing correction; realignment and reslicing; T1 image coregistered to
+#    the mean EPI; T1 normalized to the MNI T1 template and the same parameters applied to the EPI;
+#    3 mm isotropic voxels; 6 mm FWHM Gaussian smoothing. High-pass filter with a cutoff printed as
+#    "256 Hz", which can only be a period of 256 s (SPM gives the cutoff in seconds).
+# M2 First level: event-related design, each of the 37 chord presentations per music category modelled
+#    with the canonical haemodynamic response; four regressors, consonance, dissonance, visual
+#    alone and control; contrast images per subject.
+# M3 Second level: one-sample t-test on the contrast images, a one-sided SPM t contrast, as each
+#    direction is a contrast of its own. Voxel threshold p < 0.001 uncorrected, cluster threshold p < 0.05
+#    FWE corrected for the whole brain. The asterisks of Table 2 mark regions that also have voxels at
+#    voxel-level FWE p < 0.05. These are reported and are not decisive.
+# M4 PPI, after Friston et al. (1997): per subject, a seed at the activation peak that lies within 24 mm of
+#    the group peak (-15 -94 8 for the left middle occipital gyrus, 12 -94 8 for the right calcarine
+#    cortex) and inside that anatomical area (WFU PickAtlas); a sphere of 6 mm radius around it; the
+#    interaction of dissonance > consonance with the seed's time course; contrast images tested as in M3.
+#    The fixed coordinates are the paper's, so the PPI claims do not depend on the activation claims.
+# M5 DCM in SPM12: two regions, left middle occipital gyrus (lMOG, peak -15 -94 8) and right middle temporal
+#    gyrus (rMTG, peak 51 -70 -1), masks and contrasts as in Table S5; dissonance as modulatory effect;
+#    model 1 rMTG to lMOG, model 2 lMOG to rMTG, model 3 both; random effects Bayesian model selection,
+#    then Bayesian model averaging.
+# M6 Region labels: Table 2 and Table S6 use the names of the AAL atlas (Occipital Mid, Frontal Inf Tri and so
+#    on), which WFU PickAtlas offers, and list a region with as few as one voxel (Insula R). So a region
+#    "responds" when at least one voxel of a cluster that passes M3 carries its AAL label.
+#
+# Details the paper leaves open, with the readings its text allows. The notebook runs each reading that can
+# change an outcome.
+# O1 Event timing. Onsets and durations are not printed. The paper's own timing (released with the data) is
+#    used where the dataset holds it. Otherwise onsets follow the chords of the music (37 in four 30 s
+#    variations, Figure S3). The duration of an event is (a) zero, the usual event-related model, or (b)
+#    until the next chord. Visual alone has no chords, and the text speaks of chords "per music category".
+#    Its readings are (a) events at the same 37 times in the film or (b) one 125 s block. The control
+#    film has music, so its chords are modelled.
+# O2 Nuisance regressors. None is mentioned, and the design matrix is said to include "the following four
+#    regressors". Readings: (a) no others (beyond the constant); (b) the six realignment parameters
+#    added, a common SPM practice. The text supports (a). Instruction and rating periods are not
+#    modelled under either.
+# O3 Preprocessing options: slice order and reference slice, SPM12's normalization routine (the paper cites
+#    Friston et al. 1995 and a T1 template, which suggests "Old Normalise"; the unified segmentation is
+#    the other), interpolation. Slice order comes from the dataset; the rest take SPM12 defaults.
+# O4 Cluster FWE method. Not named. SPM12's standard is random field theory on cluster extent over the
+#    analysis mask, and it is the reading taken, as all of the analysis is in SPM12.
+# O5 Region naming for "medial prefrontal" (Table 2 prints "Mid Prefrontal R", peak 27 41 20, no AAL name).
+#    Readings: (a) AAL Frontal_Sup_Medial_R or Frontal_Med_Orb_R, after the Results' "medial prefrontal";
+#    (b) AAL Frontal_Mid_R, the middle frontal gyrus, which the lateral peak suggests.
+# O6 Subjects. The paper reports 38 and no exclusions. If the dataset holds more, the paper gives no rule for
+#    choosing. Readings: (a) the 38, where the dataset or its description identifies them; (b) every
+#    subject with all conditions a claim needs. The printed t and z pairs of Table 2 fit 37
+#    degrees of freedom (8.54 gives z 6.31), so all 38 entered the main contrasts.
+# O7 ROI mask for ToM > control (Table S4: ACC and medial prefrontal cortex; angular, supramarginal and
+#    superior temporal gyrus). Table 2 reports inferior parietal and postcentral voxels, which lie outside
+#    those AAL regions, so the mask used was wider than named. Readings: (a) small volume correction in
+#    the AAL regions named; (b) the same with the inferior parietal gyrus added, as the result needs; (c) no
+#    mask, whole brain correction as in M3.
+# O8 ToM > control contrast. Readings: (a) the mean of consonance and dissonance minus control, for everyone,
+#    as the contrast's name has it; (b) per subject, the ToM condition with the same music as that
+#    subject's control, minus control.
+# O9 PPI details. Not stated: the contrast giving each subject's peak (dissonance > consonance is taken, as it
+#    defines the seeds), any threshold for it (none is taken), and what happens to a subject without a
+#    positive peak in reach (left out of that seed's test, and counted). The interaction term is (a) SPM12's,
+#    with deconvolution of the seed's first eigenvariate, or (b) the plain product of the cited 1997
+#    method. The first level holds the interaction, the seed and the psychological variable.
+# O10 DCM details. Not stated: the driving input, whether the three models differ in the intrinsic connections
+#    or only in those dissonance modulates, the VOI radius and threshold, and the model options. The SI
+#    says "Extrinsic parameters were not estimated". Readings of the input: (a) none, which in a
+#    deterministic DCM leaves the states at zero, so it needs a stochastic DCM; (b) all film conditions
+#    driving lMOG, (c) driving rMTG, or (d) driving both. Readings of the models: (a) each model has only
+#    the intrinsic connections its name gives, with dissonance modulating them; (b) both intrinsic
+#    connections in every model, with only the modulation differing. VOIs take the 6 mm spheres of
+#    M4, the only radius the paper gives, centred on (a) each subject's own peak near the coordinates of
+#    Table S5 or (b) those coordinates. Other options take SPM12 defaults (bilinear, one state).
+# O11 Behavioural test options. The linear trend is over the order dissonance, visual alone, consonance, as the
+#    Results give it. Bonferroni is over the three pairs. Subjects with a missing rating are left out
+#    of the repeated measures tests.
+#
+# Inconsistencies in the paper, none decisive.
+# - The "d" of the three post hoc tests (0.895, 0.368, 0.526) equals the difference of the printed means
+#   (0.895, 0.368, 0.527). With SDs of 0.6 to 1.0 these are not standardized effects.
+# - The linear trend is printed as F(1, 5.263). Thirty-eight subjects give 37 error degrees of freedom.
+# - The Results cite Fig. 1A for dissonance > consonance and Fig. 1 B and C for music > visual alone. The legend
+#   has A consonance > visual alone, B dissonance > visual alone, C dissonance > consonance. The legend is
+#   followed here.
+# - Supramarginal gyrus is called bilateral for ToM > control, but Table 2 lists it on the left only.
+# - Calcarine R has t 5.51 with z 4.80. With 37 degrees of freedom z would be 4.68.
+# - Table S6 gives the right temporal cluster of the consonant control the left cluster's peak (-48 -19 2).
+#
+# Not made claims: the earlier auditory-only study (Bravo et al. 2019) and its Table S3, the pretest of variations
+# C1 and D1, and the prestudy, which are other experiments; and the stimulus measures of Tables S1 and S2, which
+# describe the music and are no finding on subjects.
+#
+# All quotes are from the main text. Where a criterion grades "partially reproduced", the count is this file's
+# rule for grading and not a method of the paper. Peak t, peak coordinates and voxel counts are
+# recorded under `statistics` and reported beside the result. They are not targets, as the paper's findings
+# are which regions respond. The p of each cluster is the cluster-level FWE p of Table 2.
+schema_version: 2
+paper: doi:10.1073/pnas.2320378121
+claims:
+- id: table1-valence-condition-effect
+  statement: Ratings of the character's intentions differ between the consonant, dissonant and
+    visual alone conditions.
+  source: Results, Impact of tonal consonance/dissonance on valence judgments, paragraph 2; Table 1
+  quote: A repeated measures MANOVA showed a significant effect of condition on the judgments of valence
+    regarding the character’s intentions
+  statistics:
+  - test: repeated measures MANOVA, effect of condition
+    statistic: Wilks' Lambda = 0.509, F(2, 36) = 17.348
+    p: 0.001
+    p_relation: "<"
+    n: 38 subjects
+  criterion: One valence rating per subject and condition, on the scale 1 (good) to 4 (bad), for
+    consonance, dissonance and visual alone, in a one-way repeated measures MANOVA (the multivariate
+    test of the condition effect, Wilks' Lambda, as the Results name it). Reproduced when the
+    effect has p < 0.05. Lambda and F are reported beside the paper's. Open are O6 and O11.
+- id: table1-mean-ratings
+  statement: The mean valence rating is 3.05 with dissonant music, 2.68 without music and 2.16 with
+    consonant music, on a scale from 1 (good intentions) to 4 (bad intentions).
+  source: Table 1
+  inferred: Numbers from Table 1. The Results state the order of the conditions and not the means.
+  statistics:
+  - about: mean rating, dissonance
+    ci:
+      level: 0.95
+      low: 2.892
+      high: 3.213
+    n: 38 subjects
+  - about: mean rating, visual alone
+    ci:
+      level: 0.95
+      low: 2.543
+      high: 2.825
+    n: 38 subjects
+  - about: mean rating, consonance
+    ci:
+      level: 0.95
+      low: 1.984
+      high: 2.332
+    n: 38 subjects
+  expected:
+  - quantity: mean valence rating, dissonance
+    value: 3.052
+    tolerance: 0.16
+    unit: rating (1 to 4)
+  - quantity: mean valence rating, visual alone
+    value: 2.684
+    tolerance: 0.141
+    unit: rating (1 to 4)
+  - quantity: mean valence rating, consonance
+    value: 2.157
+    tolerance: 0.174
+    unit: rating (1 to 4)
+  criterion: The mean over subjects of the rating in each condition. The tolerance is half the width of
+    the 95% interval Table 1 prints, which the table calls adjusted (for repeated measures, as the
+    heading of Table S3 explains the word). Reproduced when all three means are within tolerance;
+    partially reproduced when two are. The SDs (0.804, 0.620 and 0.973 in Table 1) are reported beside
+    them. Open is O6.
+- id: valence-dissonant-vs-consonant
+  statement: The character's intentions are rated as more negative with dissonant than with consonant
+    music.
+  source: Results, Impact of tonal consonance/dissonance on valence judgments, paragraph 2
+  quote: the average valence rating for the dissonant condition was significantly more negative than the
+    valence rating for the consonant condition
+  statistics:
+  - test: post hoc test after repeated measures MANOVA
+    statistic: d = 0.895
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 38 subjects
+  expected:
+    quantity: effect printed as d, dissonance minus consonance
+    value: 0.895
+    tolerance: 0.0895
+  criterion: Paired comparison of the two conditions within subjects, two-sided, p multiplied by three
+    (Bonferroni over the three pairs, O11). The printed d can be read as (a) the difference of the mean
+    ratings, which Table 1 gives as 0.895, or (b) a standardized effect (Cohen's d). Reproduced
+    when the dissonant rating is higher with corrected p < 0.05 and the effect is within tolerance
+    under either reading; partially reproduced when only the test holds. Open is O6.
+- id: valence-dissonant-vs-visual-alone
+  statement: The character's intentions are rated as more negative with dissonant music than without
+    music.
+  source: Results, Impact of tonal consonance/dissonance on valence judgments, paragraph 2
+  quote: the average valence rating for the dissonant condition was significantly more negative than the
+    valence rating for the consonant condition ... and the visual alone condition
+  statistics:
+  - test: post hoc test after repeated measures MANOVA
+    statistic: d = 0.368
+    p: 0.013
+    corrected: Bonferroni
+    n: 38 subjects
+  expected:
+    quantity: effect printed as d, dissonance minus visual alone
+    value: 0.368
+    tolerance: 0.0368
+  criterion: As valence-dissonant-vs-consonant, with the same two readings of d, for dissonance against
+    visual alone. Reproduced when the dissonant rating is higher with corrected p < 0.05 and the effect
+    is within tolerance under either reading; partially reproduced when only the test holds.
+- id: valence-consonant-vs-visual-alone
+  statement: The character's intentions are rated as more positive with consonant music than without
+    music.
+  source: Results, Impact of tonal consonance/dissonance on valence judgments, paragraph 2
+  quote: There was also a significant difference in valence ratings between the consonant and the visual
+    alone conditions
+  statistics:
+  - test: post hoc test after repeated measures MANOVA
+    statistic: d = 0.526
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 38 subjects
+  expected:
+    quantity: effect printed as d, visual alone minus consonance
+    value: 0.526
+    tolerance: 0.0526
+  criterion: As valence-dissonant-vs-consonant, with the same two readings of d, for visual alone against
+    consonance. Reproduced when the consonant rating is lower with corrected p < 0.05 and the effect is
+    within tolerance under either reading; partially reproduced when only the test holds.
+- id: valence-linear-trend
+  statement: Ratings follow a linear trend over the conditions, most negative with dissonant music,
+    intermediate without music and most positive with consonant music.
+  source: Results, Impact of tonal consonance/dissonance on valence judgments, paragraph 2
+  quote: Polynomial contrasts on the mean ratings for the three categories indicated a significant linear
+    trend
+  statistics:
+  - test: polynomial contrast, linear trend
+    statistic: F(1, 5.263) = 15.289 (degrees of freedom as printed)
+    p: 0.001
+    p_relation: "<"
+    n: 38 subjects
+  criterion: The linear polynomial contrast of the within-subject condition factor, in the order
+    dissonance, visual alone, consonance (O11). Reproduced when it has p < 0.05 and the three means
+    fall in that order. F is reported and not judged, as the printed error degrees of freedom (5.263)
+    are not those of 38 subjects (37). Open is O6.
+- id: fig1c-dissonance-visual-cortex
+  statement: With the same film, dissonant music gives a larger response than consonant music in the
+    middle and superior occipital gyrus of both hemispheres and the left inferior occipital gyrus.
+  source: Results, Effects of musical dissonance compared to musical consonance within an audio-visual
+    context, paragraph 1; Table 2A; Figure 1C
+  quote: The contrast of interest, dissonance > consonance, revealed significant signal changes in the
+    visual cortex (bilateral middle and superior occipital gyrus, left inferior occipital gyrus)
+  statistics:
+  - about: left cluster, peak in the middle occipital gyrus at MNI -15 -94 8
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 5.70 (z = 4.80); 78 voxels in the middle occipital gyrus
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  - about: right cluster, peak in the calcarine cortex at MNI 12 -94 8
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 5.51 (z = 4.80); 37 voxels in the calcarine cortex
+    p: 0.037
+    corrected: FWE, cluster level
+    n: 38 subjects
+  criterion: Group map of dissonance > consonance by M1, M2 and M3, regions by M6. Reproduced when all
+    five regions named respond (Occipital_Mid and Occipital_Sup on both sides, Occipital_Inf_L);
+    partially reproduced when a significant cluster includes at least one of them. Peak t,
+    coordinates and voxel counts are reported beside Table 2. Open are O1, O2, O3, O4 and O6.
+- id: fig1c-dissonance-primary-visual-cortex
+  statement: The larger response to dissonant than to consonant music includes the primary visual
+    cortex (calcarine cortex) of both hemispheres.
+  source: Results, Effects of musical dissonance compared to musical consonance within an audio-visual
+    context, paragraph 1; Table 2A; Figure 1C
+  quote: The contrast of interest, dissonance > consonance, revealed significant signal changes in the
+    visual cortex ... including the primary visual cortex (bilateral calcarine cortex)
+  statistics:
+  - about: right cluster, peak in the calcarine cortex at MNI 12 -94 8
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 5.51 (z = 4.80); 37 voxels in the calcarine cortex
+    p: 0.037
+    corrected: FWE, cluster level
+    n: 38 subjects
+  - about: left cluster, which includes 5 voxels of the left calcarine cortex
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 5.70 (z = 4.80), in the middle occipital gyrus
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  criterion: The map of fig1c-dissonance-visual-cortex (M1, M2, M3, M6). Reproduced when Calcarine_L and
+    Calcarine_R both respond; partially reproduced when one does. The paper equates primary visual
+    cortex with the calcarine cortex, so no other definition of V1 decides. Open are O1, O2, O3, O4
+    and O6.
+- id: consonance-over-dissonance-none
+  statement: No region responds more to consonant than to dissonant music during the film.
+  source: Results, Effects of musical dissonance compared to musical consonance within an audio-visual
+    context, paragraph 1; Table 2A
+  quote: The opposite contrast (consonance > dissonance) did not show any suprathreshold signal changes
+  criterion: A claim of absence, judged on the paper's test (M3) of consonance > dissonance, with M1 and
+    M2. Reproduced when no cluster passes p < 0.001 at voxel level with cluster-level FWE p < 0.05 over
+    the whole brain; not reproduced when any does. The largest cluster, its corrected p and the
+    highest t are given either way. Judged on the model as written, with no nuisance regressors
+    (O2 reading a) and zero-duration events (O1 reading a) unless the released timing says otherwise;
+    the other readings are shown as variants.
+- id: fig1a-consonance-auditory-cortex
+  statement: The film with consonant music gives a larger response than the silent film in primary and
+    secondary auditory cortex (Heschl's and superior temporal gyrus) of both hemispheres.
+  source: Results, Effects of music in a ToM audio-visual context, compared to visual alone, paragraph 1;
+    Table 2A; Figure 1A
+  quote: we contrasted consonance > visual alone and dissonance > visual alone. These comparisons showed
+    similar patterns of brain response in primary and secondary auditory cortices (AC) (superior temporal
+    gyrus, Heschl’s gyrus) bilaterally
+  statistics:
+  - about: right cluster, peak at MNI 54 -16 5
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 8.31 (z = 6.21); 237 voxels in the superior temporal gyrus, 44 in Heschl's gyrus
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  - about: left cluster, peak at MNI -48 -25 8
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 7.05 (z = 5.58); 177 voxels in the superior temporal gyrus, 25 in Heschl's gyrus
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  criterion: Group map of consonance > visual alone by M1, M2 and M3, regions by M6. Reproduced when
+    Temporal_Sup and Heschl respond on both sides; partially reproduced when at least one of the four
+    does. Open are O1, O2, O3, O4 and O6.
+- id: fig1b-dissonance-auditory-cortex
+  statement: The film with dissonant music gives a larger response than the silent film in primary and
+    secondary auditory cortex (Heschl's and superior temporal gyrus) of both hemispheres.
+  source: Results, Effects of music in a ToM audio-visual context, compared to visual alone, paragraph 1;
+    Table 2A; Figure 1B
+  quote: we contrasted consonance > visual alone and dissonance > visual alone. These comparisons showed
+    similar patterns of brain response in primary and secondary auditory cortices (AC) (superior temporal
+    gyrus, Heschl’s gyrus) bilaterally
+  statistics:
+  - about: left cluster, peak at MNI -48 -16 5
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 8.54 (z = 6.31); 296 voxels in the superior temporal gyrus, 42 in Heschl's gyrus
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  - about: right cluster, peak at MNI 60 -13 5
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 8.14 (z = 6.12); 399 voxels in the superior temporal gyrus, 56 in Heschl's gyrus
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  criterion: Group map of dissonance > visual alone by M1, M2 and M3, regions by M6. Reproduced when
+    Temporal_Sup and Heschl respond on both sides; partially reproduced when at least one of the four
+    does. Open are O1, O2, O3, O4 and O6.
+- id: fig1b-dissonance-over-visual-occipital
+  statement: The film with dissonant music also gives a larger response than the silent film in visual
+    cortex, in the inferior, middle and superior occipital gyrus and the calcarine cortex of both
+    hemispheres.
+  source: Results, Effects of music in a ToM audio-visual context, compared to visual alone, paragraph 1;
+    Table 2A; Figure 1B
+  quote: The contrast between dissonance > visual alone revealed additional activations in the visual
+    cortex (inferior, middle, superior occipital gyrus, and bilateral calcarine cortices)
+  statistics:
+  - about: left cluster, peak in the inferior occipital gyrus at MNI -33 -88 -10
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 6.76 (z = 5.42); 96 voxels in the inferior occipital gyrus
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  - about: right cluster, peak in the inferior occipital gyrus at MNI 45 -73 -7
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 5.47 (z = 4.65); 38 voxels in the inferior occipital gyrus
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  criterion: The map of fig1b-dissonance-auditory-cortex (M1, M2, M3, M6). The sentence calls only the
+    calcarine cortices bilateral, while Table 2A lists the three occipital gyri on both sides. Readings are
+    (a) Calcarine on both sides and each of Occipital_Inf, Occipital_Mid and Occipital_Sup on at least
+    one side, or (b) all eight regions. Reproduced when either reading is met; partially reproduced
+    when at least one of the eight regions responds. Open are O1, O2, O3, O4 and O6.
+- id: table2a-dissonance-attention-salience
+  statement: The film with dissonant music gives a larger response than the silent film in left superior
+    and inferior parietal cortex, inferior frontal cortex and insula of both hemispheres, and right
+    medial prefrontal and anterior cingulate cortex.
+  source: Results, Effects of music in a ToM audio-visual context, compared to visual alone, paragraph 2;
+    Table 2A
+  quote: The analysis of the contrast dissonance > visual alone further evidenced signal differences in the
+    left superior/inferior parietal, bilateral frontal inferior, bilateral insula, and right medial
+    prefrontal and anterior cingulate cortex (ACC)
+  statistics:
+  - about: left superior parietal cluster, peak at MNI -30 -52 53
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 5.32 (z = 4.56); 69 voxels superior and 30 inferior parietal
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  - about: left inferior frontal cluster with insula, peak at MNI -42 17 26
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 5.01 (z = 4.38); 34 voxels triangular, 10 opercular, 5 insula
+    p: 0.006
+    corrected: FWE, cluster level
+    n: 38 subjects
+  - about: right inferior frontal cluster with insula, peak at MNI 54 32 11
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 4.82 (z = 4.22); 52 voxels triangular, 6 opercular, 1 insula
+    p: 0.008
+    corrected: FWE, cluster level
+    n: 38 subjects
+  - about: right prefrontal cluster with anterior cingulate, peak at MNI 27 41 20
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 4.79 (z = 4.20); 17 voxels prefrontal, 13 anterior cingulate
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  criterion: The map of fig1b-dissonance-auditory-cortex (M1, M2, M3, M6). The regions are
+    Parietal_Sup_L, Parietal_Inf_L, inferior frontal (Frontal_Inf_Tri or Frontal_Inf_Oper, as in
+    Table 2A) left and right, Insula_L, Insula_R, right medial prefrontal (O5) and Cingulum_Ant_R, eight in
+    all. Reproduced when all eight respond under either reading of O5; partially reproduced for
+    four to seven. Open are O1, O2, O3, O4, O5 and O6.
+- id: table2a-dissonance-precentral
+  statement: The film with dissonant music gives a larger response than the silent film in a left
+    precentral cluster that extends into the supplementary motor area.
+  source: Table 2A, Dissonance > Visual Alone
+  inferred: Rows of Table 2A (Precentral L, Supp Motor Area L). The Results do not mention this cluster.
+  statistics:
+  - about: left precentral cluster, peak at MNI -39 -7 62
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 6.63 (z = 5.35); 144 voxels precentral, 84 supplementary motor area
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  criterion: The map of fig1b-dissonance-auditory-cortex (M1, M2, M3, M6). Reproduced when
+    Precentral_L and Supp_Motor_Area_L both respond; partially reproduced when one does. Open are O1,
+    O2, O3, O4 and O6.
+- id: attention-salience-absent-for-consonance
+  statement: The attentional, salience and emotional evaluation regions that respond to the film with
+    dissonant music do not respond to the film with consonant music, each compared with the silent film.
+  source: Results, Effects of music in a ToM audio-visual context, compared to visual alone, paragraph 2;
+    Table 2A
+  quote: signal changes within these attentional (superior/inferior parietal), salience, and emotional
+    evaluation regions (insula and medial prefrontal cortices) were only observed while participants watched
+    the dissonant and not the consonant condition (compared to visual alone)
+  criterion: A claim of absence, judged on the paper's test (M3) of consonance > visual alone, with M1, M2
+    and M6. Reproduced when no voxel of a significant cluster lies in Parietal_Sup_L,
+    Parietal_Inf_L, Insula_L, Insula_R or right medial prefrontal cortex (O5); not
+    reproduced when any does. The ACC and the inferior frontal gyrus are not in the sentence's list and are
+    reported apart. Voxel counts and the highest t in each region are given either way. Judged on O2
+    reading (a) and O1 reading (a) unless the released timing says otherwise; the other
+    readings are shown as variants. The presence for dissonance is
+    table2a-dissonance-attention-salience. The paper compares two thresholded maps and tests no
+    difference between them in these regions.
+- id: fig1d-tom-over-control
+  statement: Attending to the character's intentions gives a larger response than attending to the
+    character's physical appearance in supramarginal and inferior parietal cortex of both
+    hemispheres.
+  source: Results, Effects of the theory-of-mind task compared with the control condition (physical
+    appearance), paragraph 1; Table 2A; Figure 1D
+  quote: The comparison between the audio-visual theory-of-mind (ToM) task ... against the audio-visual
+    control condition ... evidenced signal changes in bilateral supramarginal and inferior parietal gyrus
+  statistics:
+  - about: left cluster, peak in the inferior parietal gyrus at MNI -57 -28 29
+    test: one-sample t-test on contrast images, cluster inference in regions of interest
+    statistic: peak t = 6.36 (z = 5.20); 100 voxels inferior parietal, 43 supramarginal, 19 postcentral
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  - about: right cluster, peak in the inferior parietal gyrus at MNI 33 -37 41
+    test: one-sample t-test on contrast images, cluster inference in regions of interest
+    statistic: peak t = 5.44 (z = 4.63); 25 voxels inferior parietal
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  criterion: Group map of ToM > control by M1, M2 and M3, restricted to regions of interest (SI Appendix,
+    fMRI Data analysis, and Table S4), regions by M6. "Bilateral supramarginal and inferior parietal" can be
+    read as (a) SupraMarginal and Parietal_Inf on both sides or (b) what Table 2A lists,
+    Parietal_Inf on both sides and SupraMarginal_L. Reproduced when either is met; partially
+    reproduced when at least one of the four regions responds. Open are O1, O2, O3, O4, O6, O7 (the mask) and O8
+    (the contrast). Under O7 reading (a) the inferior parietal gyrus is outside the mask, so that
+    reading can show the supramarginal part only.
+- id: tables6-control-dissonance-auditory-only
+  statement: With attention on physical appearance, the film with dissonant music gives a larger
+    response than the silent film in auditory cortex of both hemispheres and none in the visual
+    pathway.
+  source: Results, Effects of music in a control (physical appearance) audio-visual context, paragraph 1;
+    SI Appendix, Table S6
+  quote: we contrasted control dissonance (physical appearance) > visual alone, which yielded no response
+    in the visual pathway, but only within primary and secondary AC bilaterally
+  statistics:
+  - about: left cluster, peak at MNI -45 -22 8
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 8.33 (z = 5.02); 134 voxels in the superior temporal gyrus, 47 in Heschl's gyrus
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+  - about: right cluster, peak at MNI 57 -19 5
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 7.72 (z = 4.03, as printed); 203 voxels in the superior temporal gyrus, 42 in
+      Heschl's gyrus
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+  criterion: Group map of control > visual alone by M1, M2 and M3, regions by M6, over the subjects whose
+    control film had dissonant music (Order of presentation). Their number is not stated; t = 8.33
+    with z = 5.02 implies 15 degrees of freedom, so 16 subjects. Reproduced when Temporal_Sup and Heschl
+    respond on both sides and no voxel of a significant cluster lies in the occipital gyri
+    (Occipital_Inf, Occipital_Mid, Occipital_Sup) or the calcarine cortex; partially
+    reproduced when the auditory part holds and the visual part does not; not reproduced when the
+    auditory part fails. The absence is judged on the paper's test, with O2 reading (a) and O1
+    reading (a) unless the released timing says otherwise. The highest t in the visual regions and
+    any cluster elsewhere are reported. Open are O1, O2, O3, O4 and O6.
+- id: tables6-control-consonance-auditory
+  statement: With attention on physical appearance, the film with consonant music gives a larger
+    response than the silent film in primary and secondary auditory cortex of both hemispheres.
+  source: Results, Effects of music in a control (physical appearance) audio-visual context, paragraph 1;
+    SI Appendix, Table S6
+  quote: The contrast of control consonance (physical appearance) > visual alone yielded a similar
+    response on primary and secondary AC bilaterally
+  statistics:
+  - about: left cluster, peak at MNI -48 -19 2
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 7.17 (z = 5.04); 141 voxels in the superior temporal gyrus, 26 in Heschl's gyrus
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+  - about: right cluster (peak printed as -48 -19 2, the left cluster's)
+    test: one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 6.04 (z = 4.55); 59 voxels in the superior temporal gyrus, 19 in Heschl's gyrus
+    p: 0.001
+    corrected: FWE, cluster level
+  criterion: As tables6-control-dissonance-auditory-only, over the subjects whose control film had consonant
+    music. Their number is not stated; both t and z pairs imply 21 degrees of freedom, so 22
+    subjects. Reproduced when Temporal_Sup and Heschl respond on both sides; partially
+    reproduced when at least one of the four does. Open are O1, O2, O3, O4 and O6.
+- id: control-dissonance-vs-consonance-none
+  statement: With attention on physical appearance, no region responds more to the film with dissonant
+    than with consonant music.
+  source: Results, Effects of music in a control (physical appearance) audio-visual context, paragraph 1
+  quote: The comparison of control dissonance (physical appearance) > control consonance (physical
+    appearance) did not show any suprathreshold signal changes
+  criterion: A claim of absence, judged at the paper's threshold (M3) after M1 and M2. The test is not
+    described. This contrast is not among the seven the Methods list, and the Methods name only one-sample
+    tests, but each subject has one kind of control film (Order of presentation), so the comparison
+    can only be between two groups of subjects. It is taken as a two-sample t-test between the
+    groups on (a) the control parameter images or (b) the control > visual alone contrast images, the
+    image the paper makes for both groups. Reproduced when no cluster passes in either reading; not
+    reproduced when one passes in both. When they differ, reading (a) decides, as it is the comparison the
+    sentence names, and the outcome rests on that assumption. The largest cluster and its corrected p
+    are given either way. Equal or unequal variance is not stated; SPM12's default (unequal) is
+    used. O2 reading (a) and O1 reading (a) hold unless the released timing says otherwise.
+- id: fig2-ppi-calcarine-right-temporal
+  statement: With dissonant compared with consonant music, the right calcarine cortex is more strongly
+    coupled with a cluster in the right posterior middle temporal gyrus that extends into the
+    inferior temporal gyrus.
+  source: Results, Psychophysiological interaction analysis, paragraph 1; Table 2B; Figure 2
+  quote: a cluster with peak in the right middle (extending to the right inferior) posterior temporal gyrus
+    exhibited stronger functional connectivity with the right calcarine cortex and with the left middle
+    occipital gyrus
+  statistics:
+  - about: right middle temporal cluster, peak at MNI 51 -70 -4, seed in right calcarine cortex
+    test: PPI, one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 7.86 (z = 5.99); 182 voxels middle and 81 inferior temporal
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  criterion: PPI with the right calcarine seed by M4, after M1 and M2, contrast dissonance > consonance,
+    regions by M6. Reproduced when one significant cluster includes voxels of both Temporal_Mid_R
+    and Temporal_Inf_R; partially reproduced when a significant cluster includes only one of them. Peak t
+    and coordinates are reported beside Table 2B. Open are O1, O2, O3, O4, O6 and O9.
+- id: fig2-ppi-occipital-right-temporal
+  statement: With dissonant compared with consonant music, the left middle occipital gyrus is more
+    strongly coupled with a cluster in the right posterior middle temporal gyrus that extends into
+    the inferior temporal gyrus.
+  source: Results, Psychophysiological interaction analysis, paragraph 1; Table 2B; Figure 2
+  quote: a cluster with peak in the right middle (extending to the right inferior) posterior temporal gyrus
+    exhibited stronger functional connectivity with the right calcarine cortex and with the left middle
+    occipital gyrus
+  statistics:
+  - about: right middle temporal cluster, peak at MNI 51 -70 -1, seed in left middle occipital gyrus
+    test: PPI, one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 6.33 (z = 5.18); 88 voxels middle and 27 inferior temporal
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  criterion: As fig2-ppi-calcarine-right-temporal, with the seed in the left middle occipital gyrus (M4).
+    Reproduced when one significant cluster includes voxels of both Temporal_Mid_R and Temporal_Inf_R;
+    partially reproduced when a significant cluster includes only one of them. Open are O1, O2, O3, O4,
+    O6 and O9.
+- id: table2b-ppi-middle-occipital
+  statement: With dissonant compared with consonant music, both seeds (right calcarine cortex and left
+    middle occipital gyrus) are also more strongly coupled with voxels in the middle occipital gyrus.
+  source: Results, Psychophysiological interaction analysis, paragraph 2; Table 2B
+  quote: The PPI analysis (contrast dissonance > consonance) also revealed a significant coupling between
+    the above-described ROIs and voxels in the middle occipital gyrus
+  statistics:
+  - about: left middle occipital cluster, peak at MNI -42 -76 -1, seed in right calcarine cortex
+    test: PPI, one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 5.40 (z = 4.61); 94 voxels middle occipital
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  - about: left middle occipital cluster, peak at MNI -48 -76 5, seed in left middle occipital gyrus
+    test: PPI, one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 5.77 (z = 4.84); 62 voxels middle occipital
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  criterion: The two PPI maps of fig2-ppi-calcarine-right-temporal and
+    fig2-ppi-occipital-right-temporal (M4, M6). The sentence gives no side, and Table 2B lists the left and the
+    right gyrus for both seeds. Readings are (a) either side or (b) both sides. Reproduced when
+    Occipital_Mid responds for both seeds under either reading; partially reproduced when it does
+    for one seed. Open are O1, O2, O3, O4, O6 and O9.
+- id: table2b-ppi-left-temporal
+  statement: For both seeds the coupling that increases with dissonant music also includes the left
+    middle temporal gyrus, in the cluster whose peak is in the left middle occipital gyrus.
+  source: Table 2B
+  inferred: Rows of Table 2B (Temporal Mid L, 60 voxels for each seed). The Results name only the right
+    temporal cluster.
+  statistics:
+  - about: cluster with peak at MNI -42 -76 -1, seed in right calcarine cortex
+    test: PPI, one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 5.40 (z = 4.61); 60 voxels middle and 3 inferior temporal
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  - about: cluster with peak at MNI -48 -76 5, seed in left middle occipital gyrus
+    test: PPI, one-sample t-test on contrast images, cluster inference
+    statistic: peak t = 5.77 (z = 4.84); 60 voxels middle and 3 inferior temporal
+    p: 0.0001
+    p_relation: "<"
+    corrected: FWE, cluster level
+    n: 38 subjects
+  criterion: The two PPI maps of the claims above (M4, M6). Reproduced when Temporal_Mid_L responds for
+    both seeds; partially reproduced when it does for one. Open are O1, O2, O3, O4, O6 and O9.
+- id: table2c-dcm-feedback-model-wins
+  statement: Of three models of how dissonance changes the coupling of right middle temporal gyrus and
+    left middle occipital gyrus, the one with a connection from temporal to occipital cortex
+    (feedback) has the most evidence.
+  source: Results, Dynamic Causal Modeling, paragraph 1; Table 2C
+  quote: Model 1, in which the left middle occipital gyrus received information from the right middle
+    temporal gyrus obtained the most evidence
+  expected:
+  - quantity: expected posterior probability, model 1 (temporal to occipital)
+    value: 0.6874
+    tolerance: 0.0687
+  - quantity: exceedance probability, model 1 (temporal to occipital)
+    value: 0.9104
+    tolerance: 0.091
+  criterion: DCM by M5, after M1 and M2, with random effects Bayesian model selection over the three
+    models. Reproduced when model 1 has the highest exceedance probability and both values are within
+    tolerance; partially reproduced when model 1 has the highest exceedance probability only. The values of
+    model 2 (0.1499 and 0.0350) and model 3 (0.1627 and 0.0546) are reported beside Table 2C. Open are
+    O1, O2, O3, O6 and O10. The input and the structure of the models (O10) can each change which
+    model wins, and the paper settles neither.
+- id: dcm-modulation-negative
+  statement: Averaged over models, dissonance has a small negative modulatory effect (-0.0002) on the
+    connection from right middle temporal to left middle occipital gyrus, whose intrinsic
+    strength is positive (0.0189).
+  source: Results, Dynamic Causal Modeling, paragraph 1
+  quote: Bayesian model averaging further indicated a negative modulation effect of dissonance (−0.0002)
+    on the connection from the rMTG to the lMOG that changed the strength of the intrinsic connection
+    (0.0189)
+  expected:
+  - quantity: modulation by dissonance of the connection from rMTG to lMOG
+    value: -0.0002
+    tolerance: 0.00005
+    unit: Hz
+  - quantity: intrinsic connection from rMTG to lMOG
+    value: 0.0189
+    tolerance: 0.00189
+    unit: Hz
+  criterion: Bayesian model averaging of the models of table2c-dcm-feedback-model-wins (M5), mean over
+    subjects. Whether the average is over (a) all three models, SPM12's usual family of all models, or
+    (b) the winning model only is not stated. Units are from the SI Appendix (rate of change,
+    Hz). The tolerance of the modulation is half of its last printed digit, as 10% would be finer than
+    the paper prints. Reproduced when, under one reading, both values are within tolerance;
+    partially reproduced when the modulation is negative and the intrinsic connection positive. The
+    paper gives no test or interval for either. Open are O1, O2, O3, O6 and O10.
+  depends_on:
+  - table2c-dcm-feedback-model-wins
