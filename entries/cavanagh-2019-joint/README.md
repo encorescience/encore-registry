@@ -25,7 +25,7 @@ with sub-acute mild traumatic brain injury and in controls over three sessions, 
 | fig4h-bilateral-synchrony-no-group-effect | Reproduced, depends on the seed |
 | table3-left-synchrony-group-by-session | Partially reproduced, depends on the seed |
 | table3-right-synchrony-no-group-effect | Reproduced, depends on the seed |
-| table3-eeg-reliability | Partially reproduced, depends on the seed; a change to not reproduced is proposed |
+| table3-eeg-reliability | Not reproduced, depends on the seed |
 | fig5-synchrony-predicts-recovery | Not reproduced, depends on the seed |
 | suppfig7-recovery-by-hemisphere | Not reproduced, depends on the seed and on the ICA solution |
 | suppfig6-f5-misses-peak-session3 | Reproduced |
@@ -55,6 +55,10 @@ The second version gave other EEG values from the same seeds on another machine.
 not converged, and rounding differences were enough to send some recordings to another solution. The fit now converges, its
 input is in double precision, and the numerical routines are held to one set for all processors. The notebook also repeats
 nine of the eleven EEG claims with a second ICA solution; one of them (suppfig7) changes outcome with it.
+
+With the stable ICA, table3-eeg-reliability changed from partially reproduced to not reproduced, which the verifier agreed
+with in a third round. It is fragile: seven of ten runs, the average of many draws, and the data without one outlying
+recording would each be partially reproduced.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/cavanagh-2019-joint-01.yaml`](../../attempts/cavanagh-2019-joint-01.yaml).

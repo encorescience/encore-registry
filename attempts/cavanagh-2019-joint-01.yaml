@@ -403,7 +403,7 @@ outcomes:
   - '"4.5 Hz" is the code''s 20th wavelet, 4.6 Hz.'
   seed_sensitive: true
 - claim: table3-eeg-reliability
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_cavanagh_2019.ipynb
   output: claim:table3-eeg-reliability
   measured:
@@ -414,13 +414,19 @@ outcomes:
     left and right under (b) have -0.103, -0.233 and -0.475 in controls and 0.261, 0.013 and -0.147 in
     mTBI, all below 0.5. In mTBI bilateral ISPC is above power under both readings (0.179 against 0.132
     under (a), 0.261 against 0.127 under (b)), by the ICC and by alpha, so the criterion's partial case
-    is not met at the claim's seed (see `proposed`). In the version verified in round 2 it was met under
-    (b) by 0.002, and not by alpha. Over seeds +0 to +4000 mTBI power has 0.132, 0.454, 0.332, 0.604,
+    is not met at the claim's seed. Over seeds +0 to +4000 mTBI power has 0.132, 0.454, 0.332, 0.604,
     0.224 (a) and 0.127, 0.459, 0.328, 0.605, 0.218 (b), controls 0.184, 0.413, 0.737, 0.528, 0.106 (a)
-    and 0.157, 0.194, 0.484, 0.541, 0.106 (b). Seven of ten runs are partially reproduced; both readings
-    at +0 and (b) at +4000 are not. Patient 3026 has -27.8 dB at session 2; without this patient mTBI
-    power has 0.49. With the mean of 55 draws power has 0.58 in controls and 0.28 in mTBI under (b). Participants
-    with three sessions, 18 controls and 19 mTBI.
+    and 0.157, 0.194, 0.484, 0.541, 0.106 (b). The outcome is fragile. Seven of ten runs would be partially
+    reproduced; both readings at +0 and (b) at +4000 are not. A second ICA solution gives the same outcome
+    at the claim's seed by a very small margin (0.130 against 0.130 under (a), 0.133 against 0.131 under
+    (b)), and 14 of 20 runs over both solutions would be partially reproduced. Two variants the criterion
+    does not provide for would also meet the partial case, under both readings. With the mean of 55 draws
+    power has 0.64 (a) and 0.58 (b) in controls and 0.28 in mTBI, above ISPC in both groups. Without session
+    2 of patient 3026, at -27.8 dB, mTBI power has 0.49 against a largest ISPC of 0.18 (a) and 0.26 (b),
+    and controls still pass. No run of the ten has both power values within tolerance. The version verified
+    in round 2 was partially reproduced, by 0.002 under (b) and not by alpha, from an ICA that had not
+    converged; the change was agreed in round 3. Participants with three sessions, 18 controls and 19
+    mTBI.
   deviations:
   - The blink components the authors chose by hand are not available; both automatic rules of APPLE_DPX.m
     were run.
@@ -441,17 +447,6 @@ outcomes:
     below 20 trials.
   - '"4.5 Hz" is the code''s 20th wavelet, 4.6 Hz.'
   seed_sensitive: true
-  proposed:
-    outcome: not_reproduced
-    reason: The partial case of the criterion asks that all ISPC values are below 0.5 and below the power
-      value of the same group. At the claim's seed bilateral ISPC in the mTBI group is above power under
-      both readings of O1, 0.179 against 0.132 under (a) and 0.261 against 0.127 under (b), and by alpha
-      as well. The verified outcome rested on 0.130 against 0.132 under (b), from an ICA that had not
-      converged and that gave other values on another machine. The change holds with a second ICA solution,
-      by a very small margin (0.130 against 0.130 and 0.133 against 0.131). Against it, seven of the ten
-      runs are partially reproduced (14 of 20 over both solutions). The analysis is in the notebook under
-      "Reliability of power and synchrony", with a plot of each run, and under "The same outcomes with
-      another ICA solution".
 - claim: fig5-synchrony-predicts-recovery
   outcome: not_reproduced
   notebook: reproduce_cavanagh_2019.ipynb
@@ -1314,3 +1309,33 @@ verifications:
     response: The cell now prints the label of every B cue code and every probe code after a B cue, and
       plots the labels by code, with codes 57 and 63 marked as wrong. The finding says which recordings
       its counts leave out.
+- date: '2027-01-02'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. The one change of outcome proposed by the second revision, table3-eeg-reliability from
+    partially_reproduced to not_reproduced, with the executed notebook of that revision, the attempt record
+    and the claims file. The verifier did not have docs/protocol.md and relied on the notebook's statement
+    that the claim's seed decides. Its report is transcripts/cavanagh-2019-joint/verifier-3-report.md,
+    and the cell numbers in the reason are those of that notebook. It found no misreading of the paper
+    for this claim. It noted that the criterion says "under one reading" for the reproduced case and not
+    for the partial case, which does not matter here, as the partial case fails under every reading at
+    the claim's seed.
+  results:
+  - claim: table3-eeg-reliability
+    agrees: true
+    outcome: not_reproduced
+    reason: 'At the claim''s seed, bilateral ISPC in the mTBI group is more reliable than power.
+      The criterion''s partial case needs it to be less reliable. This holds under both O1
+      readings (blink components) and by both ICC and alpha (cell 89). Both power values are also
+      far from the paper''s, so the full case fails too. The outcome follows from the rule that
+      the claim''s seed decides (cell 103). It is fragile, so `seed_sensitive: true` should stay.
+      Seven of the ten runs are partially reproduced, and 14 of 20 over both ICA solutions (cells
+      104 and 106). The partial case would be met with averaged draws, and also without patient
+      3026''s session 2. Neither consequence is in the record now.'
+    response: The outcome is changed to not_reproduced and `proposed` is removed. It stays marked as depending
+      on the seed. The notes and the notebook's conclusion now say that the partial case would be met
+      with averaged draws, and also without session 2 of patient 3026. The README row and the notebook's
+      summary row are changed to match. The notebook was run again in full, with no
+      change to its code, and printed the same results on every line as the executed copy it replaced.
+      This run was on an Intel Xeon Platinum 8573C, where the two runs compared in the second revision
+      were on an AMD EPYC 7763, and the values quoted in the notes of this claim are the same.
