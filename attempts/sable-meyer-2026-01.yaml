@@ -1,0 +1,886 @@
+schema_version: 3
+id: sable-meyer-2026-01
+datasets:
+- archive: openneuro
+  id: ds006010
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds006010.v1.0.1
+  relation: primary
+- archive: openneuro
+  id: ds006012
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds006012.v1.0.1
+  relation: primary
+paper: doi:10.7554/elife.106464
+date: 2027-01-02
+entry: sable-meyer-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53307228810
+inputs:
+- what: Behavioral data of the online task, the scanner task and the MEG participants, the model dissimilarity
+    matrices, the feature counts of the shapes and the math regions of interest, from the paper's code
+    repository.
+  source: https://github.com/mathias-sm/AGeometricShapeRegularityEffectHumanBrain at commit 133669b577b5ae341cd0842dfb0e7f0af85c0020
+- what: The MNI152NLin2009cAsym template and its tissue maps, used for registration and for the group
+    mask, and the Harvard-Oxford atlas, used to name regions.
+  source: TemplateFlow, tpl-MNI152NLin2009cAsym (res-02 images and atlas-HOCPAL), https://templateflow.s3.amazonaws.com/tpl-MNI152NLin2009cAsym
+outcomes:
+- claim: exp1-mds-geometric-regularity
+  outcome: reproduced
+  notebook: 01_behavior_and_data.ipynb
+  output: claim:exp1-mds-geometric-regularity
+  notes: 'The number of geometric regularities falls along both axes of the scaling: p = 0.00013 for
+    the first and 0.005 for the second. The axes of an ordinal scaling can be turned freely, so the
+    test was repeated on the principal axes, where both remain significant (p = 0.00006 and 0.007).'
+- claim: exp1-models-uncorrelated
+  outcome: reproduced
+  notebook: 01_behavior_and_data.ipynb
+  output: claim:exp1-models-uncorrelated
+  measured: 0.0347
+  notes: Over the 55 pairs of shapes the CNN distances do not depend significantly on the geometric
+    feature distances (p = 0.17). The share of variance is 0.035. The paper prints 0.04, a little outside
+    the 10% tolerance of 0.036 to 0.044; the claim is judged on the absence of a significant relation.
+- claim: exp1-geometric-model-dominates
+  outcome: reproduced
+  notebook: 01_behavior_and_data.ipynb
+  output: claim:exp1-geometric-model-dominates
+  measured: 3.57
+  notes: Both models have positive weights in the 330 participants' matrices, 0.495 for the geometric
+    features and 0.139 for the CNN. The ratio is 3.57, and the paper gives 3.6. The geometric weight
+    is the larger one in 98% of participants, and the difference is far beyond chance in a t-test and
+    in a Wilcoxon test.
+- claim: exp1-other-cnns
+  outcome: reproduced
+  notebook: 01_behavior_and_data.ipynb
+  output: claim:exp1-other-cnns
+  notes: The geometric model has the larger weight against each of the seven networks and layers, in
+    the t-test and in the Wilcoxon test (largest p 9e-81).
+- claim: exp1-unnamed-shapes
+  outcome: reproduced
+  notebook: 01_behavior_and_data.ipynb
+  output: claim:exp1-unnamed-shapes
+  notes: With only the five shapes that have no common name, both models keep positive weights (0.425
+    and 0.279), and the geometric weight is still the larger one (t = 5.07, p = 7e-7). The advantage
+    is much smaller than with all shapes.
+- claim: exp1-skeleton-models
+  outcome: reproduced
+  assumed: true
+  notebook: 01_behavior_and_data.ipynb
+  output: claim:exp1-skeleton-models
+  notes: Each skeleton model correlates with the participants' matrices (mean r 0.178 and 0.245), and
+    the geometric model correlates more (0.521, p below 1e-146 for both differences). The text does
+    not say whether a skeleton model is tested alone or next to the geometric model. Under reading (b),
+    as joint predictors, the first skeleton model keeps a positive weight (0.163) but the second has
+    a slightly negative one (-0.026), so the claim would hold for one of two models only. Reading (a)
+    is used because the paper speaks of each model as a predictor of the matrices.
+  deviations:
+  - Assumed that each skeleton model is tested alone (reading (a)), as the paper speaks of each model
+    as a predictor of the matrices. As joint predictors with the geometric model, one of the two fails.
+- claim: exp1-dino-behavior
+  outcome: reproduced
+  notebook: 01_behavior_and_data.ipynb
+  output: claim:exp1-dino-behavior
+  measured:
+  - 0.744
+  - 0.777
+  - 0.558
+  notes: With DINOv2 and the CNN as joint predictors, DINOv2 has a weight of 0.744 (95% CI 0.733 to
+    0.756) and the CNN a negative one of -0.185. The difference is far beyond chance.
+- claim: loc-stimuli-matched
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the 160 localizer images. Neither ds006010 1.0.1 nor the paper's code repository
+    holds them.
+- claim: loc-ventral-reduction
+  outcome: reproduced
+  notebook: 02_fmri.ipynb
+  output: claim:loc-ventral-reduction
+  notes: Single shapes give less activation than faces, houses and tools in a large ventral cluster
+    on each side, in adults and in children, all with corrected p below 0.0001. This holds under every
+    reading of the confounds and of the statistic.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+- claim: loc-adults-aips-pitg
+  outcome: partially_reproduced
+  assumed: true
+  notebook: 02_fmri.ipynb
+  output: claim:loc-adults-aips-pitg
+  notes: 'The right anterior IPS (corrected p = 0.002) and the right posterior ITG (p = 0.003) are both
+    significant in adults, close to the paper''s places. The claim says these are the only two, and
+    under the main reading two more clusters pass: one in the right superior parietal lobule (p = 0.035)
+    and one in the left anterior IPS (p = 0.047). With the confounds of the Methods text (O3b) there
+    are exactly two, as in the paper. The fourth cluster lies at the threshold and passes under some
+    of the five seeds only, which does not change this outcome. Over the five seeds there are three
+    or four significant positive clusters under the main reading, with the same outcome.'
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+  - Assumed the high-variance confounds the code computes (reading O3a), as the values can be recomputed
+    from the images. The Methods text can also be read as the CompCor components of fMRIPrep (O3b),
+    shown as a variant.
+  - Assumed that a cluster is the paper's when its significant voxels include the printed peak (O10a).
+    A peak within 8 mm (O10b) is a variant, as the paper gives no rule.
+- claim: loc-adults-left-aips-subthreshold
+  outcome: not_reproduced
+  assumed: true
+  notebook: 02_fmri.ipynb
+  output: claim:loc-adults-left-aips-subthreshold
+  notes: The criterion needs a cluster at voxel p < 0.001 that matches the mirror of the adult right
+    peak or the children's left peak. Under the main reading none matches by either rule. The nearest
+    active cluster has its peak at (-48.5, -34.5, 41.5), 9.4 mm from the children's peak, with significant
+    voxels 2.8 mm from it, and it survives correction at seed 0 (p = 0.047) and not at two of the five
+    seeds. The left anterior IPS is therefore active in adults, a little outside the matching distance.
+    With the confounds of the Methods text (O3b) a cluster of 0.10 cm3 (corrected p = 0.915) matches
+    by O10b, and the claim is reproduced. The outcome does not depend on the seed.
+    The notebook's text gives survival of the correction as the reason and says the place is not in
+    dispute. That is wrong, the reason is the one given here.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+  - Assumed the high-variance confounds the code computes (reading O3a), as the values can be recomputed
+    from the images. The Methods text can also be read as the CompCor components of fMRIPrep (O3b),
+    shown as a variant.
+  - Assumed that a cluster is the paper's when its significant voxels include the printed peak (O10a).
+    A peak within 8 mm (O10b) is a variant, as the paper gives no rule.
+- claim: loc-children-aips
+  outcome: reproduced
+  assumed: true
+  notebook: 02_fmri.ipynb
+  output: claim:loc-children-aips
+  notes: In children the right (corrected p = 0.012) and the left anterior IPS (p = 0.010) are significant,
+    and the posterior ITG is not. The outcome rests on the confounds of the code (O3a) and on the wider
+    matching distance (O10a). With the confounds of the Methods text (O3b) only the right side is significant
+    (p = 0.033).
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+  - Assumed the high-variance confounds the code computes (reading O3a), as the values can be recomputed
+    from the images. The Methods text can also be read as the CompCor components of fMRIPrep (O3b),
+    shown as a variant.
+  - Assumed that a cluster is the paper's when its significant voxels include the printed peak (O10a).
+    A peak within 8 mm (O10b) is a variant, as the paper gives no rule.
+- claim: loc-cross-age-rois
+  outcome: reproduced
+  notebook: 02_fmri.ipynb
+  output: claim:loc-cross-age-rois
+  notes: The adults' right posterior ITG region responds more to shapes in children (t = 3.63, p = 0.0008),
+    and the children's left anterior IPS region does in adults (t = 4.00, p = 0.0004).
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+- claim: loc-cluster-table
+  outcome: partially_reproduced
+  assumed: true
+  notebook: 02_fmri.ipynb
+  output: claim:loc-cluster-table
+  measured:
+  - 5.851
+  - 4.858
+  - -6.376
+  - -5.997
+  - 5.393
+  - 4.409
+  - 3.448
+  - 4.729
+  - -6.311
+  - -6.033
+  notes: Nine of the ten printed clusters have a significant cluster here at the same place, and seven
+    of them have a peak value within 10%. The printed values are called t, but they agree with z scores
+    here (median ratio 0.97) and not with t values (1.46), so z scores are compared. With the narrower
+    matching distance (O10b) two to three clusters match. Measured values are z scores of the matched
+    clusters under the main reading. The printed peak (21.5, -80.5, -46.5) in children has no significant
+    cluster; the value given for it is the one at the printed peak.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+  - Assumed the high-variance confounds the code computes (reading O3a), as the values can be recomputed
+    from the images. The Methods text can also be read as the CompCor components of fMRIPrep (O3b),
+    shown as a variant.
+  - Assumed that a cluster is the paper's when its significant voxels include the printed peak (O10a).
+    A peak within 8 mm (O10b) is a variant, as the paper gives no rule.
+- claim: loc-including-chinese
+  outcome: reproduced
+  notebook: 02_fmri.ipynb
+  output: claim:loc-including-chinese
+  notes: 'Adding Chinese characters to the other categories leaves the result as it was: the maps correlate
+    at 0.98 and 0.99, and no significant cluster appears or disappears without a counterpart, under
+    any reading.'
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+- claim: loc-number-rois-respond-to-shapes
+  outcome: not_reproduced
+  assumed: true
+  seed_sensitive: true
+  notebook: 02_fmri.ipynb
+  output: claim:loc-number-rois-respond-to-shapes
+  notes: 'The number contrast gives a left IPS cluster with corrected p = 0.055 in adults, where the
+    claim needs a significant one. Over the five seeds this p runs from 0.047 to 0.059, so the outcome
+    depends on the seed. With the confounds of the Methods text (O3b) the left cluster is significant
+    (p = 0.026), and so is the right one (p = 0.035), which the paper reports as subthreshold. The part
+    about shapes holds throughout: both number regions respond more to shapes than to the other categories
+    in adults (p at most 0.0013). The outcome is the one under seed 0.'
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+  - Assumed the high-variance confounds the code computes (reading O3a), as the values can be recomputed
+    from the images. The Methods text can also be read as the CompCor components of fMRIPrep (O3b),
+    shown as a variant.
+- claim: loc-published-math-rois
+  outcome: partially_reproduced
+  notebook: 02_fmri.ipynb
+  output: claim:loc-published-math-rois
+  notes: With single shapes, all 11 tests the paper reports as significant are significant here. The
+    one region the paper reports as not significant, the left posterior ITG in children (p = 0.09),
+    is significant here (p = 0.016). With all shape conditions 9 of the 11 are significant.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+- claim: loc-number-shape-pattern-similarity
+  outcome: partially_reproduced
+  assumed: true
+  notebook: 02_fmri.ipynb
+  output: claim:loc-number-shape-pattern-similarity
+  notes: In adults, number patterns are closer to shapes than to the other categories in the right posterior
+    ITG and in both ventral regions, and not in the right anterior IPS, as in the paper. In the left
+    anterior IPS the effect has the right sign but is not significant (p = 0.11). In children only the
+    two ventral regions are significant, as in the paper. With multivariate noise normalization (O4b)
+    all four adult regions are significant, but so is the children's right ITG. The effect is weaker
+    when only the single shape condition is used.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+  - Assumed the high-variance confounds the code computes (reading O3a), as the values can be recomputed
+    from the images. The Methods text can also be read as the CompCor components of fMRIPrep (O3b),
+    shown as a variant.
+  - Assumed no noise normalization in the crossnobis distance (O4a), as the code passes none. Normalization
+    with a shrinkage covariance (O4b) is a variant; it uses deviations of the run estimates, as residuals
+    are not kept, and runs on every second voxel.
+  - Each region of interest is the largest cluster near the paper's place in the group map made here,
+    as the paper's masks are not published.
+- claim: loc-three-shapes-over-words-numbers
+  outcome: reproduced
+  notebook: 02_fmri.ipynb
+  output: claim:loc-three-shapes-over-words-numbers
+  notes: No region responds more to three shapes than to words and numbers after correction (smallest
+    p 0.155 in adults, 0.072 in children), and none of the three regions of interest shows it in either
+    group. Over the five seeds the smallest p is 0.147 to 0.156 in adults and 0.071 to 0.074 in children.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+  - Each region of interest is the largest cluster near the paper's place in the group map made here,
+    as the paper's masks are not published.
+- claim: loc-three-shapes-over-words
+  outcome: partially_reproduced
+  notebook: 02_fmri.ipynb
+  output: claim:loc-three-shapes-over-words
+  notes: No cluster survives correction in the whole brain, as in the paper. In the regions of interest
+    the right anterior IPS responds more to three shapes than to words in both groups (p = 0.0006 and
+    0.007) and the right posterior ITG in adults (p = 0.006), but the children's right posterior ITG
+    does not reach significance (p = 0.077). Over the five seeds the smallest p of a cluster is 0.178
+    to 0.193 in adults and 0.303 to 0.319 in children.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+  - Each region of interest is the largest cluster near the paper's place in the group map made here,
+    as the paper's masks are not published.
+- claim: loc-vwfa
+  outcome: partially_reproduced
+  notebook: 02_fmri.ipynb
+  output: claim:loc-vwfa
+  notes: The visual word form area is found in adults (p = 0.009), responds more to words than to Chinese
+    characters in adults (p below 0.0001), and does not prefer shapes there (p = 0.13). In children
+    the preference for words is not significant (p = 0.068), and shapes give slightly more than faces
+    and Chinese characters (p = 0.037).
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+  - Each region of interest is the largest cluster near the paper's place in the group map made here,
+    as the paper's masks are not published.
+- claim: loc-ffa-tool-no-shape-preference
+  outcome: not_reproduced
+  notebook: 02_fmri.ipynb
+  output: claim:loc-ffa-tool-no-shape-preference
+  notes: The claim is that shapes do not differ from the other non-preferred categories. Four of the
+    twelve tests find a difference, in the adults' fusiform face area (p = 0.016 and 0.003) and in the
+    right tool region of adults (p = 0.026) and children (p = 0.018). In all four, shapes give less
+    activation than the others, never more. The paper's wider point, that these regions do not prefer
+    shapes, is therefore supported, and its Results text itself calls the response of the face area
+    to shapes the lowest.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+  - Each region of interest is the largest cluster near the paper's place in the group map made here,
+    as the paper's masks are not published.
+- claim: loc-ppa-no-shape-preference
+  outcome: reproduced
+  notebook: 02_fmri.ipynb
+  output: claim:loc-ppa-no-shape-preference
+  notes: The house regions of both sides do not respond more to shapes than to faces in either group
+    (smallest p 0.91 over all variants); the shape response is the lower one.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+  - Each region of interest is the largest cluster near the paper's place in the group map made here,
+    as the paper's masks are not published.
+- claim: int-behavior-link
+  outcome: reproduced
+  notebook: 01_behavior_and_data.ipynb
+  output: claim:int-behavior-link
+  notes: All 4599 shape events that appear in both sources agree on the shape and its onset, and all
+    4599 agree on the key and its time. 79 of the 80 runs of the authors' table match a run of the dataset.
+    The remaining one is run 2 of sub-308, whose BOLD file has no events file in the dataset. The table
+    therefore describes the same recordings, and its correct and incorrect answers can be used for the
+    claims on the intruder task in the scanner.
+- claim: int-above-chance
+  outcome: reproduced
+  notebook: 01_behavior_and_data.ipynb
+  output: claim:int-above-chance
+  notes: Mean error rates are 0.102 for adults in the easy version, 0.327 for adults in the hard version
+    and 0.211 for children, all significantly below the chance level of 0.5 (largest p 2e-9, 20 participants
+    each).
+- claim: int-response-times
+  outcome: reproduced
+  notebook: 01_behavior_and_data.ipynb
+  output: claim:int-response-times
+  measured:
+  - 1.029
+  - 1.358
+  - 0.787
+  notes: Mean response times are 1.03 s for adults in the easy version, 1.36 s for children and 0.79
+    s for adults in the hard version, all within the tolerance of the printed values. The events files
+    of the dataset alone give 1.03 s and 1.34 s for the first two; the hard version is not in the dataset.
+- claim: int-shape-effect
+  outcome: reproduced
+  notebook: 01_behavior_and_data.ipynb
+  output: claim:int-shape-effect
+  notes: The shape changes both errors and response times in each of the three groups, six of six tests
+    (largest p 1.4e-8).
+- claim: int-regularity-correlation
+  outcome: reproduced
+  notebook: 01_behavior_and_data.ipynb
+  output: claim:int-regularity-correlation
+  notes: Errors and response times rise with the online error rate of the shape in all three groups.
+    All six correlations are positive and significant; the weakest is that of the children's response
+    times (p = 0.042).
+- claim: int-hard-version-two-shapes
+  outcome: reproduced
+  notebook: 01_behavior_and_data.ipynb
+  output: claim:int-hard-version-two-shapes
+  measured:
+  - 0.634
+  - 0.345
+  notes: In the hard version the online error rate explains 63% of the variance over shapes (p = 0.018).
+    Without the square and the rectangle it explains 35% and the relation is no longer significant (p
+    = 0.22). In the easy version the relation survives the removal (p = 0.0002).
+- claim: int-regularity-network-adults
+  outcome: reproduced
+  notebook: 02_fmri.ipynb
+  output: claim:int-regularity-network-adults
+  notes: Activation rises for less regular shapes in the occipito-parietal cortex, the middle frontal
+    gyrus and the anterior insula of both sides and in the anterior cingulate cortex, and falls in the
+    posterior cingulate. There are 16 significant clusters, where the paper has 14, and the named regions
+    are there under every reading. There are 16 clusters under all five seeds.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+- claim: int-regularity-children-vmpfc
+  outcome: not_reproduced
+  notebook: 02_fmri.ipynb
+  output: claim:int-regularity-children-vmpfc
+  notes: No cluster is significant in children under any reading. The ventromedial prefrontal cluster
+    of the paper has a counterpart at (-4.5, 61.5, -14.5) with the same sign, but its corrected p is
+    0.17. No cluster is significant under any of the five seeds.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+- claim: int-adult-rois-in-children
+  outcome: not_reproduced
+  notebook: 02_fmri.ipynb
+  output: claim:int-adult-rois-in-children
+  notes: None of the 16 adult clusters shows a significant regularity effect in children after correction
+    for the number of clusters. The posterior cingulate cluster, the one the paper names, has the adults'
+    direction and is third by p value (one-tailed p = 0.008, corrected 0.13). The smallest corrected
+    p is 0.051, in the medial frontal pole. Under the confounds of the Methods text (O3b) the posterior
+    cingulate has a corrected p of 0.16, and a thalamic cluster passes (p = 0.043). One cerebellar cluster
+    lies partly outside the acquired slab, so it is tested on the children whose images cover it.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+  - The mixed model is replaced by a t-test on the participants' own slopes, which is equivalent for
+    these balanced tables.
+- claim: int-localizer-rois-difficulty
+  outcome: partially_reproduced
+  notebook: 02_fmri.ipynb
+  output: claim:int-localizer-rois-difficulty
+  notes: In adults the response to shapes rises with the error rate in four of the five regions, all
+    but the right posterior ITG (p = 0.12). In children none of the five shows it, as in the paper.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+  - Each region of interest is the largest cluster near the paper's place in the group map made here,
+    as the paper's masks are not published.
+  - The mixed model is replaced by a t-test on the participants' own slopes, which is equivalent for
+    these balanced tables.
+- claim: rsa-fmri-cnn-adults
+  outcome: not_reproduced
+  assumed: true
+  notebook: 02_fmri.ipynb
+  output: claim:rsa-fmri-cnn-adults
+  notes: The CNN model has one significant cluster in adults, in the left lateral occipital cortex at
+    (-30.5, -80.5, 23.5) (p = 0.005). It is not within the matching distance of the two peaks the claim
+    names, and the right side does not survive correction (p = 0.068). With the confounds of the Methods
+    text (O3b) both sides have significant voxels in the lateral occipital cortex and the right one
+    matches the printed peak; with multivariate noise normalization (O4b) the left one matches. The
+    model does explain visual cortex, as the paper says, at somewhat different places. Over the five
+    seeds p of the left cluster is 0.004 to 0.006.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+  - Assumed the high-variance confounds the code computes (reading O3a), as the values can be recomputed
+    from the images. The Methods text can also be read as the CompCor components of fMRIPrep (O3b),
+    shown as a variant.
+  - Assumed no noise normalization in the crossnobis distance (O4a), as the code passes none. Normalization
+    with a shrinkage covariance (O4b) is a variant; it uses deviations of the run estimates, as residuals
+    are not kept, and runs on every second voxel.
+  - Assumed that a cluster is the paper's when its significant voxels include the printed peak (O10a).
+    A peak within 8 mm (O10b) is a variant, as the paper gives no rule.
+- claim: rsa-fmri-geometric-adults
+  outcome: reproduced
+  notebook: 02_fmri.ipynb
+  output: claim:rsa-fmri-geometric-adults
+  notes: The geometric model explains a wide network in adults, with seven significant clusters over
+    the occipito-parietal and superior prefrontal cortex of both sides and the right dorsolateral prefrontal
+    cortex. This holds under every reading and every seed. There are seven clusters under all five seeds.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+- claim: rsa-fmri-overlap
+  outcome: not_reproduced
+  assumed: true
+  notebook: 02_fmri.ipynb
+  output: claim:rsa-fmri-overlap
+  notes: The two models share 320 voxels in adults, all in the occipital cortex, and none in the anterior
+    cingulate or the right premotor cortex, where the paper finds the overlap. With the confounds of
+    the Methods text (O3b) they share 268 voxels in the right premotor cortex and none in the anterior
+    cingulate. Before cluster correction both places show some overlap.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+  - Assumed the high-variance confounds the code computes (reading O3a), as the values can be recomputed
+    from the images. The Methods text can also be read as the CompCor components of fMRIPrep (O3b),
+    shown as a variant.
+  - Assumed no noise normalization in the crossnobis distance (O4a), as the code passes none. Normalization
+    with a shrinkage covariance (O4b) is a variant; it uses deviations of the run estimates, as residuals
+    are not kept, and runs on every second voxel.
+- claim: rsa-fmri-cluster-table
+  outcome: not_reproduced
+  assumed: true
+  notebook: 02_fmri.ipynb
+  output: claim:rsa-fmri-cluster-table
+  measured:
+  - 1.896
+  - 5.017
+  - 5.017
+  - 4.226
+  - 1.739
+  - 2.091
+  - 4.926
+  - 2.675
+  - 4.926
+  - 5.425
+  - 0.733
+  - 2.896
+  - 5.327
+  - 2.461
+  - 3.403
+  - 4.776
+  - 3.969
+  notes: Seven of the 17 printed clusters have a significant cluster here at the same place, fewer than
+    the nine the criterion asks for. Under the confounds of the Methods text (O3b) nine match, four
+    of them with a peak value within 10%, which would be a partial reproduction. Measured values are
+    those the notebook prints, z scores under O3b with the O10a match, the reading with most matches.
+    Where no significant cluster matches, the value is the one at the printed peak (rows 1, 5, 6, 8,
+    11, 12, 14 and 15).
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+  - Assumed the high-variance confounds the code computes (reading O3a), as the values can be recomputed
+    from the images. The Methods text can also be read as the CompCor components of fMRIPrep (O3b),
+    shown as a variant.
+  - Assumed no noise normalization in the crossnobis distance (O4a), as the code passes none. Normalization
+    with a shrinkage covariance (O4b) is a variant; it uses deviations of the run estimates, as residuals
+    are not kept, and runs on every second voxel.
+  - Assumed that a cluster is the paper's when its significant voxels include the printed peak (O10a).
+    A peak within 8 mm (O10b) is a variant, as the paper gives no rule.
+- claim: rsa-fmri-children
+  outcome: partially_reproduced
+  notebook: 02_fmri.ipynb
+  output: claim:rsa-fmri-children
+  notes: In children the geometric model has no significant cluster (smallest p 0.31), as in the paper.
+    The CNN model has no significant cluster at the place the paper gives. The closest is in the right
+    lateral occipital cortex at (55.5, -70.5, 27.5), with a corrected p of 0.062. Over the five seeds
+    the smallest p of the geometric model is 0.293 to 0.309.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+- claim: rsa-fmri-skeleton
+  outcome: not_reproduced
+  assumed: true
+  notebook: 02_fmri.ipynb
+  output: claim:rsa-fmri-skeleton
+  notes: The first skeleton model has no significant cluster in either group, as in the paper. The second
+    has one in adults, in the right premotor cortex (p = 0.027), but none in the visual cortex. With
+    the confounds of the Methods text (O3b) it has clusters in the visual cortex of both sides and in
+    the right premotor cortex and none in children, as the paper reports. The number of clusters is
+    the same under all five seeds.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+  - Assumed the high-variance confounds the code computes (reading O3a), as the values can be recomputed
+    from the images. The Methods text can also be read as the CompCor components of fMRIPrep (O3b),
+    shown as a variant.
+  - Assumed no noise normalization in the crossnobis distance (O4a), as the code passes none. Normalization
+    with a shrinkage covariance (O4b) is a variant; it uses deviations of the run estimates, as residuals
+    are not kept, and runs on every second voxel.
+- claim: rsa-fmri-dino
+  outcome: partially_reproduced
+  notebook: 02_fmri.ipynb
+  output: claim:rsa-fmri-dino
+  notes: In adults DINOv2 has seven significant clusters that overlap those of both the CNN and the
+    geometric model. In children the only significant cluster is in the precuneus (p = 0.038) and has
+    no voxel in the right visual cortex, where the paper finds one. Over the five seeds p of the children's
+    cluster is 0.034 to 0.038.
+  deviations:
+  - The preprocessing is the entry's own in place of fMRIPrep (N4 bias correction, ANTs registration
+    to MNI152NLin2009cAsym, boundary-based registration of the functional images, rigid realignment,
+    slice timing), and the shared anatomical images are defaced where the paper's were not.
+- claim: meg-oddball-decoding
+  outcome: reproduced
+  notebook: 03_meg.ipynb
+  output: claim:meg-oddball-decoding
+  measured: 424
+  notes: 'Oddballs are told from reference shapes above chance from 24 ms to the end of the tested window,
+    with a peak AUC of 0.591 at 424 ms (paper 428 ms). Each of the 11 shapes has a significant cluster
+    after onset, under both smoothing readings and all five seeds. Part of the early start comes from
+    the smoothing, which averages over 100 ms: without it the cluster starts at 64 ms and the peak moves
+    to 536 ms. The clusters are the same under all five seeds.'
+  deviations:
+  - The preprocessing uses MNE directly with own detection of bad sensors, in place of the authors'
+    pipeline.
+  - Decoding runs in steps of 8 ms, not at every 4 ms sample.
+- claim: meg-decoding-regularity
+  outcome: reproduced
+  notebook: 03_meg.ipynb
+  output: claim:meg-decoding-regularity
+  measured:
+  - 440
+  - 168
+  notes: Oddballs are decoded better among more regular shapes from 168 ms, with the peak of the correlation
+    at 440 ms (paper about 160 and 432 ms). The correlation at the peak is positive in 19 of 20 participants.
+    Both times stay within tolerance with the other predictor and with smoothed scores. The cluster
+    is the same under all five seeds.
+  deviations:
+  - The preprocessing uses MNE directly with own detection of bad sensors, in place of the authors'
+    pipeline.
+  - Decoding runs in steps of 8 ms, not at every 4 ms sample.
+- claim: meg-outlier-latency
+  outcome: not_reproduced
+  notebook: 03_meg.ipynb
+  output: claim:meg-outlier-latency
+  notes: 'The mean slope has the paper''s sign, and 14 of 20 participants have a negative one, but it
+    is not significant (t = -1.16, one-tailed p = 0.13; paper t = -1.83, p = 0.041). Smoothing the scores
+    in place of the signals does not change this (p = 0.17). The test is fragile: with other AUC thresholds
+    p runs from 0.037 to 0.18, and with the number of features as the predictor it is 0.032.'
+  deviations:
+  - The preprocessing uses MNE directly with own detection of bad sensors, in place of the authors'
+    pipeline.
+  - Decoding runs in steps of 8 ms, not at every 4 ms sample.
+- claim: meg-decoding-separate-training
+  outcome: not_reproduced
+  notebook: 03_meg.ipynb
+  output: claim:meg-decoding-separate-training
+  notes: With one decoder per shape, no cluster is significant under any of the readings or seeds, and
+    the peak of the mean correlation is 0.096. These decoders do not find the oddballs at all here.
+    Their mean AUC peaks at 0.509 and is not above chance at any time. The notebook's text gives 0.12
+    and 0.508, written from a development run of a slightly earlier version of the code. The printed
+    output of the clean run is used here.
+  deviations:
+  - The preprocessing uses MNE directly with own detection of bad sensors, in place of the authors'
+    pipeline.
+  - Decoding runs in steps of 8 ms, not at every 4 ms sample.
+- claim: meg-rsa-cnn-early
+  outcome: partially_reproduced
+  notebook: 03_meg.ipynb
+  output: claim:meg-rsa-cnn-early
+  measured: 124
+  notes: The CNN model correlates with the MEG patterns in a significant cluster that covers the whole
+    of 60 to 320 ms. The peak is at 124 ms, later than the paper's 84 ms and outside the tolerance.
+    The cluster starts at 0 ms, before a response can have reached the cortex; the cause was not tested.
+    The main cluster is the same under all five seeds; the second, 340 to 400 ms, has p from 0.016 to
+    0.019.
+  deviations:
+  - The preprocessing uses MNE directly with own detection of bad sensors, in place of the authors'
+    pipeline.
+- claim: meg-rsa-geometric-later
+  outcome: reproduced
+  notebook: 03_meg.ipynb
+  output: claim:meg-rsa-geometric-later
+  measured: 232
+  notes: The geometric model has one significant cluster from 132 to 404 ms, in place of the paper's
+    two at 128 to 184 and 196 to 400 ms, and its peak is at 232 ms, as in the paper. It starts and peaks
+    later than the CNN model. Multivariate noise normalization (O4b) gives an earlier start (64 ms)
+    and the same outcome. The cluster is the same under all five seeds.
+  deviations:
+  - The preprocessing uses MNE directly with own detection of bad sensors, in place of the authors'
+    pipeline.
+- claim: meg-rsa-unnamed-shapes
+  outcome: partially_reproduced
+  assumed: true
+  notebook: 03_meg.ipynb
+  output: claim:meg-rsa-unnamed-shapes
+  notes: With the five unnamed shapes the CNN model has two significant clusters (68 to 176 and 184
+    to 272 ms), close to the paper's. The geometric model has none. With multivariate noise normalization
+    (O4b) it has two, one of them at 312 to 364 ms, the times the paper prints, and the claim would
+    be reproduced. Under all five seeds the CNN model has the same two clusters and the geometric model
+    none (O4a).
+  deviations:
+  - The preprocessing uses MNE directly with own detection of bad sensors, in place of the authors'
+    pipeline.
+  - Assumed no noise normalization in the crossnobis distance (O4a), as the code passes none. Normalization
+    with a shrinkage covariance of the trials (O4b) is a variant.
+- claim: meg-source-cnn
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The source models need each participant's cortical surface from FreeSurfer's recon-all, which
+    cannot be installed from a locked Python environment and takes hours per participant. A substitute
+    with the template surface and a sphere head model ran on a few participants at about 160 s each
+    and was not run on all.
+- claim: meg-source-geometric
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Blocked for the same reason as meg-source-cnn. No source model can be made from a locked Python
+    environment without FreeSurfer's recon-all.
+- claim: meg-rsa-skeleton
+  outcome: partially_reproduced
+  notebook: 03_meg.ipynb
+  output: claim:meg-rsa-skeleton
+  notes: The structural skeleton model has two significant clusters, at 76 to 256 and 280 to 328 ms,
+    close to the paper's times. The optimal alignment model, which has none in the paper, has two short
+    ones here (80 to 112 ms, p = 0.025, and 164 to 192 ms, p = 0.049). The source part of the claim
+    was not tested. The clusters are the same under all five seeds; p of the later cluster of the optimal
+    alignment model is 0.045 to 0.049.
+  deviations:
+  - The preprocessing uses MNE directly with own detection of bad sensors, in place of the authors'
+    pipeline.
+  - Only the sensor part was tested. The source part needs FreeSurfer surfaces, which the entry cannot
+    make.
+- claim: meg-rsa-dino
+  outcome: partially_reproduced
+  notebook: 03_meg.ipynb
+  output: claim:meg-rsa-dino
+  notes: DINOv2 has one large significant cluster from 52 to 404 ms (paper about 64 to 400 ms), which
+    overlaps the significant times of the CNN and of the geometric model. The sensor part of the claim
+    holds under both readings; the source part was not tested. The cluster is the same under all five
+    seeds.
+  deviations:
+  - The preprocessing uses MNE directly with own detection of bad sensors, in place of the authors'
+    pipeline.
+  - Only the sensor part was tested. The source part needs FreeSurfer surfaces, which the entry cannot
+    make.
+- claim: meg-rsa-vit-convnext
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: The distance matrices of the two networks are not in the code, and the paper gives no model
+    name, layer or distance. The weights were not searched for and no candidate model was run.
+- claim: meg-erp-reference-oddball
+  outcome: partially_reproduced
+  notebook: 03_meg.ipynb
+  output: claim:meg-erp-reference-oddball
+  measured:
+  - 2
+  - 416
+  notes: Evoked responses to reference and oddball shapes differ in two significant clusters, at 416
+    to 948 and 452 to 996 ms, where the paper has three. The third cluster here has p = 0.055. The paper's
+    earliest start, 268 ms, is not found. Both clusters are found under all five seeds, with p from
+    0.006 to 0.016 and 0.001.
+  deviations:
+  - The preprocessing uses MNE directly with own detection of bad sensors, in place of the authors'
+    pipeline.
+- claim: meg-erp-regularity
+  outcome: partially_reproduced
+  assumed: true
+  notebook: 03_meg.ipynb
+  output: claim:meg-erp-regularity
+  notes: In the later of the two clusters the difference between reference and oddball follows the number
+    of geometric features from 472 to 652 ms (p = 0.003), which includes the paper's 600 ms, and the
+    first cluster shows no such effect. There is no second later cluster here to test. With 1 minus
+    the online error rate, the predictor of the code, no cluster is significant in the tested direction.
+    The outcome is the same under all five seeds.
+  deviations:
+  - The preprocessing uses MNE directly with own detection of bad sensors, in place of the authors'
+    pipeline.
+  - Assumed the number of geometric features as the predictor, as the text says (reading (a)). The code
+    uses 1 minus the online error rate, with which no cluster is significant.
+- claim: meg-participants-intruder-task
+  outcome: reproduced
+  notebook: 01_behavior_and_data.ipynb
+  output: claim:meg-participants-intruder-task
+  measured:
+  - 0.896
+  - 19
+  notes: The error rates of the MEG participants follow those of the earlier online participants over
+    the 11 shapes (r2 0.90, p = 1e-5). The intercept does not differ from 0 (-0.020, p = 0.31), and
+    the slope of 1.16 differs from 0 and not from 1 (p = 0.11). The table holds 19 of the 20 participants.
+  deviations:
+  - The mixed model is replaced by a t-test on the participants' own slopes, which is equivalent for
+    these balanced tables.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  datasets:
+  - openneuro-ds006010
+  notebook: 01_behavior_and_data.ipynb
+  output: finding-hard-version-missing
+  statement: The harder version of the intruder task, which the 20 adults did in two runs of eight shapes
+    each, is not in the dataset and nothing says so. The authors' behavioral table on GitHub holds its
+    40 runs.
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  datasets:
+  - openneuro-ds006010
+  notebook: 01_behavior_and_data.ipynb
+  output: finding-correct-side-missing
+  statement: The events files of the intruder task (task-geometry) hold the shape and the key pressed,
+    and not the side of the intruder or whether the answer was correct. Error rates cannot be computed
+    from the dataset. The authors' table on GitHub has them, and no file describes the events columns.
+- kind: data_missing
+  about: data
+  severity: major
+  datasets:
+  - openneuro-ds006010
+  notebook: 01_behavior_and_data.ipynb
+  output: finding-missed-trials
+  statement: The events files of the intruder task leave out every trial without an answer. 31 runs
+    have fewer than the 60 shapes shown, one of them only 22, and all 141 unanswered trials of the authors'
+    table are absent. A model built from these files treats shown shapes as rest.
+- kind: data_missing
+  about: data
+  severity: major
+  datasets:
+  - openneuro-ds006010
+  notebook: 01_behavior_and_data.ipynb
+  output: finding-events-missing
+  statement: Three BOLD runs have no events file, sub-308 task-geometry run 2, sub-313 task-category
+    run 2 and sub-316 task-category run 1. Sub-316 has no task-geometry run.
+- kind: metadata_error
+  about: data
+  severity: minor
+  datasets:
+  - openneuro-ds006010
+  notebook: 01_behavior_and_data.ipynb
+  output: finding-key-presses-missing
+  statement: The task-geometry events of sub-325 hold no key press, and this child is not in the authors'
+    behavioral table. The other participants have a median of 120 presses.
+- kind: metadata_error
+  about: data
+  severity: minor
+  datasets:
+  - openneuro-ds006010
+  notebook: 01_behavior_and_data.ipynb
+  output: finding-scanner-model
+  statement: The sidecars of all 208 BOLD runs name a Prisma_fit scanner, and the Methods a Tim Trio.
+    The five runs of sub-325 have the phase encoding direction j-, and all others j.
+- kind: other
+  about: data
+  severity: minor
+  datasets:
+  - openneuro-ds006010
+  notebook: 02_fmri.ipynb
+  output: finding-head-motion
+  statement: Head motion is large in some children's runs, up to 17 mm of translation within a run in
+    sub-313 and 4 to 6 mm in sub-314, sub-320 and sub-323. The dataset does not flag these runs.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  datasets:
+  - openneuro-ds006012
+  notebook: 03_meg.ipynb
+  output: finding-bad-channels-not-marked
+  statement: The channels.tsv files mark none of the 306 MEG sensors as bad, while 6 to 11 sensors are
+    flat or noisy in every run of each participant. MEG0213, MEG0311, MEG0813, MEG1541, MEG1542 and
+    MEG1811 are bad in all 20.
+- kind: code_mismatch
+  about: paper
+  statement: The peak values of Appendix 1, table 1 are called t, but the code thresholds and saves
+    Nilearn's default output, a z score. The values found here agree with the printed ones as z (median
+    ratio 0.97) and not as t (1.46).
+- kind: methods_unavailable
+  about: paper
+  statement: Which confounds entered the fMRI models? The Methods describe five components given by
+    fMRIPrep, and the code computes high-variance confounds with Nilearn. The number of adult clusters,
+    the left anterior IPS, the number clusters and the CNN, overlap and skeleton results change with
+    this choice.
+- kind: methods_unavailable
+  about: paper
+  statement: How was the noise covariance of the crossnobis distance estimated, in fMRI and in MEG?
+    The code passes none to rsatoolbox, which then uses no normalization, where the paper speaks of
+    a Mahalanobis distance. In MEG the geometric model with the five unnamed shapes is significant at
+    the paper's 312 to 364 ms only with normalization.
+- kind: methods_unavailable
+  about: paper
+  statement: Were the skeleton models tested alone or together with the geometric model as predictors
+    of the online similarity matrices? Alone both hold; together the second has a slightly negative
+    weight.
+- kind: code_mismatch
+  about: paper
+  statement: The text correlates the evoked reference to oddball difference with the number of geometric
+    features, and the code with 1 minus the online error rate. Only the first gives a significant cluster
+    here. Which one was used?
+- kind: methods_unavailable
+  about: paper
+  statement: Which ViT and ConvNeXT models, which layer and which distance were used? The matrices that
+    MEG/02_rsa/sensor/03_many_models.py loads are not in the code, so the claim on these networks is
+    blocked.
+- kind: paper_inconsistency
+  about: paper
+  statement: The Results call the response of the fusiform face area to shapes the lowest, and also
+    say that shapes do not differ from the other non-preferred categories. Shapes are significantly
+    lower in adults here.
