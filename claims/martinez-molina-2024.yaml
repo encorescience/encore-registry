@@ -66,7 +66,8 @@
 #   Variant: in the R CODE "late" is every position from the 3rd on, with no upper limit, and no
 #   filter on stimulus type is applied. The text is followed for the main result.
 #   Open, T1: the tests have n = 22 participants (44 sessions) while 24 took part, and nothing says
-#   which two were left out or why. Readings (a) every participant with both sessions, (b) if that
+#   which two were left out or why (the Reporting Summary says all data collected were included).
+#   Readings (a) every participant with both sessions, (b) if that
 #   gives more than 22, also each result with the participants the Zenodo table holds.
 #
 # BAYES (Methods, Behavioral analysis and Equations 1 to 13; Results, Modeling conflict expectation;
@@ -74,7 +75,11 @@
 #   boundary, bias 0.5, drift and non-decision time (tau) free and common to the group, normal
 #   participant-level betas, beta-distributed learning rate alpha per participant. Flat group priors
 #   in the Methods; the JAGS files use normal(0, precision 0.001) for the means and uniform(0.001, 10)
-#   for the SDs, which are followed. Three chains, burn-in at least 2000, thinning 5, 3000 samples
+#   for the SDs, which are followed. Their other priors are drift normal(0, precision 1), alpha
+#   beta(mu k, (1 - mu) k) with mu uniform on 0 to 1 and k uniform(0.001, 10), and tau
+#   uniform(10, 100) ms in GNG, uniform(1, 200) ms in TMS, uniform(0, 100) s in MSIT. The prior on tau
+#   matters. In Supplementary Tables 2 and 5 tau sits at its bound (99.6 of 100 in GNG, 1.0 in TMS),
+#   so the betas and DIC of the paper rest on it; a wider prior is a variant. Three chains, burn-in at least 2000, thinning 5, 3000 samples
 #   kept, Gelman-Rubin statistic near 1. pMCMC is twice the smaller posterior tail beyond the null
 #   value (R CODE); HDI is the 95% highest density interval. DIC is mean deviance plus half its
 #   variance (R CODE), LOOIC from the R package loo.
@@ -91,7 +96,8 @@
 #   TMS fit. alpha per participant from the fifth run of each sub-block (20% of trials), then fixed
 #   for the fit on all trials (Methods). Open, B1, which summary of alpha is carried over. The R CODE
 #   uses the posterior mode, which is followed. Equation 10 has TMS (either active condition),
-#   TMStheta, TMSsfg, TMSsfg*theta, and their products with Ex.
+#   TMStheta, TMSsfg, TMSsfg*theta, and their products with Ex. TMSsfg is active TMS over the SFG, zero
+#   under sham (model_M3_DDM_2.txt), not the site of the session.
 #
 # FMRI (Methods, Functional MRI data; Reporting Summary). FSL 6.0.6. Nonlinear registration (FNIRT)
 #   to the 2 mm ICBM152 template. First level, three regressors of interest: conflict stimuli,
@@ -105,7 +111,7 @@
 #   Open, F3, haemodynamic response function. It could change z-values; readings (a) FEAT's default
 #   gamma function, (b) the double-gamma function also supplied by FSL.
 #   Open, F4, which alpha gives Q. Readings (a) each participant's posterior mean, as model_msit_.R
-#   stores it, (b) the group mean.
+#   stores it (values below 0.015 set to 0.015), (b) the group mean.
 #   Open, F5, the rule for outlier volumes. fsl_motion_outliers defaults are a standard choice.
 #   Centring of Q cannot matter, because the two stimulus regressors together cover every trial.
 #   Main run: (a) for each. Then each opening is varied alone.
@@ -129,7 +135,8 @@
 #   Expectancy, Expectancy*TMS, Expectancy*TMStheta, TMS, TMStheta. (The text counts seven and lists
 #   eight; Go can be the intercept of a model of Go trials only.) With these terms the Expectancy
 #   coefficient is that of sham. Expectancy is Ex of M3(seq) with the alphas of the TMS fit. Second
-#   level and electrodes as in EEG-POST.
+#   level and electrodes as in EEG-POST (the reply to Reviewer 3, peer review file, A.R.3.9, gives the
+#   same ten frontal electrodes for the charts of Figures 4 and 5).
 #   Open, E1, wavelet width around Go; 5 cycles, as stated for the other window, is followed.
 # CLUSTER (Methods, Cluster-based permutation test). Bins with p < 0.05 of the same sign joined to
 #   their neighbours; cluster statistic is the sum over its bins; 5000 permutations, each from null
@@ -144,6 +151,10 @@
 #   an observation, (b) the mean of a participant's two sessions.
 #   Open, E6, the length of the rest recording used and the manual choices (trials, components).
 #   These cannot be recovered and are stated with the author's own rule.
+#   Open, E7, the EEG reference. FCz is the recording reference and also one of the ten electrodes
+#   charted, so the signal was re-referenced, and the paper does not say to what. Readings (a) the
+#   average of the scalp electrodes, (b) the mean of the mastoids before they are removed. Neither is
+#   in the paper; they are the two usual choices, and both are run.
 # SOURCE (Methods, EEG source estimation). Brainstorm, individual cortex, minimum-norm/LORETA
 #   inverse with unconstrained orientations, five-layer finite-element model (DUNEuro), first
 #   principal component per vertex, wavelets, then the same two levels and CLUSTER on the cortex.
@@ -507,7 +518,7 @@ claims:
     tolerance: 0.1
   criterion: BAYES, M3(Q) for MSIT. What 1.07 measures is open. Readings (a) the coefficient of Q on
     the boundary with RT in seconds, (b) half that coefficient, since code_Figure_2.R divides the chain
-    of beta1 by two before plotting; and for alpha, (c) estimated in the same fit (Methods) or (d)
+    of beta1 by two before plotting (model_msit_replication_.R does not); and for alpha, (c) estimated in the same fit (Methods) or (d)
     fixed to each participant's posterior mean (model_msit_.R, the fit plotted). The betas that
     Supplementary Table 3 lists under M3(q) (0.23, 0.25, 0.06, 0.55) do not agree with the text and
     Figure 2D; the text is followed. Reproduced when both coefficients are positive with pMCMC < 0.05
@@ -518,7 +529,8 @@ claims:
     M3(Q), has the smallest DIC and LOOIC of the models compared.
   source: Results, MRI experiment on modeling MSIT, paragraph 2; Supplementary Table 3
   quote: As predicted, the selected model presents the smallest DIC and LOOIC
-  criterion: BAYES, models M0, M1, M2, M3(seq) and M3(Q) for MSIT. Reproduced when M3(Q) has both the
+  criterion: BAYES, models M0, M1, M2, M3(seq) and M3(Q) for MSIT, with Q = 0.5 in M2 (the conflict rate
+    of the MSIT, and DDM_exp.txt). Reproduced when M3(Q) has both the
     lowest DIC and the lowest LOOIC; partially reproduced when it has the lowest DIC only. The paper's
     own table gives DIC 3436.1, 3432.0, 3506.5, 3438.6 and 3430.3 and LOOIC 3407.7, 3399.5, 3490.0,
     3395 and 3407 for M0, M1, M2, M3(seq) and M3(Q), so its LOOIC does not support the sentence. The
@@ -548,7 +560,11 @@ claims:
   criterion: BAYES with Equation 14 for MSIT. MSIT/model_DDM_LR_theta.txt applies the expectation
     only on non-conflict trials and starts Q at 0.25; model_msit_.R names the file of Experiment 1
     instead. The text does not say either. Readings (a) expectation on all trials, Q from 0.5, as in
-    the main MSIT model, (b) MSIT/model_DDM_LR_theta.txt as written. The one or two tails of pMCMC as
+    the main MSIT model, (b) expectation on non-conflict trials only and Q from 0.25, as in
+    MSIT/model_DDM_LR_theta.txt. In both, RT in seconds and the tau prior of the other MSIT models,
+    uniform(0, 100). That file has uniform(10, 100), which no RT in seconds can satisfy, and
+    Supplementary Table 3 gives tau 0.146 for M4, so it was not run as written. DDM_LR_M4.txt, despite
+    its name, has no theta. The one or two tails of pMCMC as
     in gng-theta-above-half. Reproduced when, under one reading, theta is below 0.5 with pMCMC < 0.05
     and within tolerance.
 - id: figs6-msit-replication-behaviour
@@ -601,7 +617,9 @@ claims:
     value: 1.08
     tolerance: 0.31
   criterion: As fig2c-msit-expectation-slower, msit-accuracy-incongruent and fig2d-msit-model-betas,
-    with their readings (model_msit_replication_.R repeats the same tests). "Faster for both
+    with their readings (model_msit_replication_.R repeats the same tests), except that beta1 is the
+    undivided coefficient, as that script reports it, so reading (b) of fig2d-msit-model-betas does not
+    apply. "Faster for both
     sequences" is also tested in congruent and in incongruent trials apart. Reproduced when the three
     findings hold in direction and p < 0.05 and the values are within tolerance (longer arm of each
     interval); partially reproduced when one or two hold.
@@ -1037,7 +1055,9 @@ claims:
     corrected: cluster-based permutation
   criterion: EEG-GO, the Expectancy regressor in the SFG and IFJ sessions, CLUSTER. Reproduced when a
     positive cluster with corrected p < 0.05 overlaps 4 to 6 Hz and 0.3 to 0.55 s after the Go (the
-    window printed in Figure 5A). Readings E2, E3 and E5 are each run.
+    window printed in Figure 5A). The chart is titled "Right Prefrontal" while the legend lists the ten
+    frontal electrodes; the legend is followed, and the right-sided ones alone (F2, F4, FC2, FC4) are a
+    variant. Readings E2, E3 and E5 are each run.
   depends_on:
   - fig3d-tms-expectation-slows-rt
 - id: fig5a-source-right-lateral-pfc
@@ -1068,7 +1088,8 @@ claims:
     model of EEG-GO with this value in place of power, the Expectancy regressor of the SFG and IFJ
     sessions, CLUSTER over phase frequency by amplitude frequency. The axes of Figure 5B run from about
     2.5 to 8 Hz for phase and 7 to 35 Hz for amplitude. The Methods do not describe the measure, and
-    LAN has no function of that name. Its usual meaning, the Pearson correlation of the low-frequency
+    LAN has no function of that name (freq_inter_band.m bins one band by the phase or amplitude of
+    another, a different measure). Its usual meaning, the Pearson correlation of the low-frequency
     signal with the amplitude envelope of the high-frequency one, is taken as what the name says.
     Open, the filters; readings (a) the 5-cycle Morlet wavelets used for power, (b) band-pass
     filters with the Hilbert transform, as LAN has them. Open, the electrodes of the chart; readings
@@ -1145,3 +1166,45 @@ claims:
     fig5b-expectation-pac is judged.
   depends_on:
   - fig5b-expectation-pac
+checks:
+- date: 2027-01-02
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the supplement, the Reporting Summary, the reply letter in the peer
+    review file (decoded), Figures 2, 4 and 5 on the publisher's site, and the R, JAGS and LAN code at the
+    commits cited. No data table was opened. The five p-values the checker does not find are in
+    Supplementary Table 4 as recorded.
+  - Opening comment, BAYES, the priors on tau, drift and alpha were missing. Added from the JAGS files,
+    because tau sits at the bound of its prior in Supplementary Tables 2 and 5, so betas and DIC
+    depend on it.
+  - Opening comment, BAYES, TMSsfg defined as active TMS over the SFG, as the JAGS file codes it; it could
+    be read as the site of the session.
+  - Opening comment, T1, added that the Reporting Summary says all data were included, which disagrees
+    with n = 22.
+  - Opening comment, F4, added the floor of 0.015 that model_msit_.R puts on alpha.
+  - Opening comment, EEG-GO, cited the reply to Reviewer 3, which gives the ten frontal electrodes for the
+    charts of Figure 5 too; the legend gives them for panel A only.
+  - Opening comment, E7 added. The EEG reference is not stated and was not named as open, although FCz is
+    both the recording reference and an analysed electrode.
+  - fig2d-msit-model-betas, noted that the replication script does not halve beta1, which bears on
+    reading (b).
+  - msit-m3q-best-model, Q of M2 was not given for the MSIT; it is 0.5 in DDM_exp.txt.
+  - msit-theta-below-half, reading (b) ran the JAGS file as written, which cannot fit RT in seconds (tau
+    at least 10). It now keeps what the file says on expectation and Q, with the tau prior of the
+    other MSIT models.
+  - figs6-msit-replication-behaviour, beta1 is the undivided coefficient in the replication script, so
+    the halved reading is excluded.
+  - fig5a-expectation-theta, the panel title, Right Prefrontal, disagrees with the legend; the legend is
+    followed and the right electrodes are a variant.
+  - fig5b-expectation-pac, named the coupling function LAN does have and why it is not the paper's measure.
+  - Not settled, which two participants are missing from the n = 22 tests of Figure 3.
+  - Not settled, the EEG reference, the coupling measure and its filters, and the first-level fMRI settings
+    (F1 to F5). Neither the paper nor its code states them; outcomes resting on them rest on an
+    assumption.
+  - Not settled, the 8 mm location rule for fMRI clusters is the first reader's, derived from a cluster
+    size in Supplementary Table 4; the paper gives no rule.
+  - Not settled, the paper disagrees with itself on the MSIT betas (text against Supplementary Table 3),
+    the LOOIC of M3(Q), the TMS betas (text against Supplementary Table 5) and the name beta 11a. The
+    criteria state each and follow the text.
