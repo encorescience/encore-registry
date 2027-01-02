@@ -86,11 +86,11 @@ def edge_tests(x, g):
     return t, p, S.fdr(p)
 
 
-def nbs_group(x, g, rng, sign, kinds=None, n_perm=5000, cov=None):
+def nbs_group(x, g, rng, sign, kinds=None, n_perm=5000, cov=None, null=None):
     """NBS of controls - patients (sign 1) or the reverse (-1), over the whole matrix or one block."""
     sel = np.arange(len(EDGES)) if kinds is None else np.flatnonzero(KIND == kinds)
     d = np.column_stack([1 - g, np.ones(len(g))] + ([] if cov is None else [cov]))
-    return [(sel[c], pe, pi) for c, pe, pi in S.nbs(x[:, sel], d, 0, PAIRS[sel], N, rng, n_perm=n_perm, sign=sign)]
+    return [(sel[c], pe, pi) for c, pe, pi in S.nbs(x[:, sel], d, 0, PAIRS[sel], N, rng, n_perm=n_perm, sign=sign, null=null)]
 
 
 def nodes_of(c):

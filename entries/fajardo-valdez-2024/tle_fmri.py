@@ -27,6 +27,11 @@ import tempfile
 # one thread for each of the four processes; import this module before numpy, or its library keeps four
 for _v in ("ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS", "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
+# One set of OpenBLAS kernels on every machine. Left to itself the library picks them by processor; they round differently, and
+# the search in `refine_epi` then stops at slightly different places (about 0.1 mm), which moves the connectivity values.
+# The L2 size avoids a crash of OpenBLAS on AMD Zen 4 and 5 (OpenMathLib/OpenBLAS#6021).
+os.environ["OPENBLAS_CORETYPE"] = os.environ.get("TLE_CORETYPE", "Haswell")  # TLE_CORETYPE: for the check in the first notebook
+os.environ.setdefault("OPENBLAS_L2_SIZE", "2048")
 os.environ.setdefault("ANTS_RANDOM_SEED", "1")  # fixes the points ANTs samples, so registration repeats exactly
 import nibabel as nib
 import numpy as np
@@ -261,7 +266,7 @@ def refine_epi(ref, affine, e, anat, tpl):
     """Second pass of the alignment to T1: moves the rigid transform `e` so as to maximise the share of the EPI's
     variance explained by 30 levels of T1 intensity (the measure of `epi_check`), over the brain's voxels inside
     the slices, first on images smoothed by 6 mm and then as they are. The first pass alone, mutual information
-    with a T1 cut to the brain, left the EPI 1 to 3 mm too low in most runs."""
+    with a T1 cut to the brain, left the EPI too low in most runs; `registration_report` prints by how much."""
     from scipy import optimize
     m = ndimage.binary_erosion(tpl["mask"], iterations=2)
     w = anat["warped"]
@@ -478,6 +483,14 @@ def clean(y, x, order="regress-filter"):
     return y if order == "none" else (y @ b) @ b.T
 
 
+def band_left(x):
+    """Dimensions of the pass band that the filtered regressors x do not span: what the `joint` model leaves of a run.
+    At 0 its residuals are rounding error and their correlations mean nothing."""
+    b = brick(len(x))
+    s = np.linalg.svd(b.T @ x, compute_uv=False)
+    return int(b.shape[1] - (s > 1e-8 * s[0]).sum())
+
+
 def corr_rows(a, b):
     a = a - a.mean(1, keepdims=True)
     b = b - b.mean(1, keepdims=True)
@@ -500,19 +513,20 @@ PIPES = {"power": ("regress-filter", "power"), "jenkinson": ("regress-filter", "
 MAIN = "jenkinson"
 
 
-def rest_measures(vox, grid, wm, csf, motion, tpl):
-    """ROI correlation matrices and seed maps (seeds x brain voxels) under each pipeline reading."""
+def rest_measures(vox, grid, wm, csf, motion, tpl, maps=True):
+    """ROI correlation matrices and, with `maps`, seed maps (seeds x brain voxels) under each pipeline reading."""
     sm = smooth(vox, grid, 6)
     inb = tpl["mask"][grid]
     roi = [sphere(ROIS[n], tpl["affine"], grid.shape)[grid] & inb for n in NODES]
     rt = np.stack([sm[r].mean(0) for r in roi])
     fc = {k: np.corrcoef(clean(rt, rest_confounds(vox, grid, wm, csf, motion, fd), o)) for k, (o, fd) in PIPES.items()}
     seeds = {}
-    for k, (o, fd) in PIPES.items():
+    for k, (o, fd) in PIPES.items() if maps else ():
         x = rest_confounds(vox, grid, wm, csf, motion, fd)
         res = clean(sm[inb], x.astype(np.float32), o)
         seeds[k] = corr_rows(clean(rt, x, o)[[NODES.index(s) for s in SEEDS]].astype(np.float32), res).astype(np.float32)
-    return dict(fc=fc, seeds=seeds)
+    left = {k: band_left(rest_confounds(vox, grid, wm, csf, motion, fd)) for k, (o, fd) in PIPES.items() if o == "joint"}
+    return dict(fc=fc, seeds=seeds, left=left)
 
 
 def sidecar_times(files, sub, task):
@@ -532,9 +546,23 @@ def rest_subject(job):
                      fit=epi_check(vox, grid, anat, tpl, flip))
 
 
-def run_all(func, jobs, procs=4):
-    """func over jobs in `procs` processes of one thread each; {subject: result} in the order of jobs."""
+def rest_again(job):
+    """The connectivity matrices of one resting run, computed a second time from the kept registration of its T1, and where the
+    alignment of EPI to T1 stopped. Run with other OpenBLAS kernels (`run_all(..., coretype=)`) it shows what rounding changes."""
+    sub, files, flip = job
+    tpl = _tpl()
+    anat = anatomy(files[f"sub-{sub}/anat/sub-{sub}_T1w.nii.gz"]["urls"][0], tpl, keep=True)
+    wm, csf = tissue(anat, tpl, flip)
+    vox, grid, motion = bold_to_mni(files[f"sub-{sub}/func/sub-{sub}_task-resting_bold.nii.gz"]["urls"][0],
+                                    sidecar_times(files, sub, "resting"), anat, tpl, flip)
+    return sub, dict(rest_measures(vox, grid, wm, csf, motion, tpl, maps=False), moved=motion["moved"])
+
+
+def run_all(func, jobs, procs=4, coretype="Haswell"):
+    """func over jobs in `procs` processes of one thread each; {subject: result} in the order of jobs. `coretype` is the
+    set of OpenBLAS kernels that the processes load."""
     import multiprocessing as mp
+    os.environ["TLE_CORETYPE"] = coretype  # read by this module when a new process imports it
     with mp.get_context("spawn").Pool(procs, maxtasksperchild=4) as pool:
         out = dict(pool.imap_unordered(func, jobs))
     return {j[0]: out[j[0]] for j in jobs}
@@ -565,6 +593,9 @@ def registration_report(R, P, ctl="#257de0", tle="#f47230"):
     q = np.array([R[s]["m"]["moved"] for s in subs])
     print(f"the second pass of the alignment raised the ratio in {(f0 > f1).sum()} of {len(subs)} runs (median {np.median(f1):.3f} before, {np.median(f0):.3f} after); it moved the sampling point by "
           f"median {np.round(np.median(q[:, :3], 0), 1)} mm (left-right, front-back, up-down), at most {np.abs(q[:, :3]).max():.1f} mm, and turned it by at most {np.degrees(np.abs(q[:, 3:]).max() / 50):.1f} degrees")
+    z = q[:, 2]
+    print(f"up-down shift of the sampling point by run: negative (the image was too low) in {(z < 0).sum()} of {len(z)}, between -1 and -3 mm in {((z <= -1) & (z >= -3)).sum()}, "
+          f"quartiles {np.round(np.percentile(z, [25, 50, 75]), 1)} mm, range {z.min():.1f} to {z.max():.1f} mm")
     low = np.argsort(f0)[:4]
     print("lowest four:", {subs[i]: round(float(f0[i]), 3) for i in low})
     fig = plt.figure(figsize=(11, 6))

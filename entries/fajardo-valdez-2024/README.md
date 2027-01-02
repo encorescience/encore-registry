@@ -15,22 +15,22 @@ The analysis starts from the raw images.
 | A TPN component with lower connectivity in TLE | Not reproduced |
 | DMN-TPN anticorrelation reduced in TLE | Not reproduced |
 | Two edges pass FDR | Not reproduced |
-| Nine edges differ whatever the covariates | Not reproduced |
+| Nine edges differ whatever the covariates | Not reproduced, rests on an assumption |
 | 53 associations between connectivity and scores | Not reproduced |
 | Positive within networks, negative between them | Partially reproduced, rests on an assumption |
-| Two example correlations | Partially reproduced |
-| Inter-hippocampal connectivity and delayed memory | Partially reproduced, rests on an assumption |
-| I.HIPP-I.PrG connectivity and four scores | Partially reproduced, rests on an assumption |
+| Two example correlations | Partially reproduced, rests on an assumption |
+| Inter-hippocampal connectivity and delayed memory | Partially reproduced, rests on assumptions |
+| I.HIPP-I.PrG connectivity and four scores | Partially reproduced (two scores, one at the threshold), rests on assumptions |
 | Most of these edges also differ between groups | Not reproduced |
 | Eight interactions with group | Not reproduced |
 | Correlations in TLE only | Not reproduced |
-| PCC-C.POS connectivity and two scores in TLE | Partially reproduced |
+| PCC-C.POS connectivity and two scores in TLE | Partially reproduced, rests on an assumption |
 | Two further edges and processing speed in TLE | Not reproduced |
 | Seed maps of the insula | Not reproduced |
 | Seed maps of the supramarginal gyrus and frontal pole | Not reproduced |
-| Seed maps of the hippocampi | Partially reproduced |
+| Seed maps of the hippocampi | Partially reproduced, rests on an assumption |
 | Ten regions active during retention | Reproduced, rests on an assumption |
-| Ipsilateral precentral gyrus and insula less active in TLE | Partially reproduced (insula), rests on assumptions |
+| Ipsilateral precentral gyrus and insula less active in TLE | Partially reproduced (insula, FDR p 0.066 once head motion is in the model), rests on assumptions |
 | Contralateral frontal operculum more active in TLE | Not reproduced |
 | Controls higher in all nine regions | Reproduced, fragile, rests on assumptions |
 | Retention activity and scores | Partially reproduced, rests on assumptions |
@@ -54,11 +54,14 @@ is computed from the authors' files. The reasons and the differences from the pa
 - `tle_stats.py`: NBS, first-level and mixed-effects models, cluster inference, TFCE and its permutation test in numpy and numba.
 - `tle_rest.py`, `tle_task.py`: the measures and tests of each notebook.
 
+In the pipeline called `joint`, one of three shown beside the main one, 11 of the 46 resting runs keep no degrees of freedom after filtering and scrubbing. Its results are shown
+and carry no weight.
+
 The images are read into memory one subject at a time, and no downloaded file is written to disk. The first notebook leaves the computed
 registration of each T1 in the temporary directory (about 2 GB in all), and the second takes it from there and deletes what it used.
 
-After the first round of verification the alignment of EPI to T1 got a second pass, because a new check showed the images 1 to 3 mm too low in most
-runs. The same round corrected the contrast of the second load reading and an error in the TFCE code that had produced single "significant" voxels.
+After the first round of verification the alignment of EPI to T1 got a second pass, because a new check showed the images too low in every run, by 1 to 3 mm in
+most (both notebooks print the shifts). The same round corrected the contrast of the second load reading and an error in the TFCE code that had produced single "significant" voxels.
 
 Checks made while preparing, not run in the notebooks:
 
@@ -68,4 +71,6 @@ Checks made while preparing, not run in the notebooks:
 - on simulated data without an effect: the mixed-effects z has a standard deviation of 1.02 and exceeds 1.645 in 5.3% of voxels, the cluster
   test has a family-wise error of 0.033, and the NBS gave no false component in 40 data sets;
 - the AR(1) first level returns simulated effects without bias;
-- registration gives identical transforms when repeated, which needs the `ANTS_RANDOM_SEED` that `tle_fmri.py` sets.
+- registration gives identical transforms when repeated, which needs the `ANTS_RANDOM_SEED` that `tle_fmri.py` sets;
+- the connectivity of all 46 runs is identical when computed twice with the same OpenBLAS kernels. With the kernels for AVX-512 processors it gives the slightly
+  different numbers that an earlier version of the attempt record quoted. `tle_fmri.py` now fixes the kernels, and the first notebook shows what another set changes.

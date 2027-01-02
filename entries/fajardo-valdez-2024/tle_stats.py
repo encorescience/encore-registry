@@ -64,9 +64,10 @@ def components(edges_on, pairs, n):
     return [idx[lb == c] for c in np.unique(lb)]
 
 
-def nbs(y, x, k, pairs, n_nodes, rng, thr=2.1, n_perm=5000, sign=1):
+def nbs(y, x, k, pairs, n_nodes, rng, thr=2.1, n_perm=5000, sign=1, null=None):
     """NBS for the contrast sign * (column k of x). With covariates, Freedman-Lane permutation, as the
-    toolbox does. Returns [(edges, p by extent, p by intensity)]."""
+    toolbox does. Returns [(edges, p by extent, p by intensity)]. A dict given as `null` receives the largest
+    intensity of each permutation and the observed intensities."""
     def size(t):
         on = t > thr
         cs = components(on, pairs, n_nodes) if on.any() else []
@@ -83,6 +84,8 @@ def nbs(y, x, k, pairs, n_nodes, rng, thr=2.1, n_perm=5000, sign=1):
         tp, _ = ols_t(fit + res[rng.permutation(len(y))], x, k)
         _, e, h = size(sign * tp)
         m_e[i], m_i[i] = max(e, default=0), max(h, default=0)
+    if null is not None:
+        null.update(largest=m_i, observed=inten)
     return [(c, float((m_e >= a).mean()), float((m_i >= b - 1e-12).mean())) for c, a, b in zip(cs, ext, inten)]
 
 
