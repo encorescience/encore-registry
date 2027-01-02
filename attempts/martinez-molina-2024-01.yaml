@@ -1,0 +1,543 @@
+schema_version: 3
+id: martinez-molina-2024-01
+datasets:
+- archive: openneuro
+  id: ds005571
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds005571.v1.0.1
+  relation: primary
+paper: doi:10.1038/s41467-024-54244-8
+date: '2027-01-02'
+entry: martinez-molina-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53274233359
+inputs:
+- what: The paper's behavioural tables (Experiment 1, the two replication samples, and variants for the MSIT and
+    TMS tables) and its R and JAGS code.
+  source: https://doi.org/10.5281/zenodo.13919426 (github.com/neurocics/Martinez-Molina2024 at commit 64662a1ce415015ba73f51a576e87b0f6e5eae2e)
+outcomes:
+- claim: fig1c-gng-early-faster
+  outcome: reproduced
+  notebook: behaviour_zenodo.ipynb
+  output: claim:fig1c-gng-early-faster
+  measured: -12.18
+  notes: Early minus late -12.2 ms [-18.4, -6.0], Wilcoxon p = 0.00096, n = 30.
+- claim: gng-early-less-accurate
+  outcome: reproduced
+  notebook: behaviour_zenodo.ipynb
+  output: claim:gng-early-less-accurate
+  measured: 0.088
+  notes: Reading (b), the R code's measure, gives 0.088 [0.068, 0.107], p = 1.7e-6. Reading (a), correct Nogo after
+    3 to 5 against 1 or 2 Go, gives 0.006 [-0.062, 0.075], p = 0.77. In (b) every commission error counts as early,
+    because a Nogo has position 0.
+- claim: fig1d-gng-m3seq-best-model
+  outcome: partially_reproduced
+  notebook: behaviour_zenodo.ipynb
+  output: claim:fig1d-gng-m3seq-best-model
+  measured:
+  - 240.1
+  - 105.2
+  - 81.1
+  - 56.8
+  notes: M3(seq) has the lowest DIC (79282.4) and LOOIC (79213.2). DIC differences are M0 240.1, M1 105.2, M2 81.1
+    and M3(Q) 56.8; the last two are just outside the tolerance. LOOIC differences are 274.2, 129.4, 88.8 and 55.1.
+    The lognormal models also have M3(seq) lowest. The five models were fitted under the claim's seed only, for
+    time. The DIC of M3(seq) in five fits with other seeds varies by 33.7, more than the tolerances for M1, M2 and
+    M3(Q), so which differences fall within tolerance depends on the draws.
+  deviations:
+  - The posterior is sampled with NUTS in place of JAGS, which cannot be held in the locked environment. Model and
+    priors follow the paper's JAGS files. Fewer samples are kept than the paper's 3000 (600 to 1500).
+  - The comparison of the five models was not repeated under the four further seeds.
+- claim: fig1e-gng-expectation-slows-rt
+  outcome: reproduced
+  notebook: behaviour_zenodo.ipynb
+  output: claim:fig1e-gng-expectation-slows-rt
+  measured:
+  - 35.5
+  - 15.7
+  - 0.286
+  notes: Beta1 35.5 [28.5, 41.6] pMCMC 0; beta2 15.7 [10.7, 20.4] pMCMC 0; beta3 -6.1 [-16, 2.5] pMCMC 0.19; learning
+    rate 0.286 [0.21, 0.36]. Over the five seeds beta1 is 35.47 to 36.06, all just inside the lower limit of 35.0.
+    Tau is at the upper bound of its prior (99.7 of 100 ms), as in the paper. Without that bound beta1 is 30.5,
+    outside the tolerance.
+  deviations:
+  - The posterior is sampled with NUTS in place of JAGS, which cannot be held in the locked environment. Model and
+    priors follow the paper's JAGS files. Fewer samples are kept than the paper's 3000 (600 to 1500).
+- claim: gng-expectation-improves-nogo
+  outcome: reproduced
+  notebook: behaviour_zenodo.ipynb
+  output: claim:gng-expectation-improves-nogo
+  measured: 1.47
+  notes: Reading (b), beta a1 * beta1, is 1.47 [0.57, 2.47], pMCMC 0.0017 (five seeds, means 1.47 to 1.49, pMCMC
+    at most 0.007). Reading (a), beta a1, is 0.042 [0.012, 0.066], outside the tolerance.
+  deviations:
+  - The posterior is sampled with NUTS in place of JAGS, which cannot be held in the locked environment. Model and
+    priors follow the paper's JAGS files. Fewer samples are kept than the paper's 3000 (600 to 1500).
+- claim: gng-theta-above-half
+  outcome: reproduced
+  notebook: behaviour_zenodo.ipynb
+  output: claim:gng-theta-above-half
+  measured: 0.912
+  notes: Theta 0.912 [0.79, 1.00], no sample below 0.5 (five seeds, 0.905 to 0.913).
+  deviations:
+  - The posterior is sampled with NUTS in place of JAGS, which cannot be held in the locked environment. Model and
+    priors follow the paper's JAGS files. Fewer samples are kept than the paper's 3000 (600 to 1500).
+  - The Bernoulli variable of Equation 14 is summed out, which leaves the posterior of theta as it is.
+- claim: figs5-gng-replication-behaviour
+  outcome: reproduced
+  notebook: behaviour_zenodo.ipynb
+  output: claim:figs5-gng-replication-behaviour
+  measured:
+  - -18.73
+  - 0.094
+  notes: RT early minus late -18.7 ms [-24.0, -13.4], p = 2.6e-8, n = 57. Accuracy by the R code (b) 0.094 [0.073,
+    0.115], p = 1.1e-10. Accuracy of Nogo after longer against short sequences (a) 0.046 [0.015, 0.077], p = 0.0077.
+- claim: figs5-gng-replication-model
+  outcome: reproduced
+  notebook: behaviour_zenodo.ipynb
+  output: claim:figs5-gng-replication-model
+  measured: 50.5
+  notes: Beta1 of M3(seq) 50.5 [45.0, 56.9], pMCMC 0 (five seeds, 50.5 to 51.0). DIC is 147253 for M3(seq) against
+    147811, 147566 and 147462 for M0, M1 and M2. The chains of M3(Q) settle in different modes; its best chain has
+    DIC 147344, above the 147221 of the best M3(seq) chain. The model comparison was made under the claim's seed
+    only.
+  deviations:
+  - The posterior is sampled with NUTS in place of JAGS, which cannot be held in the locked environment. Model and
+    priors follow the paper's JAGS files. Fewer samples are kept than the paper's 3000 (600 to 1500).
+- claim: figs6-msit-replication-behaviour
+  outcome: partially_reproduced
+  notebook: behaviour_zenodo.ipynb
+  output: claim:figs6-msit-replication-behaviour
+  measured:
+  - -55.28
+  - 0.051
+  - 0.361
+  notes: RT lower minus higher expectation -55.3 ms [-66.6, -44.0], p = 9.9e-11, n = 56. Apart, congruent trials
+    give -36.1 ms and incongruent ones +14.8 ms (p = 0.04, the other direction). Incongruent accuracy 0.051, p =
+    0.001, as claimed, but congruent accuracy also differs (0.039, p = 3e-5), so the effect is not in incongruent
+    sequences only. Beta1 is 0.36 [-0.12, 0.99], pMCMC 0.087, with alpha estimated, and 0.51 [0.28, 0.81], pMCMC
+    0, with alpha fixed (five seeds, 0.48 to 0.60), both outside the tolerance. These fits had divergent steps and
+    Gelman-Rubin statistics of beta1 of 1.12 and 1.16, so the values are rough. The outcome does not rest on them
+    alone.
+  deviations:
+  - The posterior is sampled with NUTS in place of JAGS, which cannot be held in the locked environment. Model and
+    priors follow the paper's JAGS files. Fewer samples are kept than the paper's 3000 (600 to 1500).
+  - The fit with alpha estimated was run under the claim's seed only.
+- claim: fig2c-msit-expectation-slower
+  outcome: reproduced
+  notebook: behaviour_msit_tms.ipynb
+  output: claim:fig2c-msit-expectation-slower
+  measured: 70.65
+  notes: Reading (a) 70.65 ms [55.4, 85.9], p = 3.0e-8, in 26 of 26 participants; reading (b), correct trials, 77.25
+    ms, p = 3.0e-8.
+- claim: msit-accuracy-incongruent
+  outcome: reproduced
+  notebook: behaviour_msit_tms.ipynb
+  output: claim:msit-accuracy-incongruent
+  measured: 0.045
+  notes: Incongruent, late minus early, 0.045 [0.012, 0.077], p = 0.012 without misses and 0.050 [0.018, 0.082],
+    p = 0.0036 with misses as errors. Congruent 0.005 (p = 0.11) and 0.004 (p = 0.28).
+- claim: fig2d-msit-model-betas
+  outcome: partially_reproduced
+  notebook: behaviour_msit_tms.ipynb
+  output: claim:fig2d-msit-model-betas
+  measured:
+  - 0.341
+  - 0.383
+  notes: Reading (c) beta1 0.341 [0.21, 0.48] and conflict 0.383 [0.26, 0.50], both pMCMC 0; reading (d) 0.326 and
+    0.387. Half of beta1 is 0.17. Beta1 is outside the tolerance of 1.07 under every reading, conflict inside. Five
+    seeds, beta1 0.341 to 0.362 (c). The Zenodo table gives 0.233 and 0.249, near Supplementary Table 3. Beta1 depends
+    on alpha, and is 0.85 with every alpha at 0.05 and 1.62 at 0.015. Question for the paper's authors, which learning
+    rates gave beta1 of 1.07.
+  deviations:
+  - The posterior is sampled with NUTS in place of JAGS, which cannot be held in the locked environment. Model and
+    priors follow the paper's JAGS files. Fewer samples are kept than the paper's 3000 (600 to 1500).
+- claim: msit-m3q-best-model
+  outcome: reproduced
+  notebook: behaviour_msit_tms.ipynb
+  output: claim:msit-m3q-best-model
+  notes: DIC for M0, M1, M2, M3(seq), M3(Q) is 1548.9, 3284.7, 1530.8, 1532.5, 1510.6 and LOOIC 1549.2, 1585.2,
+    1519.9, 1524.6, 1487.5. The chains of M1 did not agree (Gelman-Rubin 4.1), so its DIC is not usable. M2 minus
+    M3(Q) over five seeds is 15.2 to 27.3 in DIC and 25.9 to 32.4 in LOOIC. M0, M1 and M3(seq) were run under the
+    claim's seed only.
+  deviations:
+  - The posterior is sampled with NUTS in place of JAGS, which cannot be held in the locked environment. Model and
+    priors follow the paper's JAGS files. Fewer samples are kept than the paper's 3000 (600 to 1500).
+- claim: msit-theta-below-half
+  outcome: reproduced
+  notebook: behaviour_msit_tms.ipynb
+  output: claim:msit-theta-below-half
+  measured: 0.041
+  notes: Reading (a) theta 0.041 [0.00, 0.12], no sample above 0.5 (five seeds, 0.041 to 0.046). Reading (b) theta
+    0.945 [0.84, 1.00], the opposite. The criterion asks for one reading. Question for the paper's authors, which
+    trials carried the expectation in this model.
+  deviations:
+  - The posterior is sampled with NUTS in place of JAGS, which cannot be held in the locked environment. Model and
+    priors follow the paper's JAGS files. Fewer samples are kept than the paper's 3000 (600 to 1500).
+  - Reading (b) was run under the claim's seed only.
+- claim: fig3b-tms-late-slower
+  outcome: reproduced
+  notebook: behaviour_msit_tms.ipynb
+  output: claim:fig3b-tms-late-slower
+  measured: 7.48
+  notes: Sham, 42 sessions of the 21 participants with both sites, 7.48 ms [4.2, 10.8], median 8.2, p = 9.8e-5;
+    all 45 sessions 6.84 ms, p = 1.8e-4. Three conditions pooled 6.23 ms, p = 5.0e-5.
+  deviations:
+  - 21 participants have both sites in the dataset, where the paper's tests have 22. Responses are read from the
+    EEG markers, as most events files hold none.
+- claim: fig3c-theta-sfg-sequence-effect
+  outcome: reproduced
+  notebook: behaviour_msit_tms.ipynb
+  output: claim:fig3c-theta-sfg-sequence-effect
+  measured: 3.92
+  notes: 3.92 ms [0.9, 6.9], p = 0.011, n = 21. Late from the 3rd on 3.74 (p = 0.008); all 23 SFG sessions 3.13
+    (p = 0.042); Zenodo table 3.54 (p = 0.028, n = 22); condition taken from the pulses 3.45 (p = 0.032).
+  deviations:
+  - 21 participants have both sites in the dataset, where the paper's tests have 22. Responses are read from the
+    EEG markers, as most events files hold none.
+- claim: fig3c-theta-ifj-no-effect
+  outcome: reproduced
+  notebook: behaviour_msit_tms.ipynb
+  output: claim:fig3c-theta-ifj-no-effect
+  notes: -3.12 ms [-6.8, 0.6], p = 0.12, n = 21. Every variant has p of 0.12 or more.
+  deviations:
+  - 21 participants have both sites in the dataset, where the paper's tests have 22. Responses are read from the
+    EEG markers, as most events files hold none.
+- claim: fig3c-theta-sfg-over-ifj
+  outcome: reproduced
+  notebook: behaviour_msit_tms.ipynb
+  output: claim:fig3c-theta-sfg-over-ifj
+  measured: 7.04
+  notes: 7.04 ms [2.2, 11.9], p = 0.0071, n = 21. With the condition taken from the delivered pulses, which contradict
+    the labels in five sessions, 5.29 ms and p = 0.089. The Zenodo table paired by position, as the R code does,
+    gives 4.94 ms, p = 0.03, n = 22, but one pair is two different people.
+  deviations:
+  - 21 participants have both sites in the dataset, where the paper's tests have 22. Responses are read from the
+    EEG markers, as most events files hold none.
+- claim: fig3d-tms-expectation-slows-rt
+  outcome: partially_reproduced
+  notebook: behaviour_msit_tms.ipynb
+  output: claim:fig3d-tms-expectation-slows-rt
+  measured: 22.8
+  notes: RT model 22.8 [18.2, 27.6], RT and accuracy model 23.2 [18.3, 27.8], both pMCMC 0, above the tolerance
+    (18.3). Five seeds, 23.2 to 23.7. With the condition taken from the pulses 23.0.
+  deviations:
+  - The posterior is sampled with NUTS in place of JAGS, which cannot be held in the locked environment. Model and
+    priors follow the paper's JAGS files. Fewer samples are kept than the paper's 3000 (600 to 1500).
+  - Alpha is the posterior mode of the fit on the fifth run of each sub-block (BEHAVIOR_TMS_models_.R). The four
+    further seeds were run on the model of RT and accuracy only, with two chains of 200 samples.
+- claim: tms-no-general-effect
+  outcome: reproduced
+  notebook: behaviour_msit_tms.ipynb
+  output: claim:tms-no-general-effect
+  notes: RT model beta8 -0.66 (pMCMC 0.64) and beta4 4.80 [-0.1, 10.7] (0.071); RT and accuracy model beta8 -0.59
+    (0.69) and beta4 4.63 [-0.7, 9.9] (0.095). Over the five seeds the pMCMC of beta4 is 0.095, 0.085, 0.045, 0.085
+    and 0.060, so one seed gives the other outcome.
+  deviations:
+  - The posterior is sampled with NUTS in place of JAGS, which cannot be held in the locked environment. Model and
+    priors follow the paper's JAGS files. Fewer samples are kept than the paper's 3000 (600 to 1500).
+  - Alpha is the posterior mode of the fit on the fifth run of each sub-block (BEHAVIOR_TMS_models_.R). The four
+    further seeds were run on the model of RT and accuracy only, with two chains of 200 samples.
+  seed_sensitive: true
+- claim: fig3d-theta-sfg-enhances-expectation
+  outcome: reproduced
+  notebook: behaviour_msit_tms.ipynb
+  output: claim:fig3d-theta-sfg-enhances-expectation
+  measured: 15.4
+  notes: RT model 15.4 [6.9, 23.8], pMCMC 0; RT and accuracy model 14.7 [7.3, 22.6], pMCMC 0.0013 (limit 16.3).
+    Five seeds, 14.0 to 15.1. With the condition taken from the pulses 10.5, pMCMC 0.013. Cohen's d is unstable,
+    as its denominator comes close to zero.
+  deviations:
+  - The posterior is sampled with NUTS in place of JAGS, which cannot be held in the locked environment. Model and
+    priors follow the paper's JAGS files. Fewer samples are kept than the paper's 3000 (600 to 1500).
+  - Alpha is the posterior mode of the fit on the fifth run of each sub-block (BEHAVIOR_TMS_models_.R). The four
+    further seeds were run on the model of RT and accuracy only, with two chains of 200 samples.
+- claim: tms-no-direct-accuracy-effect
+  outcome: reproduced
+  notebook: behaviour_msit_tms.ipynb
+  output: claim:tms-no-direct-accuracy-effect
+  notes: Beta a5 0.056 [-0.24, 0.36], pMCMC 0.71 (five seeds, 0.63 to 0.76). Variants a4 -0.17 (0.29), a2 0.02 (0.81),
+    a3 0.01 (0.90).
+  deviations:
+  - The posterior is sampled with NUTS in place of JAGS, which cannot be held in the locked environment. Model and
+    priors follow the paper's JAGS files. Fewer samples are kept than the paper's 3000 (600 to 1500).
+  - Alpha is the posterior mode of the fit on the fifth run of each sub-block (BEHAVIOR_TMS_models_.R). The four
+    further seeds were run on the model of RT and accuracy only, with two chains of 200 samples.
+- claim: tms-theta-sfg-improves-nogo
+  outcome: reproduced
+  notebook: behaviour_msit_tms.ipynb
+  output: claim:tms-theta-sfg-improves-nogo
+  measured:
+  - 0.42
+  - 0.663
+  notes: a1 * beta7 0.42 [0.14, 0.75], pMCMC 0.0013 (five seeds, 0.39 to 0.43); a1 * beta1 0.66 [0.28, 1.02], pMCMC
+    0 (0.65 to 0.67, limit 0.69).
+  deviations:
+  - The posterior is sampled with NUTS in place of JAGS, which cannot be held in the locked environment. Model and
+    priors follow the paper's JAGS files. Fewer samples are kept than the paper's 3000 (600 to 1500).
+  - Alpha is the posterior mode of the fit on the fifth run of each sub-block (BEHAVIOR_TMS_models_.R). The four
+    further seeds were run on the model of RT and accuracy only, with two chains of 200 samples.
+- claim: fig2e-expectation-sfg-parietal
+  outcome: not_reproduced
+  notebook: fmri_msit.ipynb
+  output: claim:fig2e-expectation-sfg-parietal
+  notes: No significant cluster within 8 mm of any of the three peaks in the main run or in any variant of F1 to
+    F4. Highest z within 8 mm in the main run is 2.23 (left SFG), 2.89 (right SFG) and 1.61 (medial parietal), against
+    3.85, 3.73 and 3.62. Three variants have one significant cluster elsewhere, near the cerebellum.
+  deviations:
+  - FSL cannot be held in the locked environment. Motion correction, high-pass filter, first level, FLAME1 and cluster
+    inference are carried out by Python code after FSL's methods (fmri.py), and registration by ANTs.
+  - No T1 image can be read, so the mean EPI is registered to the template directly.
+  - The onsets of sub-01, sub-19 and sub-26 are moved so that the first is at 0, as the stored ones do not start
+    with the scan.
+- claim: fig2e-expectation-peak-left-sfg
+  outcome: not_reproduced
+  notebook: fmri_msit.ipynb
+  output: claim:fig2e-expectation-peak-left-sfg
+  notes: No significant frontal cluster of the expectancy contrast in any variant. The highest z in the superior
+    frontal region, not significant, is 2.93 at 22 42 38, in the right hemisphere.
+  deviations:
+  - FSL cannot be held in the locked environment. Motion correction, high-pass filter, first level, FLAME1 and cluster
+    inference are carried out by Python code after FSL's methods (fmri.py), and registration by ANTs.
+  - No T1 image can be read, so the mean EPI is registered to the template directly.
+  - The onsets of sub-01, sub-19 and sub-26 are moved so that the first is at 0, as the stored ones do not start
+    with the scan.
+- claim: fig2e-conflict-fef-ifj
+  outcome: reproduced
+  notebook: fmri_msit.ipynb
+  output: claim:fig2e-conflict-fef-ifj
+  notes: All four places have a significant cluster within 8 mm in the main run and every variant. Highest z within
+    8 mm in the main run is 4.90 (left IFJ), 4.67 (right IFJ), 4.22 (right FEF) and 4.76 (left FEF).
+  deviations:
+  - FSL cannot be held in the locked environment. Motion correction, high-pass filter, first level, FLAME1 and cluster
+    inference are carried out by Python code after FSL's methods (fmri.py), and registration by ANTs.
+  - No T1 image can be read, so the mean EPI is registered to the template directly.
+  - The onsets of sub-01, sub-19 and sub-26 are moved so that the first is at 0, as the stored ones do not start
+    with the scan.
+- claim: fig2e-replication-expectation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds 29 participants, 26 with fMRI. The 56 participants of the replication are in neither
+    this dataset nor the paper's Zenodo deposit, which holds their behaviour only.
+- claim: fig4a-theta-tms-over-sham
+  outcome: blocked
+  blocked_by: too_large
+  notes: The cells in eeg_tms_cells.py and its helper eeg.py are written for this claim. The full run of the entry
+    reached it after 39 minutes and was stopped 16 minutes into it, when the time of the author run ended, and the
+    notebook needs about 20. Its parts were run to the end while it was developed, with other seeds in the first
+    level. Those results are not given here, as they are not in an executed copy. Open for the paper's authors,
+    the EEG reference (E7) and whether clusters were formed on the chart or over all electrodes (E2).
+- claim: fig4b-theta-over-arrhythmic-trend
+  outcome: blocked
+  blocked_by: too_large
+  notes: The cells in eeg_tms_cells.py and its helper eeg.py are written for this claim. The full run of the entry
+    reached it after 39 minutes and was stopped 16 minutes into it, when the time of the author run ended, and the
+    notebook needs about 20. Its parts were run to the end while it was developed, with other seeds in the first
+    level. Those results are not given here, as they are not in an executed copy.
+- claim: fig4c-theta-sfg-over-ifj
+  outcome: blocked
+  blocked_by: too_large
+  notes: The cells in eeg_tms_cells.py and its helper eeg.py are written for this claim. The full run of the entry
+    reached it after 39 minutes and was stopped 16 minutes into it, when the time of the author run ended, and the
+    notebook needs about 20. Its parts were run to the end while it was developed, with other seeds in the first
+    level. Those results are not given here, as they are not in an executed copy.
+- claim: fig5a-expectation-theta
+  outcome: blocked
+  blocked_by: too_large
+  notes: The cells in eeg_tms_cells.py and its helper eeg.py are written for this claim. The full run of the entry
+    reached it after 39 minutes and was stopped 16 minutes into it, when the time of the author run ended, and the
+    notebook needs about 20. Its parts were run to the end while it was developed, with other seeds in the first
+    level. Those results are not given here, as they are not in an executed copy.
+- claim: fig5b-expectation-pac
+  outcome: blocked
+  blocked_by: too_large
+  notes: The cells in eeg_tms_cells.py and its helper eeg.py are written for this claim. The full run of the entry
+    reached it after 39 minutes and was stopped 16 minutes into it, when the time of the author run ended, and the
+    notebook needs about 20. Its parts were run to the end while it was developed, with other seeds in the first
+    level. Those results are not given here, as they are not in an executed copy. Open for the paper's authors,
+    the filters of the coupling measure and the electrodes of the chart.
+- claim: fig5c-theta-tms-expectation-power
+  outcome: blocked
+  blocked_by: too_large
+  notes: The cells in eeg_tms_cells.py and its helper eeg.py are written for this claim. The full run of the entry
+    reached it after 39 minutes and was stopped 16 minutes into it, when the time of the author run ended, and the
+    notebook needs about 20. Its parts were run to the end while it was developed, with other seeds in the first
+    level. Those results are not given here, as they are not in an executed copy.
+- claim: fig5d-theta-tms-expectation-sfg-over-ifj
+  outcome: blocked
+  blocked_by: too_large
+  notes: The cells in eeg_tms_cells.py and its helper eeg.py are written for this claim. The full run of the entry
+    reached it after 39 minutes and was stopped 16 minutes into it, when the time of the author run ended, and the
+    notebook needs about 20. Its parts were run to the end while it was developed, with other seeds in the first
+    level. Those results are not given here, as they are not in an executed copy.
+- claim: tms-no-pac-modulation
+  outcome: blocked
+  blocked_by: too_large
+  notes: The cells in eeg_tms_cells.py and its helper eeg.py are written for this claim. The full run of the entry
+    reached it after 39 minutes and was stopped 16 minutes into it, when the time of the author run ended, and the
+    notebook needs about 20. Its parts were run to the end while it was developed, with other seeds in the first
+    level. Those results are not given here, as they are not in an executed copy. Open for the paper's authors,
+    which regressors were tested.
+- claim: fig4a-source-right-lateral-pfc
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: The sources need each participant's cortex and head model, built from the T1 and T2 images, and none of
+    the 55 images can be read at its pinned address. Electrode positions are given for three of 45 sessions. Brainstorm
+    and DUNEuro cannot be held in the locked environment. The electrode-level claim this one depends on is also
+    blocked.
+- claim: fig4-conjunction-near-fmri-site
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: The sources need each participant's cortex and head model, built from the T1 and T2 images, and none of
+    the 55 images can be read at its pinned address. Electrode positions are given for three of 45 sessions. Brainstorm
+    and DUNEuro cannot be held in the locked environment. The electrode-level claim this one depends on is also
+    blocked.
+- claim: fig5a-source-right-lateral-pfc
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: The sources need each participant's cortex and head model, built from the T1 and T2 images, and none of
+    the 55 images can be read at its pinned address. Electrode positions are given for three of 45 sessions. Brainstorm
+    and DUNEuro cannot be held in the locked environment. The electrode-level claim this one depends on is also
+    blocked.
+- claim: fig5cd-alpha-right-frontolateral-source
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: The sources need each participant's cortex and head model, built from the T1 and T2 images, and none of
+    the 55 images can be read at its pinned address. Electrode positions are given for three of 45 sessions. Brainstorm
+    and DUNEuro cannot be held in the locked environment. The electrode-level claim this one depends on is also
+    blocked.
+findings:
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: The TMS condition labels contradict the pulses delivered before the stimuli in five sessions. Runs
+    labelled theta follow arrhythmic pulses and runs labelled no-theta follow rhythmic ones in 10 of 40 active runs
+    of sub-05 SFG, 30 of 40 in both sessions of sub-11 and 20 of 40 in both sessions of sub-13. The paper's comparison
+    of SFG and IFJ loses significance when the condition is taken from the pulses.
+  notebook: behaviour_msit_tms.ipynb
+  output: finding-tms-condition-labels
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: The MSIT event onsets of sub-01, sub-19 and sub-26 do not start with the scan (first onset 8.1, 13.9
+    and 76.4 s, against at most 0.02 s in the other 23). The conflict regressor fits the BOLD signal best near minus
+    the first onset (sub-26 explains 0.155 of the variance there against 0.027 as stored), and with the first onset
+    at 0 the scan ends 7 to 11 s after the last stimulus, as in the others. Nothing in the files says so.
+  notebook: fmri_msit.ipynb
+  output: finding-msit-clock
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: format_error
+  about: data
+  severity: major
+  statement: None of the 55 anatomical images (T1w and T2w) can be read at the address the snapshot gives; the archive
+    answers 404 NoSuchVersion. All 26 BOLD files answer. Individual anatomy, and so the paper's source analysis,
+    cannot be repeated.
+  notebook: fmri_msit.ipynb
+  output: finding-anatomy-unreadable
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: data_missing
+  about: data
+  severity: major
+  statement: 35 of the 45 events files of the TMS sessions hold no reaction times or responses. They can be recovered
+    from the EEG markers S 1 and S 2.
+  notebook: behaviour_msit_tms.ipynb
+  output: finding-responses-missing
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The EEG recording of sub-08, SFG, ends at 1630 s while the task runs to 2198 s, so 329 of 1200 stimuli
+    have no EEG.
+  notebook: behaviour_msit_tms.ipynb
+  output: finding-eeg-truncated
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The 56 participants of the paper's fMRI replication are not in the dataset.
+  notebook: fmri_msit.ipynb
+  output: finding-replication-missing
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: Counts of TMS runs differ from the design. Sub-29 SFG has 48 runs in place of 60, and sub-17, sub-26
+    and sub-29 SFG have unequal numbers of theta and no-theta runs. Sub-17 and sub-29 SFG give code 81 (theta) to
+    all pulses. Nine sessions lack 1 to 4 stimuli. Six events files have columns without a description (delta, fixed).
+  notebook: behaviour_msit_tms.ipynb
+  output: finding-tms-design-counts
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: other
+  about: data
+  severity: minor
+  statement: The repetition time is 2.21 s in the headers and sidecars, where the paper says 2.39 s, and voxels
+    are 2.97 x 2.97 x 4.02 mm, where it says 3 mm. The scan of sub-07 ends 33 s before the last stimulus.
+  notebook: fmri_msit.ipynb
+  output: finding-scan-parameters
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: Two of the 64 EEG channels are named 31 and 32 with no description, in all 45 recordings, and electrode
+    positions are given for three of 45 sessions.
+  versions:
+  - 1.0.1
+- kind: code_mismatch
+  about: paper
+  statement: The accuracy column of the MSIT table on Zenodo agrees with the stimulus and the response in 92.0%
+    of trials, while the dataset's column does so in all. In the replication table incongruent trials are 49% correct.
+    The paper's MSIT models, which enter errors with a negative sign, were fitted to this column.
+  notebook: behaviour_zenodo.ipynb
+  output: finding-zenodo-msit-accuracy
+- kind: code_mismatch
+  about: paper
+  statement: In the TMS table on Zenodo participant 8 (Dsu2) joins two people, sub-02 and sub-10. This gives 22
+    per site, and the R code pairs the sites by position, so one pair of the SFG against IFJ test is two different
+    people.
+  notebook: behaviour_zenodo.ipynb
+  output: finding-zenodo-tms-participant
+- kind: paper_inconsistency
+  about: paper
+  statement: The text gives beta1 of 1.07 for the MSIT while Supplementary Table 3 gives 0.23. The fit of the paper's
+    table here gives 0.23, and values near 1 come only with learning rates fixed near 0.05 or below. Question for
+    the authors, which learning rates gave 1.07?
+  notebook: behaviour_msit_tms.ipynb
+  output: claim:fig2d-msit-model-betas
+- kind: methods_unavailable
+  about: paper
+  statement: In the MSIT control model theta is near 0.04 with expectation on all trials and near 0.95 with expectation
+    on non-conflict trials only, as the deposited model file has it. Question for the authors, which was run?
+  notebook: behaviour_msit_tms.ipynb
+  output: claim:msit-theta-below-half
+- kind: methods_unavailable
+  about: paper
+  statement: The code has no script for the fMRI first level or the EEG analyses. Questions for the authors. What
+    were the smoothing, filter, event duration, response function and learning rates of the fMRI model? To which
+    reference were the EEG data brought, were clusters formed on the chart or over electrodes, and which filters
+    were used for the coupling measure?
