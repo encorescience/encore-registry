@@ -60,6 +60,6 @@ agrees with the tissue volumes; no map is deposited twice; snapshots 1.0.0 and 1
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/callaghan-2014-01.yaml`](../../attempts/callaghan-2014-01.yaml).
 
-- `reproduce_callaghan_2014.ipynb`: the analysis. It takes about six minutes and 8 GB of memory.
+- `reproduce_callaghan_2014.ipynb`: the analysis. It takes about eight minutes and up to 12 GB of memory.
 - `mpm.py`: loading the maps, the voxel-wise regression with SPM's random field correction, and the atlas
   regions. Other notebooks on this dataset can import it.

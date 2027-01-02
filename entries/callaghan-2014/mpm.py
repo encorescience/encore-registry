@@ -12,7 +12,8 @@ cite the paper's Methods):
   implemented in SPM" (Methods, SPM analysis in the brain). The formulas are SPM's published ones: the
   roughness of the normalised residuals (Kiebel et al. 1999), resel counts and Euler characteristic
   densities (Worsley et al. 1996), and the lower of the random field and the Bonferroni thresholds.
-  SPM8 estimates roughness from at most 64 residual images; all 138 are used here.
+  SPM8 estimates roughness from at most 64 residual images; all 138 are used here, and the notebook shows
+  the limits with 64 as well.
 - Masks (M4): the dataset's GM and WM masks; ``average_tissue`` allows them to be rebuilt.
 - Regions (M5): AAL; Talairach Daemon labels for the red nucleus, the substantia nigra and the lobes of
   white matter (the source of the WFU toolbox's labels); the JHU ICBM-DTI-81 and the Juelich atlases for tracts.
@@ -406,6 +407,16 @@ def callosum_from_mt(mt, level, width=5):
 
 
 # ---------------------------------------------------------------- plots
+def outlines(axes, mask, colour, cuts):
+    """Draw the edge of a volume over the slices that ``slices`` drew with the same cuts."""
+    x, y, z = xyz()
+    for ax, (d, mm) in zip(np.ravel(axes), cuts):
+        i = {"x": 90 - mm, "y": mm + 126, "z": mm + 72}[d]
+        m, h, v = {"x": (mask[i].T, y, z), "y": (mask[:, i].T, x, z), "z": (mask[:, :, i].T, x, y)}[d]
+        if m.any():
+            ax.contour(h, v, m.astype(float), [0.5], colors=[colour], linewidths=1)
+
+
 def slices(axes, bg, layers, cuts, legend=True):
     """Draw boolean volumes as colours over slices of a background map.
 
