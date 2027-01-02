@@ -1,0 +1,55 @@
+# Cavanagh et al. (2019) from OpenNeuro ds005114
+
+Tests the findings of [Cavanagh et al. (2019)](https://doi.org/10.1007/s11682-019-00171-y) on
+[ds005114](https://openneuro.org/datasets/ds005114/versions/1.0.0), snapshot 1.0.0: EEG of the DPX task in patients
+with sub-acute mild traumatic brain injury and in controls over three sessions, with questionnaires and test scores.
+
+| Claim | Outcome |
+|---|---|
+| table1-sample-and-attrition | Reproduced |
+| table1-groups-differ-premorbid-iq | Reproduced |
+| table1-neuropsychology | Reproduced |
+| table2-injury-characteristics | Reproduced (assumption) |
+| fig1-more-symptoms-in-mtbi | Reproduced |
+| table3-only-nsi-converges | Reproduced |
+| rivermead-no-change | Reproduced |
+| table3-questionnaire-reliability | Reproduced |
+| nsi-dimensions-correlated | Reproduced |
+| fig3b-slower-rt-in-mtbi | Not reproduced |
+| fig3a-accuracy-not-different | Not reproduced |
+| table3-no-control-specific-deficit | Reproduced |
+| table3-task-reliability-range | Not reproduced |
+| fig4ac-theta-power-cue-effect | Reproduced, depends on the seed |
+| fig4eg-theta-synchrony-cue-effect | Not reproduced |
+| fig4d-theta-power-no-group-effect | Reproduced |
+| fig4h-bilateral-synchrony-no-group-effect | Reproduced |
+| table3-left-synchrony-group-by-session | Not reproduced |
+| table3-right-synchrony-no-group-effect | Reproduced |
+| table3-eeg-reliability | Partially reproduced (assumption), depends on the seed |
+| fig5-synchrony-predicts-recovery | Not reproduced |
+| suppfig7-recovery-by-hemisphere | Reproduced (assumption), depends on the seed |
+| suppfig6-f5-misses-peak-session3 | Reproduced |
+| suppfig11-no-posterior-difference | Reproduced (assumption), depends on the seed |
+| suppfig8-no-fa-group-difference | Blocked: data missing |
+| fig6ab-one-component-separates-groups | Blocked: data missing |
+| fig6b-left-synchrony-lower-in-mtbi | Blocked: data missing |
+| topf-does-not-explain-synchrony | Blocked: data missing |
+| fig6c-fa-correlates-with-left-synchrony | Blocked: data missing |
+| fig6c-weaker-correlation-in-mtbi | Blocked: data missing |
+| fig6d-fewer-voxels-in-mtbi | Blocked: data missing |
+| fig6e-lower-fa-in-mtbi | Blocked: data missing |
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
+
+Checks made on the data: sex, age and group of participants.tsv against the authors' table; number of trials and shares
+of the probe types; ranges of scores and reaction times; sampling rate and duration against the file sizes; the clock
+of the triggers, from the response to the cue (within 40 ms of the other recordings in 158 of 181; the rest are named
+in the notebook); recordings stored twice; and the left synchrony against the values the authors deposited.
+
+The attempt record, with the reasons and the differences from the paper's method, is
+[`attempts/cavanagh-2019-joint-01.yaml`](../../attempts/cavanagh-2019-joint-01.yaml).
+
+- `reproduce_cavanagh_2019.ipynb`: the analysis. It takes about 22 minutes, most of it reading and processing 49 GB of EEG.
+- `dpx.py`: loading the tables and events at the pinned version, scoring behavior, exclusions.
+- `eeg_dpx.py`: the EEG pipeline (artifacts, ICA, surface Laplacian, wavelets, phase synchrony), in memory.
+- `stats_dpx.py`: the mixed model with autoregressive residuals, reliabilities and the cluster test.

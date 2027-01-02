@@ -1,0 +1,649 @@
+schema_version: 3
+id: cavanagh-2019-joint-01
+datasets:
+- archive: openneuro
+  id: ds005114
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds005114.v1.0.0
+  relation: primary
+paper: doi:10.1007/s11682-019-00171-y
+date: '2027-01-02'
+entry: cavanagh-2019-joint
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53234734658
+outcomes:
+- claim: table1-sample-and-attrition
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:table1-sample-and-attrition
+  measured:
+  - 52
+  - 41
+  - 30
+  - 32
+  - 31
+  - 27
+  notes: All six counts match, as do the numbers of women (controls 16, 15, 12; mTBI 19, 15, 10).
+  deviations:
+  - Scores are read from the table the authors' scripts load (code/BigAgg_4DPX.mat), since participants.tsv
+    holds only sex, age and group.
+- claim: table1-groups-differ-premorbid-iq
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:table1-groups-differ-premorbid-iq
+  measured:
+  - 105.38
+  - 94.51
+  notes: t = 3.52, p = 0.0007. TOPF is missing for one patient, so n is 32 and 51.
+- claim: table1-neuropsychology
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:table1-neuropsychology
+  measured:
+  - 29.59
+  - 28.96
+  - 14.78
+  - 13.54
+  - 10.53
+  - 9.23
+  - 11.03
+  - 9.52
+  - 9.01
+  - 7.77
+  - 48.66
+  - 37.9
+  notes: 'p values: age 0.787, education 0.024, Coding 0.029, Span 0.010, HVLT-R Trials 1 to 3 0.0006,
+    Delay Recall 0.0001.'
+- claim: table2-injury-characteristics
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:table2-injury-characteristics
+  assumed: true
+  measured:
+  - 10
+  - 5
+  - 4.5
+  - 13.25
+  - 38
+  - 29
+  - 48.1
+  notes: 'Loss of memory is 29 against the paper''s 27. The motor vehicle share is 48.1% with car accident,
+    motorcycle and hit by car (the value measured), 55.8% with ATV, 4 wheeler, motocross and a fall from
+    a truck added, and 38.5% with car accident alone, which is outside the tolerance. Question for the
+    paper''s authors: which mechanisms make up the 52%?'
+  deviations:
+  - 'The mechanism is free text in code/BigAgg_4BIDS.xlsx. Which entries are motor vehicle accidents is
+    assumed: car accident, motorcycle accident and hit by car, all on-road motor vehicles.'
+  - Quartiles follow MATLAB's quantile definition, as s3 was run in MATLAB. Numpy's default gives an interquartile
+    range of 10.6 minutes for the loss of consciousness.
+- claim: fig1-more-symptoms-in-mtbi
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:fig1-more-symptoms-in-mtbi
+  notes: FrSBe F(1,82.58) = 10.15, p = 0.002; BDI F(1,79.38) = 13.06, p = 0.0005; NSI F(1,78.25) = 15.21,
+    p = 0.0002, the values of Table 3. The mTBI means are higher (61.69 against 51.00, 13.27 against 5.81,
+    21.67 against 8.02).
+  deviations:
+  - The model was written in Python (REML, first-order autoregressive residuals, Satterthwaite degrees
+    of freedom). The group tests match Table 3 to the digits printed; the denominator degrees of freedom
+    of the interactions differ slightly.
+- claim: table3-only-nsi-converges
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:table3-only-nsi-converges
+  notes: Interaction NSI F(2,124.61) = 4.91, p = 0.009; FrSBe p = 0.63; BDI p = 0.78. The NSI difference
+    between groups is 19.04, 8.45 and 11.60 over the sessions. With session continuous the NSI interaction
+    has p = 0.059. NSI somatic p = 0.0009.
+  deviations:
+  - The model was written in Python, as for fig1-more-symptoms-in-mtbi.
+- claim: rivermead-no-change
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:rivermead-no-change
+  notes: One-way ANOVA F = 0.12, p = 0.885. Means 23.19, 23.15 and 24.81. The slope over session as a
+    continuous variable has t = 0.41, p = 0.685, the values the paper prints. With the sessions of a patient
+    tied together p = 0.81.
+- claim: table3-questionnaire-reliability
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:table3-questionnaire-reliability
+  measured:
+  - 0.905
+  - 0.798
+  - 0.871
+  - 0.891
+  - 0.895
+  - 0.851
+  - 0.92
+  notes: Measured values are reading (a), the average-measures ICC. Cronbach's alpha is 0.903, 0.794,
+    0.868, 0.888, 0.897, 0.870 and 0.917. Both readings have all seven values within tolerance.
+- claim: nsi-dimensions-correlated
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:nsi-dimensions-correlated
+  measured:
+  - 0.818
+  - 0.863
+  notes: Measured values are reading (a), both groups at session 1. All readings match. Reading (b), both
+    groups and all sessions pooled, gives 0.780 to 0.841, the range printed.
+  deviations:
+  - The paper does not say which scores enter; the four readings of the criterion were run and agree.
+- claim: fig3b-slower-rt-in-mtbi
+  outcome: not_reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:fig3b-slower-rt-in-mtbi
+  notes: 'RT group effect F(1,75.88) = 2.82, p = 0.097; interaction p = 0.24. Means 654.5 ms (mTBI) and
+    596.2 ms (controls). Accuracy has F(1,72.70) = 6.87, p = 0.011, close to the row Table 3 labels RT
+    (F = 6.61, p = .01). The authors'' scripts exchange the two labels (finding-rt-accuracy-exchanged),
+    so the paper''s statement most likely rests on the accuracy data. With recordings of 100 cues or more
+    p = 0.082; with the task program''s bX codes p = 0.105. Question for the paper''s authors: are the
+    RT and accuracy rows of Table 3 exchanged?'
+  deviations:
+  - RT and accuracy are scored from the EEG triggers, since the behavior files are not in the dataset.
+  - Trials with a missed cue or probe response are left out (code/BEH_DPX.m, "Get rid of missed trials").
+  - The first sessions of 3001, 3002 and 3017 cannot be scored from their triggers, and some second parts
+    of recordings that the authors merged are not in the dataset.
+- claim: fig3a-accuracy-not-different
+  outcome: not_reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:fig3a-accuracy-not-different
+  notes: Accuracy group effect F(1,72.70) = 6.87, p = 0.011; interaction p = 0.096. Means 88.7% (mTBI)
+    and 92.6% (controls), the direction of the paper. The RT effect (F = 2.82, p = 0.097) is close to
+    the row Table 3 labels Acc (F = 3.24, p = .08). With recordings of 100 cues or more p = 0.009; with
+    the task program's bX codes p = 0.012. See fig3b-slower-rt-in-mtbi for the question to the authors.
+  deviations:
+  - Scored from the EEG triggers, as for fig3b-slower-rt-in-mtbi.
+- claim: table3-no-control-specific-deficit
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:table3-no-control-specific-deficit
+  notes: bX minus aX RT, group p = 0.89, interaction p = 0.20 (means -57 and -70 ms). Accuracy, group
+    F(1,77.13) = 3.40, p = 0.069, interaction p = 0.13 (means -10.0 and -14.2 points). The accuracy result
+    is near the threshold. With recordings of 100 cues or more the group effect has p = 0.043, with the
+    task program's bX codes p = 0.033, and as the ratio bX / aX p = 0.051.
+  deviations:
+  - Scored from the EEG triggers, as for fig3b-slower-rt-in-mtbi.
+  - The probe codes of bX are those of the authors' scripts and the claims file (57, 62, 69, 75, 81).
+    The task program presents bX under 63 and bY under 62 (finding-event-labels); the program's codes
+    are a variant.
+- claim: table3-task-reliability-range
+  outcome: not_reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:table3-task-reliability-range
+  measured:
+  - 0.79
+  - 0.938
+  - 0.746
+  - 0.836
+  - 0.58
+  - -0.112
+  - 0.509
+  - 0.712
+  notes: Measured values are reading (a). Three of eight are within tolerance under (a) and four under
+    (b). With the RT and accuracy rows of Table 3 exchanged, six are within tolerance under both; the
+    two that are not are bX minus aX in RT. The range is wide here too (-0.11 to 0.94).
+  deviations:
+  - Scored from the EEG triggers, as for fig3b-slower-rt-in-mtbi.
+- claim: fig4ac-theta-power-cue-effect
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:fig4ac-theta-power-cue-effect
+  seed_sensitive: true
+  notes: 175 recordings. Cluster p at a forming p of .05 is 0.018 under O1 (a) and 0.016 under (b), and
+    0.004 for both at .01. The largest difference is at 4.27 Hz (a) and 4.63 Hz (b), 410 and 390 ms. Seeds
+    +0, +1000, +2000, +3000, +4000 give cluster p 0.018, 0.026, 0.020, 0.018, 0.064 (a) and 0.016, 0.032,
+    0.022, 0.018, 0.066 (b) at .05, and 0.004 to 0.008 at .01; the largest difference lies from 4.27 to
+    6.88 Hz in all. Three recordings have differences beyond 10 dB; without them p = 0.004, and the largest
+    difference under (a) is at 3.95 Hz. About 73% of the recordings have more power after B cues.
+  deviations:
+  - The blink components the authors chose by hand are not available; both automatic rules of APPLE_DPX.m
+    were run.
+  - The VEOG is set to zero mean in each epoch before rule (a). The deposited recordings are not high-passed,
+    and the rule finds no blink in the raw VEOG.
+  - The ICA is infomax solved by Picard on about 60,000 samples per recording, not EEGLAB's runica on
+    all.
+  - The pipeline agrees only in part with the authors' deposited left synchrony (r = 0.45 and 0.36 over
+    58 participants).
+  - Recordings whose second part is missing from the dataset enter with what is there, or are left out
+    below 20 trials.
+  - '"4.5 Hz" is the code''s 20th wavelet, 4.6 Hz.'
+  - The cluster test is the one the Methods describe (500 shuffles), with the statistic of the deposited
+    Run_Thresh_2D.m, where the shuffles are commented out and a fixed threshold is used. Clusters are
+    formed for each sign apart.
+- claim: fig4eg-theta-synchrony-cue-effect
+  outcome: not_reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:fig4eg-theta-synchrony-cue-effect
+  notes: No B above A cluster with p < .05 covers 400 to 700 ms at 4.6 Hz under any reading or seed (smallest
+    p 0.102). Window mean -0.004 (a) and -0.005 (b), 95% intervals -0.016 to 0.008 and -0.017 to 0.007.
+    The largest difference at the claim's seed is at 3.1 Hz (a) and 20.9 Hz (b). At 4.6 Hz it is at 110
+    ms, before that of power (390 ms). The left synchrony the authors deposited for 61 participants at
+    session 1 has a mean of 0.016 in the window (p = 0.26), so an effect of cue is not evident there either.
+    Session 1 values here correlate with theirs at r = 0.45 (a) and 0.36 (b).
+  deviations:
+  - The blink components the authors chose by hand are not available; both automatic rules of APPLE_DPX.m
+    were run.
+  - The VEOG is set to zero mean in each epoch before rule (a). The deposited recordings are not high-passed,
+    and the rule finds no blink in the raw VEOG.
+  - The ICA is infomax solved by Picard on about 60,000 samples per recording, not EEGLAB's runica on
+    all.
+  - The pipeline agrees only in part with the authors' deposited left synchrony (r = 0.45 and 0.36 over
+    58 participants).
+  - Recordings whose second part is missing from the dataset enter with what is there, or are left out
+    below 20 trials.
+  - '"4.5 Hz" is the code''s 20th wavelet, 4.6 Hz.'
+  - The cluster test is the one the Methods describe (500 shuffles), with the statistic of the deposited
+    Run_Thresh_2D.m, where the shuffles are commented out and a fixed threshold is used. Clusters are
+    formed for each sign apart.
+- claim: fig4d-theta-power-no-group-effect
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:fig4d-theta-power-no-group-effect
+  notes: Group p = 0.200 (a) and 0.216 (b), interaction p = 0.343 and 0.352, session 1 t test p = 0.471
+    and 0.457 (41 mTBI, 27 controls). Over seeds and readings the smallest p is 0.114. Means per session
+    in dB, reading (b), controls 0.55, 1.14, 1.28 and mTBI 0.88, 0.08, 0.13.
+  deviations:
+  - The blink components the authors chose by hand are not available; both automatic rules of APPLE_DPX.m
+    were run.
+  - The VEOG is set to zero mean in each epoch before rule (a). The deposited recordings are not high-passed,
+    and the rule finds no blink in the raw VEOG.
+  - The ICA is infomax solved by Picard on about 60,000 samples per recording, not EEGLAB's runica on
+    all.
+  - The pipeline agrees only in part with the authors' deposited left synchrony (r = 0.45 and 0.36 over
+    58 participants).
+  - Recordings whose second part is missing from the dataset enter with what is there, or are left out
+    below 20 trials.
+  - '"4.5 Hz" is the code''s 20th wavelet, 4.6 Hz.'
+- claim: fig4h-bilateral-synchrony-no-group-effect
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:fig4h-bilateral-synchrony-no-group-effect
+  notes: 'Group p from 0.298 to 0.536, group by session 0.324 to 0.560, group by laterality 0.811 to 0.886
+    and the three-way term 0.611 to 0.861, over the four combinations of O1 and O4. Over the seeds the
+    smallest p is 0.055. With the mean of left and right, group p = 0.319 and 0.536. Question for the
+    paper''s authors: how were the two rows per session tied in the model? It does not change this outcome.'
+  deviations:
+  - The blink components the authors chose by hand are not available; both automatic rules of APPLE_DPX.m
+    were run.
+  - The VEOG is set to zero mean in each epoch before rule (a). The deposited recordings are not high-passed,
+    and the rule finds no blink in the raw VEOG.
+  - The ICA is infomax solved by Picard on about 60,000 samples per recording, not EEGLAB's runica on
+    all.
+  - The pipeline agrees only in part with the authors' deposited left synchrony (r = 0.45 and 0.36 over
+    58 participants).
+  - Recordings whose second part is missing from the dataset enter with what is there, or are left out
+    below 20 trials.
+  - '"4.5 Hz" is the code''s 20th wavelet, 4.6 Hz.'
+- claim: table3-left-synchrony-group-by-session
+  outcome: not_reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:table3-left-synchrony-group-by-session
+  notes: Interaction F(2,131.51) = 1.24, p = 0.292 (a) and F(2,133.32) = 1.67, p = 0.193 (b); group p
+    = 0.561 and 0.922. Control means over sessions 0.019, -0.004, -0.050 under (b), lowest at session
+    3. Over the seeds the interaction p runs from 0.193 to 0.984, and the control mean is lowest at session
+    3 in five of ten runs. With session continuous p = 0.122 and 0.068.
+  deviations:
+  - The blink components the authors chose by hand are not available; both automatic rules of APPLE_DPX.m
+    were run.
+  - The VEOG is set to zero mean in each epoch before rule (a). The deposited recordings are not high-passed,
+    and the rule finds no blink in the raw VEOG.
+  - The ICA is infomax solved by Picard on about 60,000 samples per recording, not EEGLAB's runica on
+    all.
+  - The pipeline agrees only in part with the authors' deposited left synchrony (r = 0.45 and 0.36 over
+    58 participants).
+  - Recordings whose second part is missing from the dataset enter with what is there, or are left out
+    below 20 trials.
+  - '"4.5 Hz" is the code''s 20th wavelet, 4.6 Hz.'
+- claim: table3-right-synchrony-no-group-effect
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:table3-right-synchrony-no-group-effect
+  notes: Group p = 0.676 (a) and 0.680 (b), interaction p = 0.713 and 0.806. Over the seeds the smallest
+    p is 0.089. Means per session under (b), controls 0.003, 0.024, 0.011 and mTBI 0.011, 0.007, 0.000.
+  deviations:
+  - The blink components the authors chose by hand are not available; both automatic rules of APPLE_DPX.m
+    were run.
+  - The VEOG is set to zero mean in each epoch before rule (a). The deposited recordings are not high-passed,
+    and the rule finds no blink in the raw VEOG.
+  - The ICA is infomax solved by Picard on about 60,000 samples per recording, not EEGLAB's runica on
+    all.
+  - The pipeline agrees only in part with the authors' deposited left synchrony (r = 0.45 and 0.36 over
+    58 participants).
+  - Recordings whose second part is missing from the dataset enter with what is there, or are left out
+    below 20 trials.
+  - '"4.5 Hz" is the code''s 20th wavelet, 4.6 Hz.'
+- claim: table3-eeg-reliability
+  outcome: partially_reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:table3-eeg-reliability
+  assumed: true
+  seed_sensitive: true
+  measured:
+  - 0.375
+  - 0.098
+  notes: Measured values are the power ICC under reading (b) of O1, in controls and mTBI; under (a) 0.359
+    and 0.109, alpha 0.366 and 0.093 under (b). None is within tolerance of .68 and .85. Under (b), adopted,
+    ISPC bilateral, left and right have 0.239, 0.093 and -0.067 in controls and -0.452, -0.181 and -0.516
+    in mTBI, all below 0.5 and below power in the same group. Under (a) mTBI power (0.109) is below bilateral
+    (0.199) and right ISPC (0.169), so the part about power does not hold there. Seeds +0, +3000 and +4000
+    give this outcome under (b); +1000 and +2000 do not, as an ISPC value is above power there. Over the
+    seeds power under (b) runs from 0.197 to 0.616 in controls and from -0.056 to 0.524 in mTBI. Patient
+    3026 has -26.4 dB at session 2; without this patient the mTBI value is 0.42. Participants with three
+    sessions, 18 controls and 19 mTBI.
+  deviations:
+  - The blink components the authors chose by hand are not available; both automatic rules of APPLE_DPX.m
+    were run.
+  - The VEOG is set to zero mean in each epoch before rule (a). The deposited recordings are not high-passed,
+    and the rule finds no blink in the raw VEOG.
+  - The ICA is infomax solved by Picard on about 60,000 samples per recording, not EEGLAB's runica on
+    all.
+  - The pipeline agrees only in part with the authors' deposited left synchrony (r = 0.45 and 0.36 over
+    58 participants).
+  - Recordings whose second part is missing from the dataset enter with what is there, or are left out
+    below 20 trials.
+  - '"4.5 Hz" is the code''s 20th wavelet, 4.6 Hz.'
+  - Where the readings of the blink components (O1) differ, (b), the frontopolar template, is assumed.
+    The authors chose components by hand, and APPLE_DPX.m takes out the template rule's components for
+    the figure by which each recording was checked.
+- claim: fig5-synchrony-predicts-recovery
+  outcome: not_reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:fig5-synchrony-predicts-recovery
+  measured: 0.088
+  notes: mTBI r = 0.097, p = 0.60 (a) and r = 0.088, p = 0.63 (b), n = 32; controls r = -0.04, p = 0.85
+    and r = 0.14, p = 0.49, n = 26. Over the seeds the mTBI r is 0.10, -0.15, -0.15, -0.09, 0.01 (a) and
+    0.09, -0.20, -0.05, -0.05, 0.09 (b). The measured value is reading (b). The left synchrony the authors
+    deposited gives r = -0.29, p = 0.135 in 28 patients and r = -0.02 in 24 controls.
+  deviations:
+  - The blink components the authors chose by hand are not available; both automatic rules of APPLE_DPX.m
+    were run.
+  - The VEOG is set to zero mean in each epoch before rule (a). The deposited recordings are not high-passed,
+    and the rule finds no blink in the raw VEOG.
+  - The ICA is infomax solved by Picard on about 60,000 samples per recording, not EEGLAB's runica on
+    all.
+  - The pipeline agrees only in part with the authors' deposited left synchrony (r = 0.45 and 0.36 over
+    58 participants).
+  - Recordings whose second part is missing from the dataset enter with what is there, or are left out
+    below 20 trials.
+  - '"4.5 Hz" is the code''s 20th wavelet, 4.6 Hz.'
+- claim: suppfig7-recovery-by-hemisphere
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:suppfig7-recovery-by-hemisphere
+  assumed: true
+  seed_sensitive: true
+  notes: mTBI, n = 32. Under (b), adopted, left r = -0.19 (p = 0.30) and right r = -0.10 (p = 0.58). Under
+    (a) left r = -0.27 and right r = 0.04, which does not meet the criterion. Under (b) the five seeds
+    give left -0.19, -0.34, -0.02, -0.05, 0.07 and right -0.10, -0.10, 0.04, 0.17, 0.24; two of the five
+    meet the criterion. The left r is below the right r in all ten runs.
+  deviations:
+  - The blink components the authors chose by hand are not available; both automatic rules of APPLE_DPX.m
+    were run.
+  - The VEOG is set to zero mean in each epoch before rule (a). The deposited recordings are not high-passed,
+    and the rule finds no blink in the raw VEOG.
+  - The ICA is infomax solved by Picard on about 60,000 samples per recording, not EEGLAB's runica on
+    all.
+  - The pipeline agrees only in part with the authors' deposited left synchrony (r = 0.45 and 0.36 over
+    58 participants).
+  - Recordings whose second part is missing from the dataset enter with what is there, or are left out
+    below 20 trials.
+  - '"4.5 Hz" is the code''s 20th wavelet, 4.6 Hz.'
+  - Where the readings of the blink components (O1) differ, (b), the frontopolar template, is assumed.
+    The authors chose components by hand, and APPLE_DPX.m takes out the template rule's components for
+    the figure by which each recording was checked.
+- claim: suppfig6-f5-misses-peak-session3
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:suppfig6-f5-misses-peak-session3
+  notes: F5 is never the largest site at session 3, in either group, for either set of sites, in the 20
+    combinations of reading, seed and group. At the claim's seed the peak is at FC1 in both groups (0.058
+    to 0.066), and F5 ranks 9th or 10th of 11 left frontal sites. F5 also misses the peak at sessions
+    1 and 2.
+  deviations:
+  - The blink components the authors chose by hand are not available; both automatic rules of APPLE_DPX.m
+    were run.
+  - The VEOG is set to zero mean in each epoch before rule (a). The deposited recordings are not high-passed,
+    and the rule finds no blink in the raw VEOG.
+  - The ICA is infomax solved by Picard on about 60,000 samples per recording, not EEGLAB's runica on
+    all.
+  - The pipeline agrees only in part with the authors' deposited left synchrony (r = 0.45 and 0.36 over
+    58 participants).
+  - Recordings whose second part is missing from the dataset enter with what is there, or are left out
+    below 20 trials.
+  - '"4.5 Hz" is the code''s 20th wavelet, 4.6 Hz.'
+- claim: suppfig11-no-posterior-difference
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:suppfig11-no-posterior-difference
+  assumed: true
+  seed_sensitive: true
+  notes: 'Under the criterion''s reading (a) CPz-P6 has a group effect (p = 0.010 and 0.006 for O1 a and
+    b) and CPz-P5 an interaction (p = 0.025 and 0.040). Under its reading (b) FCz-C5 and FCz-C6 have neither
+    (smallest p 0.275). FCz-CP3 and FCz-CP4, adopted, have p of 0.190 or more. Over the five seeds these
+    two pairs have no p below 0.05 under O1 (a) and one under (b), FCz-CP4 group p = 0.036 at seed +1000.
+    Question for the paper''s authors: are FCz-CP3 and FCz-CP4 the sites of Supplemental Figure 11?'
+  deviations:
+  - The blink components the authors chose by hand are not available; both automatic rules of APPLE_DPX.m
+    were run.
+  - The VEOG is set to zero mean in each epoch before rule (a). The deposited recordings are not high-passed,
+    and the rule finds no blink in the raw VEOG.
+  - The ICA is infomax solved by Picard on about 60,000 samples per recording, not EEGLAB's runica on
+    all.
+  - The pipeline agrees only in part with the authors' deposited left synchrony (r = 0.45 and 0.36 over
+    58 participants).
+  - Recordings whose second part is missing from the dataset enter with what is there, or are left out
+    below 20 trials.
+  - '"4.5 Hz" is the code''s 20th wavelet, 4.6 Hz.'
+  - The sites of Supplemental Figure 11 are assumed to be CP3 and CP4. The snapshot's code/STEP2_DPX_PostProc_REVISIONS.m,
+    written for the revision of the paper, computes synchrony at "chans=[36,40,50];    % FCz, CP3, CP4".
+    The claims file did not have this script.
+- claim: suppfig8-no-fa-group-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: blocked-fa-claims
+  notes: 'No participant''s FA map is in the dataset (finding-no-diffusion-data), and the folder the paper
+    links has only group-level images and no version. The region part can be run on the mean FA per region
+    that the authors deposited (30 controls, 45 mTBI): 2 of 48 regions have p < .05, where 2.4 are expected,
+    binomial p = 0.70. The voxelwise part cannot be tested.'
+- claim: suppfig8-no-subject-specific-abnormalities
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:suppfig8-no-subject-specific-abnormalities
+  notes: On the authors' deposited counts and sizes of clusters per participant (30 controls, 45 mTBI),
+    the four t tests have p = 0.875, 0.590, 0.073 and 0.438. For the participants of the joint ICA p =
+    0.865, 0.727, 0.257 and 0.474, and with the JHU mask 0.654, 0.623, 0.603 and 0.598. Negative clusters
+    are slightly more frequent in the mTBI group.
+  deviations:
+  - The clusters were not found again, since the FA maps are not in the dataset. The tests use the per-participant
+    results of the authors' script s7c (code/SSA_Clusters.mat), so the z-scoring, the thresholds and the
+    cluster size are taken as the authors ran them.
+- claim: fig6ab-one-component-separates-groups
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: blocked-fa-claims
+  notes: 'No participant''s FA map is in the dataset (finding-no-diffusion-data), and the folder the paper
+    links has only group-level images and no version. The dataset holds no loadings of the joint ICA either.
+    Question for the paper''s authors: which algorithm, how many runs, and how were the two synchrony
+    time courses entered?'
+- claim: fig6b-left-synchrony-lower-in-mtbi
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: blocked-fa-claims
+  notes: Depends on fig6ab-one-component-separates-groups. The deposited time courses of left synchrony,
+    not weighted by the component, are lower in the mTBI group from 400 to 700 ms (-0.008 against 0.049,
+    t(59) = 2.10, p = 0.040). The right side is not deposited.
+- claim: topf-does-not-explain-synchrony
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: blocked-fa-claims
+  notes: 'Depends on the component''s weights. The correlation of TOPF with FrSBe change needs no component:
+    among all participants r = -0.16, p = 0.33 (mTBI, n = 40) and r = 0.18, p = 0.32 (controls, n = 31).
+    Among the participants of the joint ICA it is r = -0.49, p = 0.009 in the mTBI group (n = 27) and
+    r = 0.11 in controls (n = 24), so that part of the claim fails in that sample. TOPF and the deposited
+    left synchrony have r = 0.06 and 0.23.'
+- claim: fig6c-fa-correlates-with-left-synchrony
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: blocked-fa-claims
+  notes: No participant's FA map is in the dataset (finding-no-diffusion-data), and the folder the paper
+    links has only group-level images and no version. Weighted FA needs each participant's map.
+- claim: fig6c-weaker-correlation-in-mtbi
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: blocked-fa-claims
+  notes: No participant's FA map is in the dataset (finding-no-diffusion-data), and the folder the paper
+    links has only group-level images and no version. Weighted FA needs each participant's map.
+- claim: fig6d-fewer-voxels-in-mtbi
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: blocked-fa-claims
+  notes: 'Blocked because it depends on fig6ab-one-component-separates-groups. The component maps the
+    authors deposited (code/CTL_IC4_z2_JHUmask.nii and TBI_IC4_z2_JHUmask.nii) show the pattern of the
+    claim: at |z| of 2 to 8 the controls have 70736, 39638, 20535, 9826, 4337, 1783 and 788 voxels and
+    the mTBI group 72268, 38719, 19294, 8696, 3531, 1451 and 667, a ratio that falls from 1.02 to 0.85.'
+- claim: fig6e-lower-fa-in-mtbi
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: blocked-fa-claims
+  notes: No participant's FA map is in the dataset (finding-no-diffusion-data), and the folder the paper
+    links has only group-level images and no version. The FA values need each participant's map.
+findings:
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: Session 1 of participant 3013 is stored twice, as sub-036 and sub-037. The two .fdt files
+    have the same checksum and the events are identical. Both rows of participants.tsv have Original_ID
+    3013, with the URSI typed in two ways (M87138342 and M87138432; the authors' table has 38432). Counting
+    folders gives 91 participants where there are 90.
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: finding-duplicate-recording
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: In events.tsv trial_type does not name most B cues and no bX probe. CueBOnset is on 1954
+    of 9590 B cues (codes 7 to 12 only) and the other 7636 are STATUS. Of the bX probes, codes 57 and
+    63 are labelled Probe_bY_onset (2522 events) and codes 69, 75 and 81 STATUS (3876). An analysis by
+    trial_type loses most B cues and takes bX probes for bY. The trigger codes in the value column are
+    right.
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: finding-event-labels
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The diffusion data are missing. The README says that MRI will be uploaded later. No participant's
+    FA map is in the snapshot, so the joint ICA and the whole-brain comparison of FA cannot be repeated.
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: finding-no-diffusion-data
+- kind: data_missing
+  about: data
+  severity: major
+  statement: 25 recordings have fewer than 240 of the 250 cues and 12 have fewer than 100, among them
+    sub-048 session 2 (empty), sub-047 session 2 and sub-090 session 3 (no test cue), and sub-073 session
+    1 (8 cues). The authors' STEP1 script merges second parts for some of these participants, and those
+    parts are not in the dataset. Nothing in the files marks the recordings as incomplete.
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: finding-incomplete-recordings
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: Session 1 of sub-056 (3002) and sub-079 (3001) has triggers of another kind, S markers paired
+    with R markers, without the usual probe codes. events.tsv labels them as 1269 and 1271 cue onsets,
+    five times the number of trials. The authors repaired these recordings with a script (PATCH) that
+    is not in the snapshot.
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: finding-unusable-triggers
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: The behavior files that the deposited scripts load (*_DPX_Beh.mat) and the list of blink
+    components (QUALITY_CHECK.xlsx) are not in the snapshot. Behavior can be scored from the triggers
+    of most recordings.
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: finding-no-diffusion-data
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: channels.tsv gives no unit for any channel (the values fit microvolts). eeg.json states a
+    CPz reference for all recordings, but six have CPz as a recorded channel and lack T7 and T8 (sub-004
+    and sub-074 and sub-077 session 2, sub-023 and sub-050 and sub-072 session 3). A recording shown has
+    an offset of about -9.6 mV, which does not fit the 0.1 Hz high-pass of the Methods.
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: finding-channels-and-sidecars
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: Participants 3008, 3022 and 3120 are in the authors' table and not in participants.tsv.
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: finding-missing-participants
+- kind: code_mismatch
+  about: paper
+  statement: 'The RT and accuracy rows of Table 3 appear to be exchanged. Script s1 stores accuracy first
+    and RT second, and s4b writes the first as RT and the second as accuracy. The data fit the exchanged
+    rows: accuracy F = 6.87 and RT F = 2.82, against 6.61 (row RT) and 3.24 (row Acc), and mTBI reliabilities
+    of 0.84 and 0.94 against .86 and .95. The Results then state the reverse of the data, in which accuracy
+    differs between groups and RT does not. Question for the authors: were the labels put right before
+    Table 3 was made?'
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: finding-rt-accuracy-exchanged
+- kind: code_mismatch
+  about: paper
+  statement: 'The analysis scripts (STEP1, STEP2, BEH_DPX) take item 12 (trigger 62) as a bX probe and
+    item 13 (trigger 63) as bY. The task program defines item 13 as B2X and item 12 as B1Y5, and item
+    13 was shown ten times as often. A fifth of the bX trials was thus scored as bY. With the program''s
+    codes the group effect on bX minus aX accuracy has p = 0.033, and 0.069 with the scripts'' codes.
+    Question for the authors: was this noticed?'
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: finding-event-labels
+- kind: methods_unavailable
+  about: paper
+  statement: 'The ICA components removed as blinks were chosen by hand in a list (QUALITY_CHECK.xlsx,
+    sheet DPX_ICAs) that is not deposited. All EEG results rest on it. Question for the authors: can the
+    list, or the preprocessed data, be deposited?'
+- kind: code_mismatch
+  about: paper
+  statement: 'The cluster correction of Figure 4 cannot be followed from the code. The Methods describe
+    500 shuffles; in the deposited Run_Thresh_2D.m the shuffles are commented out and the cluster threshold
+    is fixed at a sum of |t| of 500. Question for the authors: which was used for the figure, and with
+    which cluster-forming threshold?'
+- kind: methods_unavailable
+  about: paper
+  statement: 'The mixed models are in no script. The main text does not say how the left and right rows
+    of the bilateral model are tied within a session, and calls session continuous where Table 3 has it
+    as a factor with three levels. Question for the authors: what were the model''s repeated and random
+    terms?'
+- kind: methods_unavailable
+  about: paper
+  statement: 'The main text does not name the equidistant posterior sites of Supplemental Figure 11. The
+    revision script in the snapshot points to CP3 and CP4. Pairs around CPz give another result. Question
+    for the authors: which sites were compared?'
+- kind: methods_unavailable
+  about: paper
+  statement: 'Table 2 gives motor vehicle accidents as 52%. The mechanisms are free text, and the share
+    is 38.5, 48.1 or 55.8% according to which vehicles count. Question for the authors: which entries
+    were counted?'
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:table2-injury-characteristics
+- kind: paper_inconsistency
+  about: paper
+  statement: The Methods name a one-way ANOVA for the Rivermead over sessions. The printed t = .41, p
+    = .69 is the slope over session as a continuous variable (t = 0.41, p = 0.685); the ANOVA gives p
+    = 0.885. Both show no change.
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: claim:rivermead-no-change
