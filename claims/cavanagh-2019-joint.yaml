@@ -58,10 +58,12 @@
 #     hand), epochs are rejected on FASTER alone (mean deviation, variance, amplitude, z > 3).
 #   D Trials [Methods; STEP2]. Trials with a correct cue response; a random selection of A cues equal in number
 #     to the B cues left. The draw is random and has no seed in the code: a fixed seed is a standard choice,
-#     and the author shows whether another seed changes the outcome.
+#     and the author shows whether another seed changes the outcome. STEP2 removes only trials marked as an
+#     incorrect cue response, so a trial with no marked cue response stays in; that is a variant.
 #   E Time-frequency [Methods; STEP2]. Surface Laplacian (laplacian_perrinX, smoothing 1e-6); 50 complex Morlet
 #     wavelets, 10^0.01 to 10^1.7 Hz in logarithmic steps, width 3 to 10 cycles in logarithmic steps over
-#     (2 pi f). Power in dB against the mean of -300 to -200 ms over all conditions. ISPC is the length of the
+#     (2 pi f). Power in dB against the mean of -300 to -200 ms over all conditions (in STEP2 the mean
+#     over every epoch left after artifact rejection, also those not selected in D). ISPC is the length of the
 #     mean over trials of unit vectors of the phase difference between FCz and F5, or FCz and F6. "4.5 Hz" is
 #     the 20th wavelet in the code, which lies at 4.6 Hz.
 #   F Measures [Methods, last paragraph of EEG Recording; s6, s6b]. Always B minus A. FCz power is the mean of
@@ -83,7 +85,10 @@
 #     z values left and averaged, for F5 and F6 apart. FA: each group's own component map is z-scored and
 #     cut at |z| of 1 to 8 in steps of 1 (2 to 8 are plotted). Weighted FA is the mean over the voxels left of
 #     FA times the sign of the voxel's weight; FA value is the mean without the sign; voxel count is the
-#     number of voxels left in the group's mask, one number per group.
+#     number of voxels left in the group's mask, one number per group. The sign of an ICA component is
+#     arbitrary, and the paper does not say how it was set. Here the component is signed so that its synchrony
+#     weight at the peak in 400 to 700 ms is positive, and its FA map takes the same sign. This fixes the
+#     direction of weighted ISPC and changes no p value.
 #   K Significance. The threshold is p < 0.05. The paper prints p = .05 for two effects that it calls
 #     significant, so for those two a p that rounds to .05 or less (below 0.055) counts.
 #
@@ -275,6 +280,10 @@ claims:
     value: 4.5
     tolerance: 0.45
     unit: minutes
+  - quantity: interquartile range of loss of consciousness
+    value: 13.25
+    tolerance: 1.33
+    unit: minutes
   - quantity: patients with GCS 15
     value: 38
     tolerance: 3.8
@@ -313,7 +322,7 @@ claims:
     Total scores of the FrSBe, BDI and NSI, one model of G each, after the exclusions of A. Reproduced when the
     main effect of group has p < 0.05 and the mTBI mean is higher for all three scales; partially reproduced
     when this holds for two. The FrSBe score is the one scaled by age, sex and education (Methods,
-    Questionnaires, paragraph 2).
+    Questionnaires, paragraph 2). The code loads it as Tot_Now (s1), the total for the present state.
 - id: table3-only-nsi-converges
   statement: >-
     Only the NSI had a group by session interaction, with the groups becoming more alike over time. The
@@ -336,7 +345,9 @@ claims:
     statistic: F(2,124.98)=0.26
     p: 0.78
   criterion: >-
-    The models of fig1-more-symptoms-in-mtbi. Reproduced when the interaction has p < 0.05 for the NSI, with a
+    The models of fig1-more-symptoms-in-mtbi. The legend of Figure 1 speaks of "the NSI physical symptoms", but
+    the Results and Table 3 say NSI and the code uses the NSI total for the figure and the models (s3, s4b), so
+    the total is the test and the somatic sub-scale is shown as a variant. Reproduced when the interaction has p < 0.05 for the NSI, with a
     smaller difference between the group means at session 3 than at session 1, and p of 0.05 or more for the
     FrSBe and the BDI. Partially reproduced when the NSI part holds and one of the other two is also
     significant. Session as a continuous variable (O2) is shown as a variant.
@@ -742,7 +753,8 @@ claims:
   criterion: >-
     A claim of absence. Session 1 FA maps in JHU space, voxels with mean FA above 0.25 (Methods, MRI Recording,
     paragraph 2; s7a), all participants with FA (s7a adds those without usable EEG). Voxelwise two-sample
-    t tests with FDR correction; the level is not given, and 0.05 is the standard choice. Mean FA per JHU region,
+    t tests with FDR correction. The text names neither the voxelwise test nor the FDR level, and the script is
+    not in the folder; the t test is the one the paper uses for the regions, and 0.05 is the standard choice. Mean FA per JHU region,
     two-sample t test per region (s7b). Reproduced when no voxel survives FDR and the number of regions with
     p < 0.05 is not above what 5% by chance gives. How the paper compared the distribution with chance is not
     said (the code plots the p values against a line at 0.05), so a one-sided binomial test at 0.05 is used
@@ -760,8 +772,8 @@ claims:
     2.0812 for mTBI in the code; they depend on the group sizes. Per participant, the number of positive clusters, their
     total size, and the same for negative ones, each square root transformed (the code adds 0.05 first),
     compared by two-sample t test (s7c). Reproduced when all four have p of 0.05 or more, not reproduced when any is
-    below. The mask of the Methods (mean FA above 0.25) is the main one; that mask within the JHU mask, in the
-    participants of the joint ICA only, is the code's variant.
+    below. The mask of the Methods (mean FA above 0.25), in all participants with FA, is the main analysis; that mask
+    within the JHU mask, in the participants of the joint ICA only, is the code's variant.
 - id: fig6ab-one-component-separates-groups
   statement: >-
     Joint ICA of FA and synchrony gave only one component (IC #4) whose synchrony peaked in the window of 400 to
@@ -784,7 +796,7 @@ claims:
 - id: fig6b-left-synchrony-lower-in-mtbi
   statement: >-
     Synchrony weighted by IC #4 had a laterality by group interaction. It was lower in the mTBI group on the left
-    side and equal between groups on the right.
+    side and did not differ between groups on the right.
   source: Results, Linking Structure and Function with jICA, paragraphs 2 and 3; Figure 6B
   quote: >-
     IC #4-weighted ISPC had a significant laterality by group interaction (F(1,59)=4.02, p=.05). Follow-up
@@ -807,7 +819,7 @@ claims:
   depends_on:
   - fig6ab-one-component-separates-groups
   criterion: >-
-    IC #4-weighted ISPC of J for F5 and F6. Two-way ANOVA with laterality within and group between participants (the
+    IC #4-weighted ISPC of J for F5 and F6, with the sign of the component set as in J. Two-way ANOVA with laterality within and group between participants (the
     degrees of freedom fit this), then two-sample t tests per side. Reproduced when the interaction has p < 0.055
     (K), the left side is lower in mTBI with p < 0.05, and the right side has p of 0.05 or more. Partially
     reproduced when the two t tests hold without the interaction.
@@ -835,10 +847,13 @@ claims:
   criterion: >-
     A claim of absence. The ANOVA of fig6b-left-synchrony-lower-in-mtbi with TOPF as a covariate. The 2 and 57 degrees of
     freedom fit a model where laterality by group by TOPF holds the TOPF slopes of both groups (no separate
-    laterality by TOPF term); the left side alone has group, TOPF and group by TOPF. Then the correlation of TOPF with IC #4-weighted
+    laterality by TOPF term); the left side alone has group, TOPF and group by TOPF. With 61 participants that
+    second model leaves 57 degrees of freedom and the paper prints 56, which it does not explain. Then the correlation of TOPF with IC #4-weighted
     ISPC and with FrSBe change (session 2 minus session 1) per group. The kind of correlation is in
     Supplemental Figure 10, not available; Pearson is used, as in Figure 5, with Spearman as a variant.
-    Reproduced when none of these tests has p < 0.05, not reproduced when any does. Synchrony not weighted by the component is shown as a variant.
+    Reproduced when none of these tests has p < 0.05, not reproduced when any does. The text
+    says only "ISPC" for the correlations; the weighted measure is taken because the sentence is about it, and
+    synchrony not weighted by the component is shown as a variant.
 - id: fig6c-fa-correlates-with-left-synchrony
   statement: >-
     In both groups FA weighted by IC #4 correlated positively with left but not right synchrony weighted by IC
@@ -889,8 +904,9 @@ claims:
     test (the paper gives none). "Relative number" has two readings: (a) the ratio of the mTBI count to the
     control count falls from the lowest to the highest threshold; (b) the mTBI count as a share of its own count at
     |z| of 2 is below the control share at the higher thresholds. Reproduced when both counts fall with the
-    threshold, the mTBI count is below the control count at the highest thresholds (|z| of 4 and above), and
-    (a) or (b) holds. The readings of O6 are run.
+    threshold, the mTBI count is below the control count at the higher thresholds, and (a) or (b) holds. The text
+    does not say which thresholds are the higher ones; |z| of 4 and above is the registry's reading, and the
+    counts at all thresholds are shown. The readings of O6 are run.
 - id: fig6e-lower-fa-in-mtbi
   statement: >-
     FA in the component's voxels became lower in the mTBI group than in the controls as the threshold rose, and
@@ -914,3 +930,26 @@ claims:
     threshold and the difference is larger at 8 than at 2. Partially reproduced when the mTBI mean is lower at each
     with p < 0.05 at more than half. The readings of O6 are run. As each group has its own voxel mask in the code, the
     same test with one mask for both groups (from the component of all participants) is shown as a variant.
+checks:
+- date: 2027-01-02
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, D. Added that the code keeps trials with no marked cue response (STEP2 removes only those marked incorrect), as a variant of the Methods' correct trials.
+  - Header, E. Added that the power baseline in the code is the mean over every epoch left after rejection, which "all conditions" did not say (STEP2).
+  - Header, J, and fig6b-left-synchrony-lower-in-mtbi, criterion. Added a rule for the sign of the component. The sign of an ICA component is arbitrary and the direction of the group difference in weighted ISPC depends on it.
+  - table2-injury-characteristics, expected. Added the interquartile range of loss of consciousness (13.25 minutes, Table 2), since the other interquartile range of the table was there.
+  - fig1-more-symptoms-in-mtbi, criterion. Added the name of the FrSBe score in the code (Tot_Now, s1).
+  - table3-only-nsi-converges, criterion. Added that the legend of Figure 1 says "NSI physical symptoms" where the Results, Table 3 and the code have the NSI total. The total is the test, the somatic sub-scale a variant.
+  - suppfig8-no-fa-group-difference, criterion. The voxelwise t test was given as the paper's. The text does not name the test and no script has it, so it is now marked as open.
+  - suppfig8-no-subject-specific-abnormalities, criterion. Said which participants enter the main analysis (all with FA, as the Methods set no other limit).
+  - fig6b-left-synchrony-lower-in-mtbi, statement. "Equal between groups on the right" became "did not differ", which is what the test shows (t(59)=.04, p=.97).
+  - topf-does-not-explain-synchrony, criterion. Added that the model named for the left side leaves 57 degrees of freedom with 61 participants where the paper prints 56, and that the text does not say which ISPC was correlated with TOPF.
+  - fig6d-fewer-voxels-in-mtbi, criterion. Marked "|z| of 4 and above" as the registry's reading, since the paper does not say which thresholds are the higher ones.
+  - Checked without change. The three values the quote checker does not find (0.18, 0.33, 0.82) are printed in Table 3 without the decimal point. The scripts cited in the header were read again at the paper's link and say what the file says they say. No data file was opened.
+  - Not settled, fig3b-slower-rt-in-mtbi, fig3a-accuracy-not-different, table3-no-control-specific-deficit and table3-task-reliability-range. The code exchanges the RT and accuracy labels in the file for the mixed models (s1, s4b). The script of Figure 3 (s4) labels them correctly. The paper does not show whether this was put right before Table 3.
+  - Not settled, fig4h-bilateral-synchrony-no-group-effect. The covariance of the stacked left and right rows is not given, and the script of the model is not in the folder.
+  - Not settled, all EEG claims. The blink components were chosen by hand in a list that is not in the folder.
+  - Not settled, fig6ab-one-component-separates-groups and the claims that depend on it. The ICA algorithm, the number of runs and how the two synchrony time courses entered are not given.
+  - Not settled, suppfig11-no-posterior-difference, suppfig6-f5-misses-peak-session3, suppfig7-recovery-by-hemisphere, suppfig8-no-fa-group-difference, suppfig8-no-subject-specific-abnormalities and topf-does-not-explain-synchrony. The supplement was not available (Europe PMC, asked again in this check, does not serve it), so the posterior sites and the numbers behind these results could not be checked.
