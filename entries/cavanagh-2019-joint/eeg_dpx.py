@@ -7,8 +7,8 @@ channel_properties, epoch_properties and hurst_exponent, pop_rejchan's defaults 
 normalized), EEGLAB's spherical interpolation, and laplacian_perrinX (m = 4, 20 terms for up to 100 electrodes).
 
 Standard choices for details that the paper does not fix, or that are changed to fit the time limit:
-- the ICA is the same infomax objective as EEGLAB's runica, solved by Picard, on every
-  18th sample (about 60,000 per recording; `ica_check` compares it with a fuller fit);
+- the ICA is the same infomax objective as EEGLAB's runica, solved by Picard's algorithm to a gradient below 1e-6,
+  on every 18th sample (about 60,000 per recording). `ica_checks` fits it again in three other ways;
 - after the artifact steps every second sample is kept (250 Hz; the recordings are low-passed at 100 Hz);
 - each epoch is convolved on its own from -2 to 3 s, where STEP2 convolves the epochs end to end (`steps` compares
   the two).
@@ -19,9 +19,13 @@ import os
 
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
+# One set of linear algebra kernels on every machine; the L2 size avoids a crash of OpenBLAS 0.3.34 on AMD Zen 4 and 5
+os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")
+os.environ.setdefault("OPENBLAS_L2_SIZE", "2048")
+# numpy's AVX-512 versions of exp and others round differently from those other processors run
+os.environ.setdefault("NPY_DISABLE_CPU_FEATURES", "X86_V4 AVX512_ICL AVX512_SPR")
 
 import io
-import warnings
 
 import numpy as np
 import pandas as pd
@@ -142,20 +146,76 @@ def bad_epochs(D):
     return (np.abs(_z(p)) > 3).any(1)
 
 
-def fit_ica(X, tol=1e-3, max_iter=300):
-    """Infomax ICA of channels by samples, started from the whitened data (no random start), after a reduction to the rank of the data (pop_runica does the same)."""
-    from picard import picard
+def infomax(X, W, tol, max_iter, block=512, memory=7):
+    """Picard's algorithm (Ablin, Cardoso and Gramfort 2018) without the orthogonal constraint and with the tanh score,
+    which is runica's objective. Its direction and its regularized Hessian are those of the python-picard package. The
+    loss, gradient and Hessian are summed in double precision over blocks of samples that fit in the processor's cache,
+    which is several times faster than the package when four recordings are processed at once, so that the fit can be
+    carried to convergence. Returns W, the number of iterations and the largest element of the gradient."""
+    from picard._core_picard import _l_bfgs_direction, _regularize_hessian
+    n, p = X.shape
+    parts = [np.ascontiguousarray(X[:, i:i + block]) for i in range(0, p, block)]
+    one = np.ones(n)
+
+    def at(W):
+        G, h, loss = np.zeros((n, n)), np.zeros((n, n)), 0.
+        for part in parts:
+            Y = W @ part
+            a = np.abs(Y)
+            e = np.exp(-2 * a)
+            loss += a.sum() + np.log(np.multiply.reduce(1 + e, axis=1)).sum()  # log(2 cosh(Y)), at most 2 ** block
+            psi = np.copysign((1 - e) / (1 + e), Y)  # tanh(Y)
+            G += psi @ Y.T
+            h += (1 - psi * psi) @ (Y * Y).T
+        return loss / p - np.linalg.slogdet(W)[1], G / p - np.eye(n), h / p
+
+    loss, G, h = at(W)
+    mem = [], [], []
+    for it in range(max_iter):
+        if np.abs(G).max() < tol:
+            break
+        h = _regularize_hessian(h, one, .01)
+        for direction in (_l_bfgs_direction(G, h, one, *mem, False), -G):
+            for a in .5 ** np.arange(10):  # step halved until the loss does not rise
+                new = W + a * direction @ W
+                new_loss, new_G, new_h = at(new)
+                if new_loss < loss + 1e-13:
+                    break
+            else:
+                mem = [], [], []
+                continue
+            break
+        else:
+            break
+        step, change = a * direction, new_G - G
+        if (step * change).sum() > 0:
+            for kept, v in zip(mem, (step, change, 1 / (step * change).sum())):
+                kept.append(v)
+                del kept[:-memory]
+        W, loss, G, h = new, new_loss, new_G, new_h
+    return W, it, float(np.abs(G).max())
+
+
+def fit_ica(X, tol=1e-6, max_iter=1000, start="components", reverse=False):
+    """Infomax ICA of channels by samples, after a reduction to the rank of the data (pop_runica does the same). It has
+    no random start: it starts from the whitened principal components, as runica does after its `pca` option.
+    start "channels": from the data whitened without leaving the channels (the symmetric square root), for comparison.
+    reverse: the same samples summed in reverse order, which changes the rounding and nothing else, for comparison."""
+    X = X[:, ::-1] if reverse else X
     X = X - X.mean(1, keepdims=True)
     w, E = np.linalg.eigh(X @ X.T / X.shape[1])
     keep = w > w.max() * 1e-7
-    K = (E[:, keep] / np.sqrt(w[keep])).T
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        _, W, _, n_iter = picard((K @ X).astype(np.float32), ortho=False, extended=False, whiten=False,
-                                 centering=False, max_iter=max_iter, tol=tol, return_n_iter=True,
-                                 w_init=np.eye(keep.sum(), dtype=np.float32))
+    E = E[:, keep]
+    K = (E / np.sqrt(w[keep])).T
+    W0 = np.eye(keep.sum())
+    if start == "channels":  # the rotation nearest to one component per channel
+        u, _, vt = np.linalg.svd(E[np.argsort((E ** 2).sum(1))[::-1][:keep.sum()]])
+        W0 = u @ vt
+    Z = K @ X
+    W0, _, _ = infomax(Z[:, (Z.shape[1] - 1) % 4 if reverse else 0::4], W0, 1e-3, max_iter)  # every fourth sample, for speed
+    W, n_iter, gradient = infomax(Z, W0, tol, max_iter)
     U = W @ K
-    return U, np.linalg.pinv(U), n_iter
+    return U, np.linalg.pinv(U), n_iter, gradient
 
 
 def blink_components(act, A, veog, mon):
@@ -229,12 +289,12 @@ def epochs(stem, tr, mon):
     return D, veog, ok, [mon.index(c) for c in lacking]
 
 
-def _reref(mon, bad, exact=False):
+def _reref(mon, bad, exact=False, dtype=np.float32):
     """Bad channels interpolated in the FCz reference, as APPLE_DPX does, then the average reference."""
     if not len(bad):
-        return np.eye(60, dtype=np.float32)
+        return np.eye(60, dtype=dtype)
     T = mon.interpolation(bad, exact) @ (np.eye(60) - np.eye(60)[mon.index("FCz")])
-    return (T - T.mean(0)).astype(np.float32)
+    return (T - T.mean(0)).astype(dtype)
 
 
 def steps(raw, whole, rej, bad, clean, tr, keys, mon):
@@ -279,6 +339,7 @@ def preprocess(stem, tr, key, mon, keys=None, ica_check=False):
     """Claims C. Returns the epochs kept (60 channels, average reference, -2 to 3 s at 250 Hz), and the matrices
     that remove the blink components under each reading. keys: also run `steps` with these draws."""
     D, veog, ok, lacking = epochs(stem, tr, mon)
+    first = D.copy()  # as read; the input of the ICA is made from it in double precision, below
     tr = tr[ok].reset_index(drop=True)
     there = [i for i, c in enumerate(ORDER) if c not in [mon.labels[k] for k in lacking]]
     D[:, there] -= D[:, there].mean(1, keepdims=True)  # average reference, which re-creates CPz
@@ -287,7 +348,7 @@ def preprocess(stem, tr, key, mon, keys=None, ica_check=False):
     D -= D.mean(2, keepdims=True)
     D[:, lacking] = 0
     if key == (3110, 3):  # APPLE_DPX: "Too much junk up front in this guy"
-        D, veog, tr = D[20:], veog[20:], tr[20:].reset_index(drop=True)
+        D, veog, tr, first = D[20:], veog[20:], tr[20:].reset_index(drop=True), first[20:]
     R = D - D[:, [mon.index("FCz")]]
     bad = np.union1d(bad_channels(R.transpose(1, 0, 2).reshape(60, -1), mon, key, lacking), lacking).astype(int)
     del R
@@ -295,10 +356,21 @@ def preprocess(stem, tr, key, mon, keys=None, ica_check=False):
     if len(bad):
         D = np.einsum("ij,ejt->eit", _reref(mon, bad), D, optimize=True)
     rej, all_tr = bad_epochs(D), tr
-    D, veog, tr = D[~rej], veog[~rej], tr[~rej].reset_index(drop=True)
+    D, veog, tr, first = D[~rej], veog[~rej].astype(float), tr[~rej].reset_index(drop=True), first[~rej]
     step = int(np.clip(len(D) * 9 * FS // 60000, 1, 18))
-    X = D[:, :, ::step].transpose(1, 0, 2).reshape(60, -1).astype(float)
-    U, A, n_iter = fit_ica(X)
+    # The same epochs as D, in double precision. Infomax can have several solutions, and the rounding of single
+    # precision, which differs between processors, is enough to send some recordings to another one.
+    ref = np.eye(64)
+    ref[there] -= np.isin(np.arange(64), there) / len(there)
+    ref = ref[KEEP] - ref[KEEP].mean(0)
+    ref[lacking] = 0
+    ref = (_reref(mon, bad, dtype=float) if len(bad) else np.eye(60)) @ ref
+    mean = ref @ first.mean(2, dtype=float).T
+
+    def ica_input(part):
+        return (np.einsum("ij,ejt->iet", ref, first[:, :, ::part].astype(float), optimize=True) - mean[:, :, None]).reshape(60, -1)
+    X = ica_input(step)
+    U, A, n_iter, gradient = fit_ica(X)
     # The recordings are DC coupled, so the VEOG of an epoch rides on an offset of up to millivolts. Its mean is
     # removed, as it is from the EEG; STEP1 leaves it in, and the rule then finds no blinks (r_veog_raw).
     raw_r = np.abs(np.corrcoef(U @ X, veog[:, ::step].ravel())[-1, :-1]).max()
@@ -306,16 +378,18 @@ def preprocess(stem, tr, key, mon, keys=None, ica_check=False):
     a, b, r, t = blink_components(U @ X, A, veog[:, ::step].ravel(), mon)
     clean = {"a": np.eye(60) - A[:, a] @ U[a], "b": np.eye(60) - A[:, b] @ U[b]}
     info = {"cues": int(ok.sum()), "bad_channels": [mon.labels[c] for c in bad], "rejected": int(rej.sum()),
-            "ica_iter": n_iter, "samples": X.shape[1], "blink_a": a.tolist(), "blink_b": b.tolist(),
+            "ica_iter": n_iter, "ica_gradient": gradient, "samples": X.shape[1], "blink_a": a.tolist(), "blink_b": b.tolist(),
             "r_veog": float(r.max()), "r_veog_raw": float(raw_r)}
-    if ica_check:  # a fit on twice the samples, to a tenth of the tolerance: FCz, F5 and F6 after the Laplacian
-        X2 = D[:, :, ::max(step // 2, 1)].transpose(1, 0, 2).reshape(60, -1).astype(float)
-        U2, A2, it = fit_ica(X2, 1e-4, 1000)
-        a2, b2, _, _ = blink_components(U2 @ X2, A2, veog[:, ::max(step // 2, 1)].ravel(), mon)
-        sel = [mon.index(c) for c in ("FCz", "F5", "F6")]
-        info["ica_check"] = {"samples": X2.shape[1], "iterations": it, "r": {
-            n: [float(np.corrcoef((mon.laplacian[i] @ clean[n]) @ X, (mon.laplacian[i] @ (np.eye(60) - A2[:, c] @ U2[c])) @ X)[0, 1])
-                for i in sel] for n, c in (("a", a2), ("b", b2))}}
+    def again(part, **how):
+        """The matrices of `clean` from another fit, and how many of its components are not those of the first."""
+        Y, v = ica_input(part), veog[:, ::part].ravel()
+        U2, A2, _, _ = fit_ica(Y, **how)
+        a2, b2, _, _ = blink_components(U2 @ Y, A2, v, mon)
+        same = np.abs(np.corrcoef(U @ X, U2 @ X)[:len(U), len(U):]).max(1)
+        return {"a": np.eye(60) - A2[:, a2] @ U2[a2], "b": np.eye(60) - A2[:, b2] @ U2[b2]}, int((same < .99).sum())
+    info["refits"] = {"another starting point": again(step, start="channels")}
+    if ica_check:
+        info["refits"] |= {"samples in reverse order": again(step, reverse=True), "twice the samples": again(max(step // 2, 1))}
     if keys is not None:
         M = (mon.laplacian @ clean["b"])[[mon.index("FCz"), mon.index("F5")]].astype(np.float32)
         info["steps"] = steps(raw, np.einsum("ij,ejt->eit", M, D[:, :, ::2], optimize=True), rej, bad, clean, all_tr, keys, mon)
@@ -326,12 +400,12 @@ def _unit(z):
     return z / np.abs(z)
 
 
-def measure(D, tr, clean, mon, keys, map_draws):
+def measure(D, tr, clean, mon, keys, map_draws, maps=True):
     """Claims D to F under one reading of O1.
 
     keys: draws by cues, random numbers; the A trials with the smallest numbers are kept, as many as the B trials.
     Returns, per draw, FCz power and the ISPC of every channel with FCz for A and B, averaged over the windows;
-    and the maps of the draws named in map_draws.
+    and, unless maps is False, the maps of the draws named in map_draws.
     """
     fcz, f5, f6 = (mon.index(c) for c in ("FCz", "F5", "F6"))
     M = mon.laplacian @ clean
@@ -385,6 +459,8 @@ def measure(D, tr, clean, mon, keys, map_draws):
     out["n_unmarked"] = (nAv, nBv)
     out["power_unmarked"], out["ispc_unmarked"] = (pB - pA).astype(np.float32), (sB - sA).astype(np.float32)
 
+    if not maps:
+        return out
     Y3 = Y[:, [fcz, f5, f6]]
     for name, draws in (("map", map_draws), ("map20", map_draws[:1])):
         K = _kernel(name)
@@ -408,7 +484,10 @@ def process(stem, tr, key, mon, keys, map_draws, compare=False, ica_check=False)
         D, tr, clean, info = preprocess(stem, tr, key, mon, keys if compare else None, ica_check)
         # Mean cue-locked response of every epoch kept, -1 to 2 s, to check the clock of the triggers
         info["erp"] = np.stack([D[:, mon.index(c), 250:1001].mean(0) for c in ("FCz", "POz", "Oz")]).astype(np.float32)
-        return key, info, {k: measure(D, tr, clean[k], mon, keys, map_draws) for k in ("a", "b")}
+        res = {k: measure(D, tr, clean[k], mon, keys, map_draws) for k in ("a", "b")}
+        info["refits"] = {name: {"other components": other, **{k: measure(D, tr, c[k], mon, keys, [], False) for k in c}}
+                          for name, (c, other) in info["refits"].items()}
+        return key, info, res
     except Exception as e:
         return key, {"error": repr(e)}, {}
 
