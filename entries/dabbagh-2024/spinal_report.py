@@ -4,7 +4,9 @@ Everything here follows claims/dabbagh-2024.yaml (MASKS, GROUP TEST, ICC). The C
 819 to 849 (the claims file, from 02_Masks.sh) and 819 to 848, which gives exactly the mask sizes printed in the Methods
 (502, 719, 5888, 6671). Both are run; the second is the main one.
 """
+import multiprocessing
 import zlib
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
@@ -14,6 +16,9 @@ import spinal_data as sd
 C6 = {"819-848": (819, 848), "819-849": (819, 849)}
 MAIN = "819-848"
 REPEATS = (0, 1000, 2000, 3000, 4000)                     # the protocol's five seeds
+# Readings every BOLD claim is judged under: what goes in front of a map's name, and the C6 slices.
+VARIANTS = {"main": ("", MAIN), "C6 as 819-849": ("", "819-849"), "outliers at 2 SD": ("sd2_", MAIN),
+            "3 SD without zeros": ("nz_", MAIN), "4th disc as C4/C5": ("c45_", MAIN)}
 MEASURES = ("peak", "top 10%", "average")
 BLUE, ORANGE, GREY, GREEN = "#0072B2", "#D55E00", "#888888", "#009E73"
 
@@ -50,7 +55,7 @@ def iccs(day1, day2, inside):
 
 
 def within(value, paper, tolerance):
-    return abs(value - paper) <= tolerance + 1e-9
+    return bool(abs(value - paper) <= tolerance + 1e-9)
 
 
 def table(rows):
@@ -103,3 +108,13 @@ def group_map(ax, panels, inside, title):
 def five(claim, maps, inside):
     """The group test under the five seeds: a list of (t, uncorrected p, corrected p). `maps`: one array."""
     return [sb.group_test(np.asarray(maps)[:, inside], rng(claim, extra)) for extra in REPEATS]
+
+
+def _one(job):
+    return sb.uncorrected(*job)
+
+
+def many(jobs, workers=4):
+    """sb.uncorrected for several (maps, generator) pairs, in parallel processes."""
+    with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("fork")) as pool:
+        return list(pool.map(_one, jobs))

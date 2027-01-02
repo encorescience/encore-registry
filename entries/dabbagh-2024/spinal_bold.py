@@ -15,8 +15,14 @@ each step is written here in numpy and scipy, with the parameters of the Methods
                     rotation (T2w) and the outline (EPI) of the cord are matched to the PAM50 cord.
   GLM               FEAT's steps: SUSAN 2 mm FWHM, scaling to a median of 10000, 100 s high-pass, double-gamma response
                     and its derivative, no prewhitening (design.fsf), 32 PNM and 1 CSF regressors per slice, x and y
-                    motion per slice, one regressor per outlier volume (3 SD, as the Methods say).
-  Group test        sign flipping, 5000 permutations, as FSL's randomise (see group_test).
+                    motion per slice, one regressor per outlier volume (3 SD, as the Methods say; the 2 SD of
+                    m_03_MotionOutliers.m is a variant of every claim).
+  Group test        sign flipping, 5000 permutations, as FSL's randomise (see group_test). Counts at uncorrected
+                    p < 0.001 rest on a million permutations (see uncorrected), as 5000 leave them unstable.
+
+Two shortcuts keep to the time limit. MP-PCA is applied only within 11 mm of the cord's centre, and in single precision.
+The motion cylinder (41 voxels wide) therefore mixes denoised and raw voxels in the fit of the translations and in dVARS
+and refRMS; the notebook shows both metrics within the denoised part alone.
 """
 import functools
 import gzip
@@ -139,24 +145,23 @@ def mppca(data, where, dtype="f8"):
     return np.trunc(out)
 
 
+def _shift_matrices(shift, n):
+    """For each shift, the n x n matrix that evaluates a cubic spline of n coefficients at i + shift."""
+    whole = np.floor(shift).astype(int)
+    f = (shift - whole).astype("f4")
+    weights = [(1 - f) ** 3 / 6, (4 - 6 * f ** 2 + 3 * f ** 3) / 6, (1 + 3 * f + 3 * f ** 2 - 3 * f ** 3) / 6, f ** 3 / 6]
+    out, at, row = np.zeros((shift.size, n, n), "f4"), np.arange(shift.size)[:, None], np.arange(n)[None]
+    for j, w in enumerate(weights):
+        out[at, row, np.clip(row + whole.reshape(-1, 1) + j - 1, 0, n - 1)] += w.reshape(-1, 1)
+    return out.reshape(*shift.shape, n, n)
+
+
 def _bspline_shift(data, dx, dy):
     """Cubic spline resampling of (x, y, z, t) at x + dx, y + dy, with one shift per slice and volume."""
-    coef = ndimage.spline_filter1d(ndimage.spline_filter1d(data, 3, axis=0, mode="mirror", output="f4"), 3, axis=1,
-                                   mode="mirror", output="f4")
-    for axis, shift in ((0, dx), (1, dy)):
-        whole = np.floor(shift).astype(int)
-        f = (shift - whole).astype("f4")
-        weights = [(1 - f) ** 3 / 6, (4 - 6 * f ** 2 + 3 * f ** 3) / 6, (1 + 3 * f + 3 * f ** 2 - 3 * f ** 3) / 6, f ** 3 / 6]
-        n = coef.shape[axis]
-        base = np.arange(n).reshape((-1, 1, 1) if axis == 0 else (1, -1, 1, 1))
-        if axis == 0:
-            base = np.arange(n).reshape(-1, 1, 1, 1)
-        total = 0
-        for j, w in enumerate(weights):
-            index = np.clip(base + whole + j - 1, 0, n - 1)
-            total = total + w * np.take_along_axis(coef, np.broadcast_to(index, coef.shape), axis)
-        coef = total
-    return coef
+    before, after = (ndimage.spline_filter1d(np.eye(n, dtype="f4"), 3, axis=0, mode="mirror", output="f4") for n in data.shape[:2])
+    images = before @ np.ascontiguousarray(data.transpose(2, 3, 0, 1), dtype="f4") @ after.T
+    moved = _shift_matrices(dx, data.shape[0]) @ images @ _shift_matrices(dy, data.shape[1]).swapaxes(-1, -2)
+    return np.ascontiguousarray(moved.transpose(2, 3, 0, 1))
 
 
 def motion(data, target, mask, passes=4):
@@ -186,12 +191,26 @@ def motion(data, target, mask, passes=4):
 
 
 def outlier_metrics(data, mask):
-    """dVARS and refRMS per volume (fsl_motion_outliers): RMS intensity difference in the mask over the median."""
+    """dVARS and refRMS per volume (fsl_motion_outliers): RMS intensity difference in the mask over the median.
+
+    As in the files fsl_motion_outliers writes, dVARS of the first volume and refRMS of the reference volume are 0."""
     inside = data[mask]
     median = np.median(inside)
     dvars = np.r_[0, np.sqrt(np.mean(np.diff(inside, axis=1) ** 2, axis=0)) / median]
     refrms = np.sqrt(np.mean((inside - inside[:, [inside.shape[1] // 2]]) ** 2, axis=0)) / median
     return dvars, refrms
+
+
+def outlier_volumes(dvars, refrms, sd_limit=3, zeros=True):
+    """Volumes with dVARS or refRMS at or above the mean plus `sd_limit` SD (Methods: 3; m_03_MotionOutliers.m: 2).
+
+    The Methods do not say whether the two zeros that the metrics hold by construction enter the mean and SD. The code
+    (m_03_MotionOutliers.m) takes them over the whole files, zeros included, and is followed. `zeros=False` leaves them out."""
+    out = np.zeros(len(dvars), bool)
+    for metric, own in ((dvars, 0), (refrms, len(refrms) // 2)):
+        base = metric if zeros else np.delete(metric, own)
+        out |= metric >= base.mean() + sd_limit * base.std(ddof=1)
+    return np.flatnonzero(out)
 
 
 # ---------------------------------------------------------------- segmentation (sct_deepseg_sc)
@@ -329,16 +348,18 @@ def disc_contrast(strip):
 
 
 STACK_LEVEL = 801           # PAM50 z of the C5/C6 disc, the 4th disc from C2/C3 (see find_discs)
+OTHER_LEVEL = 834           # PAM50 z of the C4/C5 disc, the 4th disc if the count started one disc higher (a variant)
 
 
-def find_discs(strip, middle):
+def find_discs(strip, middle, stack_level=STACK_LEVEL):
     """Rows of the discs C2/C3 to T1/T2 (labels 3 to 9) in a strip whose rows are 0.5 mm apart and run upwards.
 
     Dynamic programming over the seven discs: each should be dark, the vertebra between two discs should not, the
     spacings should be those of the PAM50 template times one scale (SD 1.5 mm each), and no disc should appear in
     the C2 vertebra and its dens above C2/C3. Which disc is which is settled by the Methods: the EPI stack was
     "centered rostrocaudally at level of 4th spinal disk", read as C5/C6 (the 4th from C2/C3). `middle` is the row of
-    the stack's centre; its level has a Gaussian weight around that disc (SD 5 mm).
+    the stack's centre; its level has a Gaussian weight around that disc (SD 5 mm). `stack_level` is its PAM50 z. Returns
+    the rows, the score, the scale, and the part of the score that comes from the image and the spacings alone.
     """
     d, n = disc_contrast(strip), len(strip)
     level = template_discs()
@@ -363,16 +384,16 @@ def find_discs(strip, middle):
                 continue
             centre = level[3] + (middle - i) / scale
             total = (value[i] - 1.5 * max(above.max(), 0) - 0.5 * ((scale - 1.1) / 0.08) ** 2
-                     - 0.5 * ((centre - STACK_LEVEL) / 10) ** 2)
+                     - 0.5 * ((centre - stack_level) / 10) ** 2)
             if best is None or total > best[0]:
-                best = (total, i, scale, moves)
+                best = (total, i, scale, moves, total + 0.5 * ((centre - stack_level) / 10) ** 2)
     if best is None:
         raise ValueError("no discs found")
-    total, row, scale, moves = best
+    total, row, scale, moves, image = best
     found = [row]
     for move in moves[::-1]:
         found.append(found[-1] - move[found[-1]])
-    return dict(zip(range(3, 10), (int(f) for f in found))), float(total), float(scale)
+    return dict(zip(range(3, 10), (int(f) for f in found))), float(total), float(scale), float(image)
 
 
 def levels(discs, n):
@@ -388,15 +409,28 @@ def levels(discs, n):
     return out
 
 
-def anatomy(sub, ses, epi_centres_mm, tag=sd.VERSION):
+@functools.lru_cache(maxsize=2)
+def t2w_bytes(name):
+    return sd.fetch(name)
+
+
+def relevel(a, stack_level):
+    """The same centreline with the discs searched under another reading of the stack's level."""
+    discs, score, scale, image = find_discs(a["strip"], a["middle"], stack_level)
+    return dict(a, discs=discs, score=score, scale=scale, image=image, level=levels(discs, len(a["s"])))
+
+
+def anatomy(sub, ses, epi_centres_mm):
     """The cord's centerline in the T2w image, and the PAM50 level of each point of it.
 
     `epi_centres_mm` are the cord centres of the EPI slices in scanner space; they start the tracking and give the
-    prior for the level. Returns arrays by 0.5 mm of cord length: xyz (mm), level (PAM50 z), angle (rad), and the strip.
+    prior for the level. Returns arrays by 0.5 mm of cord length: xyz (mm), level (PAM50 z), angle (rad), area of the cord
+    (mm2), the strip, and `mask_gap`. The face is masked in these images by setting every coronal plane in front of a flat cut
+    to zero; `mask_gap` is the smallest distance (mm) from the part of the strip that find_discs reads (up to 17 mm in
+    front of the cord, T1/T2 to 28 mm above C2/C3) to that cut, negative if the strip reaches into it.
     """
     name = f"sub-{sub}/ses-{ses}/anat/sub-{sub}_ses-{ses}_T2w.nii.gz"
-    record = sd.catalogue(tag)[name]
-    image = nib.as_closest_canonical(nifti(sd.fetch(name, record["urls"][0], record["size"])))
+    image = nib.as_closest_canonical(nifti(t2w_bytes(name)))
     data, affine = np.asarray(image.dataobj).astype("f4")[::-1], image.affine.copy()    # x now runs right to left
     affine[:, 3] = affine @ [data.shape[0] - 1, 0, 0, 1]
     affine[:, 0] *= -1
@@ -430,15 +464,18 @@ def anatomy(sub, ses, epi_centres_mm, tag=sd.VERSION):
     front = np.column_stack([np.zeros(len(s)), tangent[:, 2], -tangent[:, 1]])
     front /= np.linalg.norm(front, axis=1, keepdims=True)
     strip = 0
+    filled = np.flatnonzero((data != 0).mean((0, 2)) > 0.01)
+    cut = affine[1, 1] * (filled[-1] + 0.5) + affine[1, 3]                  # front edge (mm) of the last plane with an image
     for side in np.linspace(-3, 3, 7):
         at = xyz[:, None] + front[:, None] * STRIP[None, :, None] + np.array([side, 0, 0])
         strip = strip + ndimage.map_coordinates(data, to_index(at.reshape(-1, 3)).T, order=1,
                                                 mode="nearest").reshape(len(s), len(STRIP))
     middle = np.argmin(np.linalg.norm(xyz - epi_centres_mm.mean(0), axis=1))
     strip = strip / 7
-    discs, score, scale = find_discs(strip, middle)
-    return dict(s=s, xyz=xyz, angle=angle, strip=strip, middle=int(middle), discs=discs, score=score, scale=scale,
-                level=levels(discs, len(s)))
+    area = np.interp(s, length, parts.sum((1, 2)) * 0.25 * np.gradient(points[:, 2]) / np.maximum(np.gradient(length), 1e-6))
+    out = relevel(dict(s=s, xyz=xyz, angle=angle, strip=strip, middle=int(middle), area=area), STACK_LEVEL)
+    read = slice(max(out["discs"][9], 0), out["discs"][3] + 57)
+    return dict(out, mask_gap=float(cut - (xyz[read, 1] + 17 * front[read, 1]).max()))
 
 
 # ---------------------------------------------------------------- normalization
@@ -595,8 +632,7 @@ def glm(data, heat, nuisance, n_contrasts=1):
         for c in range(n_contrasts):
             t = b[2 * c] / np.sqrt(np.maximum(variance * spread[2 * c, 2 * c], 1e-12))
             beta[:, :, k, c] = b[2 * c].reshape(nx, ny)
-            tail = stats.t.logsf(np.abs(t), df)
-            zmap[:, :, k, c] = (np.sign(t) * -special.ndtri_exp(tail)).reshape(nx, ny)
+            zmap[:, :, k, c] = (np.sign(t) * -special.ndtri(special.stdtr(df, -np.abs(t)))).reshape(nx, ny)
     return beta, zmap
 
 
@@ -626,6 +662,27 @@ def group_test(maps, rng, n_perm=5000):
     return observed, count / n_perm, count_max / n_perm
 
 
+def uncorrected(maps, rng, n_perm=1000000, screen=0.02):
+    """Uncorrected p of each voxel from many more sign flips than randomise's 5000, otherwise as group_test.
+
+    With 5000, p < 0.001 allows 3 exceedances beside the data themselves, so voxel counts move with the seed. For fixed
+    squares t rises with the sum over participants, so the sums are compared. Voxels whose parametric p is above `screen`
+    are far from 0.001; they keep that p and are not permuted."""
+    x = np.asarray(maps, "f4")
+    with np.errstate(all="ignore"):
+        p = np.nan_to_num(stats.ttest_1samp(x.astype(float), 0, alternative="greater").pvalue, nan=1.0)
+    near = p <= screen
+    x = x[:, near]
+    observed = x.sum(0) - 1e-5 * np.sqrt((x ** 2).sum(0) * len(x))
+    count, done = np.ones(x.shape[1]), 1
+    while done < n_perm:
+        size = min(2000, n_perm - done)
+        count += ((rng.integers(0, 2, size=(size, len(x)), dtype="i1") * 2 - 1).astype("f4") @ x >= observed).sum(0)
+        done += size
+    p[near] = count / n_perm
+    return p
+
+
 def n_ge(maxima, observed):
     order = np.sort(maxima)
     return len(order) - np.searchsorted(order, observed - 1e-6)
@@ -638,42 +695,69 @@ def dice(a, b):
 
 # ---------------------------------------------------------------- smoothness (AFNI 3dFWHMx)
 
-def smoothness(data, mask, voxel=(1.0, 1.0, 5.0)):
-    """Spatial smoothness (mm) in a mask: the classic FWHM from first differences, and the ACF estimate.
+def smoothness(data, mask, voxel=(1.0, 1.0, 5.0), option="none"):
+    """Spatial smoothness (mm) in a mask as AFNI's 3dFWHMx gives it: the classic FWHM and the ACF's effective FWHM.
 
-    Classic (Forman et al. 1995; 3dFWHMx -ShowMeClassicFWHM): per volume and axis, from the variance of first differences
-    over the variance; averaged over volumes; axes combined by the geometric mean. ACF: the autocorrelation at in-plane
-    offsets up to 6 mm fitted with a exp(-r^2/2b^2) + (1-a) exp(-r/c), and the full width of that curve at half height.
+    Written from 3dFWHMx.c and mri_fwhm.c (github.com/afni/afni). `option`: "none" (the program's default), "demed" (each
+    voxel's median removed) or "detrend" (what its help recommends for fMRI series: a quadratic and NT/30 sine and cosine
+    pairs removed, then each series divided by its median absolute deviation).
+    Classic: per volume and axis from the variance of first differences; geometric mean over volumes, then over axes.
+    ACF: per volume at every 3D offset within max(3 x classic, 4 x cube root of the voxel volume) mm, averaged over
+    volumes and over offsets of equal length; fitted with a exp(-r^2/2b^2) + (1-a) exp(-r/c); twice the radius at which
+    the fitted curve, joined linearly between the radii sampled, crosses 0.5.
     """
-    from scipy.optimize import brentq, least_squares
-    inside = np.where(mask[..., None], data, np.nan)
-    inside = inside - np.nanmean(inside, axis=(0, 1, 2))
-    variance = np.nanmean(inside ** 2, axis=(0, 1, 2))
+    from scipy.optimize import least_squares
+    where = np.argwhere(mask)
+    series = data[mask].astype(float)
+    nt = series.shape[1]
+    if option == "demed":
+        series = series - np.median(series, axis=1, keepdims=True)
+    elif option == "detrend":
+        t = np.arange(nt)
+        basis = [np.ones(nt), t, t ** 2] + [f(2 * np.pi * k * t / nt) for k in range(1, nt // 30 + 1) for f in (np.cos, np.sin)]
+        q = np.linalg.qr(np.column_stack(basis))[0]
+        series = series - (series @ q) @ q.T
+        series = series - np.median(series, axis=1, keepdims=True)
+        series = series / np.maximum(np.median(np.abs(series), axis=1, keepdims=True), 1e-9)
+    row = np.full(tuple(np.array(mask.shape) + 20), -1)                 # row of each voxel, with a margin for the offsets
+    row[tuple(where.T + 10)] = np.arange(len(where))
+    def pairs(offset):
+        other = row[tuple(where.T + 10 + np.array(offset)[:, None])]
+        return np.flatnonzero(other >= 0), other[other >= 0]
+    variance = series.var(axis=0, ddof=1)
     widths = []
     for axis in range(3):
-        step = np.nanmean(np.diff(inside, axis=axis) ** 2, axis=(0, 1, 2))
-        ratio = np.clip(1 - step / (2 * variance), 1e-3, 1 - 1e-6)
-        widths.append(voxel[axis] * 2.3548 * np.sqrt(-1 / (4 * np.log(ratio))))
-    per_axis = np.array([np.exp(np.mean(np.log(w))) for w in widths])
-    radii, rho = [], []
-    for i in range(0, 7):
-        for j in range(-6, 7):
-            r = np.hypot(i, j)
-            if r == 0 or r > 6 or (i == 0 and j < 0):
-                continue
-            a = inside[i:, max(j, 0):inside.shape[1] + min(j, 0)]
-            b = inside[:inside.shape[0] - i, max(-j, 0):inside.shape[1] - max(j, 0)]
-            pair = a * b
-            if np.isfinite(pair[..., 0]).sum() < 50:
-                continue
-            radii.append(r)
-            rho.append(np.mean(np.nanmean(pair, axis=(0, 1, 2)) / variance))
-    radii, rho = np.r_[0, radii], np.r_[1, rho]
-    curve = lambda p, r: p[0] * np.exp(-r ** 2 / (2 * p[1] ** 2)) + (1 - p[0]) * np.exp(-r / p[2])
-    fit = least_squares(lambda p: curve(p, radii) - rho, [0.5, 1.0, 2.0], bounds=([0, 0.1, 0.1], [1, 20, 50])).x
-    acf = 2 * brentq(lambda r: curve(fit, r) - 0.5, 1e-3, 200)
-    return dict(classic=float(np.prod(per_axis) ** (1 / 3)), classic_inplane=float(np.sqrt(per_axis[0] * per_axis[1])),
-                acf=float(acf))
+        i, j = pairs(np.eye(3, dtype=int)[axis])
+        share = 1 - 0.5 * (series[j] - series[i]).var(axis=0, ddof=1) / variance
+        ok = (share > 0) & (share < 1)
+        if ok.any():
+            widths.append(np.exp(np.log(2.35482 * np.sqrt(-1 / (4 * np.log(share[ok]))) * voxel[axis]).mean()))
+    classic = float(np.exp(np.mean(np.log(widths)))) if widths else np.nan
+    radius = np.nanmax([2.999 * classic, 3.999 * np.prod(voxel) ** (1 / 3)])
+    reach = [int(radius // v) for v in voxel]
+    centred = series - series.mean(0)
+    found = {}
+    for i in range(-min(reach[0], 9), min(reach[0], 9) + 1):
+        for j in range(-min(reach[1], 9), min(reach[1], 9) + 1):
+            for k in range(0, min(reach[2], 9) + 1):
+                r = np.sqrt((i * voxel[0]) ** 2 + (j * voxel[1]) ** 2 + (k * voxel[2]) ** 2)
+                if r == 0 or r > radius or (k == 0 and (i < 0 or (i == 0 and j < 0))):      # offsets and their opposites are equal
+                    continue
+                a, b = pairs((i, j, k))
+                if len(a) > 5:
+                    found.setdefault(round(r, 3), []).append(np.mean((centred[a] * centred[b]).sum(0) / variance / (len(a) - 1)))
+    radii = np.array([0] + sorted(found))
+    rho = np.array([1] + [np.mean(found[r]) for r in sorted(found)])
+    curve = lambda p: p[0] * np.exp(-radii ** 2 / (2 * p[1] ** 2)) + (1 - p[0]) * np.exp(-radii / p[2])
+    first = np.argmax(rho <= 0.5) or len(rho) - 1
+    slope = 1 / np.log(min(max(rho[first], 1e-3), 0.99))
+    b0, c0 = np.sqrt(-0.5 * slope) * radii[first], -radii[first] * slope
+    fits = [least_squares(lambda p: curve(p) - rho, [a0, b0, c0], bounds=([0.006, 0.05 * b0, 0.05 * c0], [0.994, 5.55 * b0, 5.55 * c0]))
+            for a0 in (0.1, 0.5, 0.9)]
+    model = curve(min(fits, key=lambda f: f.cost).x)
+    at = np.argmax(model < 0.5)
+    acf = 2 * np.interp(0.5, model[[at, at - 1]], radii[[at, at - 1]]) if at else np.nan
+    return dict(classic=classic, acf=float(acf))
 
 
 # ---------------------------------------------------------------- one session
@@ -774,23 +858,24 @@ def segment_box(p, mean):
     return seg
 
 
-def noise_model(data, seg, rpeaks, resp, slice_times, dx, dy, cylinder, sd_limit=3):
-    """Nuisance regressors per slice, and the motion metrics."""
+# What goes in front of a map's name: SD limit, and whether the zeros of the metrics enter the mean and SD (outlier_volumes).
+OUTLIER_RULES = {"": (3, True), "sd2_": (2, True), "nz_": (3, False)}
+
+
+def noise_model(data, seg, rpeaks, resp, slice_times, dx, dy, cylinder):
+    """Nuisance regressors per slice, one list for each rule in OUTLIER_RULES, and the motion metrics."""
     pnm = noise_regressors(rpeaks, resp, slice_times)
     ball = np.sum((np.indices((9, 9, 9)) - 4) ** 2, axis=0) <= 16
     around = ndimage.binary_dilation(seg, ball)           # sct_maths -dilate 4
     dvars, refrms = outlier_metrics(data, cylinder)
-    metric = [dvars[1:], np.delete(refrms, len(refrms) // 2)]       # without the zeros they hold by construction
-    limits = [m.mean() + sd_limit * m.std(ddof=1) for m in metric]
-    out = np.flatnonzero((dvars >= limits[0]) | (refrms >= limits[1]))
-    spikes = np.eye(data.shape[3])[:, out]
-    nuisance = []
+    common = []
     for k in range(seg.shape[2]):
         series = data[:, :, k][around[:, :, k]]
         variance = series.var(axis=1)
         csf = series[variance >= np.percentile(variance, 90)].mean(0)
-        nuisance.append(np.column_stack([pnm[k], csf, dx[k], dy[k], spikes]))
-    return nuisance, dict(dvars=dvars, refrms=refrms, outliers=len(out))
+        common.append(np.column_stack([pnm[k], csf, dx[k], dy[k]]))
+    spikes = [np.eye(data.shape[3])[:, outlier_volumes(dvars, refrms, *rule)] for rule in OUTLIER_RULES.values()]
+    return [[np.column_stack([c, s]) for c in common] for s in spikes], dict(dvars=dvars, refrms=refrms)
 
 
 def feat_input(data, whole):
@@ -825,83 +910,114 @@ def epi_centres(seg, affine):
     return centre, np.column_stack([centre, np.arange(seg.shape[2])]) @ affine[:3, :3].T + affine[:3, 3]
 
 
+READINGS = ("main", "c45")              # levels as found, and with the 4th disc read as C4/C5
+
+
+def registrations(row, affine, seg_full, mm, centres, low):
+    """EPI coordinates of the PAM50 voxels under each reading of the levels, and the anatomy behind each."""
+    a = anatomy(row["sub"], row["ses"], mm)
+    each = {"main": a, "c45": relevel(a, OTHER_LEVEL)}
+    coords = {key: warp(value, affine, seg_full, centres) for key, value in each.items()}
+    local = {key: c[:, voxels()] - np.array([low[0], low[1], 0])[:, None] for key, c in coords.items()}
+    return each, coords, local
+
+
 def reliability_session(job):
-    """Everything the claims need from one Reliability Run. `job`: the run's row and its peripheral record."""
+    """Everything the claims need from one Reliability Run. `job`: the run's row and its peripheral record.
+
+    Maps are named <design>_<beta or z>, with "sd2_" or "nz_" in front for the other rules on outlier volumes
+    (OUTLIER_RULES) and "c45_" for the other reading of the levels (READINGS)."""
     row, physio = job
     p = preprocess([row["bold"]], radius=11, dtype="f4")
     data = p["moved"]
     seg_full = segment_box(p, data.mean(-1))
     seg = seg_full[p["box"]]
     centres, mm = epi_centres(seg_full, p["affine"])
-    a = anatomy(row["sub"], row["ses"], mm)
-    coords = warp(a, p["affine"], seg_full, centres)
+    each, coords, local = registrations(row, p["affine"], seg_full, mm, centres, p["low"])
+    a, main = each["main"], coords["main"]
     times = sd.read_json(row["sidecar"])["SliceTiming"]
-    nuisance, metrics = noise_model(data, seg, physio["Rpeak"], physio["resp"], times, p["dx"], p["dy"], p["cylinder"])
-    nuisance2, metrics2 = noise_model(data, seg, physio["Rpeak"], physio["resp"], times, p["dx"], p["dy"],
-                                      p["cylinder"], sd_limit=2)
+    noises, metrics = noise_model(data, seg, physio["Rpeak"], physio["resp"], times, p["dx"], p["dy"], p["cylinder"])
     prepared = feat_input(data, p["whole"][0])
     onsets = physio["onsets"]
-    horn = right_horn_series(data, coords, p["low"])
-    designs = {"main": ([onsets], nuisance), "sd2": ([onsets], nuisance2),
-               "horn": ([onsets], [np.column_stack([n, h]) for n, h in zip(nuisance, horn)]),
-               "odd_even": ([onsets[::2], onsets[1::2]], nuisance), "early_late": ([onsets[:10], onsets[10:]], nuisance)}
-    keep = voxels()
-    local = coords[:, keep] - np.array([p["low"][0], p["low"][1], 0])[:, None]
+    horn = right_horn_series(data, main, p["low"])
     maps = {}
-    for key, (sets, noise) in designs.items():
-        heat = np.column_stack([heat_regressors(s) for s in sets])
-        beta, z = glm(prepared, heat, noise, len(sets))
-        for c in range(len(sets)):
-            tag = key if len(sets) == 1 else f"{key}_{c + 1}"
-            maps[tag + "_beta"], maps[tag + "_z"] = to_template(beta[..., c], local), to_template(z[..., c], local)
+    other = right_horn_series(data, coords["c45"], p["low"])                         # the horn lies elsewhere under the other levels
+    beta, z = glm(prepared, heat_regressors(onsets), [np.column_stack([n, h]) for n, h in zip(noises[0], other)])
+    maps["c45_horn_beta"], maps["c45_horn_z"] = to_template(beta[..., 0], local["c45"]), to_template(z[..., 0], local["c45"])
+    for prefix, noise in zip(OUTLIER_RULES, noises):
+        designs = {"main": ([onsets], noise), "horn": ([onsets], [np.column_stack([n, h]) for n, h in zip(noise, horn)]),
+                   "odd_even": ([onsets[::2], onsets[1::2]], noise), "early_late": ([onsets[:10], onsets[10:]], noise)}
+        for key, (sets, nuisance) in designs.items():
+            beta, z = glm(prepared, np.column_stack([heat_regressors(s) for s in sets]), nuisance, len(sets))
+            for reading in READINGS if prefix == "" and key != "horn" else ("main",):
+                start = prefix + ("" if reading == "main" else reading + "_") + key
+                for c in range(len(sets)):
+                    tag = start if len(sets) == 1 else f"{start}_{c + 1}"
+                    maps[tag + "_beta"] = to_template(beta[..., c], local[reading])
+                    if len(sets) == 1:
+                        maps[tag + "_z"] = to_template(z[..., c], local[reading])
     if (row["sub"], row["ses"]) == ("18", "01"):          # the pupil file's markers follow another order of stimuli
         eye = physio["eye_onsets"] / 100.0
-        beta, _ = glm(prepared, heat_regressors(onsets[0] + eye - eye[0]), nuisance)
-        maps["eye_order_beta"] = to_template(beta[..., 0], local)
+        beta, _ = glm(prepared, heat_regressors(onsets[0] + eye - eye[0]), noises[0])
+        maps["eye_order_beta"] = to_template(beta[..., 0], local["main"])
     # Quality: tSNR per slice, smoothness before and after denoising, overlap of the normalized cord with PAM50.
     raw, clean = p["raw"][0], p["clean"][0]
     raw_moved = _bspline_shift(raw, p["dx"], p["dy"])
     quality = {"tsnr": tsnr(data, seg)}
     for key, series in dict(raw=raw, clean=clean, raw_moved=raw_moved, clean_moved=data).items():
         quality[f"tsnr_{key}"] = np.nanmean((series.mean(-1) / np.maximum(series.std(-1, ddof=1), 1e-6))[seg])
-        part = series[..., ::8]
-        quality[f"smooth_{key}"] = smoothness(part, seg)
-        quality[f"smooth_{key}_detrended"] = smoothness(part - series.mean(-1, keepdims=True), seg)
-    mean_in_template = to_template(data.mean(-1), coords - np.array([p["low"][0], p["low"][1], 0])[:, None, None, None])
-    quality["refrms"], quality["outliers3"], quality["outliers2"] = metrics["refrms"], metrics["outliers"], metrics2["outliers"]
+        for option in ("none", "demed", "detrend"):
+            quality[f"smooth_{key}_{option}"] = smoothness(series, seg, option=option)
+    mean_in_template = to_template(data.mean(-1), main - np.array([p["low"][0], p["low"][1], 0])[:, None, None, None])
+    near = outlier_metrics(data, p["away"] <= 11.5)
+    quality["refrms"], quality["refrms_near"] = metrics["refrms"], near[1]
+    for limit in (3, 2):
+        for zeros in (True, False):
+            quality["outliers", limit, zeros] = len(outlier_volumes(metrics["dvars"], metrics["refrms"], limit, zeros))
+        quality["outliers_near", limit] = len(outlier_volumes(*near, limit))
     quality["normalization"] = normalization_dice(mean_in_template)
     quality["heartbeat"] = heartbeat_fit(raw, p["cylinder"], physio["Rpeak"], times, shifts=(0, 50, 100, 150, 200, 250))
-    z_index = np.round(np.interp(np.arange(16), coords[2, 70, 70], np.arange(Z0, Z1))).astype(int)
+    z_index = np.round(np.interp(np.arange(16), main[2, 70, 70], np.arange(Z0, Z1))).astype(int)
+    sizes = seg.sum((0, 1))
+    small = []
+    for k in np.flatnonzero(sizes < 15):                  # slices with hardly any cord found, to be looked at
+        cx, cy = np.round(centres[k] - p["low"]).astype(int)
+        part = slice(max(cx - 16, 0), cx + 16), slice(max(cy - 16, 0), cy + 16), k
+        small.append((int(k), data.mean(-1)[part].astype("f4"), seg[part]))
     return dict(sub=row["sub"], ses=row["ses"], maps=maps, quality=quality, volumes=p["lengths"][0],
-                motion=(np.abs(p["dx"]).max(), np.abs(p["dy"]).max()), cover=(coords[2, 70, 70, 0], coords[2, 70, 70, -1]),
-                strip=a["strip"][::2, ::2].astype("f2"), discs=a["discs"], score=a["score"], scale=a["scale"],
-                mean_template=mean_in_template[:, :, ::4].astype("f2"), seg_voxels=seg.sum((0, 1)), slice_levels=z_index)
+                motion=(np.abs(p["dx"]).max(), np.abs(p["dy"]).max()), cover=(main[2, 70, 70, 0], main[2, 70, 70, -1]),
+                levels={key: {k: v[k] for k in ("discs", "score", "scale", "image", "middle")} |
+                        {"centre": float(v["level"][v["middle"]])} for key, v in each.items()},
+                strip=a["strip"].astype("f4"), level=a["level"], area=a["area"], codes="".join(nib.aff2axcodes(p["affine"])),
+                mask_gap=a["mask_gap"],
+                seg_voxels=sizes, small=small, slice_levels=z_index)
 
 
 def main_maps(data, rows, physio, p, dx, dy, whole):
-    """Registration from the mean of `data` and one GLM per run; maps averaged over the runs, in PAM50 space."""
+    """Registration from the mean of `data` and one GLM per run; maps averaged over the runs, in PAM50 space. Keys as in
+    reliability_session: beta and z, and the same with sd2_, nz_ and c45_ in front."""
     seg_full = segment_box(p, data.mean(-1))
     centres, mm = epi_centres(seg_full, p["affine"])
-    a = anatomy(rows[0]["sub"], rows[0]["ses"], mm)
-    coords = warp(a, p["affine"], seg_full, centres)
-    local = coords[:, voxels()] - np.array([p["low"][0], p["low"][1], 0])[:, None]
-    beta, z, outliers = 0, 0, []
+    each, _, local = registrations(rows[0], p["affine"], seg_full, mm, centres, p["low"])
+    beta, z = [0] * len(OUTLIER_RULES), [0] * len(OUTLIER_RULES)
     for i, (row, ph) in enumerate(zip(rows, physio)):
         part = slice(i * N_VOLUMES, (i + 1) * N_VOLUMES)
         run = data[..., part]
         seg = segment_box(p, run.mean(-1))[p["box"]]      # one CSF mask per run, as 01_DenoiseMocoCombined.sh
         times = sd.read_json(row["sidecar"])["SliceTiming"]
         known = ph["physio_ok"]
-        noise, metrics = noise_model(run, seg, ph["Rpeak"] if known else np.arange(0, 288000, 900),
-                                     ph["resp"] if known else np.sin(np.arange(28800) / 60.0), times,
-                                     dx[:, part], dy[:, part], p["cylinder"])
-        if not known:
-            noise = [n[:, 32:] for n in noise]
-        outliers.append(metrics["outliers"])
-        b, s = glm(feat_input(run, whole[i]), heat_regressors(ph["onsets"]), noise)
-        beta, z = beta + b[..., 0] / len(rows), z + s[..., 0] / len(rows)
-    return dict(beta=to_template(beta, local), z=to_template(z, local), outliers=outliers, score=a["score"],
-                smallest=int(seg_full.sum((0, 1)).min()))
+        noises, _ = noise_model(run, seg, ph["Rpeak"] if known else np.arange(0, 288000, 900),
+                                ph["resp"] if known else np.sin(np.arange(28800) / 60.0), times,
+                                dx[:, part], dy[:, part], p["cylinder"])
+        prepared = feat_input(run, whole[i])
+        for j, noise in enumerate(noises):
+            b, s = glm(prepared, heat_regressors(ph["onsets"]), noise if known else [n[:, 32:] for n in noise])
+            beta[j], z[j] = beta[j] + b[..., 0] / len(rows), z[j] + s[..., 0] / len(rows)
+    out = dict(score=each["main"]["score"], smallest=int(seg_full.sum((0, 1)).min()), centre=float(each["main"]["level"][each["main"]["middle"]]))
+    for prefix, b, s in zip(OUTLIER_RULES, beta, z):
+        out[prefix + "beta"], out[prefix + "z"] = to_template(b, local["main"]), to_template(s, local["main"])
+    out["c45_beta"], out["c45_z"] = to_template(beta[0], local["c45"]), to_template(z[0], local["c45"])
+    return out
 
 
 def combined_session(job):
