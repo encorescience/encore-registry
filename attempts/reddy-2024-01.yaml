@@ -1,0 +1,835 @@
+schema_version: 3
+id: reddy-2024-01
+datasets:
+- archive: openneuro
+  id: ds005009
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds005009.v1.0.0
+  relation: primary
+paper: doi:10.1093/cercor/bhae273
+date: '2027-01-02'
+entry: reddy-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53233735945
+inputs:
+- what: Harvard-Oxford, Juelich and SUIT atlases of FSL, from the conda package fsl-data_atlases 2103.0 (sha256
+    3ac89f5f67de84054e1e576c9ad5f7ef6f562cef7b2504a3fa992c079cf72f8c)
+  source: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/noarch/fsl-data_atlases-2103.0-0.tar.bz2
+- what: MNI152NLin6Asym template and brain mask at 1 mm, from TemplateFlow (S3 versions NzW5B7UVDfPGGb6xHTgg0YYfCMzuvusS
+    and NrTjeufazpyuZm_OD1NIUQeWkaVWM4hr)
+  source: https://templateflow.s3.amazonaws.com/tpl-MNI152NLin6Asym/
+- what: Thalamic atlas of Saranathan et al. (2021), pulvinar and VPL, the copy distributed with Lead-DBS (ext_libs/dsi_studio/atlas/human/THOMAS.nii.gz)
+  source: https://github.com/netstim/leaddbs at commit 8f6c40057a9c5094ef5ef2a9333c4eda7d7e2e69
+- what: The paper's subject and group model scripts, read for the methods
+  source: https://github.com/BrightLab-ANVIL/Reddy_SensoryWholeBrain at commit b4f5aac35459b076f20a72baab2b8d0aebf1c84a
+- what: The authors' preprocessing library, read for the methods
+  source: https://github.com/BrightLab-ANVIL/PreProc_BRAIN at commit 4cbe1dc3b704b6532ba6435cc17a8406333581f0
+- what: Source of 3dMEMA.R, ported for the group test
+  source: https://github.com/afni/afni at tag AFNI_23.2.12
+- what: Source of randomise and fugue, read for the permutation test and the direction of the distortion correction
+  source: https://git.fmrib.ox.ac.uk/fsl
+outcomes:
+- claim: s1-contralateral
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:s1-contralateral
+  notes: 'Significant voxels (1 mm) in the contralateral postcentral gyrus: about 1540 for the right hand, 2900
+    for the left hand and 1150 for the right foot. The six readings of the cluster settings (O4) and the variants
+    agree. Question for the authors on O4. Which neighbour rule (-NN) was used in 3dClustSim and 3dClusterize, which
+    data 3dFWHMx was run on, and which cluster size resulted?'
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  assumed: true
+- claim: s1-somatotopy
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:s1-somatotopy
+  notes: 'The center of the right-hand activity lies about 45 mm from the midline, that of the right-foot activity
+    about 8 mm. By peak the foot is at 1 to 2 mm and the hand at 33 mm or at 56 to 58 mm: the hand map has two peaks
+    of nearly equal t, and which one is higher depends on small differences in registration. Either way the hand
+    is lateral. Both readings of O7 and all cluster settings agree. Question for the authors on O3. How were the
+    two runs of a stimulus brought into one space before the two-run model?'
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  - O7. The paper judges position by eye, and both readings (center of mass and peak) are run.
+  assumed: true
+- claim: s2-activation
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:s2-activation
+  notes: Right hand about 540 voxels in left and 50 in right S2, left hand about 110 left and 270 right, right foot
+    about 60 left and none right. The six readings of O4 agree. The small clusters do not all survive the stricter
+    variants, in which the smoothness is taken after resampling to MNI space.
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  assumed: true
+- claim: s2-somatotopy
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:s2-somatotopy
+  notes: In left S2 the center of the hand activity is at x = -48 mm and its peak at -46 or -49, the foot activity
+    at -33 by both. The six readings of O4 and both of O7 agree. Under the strictest variants (smallest cluster
+    about 170 voxels or more) the foot has no S2 cluster and the comparison cannot be made.
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  - O7. The paper judges position by eye, and both readings (center of mass and peak) are run.
+  assumed: true
+- claim: right-hand-fissure-cluster
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:right-hand-fissure-cluster
+  notes: A separate right-hand cluster of about 150 voxels lies at the fissure, with about 100 of its voxels in
+    left S1 within 10 mm of the midline (25 to 30 within 5 mm). Its peak is at (-7, -28, 45) with t above 9, and
+    it shares no voxel with the right-foot map. All six readings of O4 keep it. It falls below the smallest cluster
+    of the strictest variants (about 170).
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  assumed: true
+- claim: m1-contralateral
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:m1-contralateral
+  notes: 'Significant voxels in the contralateral precentral gyrus: about 220 for the right hand, 1300 for the left
+    hand and 1020 for the right foot. All readings agree.'
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  assumed: true
+- claim: m1-somatotopy
+  outcome: partially_reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:m1-somatotopy
+  notes: 'One part holds in full: in M1 the foot is much nearer the midline than the right hand (about 3 against
+    34 mm by center, 2 to 4 against 31 by peak). The other part, M1 activity in front of S1 activity, holds for
+    all three stimuli by center of mass. By peak it holds for the left hand and the foot. For the right hand it
+    depends on which of two nearly equal S1 peaks is the higher: with the one at y = -25 it holds, with the one
+    at y = -14 to -16 it does not. Three runs of this analysis did not all pick the same one, so the peak reading
+    is not counted as met. This run gives partially reproduced. In itself the order of the two gyri holds almost
+    by anatomy.'
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  - O7. The paper judges position by eye, and both readings (center of mass and peak) are run.
+  - Assumed. The peak reading of O7 counts as met only when it is met in every analysis. The right-hand S1 map has
+    two peaks of nearly equal t, and analyses that differ only in the random sampling of the ANTs registration do
+    not all pick the same one.
+  assumed: true
+- claim: thalamus-hands
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:thalamus-hands
+  notes: 'Right hand: about 355 significant voxels in the left pulvinar against 165 in the left VPL. Left hand:
+    about 245 in the right pulvinar against 205 in the right VPL. All readings agree. The activity extends into
+    the VPL, so the match to the pulvinar is rough, as the paper says.'
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  - The thalamic atlas is the copy distributed with Lead-DBS, as the files of the authors' own deposit are restricted.
+  assumed: true
+- claim: thalamus-foot-subthreshold
+  outcome: partially_reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:thalamus-foot-subthreshold
+  notes: 'The second part holds: at p < 0.005 without clustering, about 30% of the left VPL is active, none of the
+    right VPL, and 0.8% of the brain. The first part does not: here about 80 voxels of the left thalamus belong
+    to a cluster that passes the threshold, under all six readings of O4. The effect is stronger than the paper
+    reports. In the strictest variants the cluster can fall below the smallest cluster (it did in two earlier analyses),
+    and then both parts hold.'
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  - The thalamic atlas is the copy distributed with Lead-DBS, as the files of the authors' own deposit are restricted.
+  assumed: true
+- claim: thalamus-hand-medial-to-foot
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:thalamus-hand-medial-to-foot
+  notes: In the left thalamus the hand activity is at x = -14.6 mm (center) and -14 (peak), the foot activity at
+    -16.4 (center) and -23 (peak; -16 in two earlier analyses). This agrees with the Discussion and Figure 3 and
+    not with the sentence of the Results that puts the foot medial to the hand. By center the difference is about
+    2 mm, about one acquired voxel. Question for the authors. Is foot activity medial to hand activity (Results)
+    or lateral (Discussion, Figure 3)?
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  - O7. The paper judges position by eye, and both readings (center of mass and peak) are run.
+  - The thalamic atlas is the copy distributed with Lead-DBS, as the files of the authors' own deposit are restricted.
+  assumed: true
+- claim: cerebellum-hands
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:cerebellum-hands
+  notes: Each hand has significant voxels in the ipsilateral lobules V and VI (about 3400 for the right hand, 4400
+    for the left) and VIIIa and VIIIb (about 1700 and 2000), and none on the other side. Both readings of O6 and
+    all cluster settings agree. Question for the authors on O6. Which threshold was used for the SUIT lobules?
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  - O6. The paper gives no threshold for the SUIT lobules, and both readings are run.
+  assumed: true
+- claim: cerebellum-foot
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:cerebellum-foot
+  notes: The right foot has about 1700 significant voxels in right lobules I to IV and 390 in right VIIIb (about
+    840 and 300 with the 50% regions of O6 b). All readings agree.
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  - O6. The paper gives no threshold for the SUIT lobules, and both readings are run.
+  assumed: true
+- claim: cerebellum-right-hand-contralateral
+  outcome: not_reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:cerebellum-right-hand-contralateral
+  notes: No significant voxel lies in the left lobules VIIIa/b for the right hand, under any reading. Some voxels
+    are above p < 0.001 there before clustering, more than for the left hand on its contralateral side and more
+    than for the foot (counts above), but they form groups smaller than the smallest significant cluster. A small
+    difference in registration or cluster size could bring the paper's result back.
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  - O6. The paper gives no threshold for the SUIT lobules, and both readings are run.
+  assumed: true
+- claim: putamen-contralateral
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:putamen-contralateral
+  notes: 'Significant voxels in the contralateral putamen: about 140 for the right hand, 520 for the left hand and
+    90 for the right foot. The six readings of O4 agree. In some of the strictest variants a stimulus falls short.'
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  assumed: true
+- claim: putamen-somatotopy
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:putamen-somatotopy
+  notes: In the left putamen the foot activity is at z = 9.5 mm (center) and 11 (peak), the hand activity between
+    -1 and -2 by both. The six readings of O4 and both of O7 agree.
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  - O7. The paper judges position by eye, and both readings (center of mass and peak) are run.
+  assumed: true
+- claim: insula-foot-only
+  outcome: partially_reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:insula-foot-only
+  notes: The right foot has about 50 significant voxels in the left posterior insula, as the paper says. The right
+    hand has about 50 there too (highest t 7.5), where the paper reports none, and the left hand has none. This
+    is so under the six readings of O4. In the variants with larger smallest clusters the hand voxels drop out first,
+    where the claim holds, and then the foot voxels as well. The foot voxels of the insula and of S2 are one cluster
+    here, so 'distinct from S2' is not seen.
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  assumed: true
+- claim: whole-brain-medulla-hands
+  outcome: partially_reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:whole-brain-medulla-hands
+  notes: 'Both hands activate the ipsilateral medulla: 234 voxels for the right hand, 68 for the left (60 to 102
+    in two earlier analyses). That part holds in every analysis and under the six readings of O4. The second part,
+    voxels outside the cuneate nuclei, can be tested only in places that cannot be cuneate nucleus (the other side,
+    above the mask, the front half of the mask), because no atlas of the nuclei could be had (see brainstem-nuclei).
+    The right hand has 12 such voxels. The left hand has 4 in this run, so the line above says reproduced, but it
+    had none in two earlier analyses that differ only in the random sampling of the registration. As for m1-somatotopy,
+    a part counts as met only when it is met in every analysis, so the outcome is partial: only the ipsilateral
+    part is firm.'
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  - Assumed. Without an atlas of the nuclei, a voxel counts as outside the cuneate nuclei only where these cannot
+    lie, on the other side, above the mask, or in the front half of each slice of the mask.
+  - Assumed. A part of the criterion counts as met only when it is met in every analysis. The executed copy prints
+    reproduced, because the left hand has 4 voxels in the front half of the mask. Two earlier analyses, which differ
+    only in the random sampling of the ANTs registration, found none and gave partially reproduced.
+  assumed: true
+- claim: whole-brain-no-foot-brainstem
+  outcome: not_reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:whole-brain-no-foot-brainstem
+  notes: 'The right-foot map has more than 400 significant voxels inside the brainstem region, under every reading.
+    They belong to clusters centered in the cerebellum: about 420 come from one cluster of nearly 1500 voxels centered
+    at (18, -32, -27), the few others from two clusters that touch the region''s edge. The large one is not an edge
+    effect only: it reaches 4.7 mm into the region, with about 145 voxels more than 2 mm inside. No cluster is centered
+    in the brainstem, and in the medulla only 4 voxels are significant, so the paper''s sentence may have meant
+    clusters of the brainstem''s own; the criterion counts any significant voxel. The highest t in the right medulla
+    is about 7 to 8.'
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  assumed: true
+- claim: brainstem-ipsilateral-clusters
+  outcome: partially_reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:brainstem-ipsilateral-clusters
+  notes: 'All three stimuli give significant voxels in the medulla (233 for the right hand, 74 for the left hand,
+    24 for the right foot). The two hands are on the side of the stimulus (more than 90% of voxels). The foot is
+    not: less than a quarter of its voxels are on the right, and its center (x between -1 and -2 mm) and peak (x
+    = -1) lie just left of the midline. That offset is about one acquired voxel (1.73 mm) or less. Moving the top
+    of the mask by 4 mm does not change the outcome. Question for the authors. On which side of x = 0 do the voxels
+    of the right-foot cluster of Figure 4 lie?'
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - FSL's randomise is rewritten (TFCE with H 2, E 0.5 and neighbours by faces, all 1024 sign flips).
+  - O5. The medulla mask is the dataset's. Tops 4 mm higher and lower are shown as variants.
+  assumed: true
+- claim: brainstem-nuclei
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The test needs the borders of the cuneate and gracile nuclei in MNI space. The paper''s two sources cannot
+    be had: the atlas of Adil et al. (2021) is served only to registered users, and Paxinos et al. (2012) is a printed
+    book. No public version in MNI space was found on Zenodo, figshare, GitHub or in Lead-DBS. The positions of
+    the clusters are given under brainstem-ipsilateral-clusters. The hands lie on the correct side and low in the
+    back of the medulla; the foot activity lies at the midline, slightly left, so a gracile nucleus on the right
+    would hold few of its voxels. Question for the authors. How were the borders of the cuneate and gracile nuclei
+    placed in MNI space, and can the labels be shared?'
+- claim: brainstem-clusters-distinct
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:brainstem-clusters-distinct
+  measured: 2
+  notes: Right hand and right foot share 1 or 2 voxels (paper 1, tolerance 1; the number is printed above and differs
+    between runs), and no other pair shares any. With the top of the mask 4 mm higher they share none.
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - FSL's randomise is rewritten (TFCE with H 2, E 0.5 and neighbours by faces, all 1024 sign flips).
+  - O5. The medulla mask is the dataset's. Tops 4 mm higher and lower are shown as variants.
+  assumed: true
+- claim: brainstem-hand-foot-position
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:brainstem-hand-foot-position
+  notes: The right-hand activity is farther from the midline than the foot activity (4 against less than 2 mm by
+    center, 6 against 1 by peak) and lower (z = -66 against -59, and -66 against -62). The foot activity lies just
+    left of the midline, as noted above.
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - FSL's randomise is rewritten (TFCE with H 2, E 0.5 and neighbours by faces, all 1024 sign flips).
+  - O5. The medulla mask is the dataset's. Tops 4 mm higher and lower are shown as variants.
+  - O7. The paper judges position by eye, and both readings (center of mass and peak) are run.
+  assumed: true
+- claim: paired-hands-whole-brain
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:paired-hands-whole-brain
+  notes: All seven regions are active in both contrasts, under the six readings of O4 and both of O6. In the strictest
+    variants some regions drop out.
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - The paired test is a t-test on the differences of the beta maps, and 3dClustSim is rewritten.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  - O6. The paper gives no threshold for the SUIT lobules, and both readings are run.
+  assumed: true
+- claim: paired-hands-brainstem
+  outcome: partially_reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:paired-hands-brainstem
+  notes: Right over left gives about 120 significant voxels, all on the right (lowest corrected p 0.004). Left over
+    right, subthreshold in the paper, gives 7 to 10 significant voxels here, all on the left (lowest corrected p
+    below 0.01).
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The linear registrations sample the images at random, with one fixed seed. Five seeds were run for the cluster
+    simulation only, as a full analysis takes 47 minutes.
+  - FSL's randomise is rewritten (TFCE with H 2, E 0.5 and neighbours by faces, all 1024 sign flips).
+  - O5. The medulla mask is the dataset's. Tops 4 mm higher and lower are shown as variants.
+  assumed: true
+- claim: tsnr-improvement
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:tsnr-improvement
+  notes: Median tSNR rises from 61 (single echo) to 89 (combined) to 114 (ME-ICA) in the brain, and from 35 to 54
+    to 71 in the brainstem; the paper gives 59, 87, 113 and 33, 53, 69. Every step is far below p = 0.0001 after
+    correction and is seen in all 60 scans.
+  deviations:
+  - The single-echo analysis uses echo 2 corrected for motion and distortion here, since it is not deposited.
+  - 3dREMLfit is replaced by code written for this entry that fits the same model, and the mixed model is fitted
+    with statsmodels.
+- claim: me-ica-degrees-of-freedom
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:me-ica-degrees-of-freedom
+  measured:
+  - 213
+  - 181
+  - 170.75
+  - 190.5
+  notes: 213 degrees of freedom without rejected components. With them the median is 181, with quartiles 170.75
+    and 190.5 (paper 181, 171, 191). The component labels of the dataset are therefore the ones the paper used.
+  deviations:
+  - Counted from the regressors of the models fitted here, one scan at a time.
+- claim: optimal-echo-time
+  outcome: partially_reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:optimal-echo-time
+  notes: Median T2* is 53 ms in S1, 54 in S2, 45 in the thalamus, 40 in the putamen, 47 in the cerebellum (49 with
+    O6 b) and 65 in the medulla. Five of six lie in the range widened by 10% (45 to 66 ms), the putamen does not,
+    and only S1 and S2 lie within 50 to 60 ms. The paper does not name its "relevant regions". Question for the
+    authors. Which are the relevant regions, and how was T2* summarized over voxels and subjects?
+  deviations:
+  - T2* is fitted here (log-linear over the three echoes), since tedana's T2* maps are not deposited.
+  - Assumed. The median over voxels, then over subjects, in the six regions the criterion names. The paper names
+    neither.
+  - O6. The paper gives no threshold for the SUIT lobules, and both readings are run.
+  assumed: true
+- claim: subject-level-hand-lateralization
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:subject-level-hand-lateralization
+  notes: In sub-06 the right hand has 6 or 7 significant voxels on the right and at most 1 on the left, the left
+    hand 5 on the left and none on the right. In sub-10 the right hand has 4 or 5 on the right and none on the left,
+    the left hand 5 on the left and 4 on the right. Both families for the false discovery rate agree. Of the others,
+    sub-08 shows it, sub-09 under one family, and sub-07 has no significant voxel.
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The false discovery rate is computed over (a) the brain mask and (b) the medulla mask, as the paper does not
+    name the family.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  assumed: true
+- claim: subject-level-no-foot-brainstem
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:subject-level-no-foot-brainstem
+  notes: No subject has two touching significant voxels for the foot anywhere in the right half of the medulla mask,
+    under either family and either neighbour rule. The gracile nucleus on the right lies inside that half, so the
+    result holds wherever its borders are, and the missing atlas does not matter. sub-10 has one single voxel beside
+    the midline (x = 2.0 mm, t = 5.3), as in Supplementary Figure 5.
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The false discovery rate is computed over (a) the brain mask and (b) the medulla mask, as the paper does not
+    name the family.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - The atlas of the gracile nucleus could not be had. The whole right half of the medulla mask, which contains
+    the nucleus, is tested in its place, and no cluster there means none in the nucleus.
+  assumed: true
+- claim: subject-level-overlap
+  outcome: reproduced
+  notebook: reproduce_reddy_2024.ipynb
+  output: claim:subject-level-overlap
+  notes: The median overlap of hand and foot over the five subjects is 0.04 of the voxels active for either and
+    about 0.2 of the smaller set; in the group maps it is 0 by both measures (one shared voxel). Subjects vary (0
+    to 0.24). sub-10 has no significant voxel in the thalamus or putamen, as the paper says.
+  deviations:
+  - The analysis starts from the combined series and component labels of the dataset. Motion is estimated here,
+    since the motion parameters are not deposited (Methods, Functional MRI preprocessing).
+  - AFNI's 3dREMLfit is replaced by code written for this entry that fits the same model (Methods, Subject-level
+    model; x.GLM_REML_ICA.sh).
+  - O3, assumed. Each run is registered to run 1 of its stimulus (reading b), because the deposited series of run
+    2 are on their own grid. Reading (a), both runs realigned to the reference of run 1, cannot be run on the deposited
+    series.
+  - The false discovery rate is computed over (a) the brain mask and (b) the medulla mask, as the paper does not
+    name the family.
+  - The T1 is registered to the template with ANTs (affine and SyN) in place of FLIRT and FNIRT, and FSL's epi_reg
+    is replaced by boundary-based registration written in Python (Methods, Whole-brain group analysis).
+  - 3dMEMA is a Python port of the one-sample path of AFNI_23.2.12's 3dMEMA.R, and 3dClustSim is rewritten. In that
+    version the option -max_zeros appears to be read and never applied; the port applies it as documented, and a
+    run without it is shown.
+  - O4, assumed. The paper names no neighbour rule and no input for 3dFWHMx. The numbers given are for the ACF of
+    the subject residuals in functional space and neighbours by faces (smallest cluster 56 voxels). All six readings
+    of the claims file are run. Six variants take the smoothness after resampling to MNI space and do not decide.
+  - O6. The paper gives no threshold for the SUIT lobules, and both readings are run.
+  assumed: true
+findings:
+- kind: other
+  about: data
+  severity: major
+  notebook: reproduce_reddy_2024.ipynb
+  output: finding-distortion-direction
+  statement: The distortion correction of the deposited combined series appears to be applied in the wrong direction.
+    The series match echo 2 images corrected with the field map in fugue's default direction (highest of three in
+    60 of 60 scans). The T1 image supports the other direction. In 30 of 30 sessions the uncorrected images fit
+    it better when moved the opposite way, and better with no correction than with the deposited one, and the deposited
+    images fit best when 1 to 2 times the shift is taken back. The json files give the phase-encoding direction
+    as j-. The correction seems to have added to the distortion. The 99th percentile of the shift in the brain is
+    about 3 voxels (5 mm).
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  notebook: reproduce_reddy_2024.ipynb
+  output: sanity
+  statement: The combined series of the two runs of a stimulus are stored in different spaces, and nothing in the
+    dataset says so. In sub-01 to sub-10 the mean images of runs 1 and 2 correlate at 0.06 to 0.71 voxel by voxel,
+    and at 0.85 to 0.93 once registered. A model over both runs, as in the paper, needs this registration first.
+    The transforms are not deposited.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The README does not describe the derivatives, such as the processing behind the combined series, the
+    10 volumes removed from them and not from the raw event times, or the columns of the component tables. The motion
+    parameters, which the subject model needs, and the T2* maps are not deposited.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_reddy_2024.ipynb
+  output: sanity
+  statement: In three of 60 scans (sub-08 right foot run 1, sub-10 right hand run 2, sub-15 right foot run 2) the
+    response of task voxels does not follow the stored block times, and a shift of -8, -10 or +14 s fits better.
+    The test cannot tell a wrong clock from a weak response, so the timing of these scans is not confirmed and not
+    shown to be wrong.
+- kind: paper_inconsistency
+  about: paper
+  statement: The Results say that foot activity in the thalamus is medial to the hand activity. The Discussion says
+    hand activity is medial to the foot's, and Figure 3 shows the same. The maps made here agree with the Discussion.
+- kind: code_mismatch
+  about: paper
+  statement: The published group scripts (x.GLM_Group_WholeBrain.sh and x.GLM_Group_Brainstem.sh) loop over a variable
+    named subject but build file names from sub_ID, which they never set, so they do not run as published. The preprocessing
+    library runs fugue without an unwarping direction, so its default applies, which is not the direction of the
+    scans' metadata (see the finding on the distortion correction).
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not give the cluster settings (neighbour rule, input of 3dFWHMx, smallest cluster),
+    how the two runs were brought into one space, the threshold of the cerebellar lobules, the family of the false
+    discovery rate in single subjects, or how the nuclei of the medulla were outlined. The published code has no
+    script for these steps. Questions for the authors are in the notes of the claims.
