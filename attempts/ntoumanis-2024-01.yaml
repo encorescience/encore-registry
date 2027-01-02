@@ -124,8 +124,9 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_ntoumanis_2024.ipynb
   output: claim:tables2-no-trait-moderation
-  notes: No corrected P is below 0.05; the smallest is 0.092, for conscientiousness with the sugar-containing
-    dWTP (r = 0.390). All 18 coefficients equal those of Table S2, as do the P-values for sex and education.
+  notes: No corrected P is below 0.05; the smallest is 0.092 (paper .094), for conscientiousness with
+    the sugar-containing dWTP (r = 0.390). All 18 coefficients equal those of Table S2, as do the P-values
+    for sex and education.
   deviations:
   - The bids, ratings and questionnaires are not in the dataset and come from the paper's repository (Behavioral/Dataset.xlsx).
 - claim: median-split-groups
@@ -191,7 +192,8 @@ outcomes:
     ROI in each of the three regions. Neither ACC ROI is significant under any of the five seeds or in
     any window, and four of the six ROIs are significant under four seeds and three under one. Three of
     six values are within 10% of the paper. Without AROMA all six are significant; with the paper''s own
-    noise components none is, with the precuneus and the left vmPFC just above 0.05.'
+    noise components none to three are, by seed (0, 3, 3, 1 and 3 over the five), as the precuneus and
+    the left vmPFC lie at 0.05.'
   deviations:
   - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
     hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
@@ -211,8 +213,9 @@ outcomes:
     half. Those that are not are Heschl''s gyrus and the angular gyrus on both sides, the two ACC ROIs,
     the right inferior parietal, the right superior medial frontal and the right orbital inferior frontal
     gyrus. The values correlate with Table S3 at 0.90. Three other ROIs are significant here. The count
-    depends on the denoising: 9 with the paper''s own noise components, 12 with the code''s confounds
-    and 19 without AROMA.'
+    depends on the denoising: 9 with the paper''s own noise components (7 to 10 over five seeds), 12 with
+    the code''s confounds and 19 without AROMA. The outcome is fragile: 11 is one above half, and with
+    the paper''s own noise components the count is at most half under every seed, which would be not reproduced.'
   deviations:
   - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
     hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
@@ -237,10 +240,9 @@ outcomes:
   notes: All five regions have higher ISC in the unpersuaded group, as in the paper, by 0.006 to 0.024,
     but none is significant after correction over 166 ROIs (smallest corrected P among them 0.55). None
     is in any window or denoising variant, or under any of the five seeds. Without correction the precuneus
-    (P = 0.023) and the preACC (0.017) pass 0.05. The paper reports an uncorrected P so small that all
-    five share the corrected 0.003. Pairing scans and dWTP by position, as the code does, gives differences
-    of -0.014 to 0.002 in the five ROIs, so these data do not suggest that the paper's groups were mixed
-    up in that way.
+    (P = 0.023) and the preACC (0.017) pass 0.05. The paper gives corrected P-values only, 0.003 for all
+    five. Pairing scans and dWTP by position, as the code does, gives differences of -0.014 to 0.002 in
+    the five ROIs, so these data do not suggest that the paper's groups were mixed up in that way.
   deviations:
   - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
     hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
@@ -283,8 +285,12 @@ outcomes:
     r = -0.061 (P = 0.68; paper -0.372). The precuneus alone depends on the variant: it is significant
     with 204 volumes (r = -0.317, P = 0.025), without AROMA (-0.464, P = 0.001) and with the code''s confounds
     (-0.374, P = 0.007), and not with 208 volumes, one TR later or the paper''s own noise components.
-    The claims file makes the 207-volume window the main reading, so that window decides. Pairing by position
-    removes the correlation (r = -0.031).'
+    The outcome rests on an assumption, the length of the window. The claims file lists 207, 208 and 204
+    volumes and makes 207 the main reading, as the paper''s code keeps that many, so that window decides.
+    With 204 volumes the outcome would be partially reproduced. Pairing by position removes the correlation
+    (r = -0.031). Question for the paper''s authors: how many volumes of the call entered the analysis?
+    The Methods leave out the first 5 TRs and the last one (about 204 left of a 7 min call), the spatial
+    ISC has two halves of 104 TRs (208), and crop.py keeps 207.'
   deviations:
   - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
     hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
@@ -295,6 +301,10 @@ outcomes:
     adds 4 to a volume number counted from 1, which glm_1st_level.py doubles to get seconds). Starting
     one TR later, 208 and 204 volumes are shown as variants.
   - The bids, ratings and questionnaires are not in the dataset and come from the paper's repository (Behavioral/Dataset.xlsx).
+  - 'Assumed: the window has 207 volumes (T1). The paper leaves the length open (see the notes), and 207
+    is what its published code, crop.py, keeps. The readings of 208 volumes (same outcome) and 204 volumes
+    (partially reproduced) are shown.'
+  assumed: true
 - claim: figs1-acc-rol-not-significant
   outcome: not_reproduced
   notebook: reproduce_ntoumanis_2024.ipynb
@@ -347,12 +357,17 @@ outcomes:
   output: claim:spatial-isc-no-group-difference
   notes: 'Under K1 no ROI differs between the groups after correction. The left precuneus comes closest,
     0.0019 higher in the unpersuaded (P = 0.029, corrected 0.143; 0.104 to 0.187 over the five seeds),
-    and the other four have corrected P of 0.48 or more. Every difference is inside the paper''s bound
-    of 0.004. The result is the same with a deterministic model, a fit within each group (corrected P
-    = 0.054), 208 volumes, one TR later, K2 (0.13) and the paper''s own noise components. It is not the
+    and the other four have corrected P of 0.48 or more. Every difference under K1 is inside the paper''s
+    bound of 0.004. Under K2, whose values are on a larger scale, the precuneus (0.0093) and the preACC
+    (-0.0048) are outside it, and neither is significant (smallest corrected P 0.13; 0.098 to 0.18 over
+    the five seeds). The result is the same with a deterministic model, a fit within each group (corrected
+    P = 0.054), 208 or 204 volumes, one TR later and the paper''s own noise components. It is not the
     same in two analyses the paper did not make: without AROMA the precuneus differs (corrected P = 0.024),
-    and without alignment the rolandic operculum does (0.007). Question for the paper''s authors: which
-    implementation of the shared response model was used, and was it fitted on all participants?'
+    and without alignment the rolandic operculum does (0.007). This absence is weak evidence: after alignment
+    the spatial ISC of all pairs is close to zero (0.0000 to 0.0009 in the five ROIs, against 0.0010 to
+    0.0023 without alignment), so there is little shared pattern in which the groups could differ. Question
+    for the paper''s authors: which implementation of the shared response model was used, and was it fitted
+    on all participants?'
   deviations:
   - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
     hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
@@ -361,8 +376,9 @@ outcomes:
     the paper's own components is shown.
   - The narrative window starts at index onset/2 plus 4, counted from 0, and has 207 volumes (T1; crop.py
     adds 4 to a volume number counted from 1, which glm_1st_level.py doubles to get seconds). Starting
-    one TR later and 208 volumes are shown as variants. With 204 volumes the second half has 100, one
-    too few for 100 features once the mean is taken out, so that reading was not run.
+    one TR later, 208 and 204 volumes are shown as variants. The halves have 104 TRs as in the Methods
+    (104 and 103 with 207 volumes), and 102 each with 204 volumes, since a half of 100 is one too few
+    for 100 features.
   - The shared response model follows the published algorithm and was written again, as BrainIAK needs
     MPI and a compiler. It runs 10 iterations, BrainIAK's default. The second half of the 207-volume window
     has 103 volumes.
@@ -374,10 +390,11 @@ outcomes:
   output: claim:figs2-dynamic-spatial-isc-isolated
   notes: 'Under reading c (five ROIs at each TR) 14 of 1035 tests are significant, 5 with higher spatial
     ISC in the unpersuaded group and 9 in the persuaded, and no two are neighbours in one ROI. The five
-    seeds give 12 to 14. Under readings a and b nothing is significant. The criterion is met, but this
-    is what chance gives: with the group labels permuted, the same procedure finds 10.7 TRs on average
-    (95% range 5 to 18) and meets the criterion in 89% of permutations. The 11 stars of Figure S2 are
-    in that range too. The result is no evidence of a group difference at single moments.'
+    seeds give 12 to 14. Under readings a and b nothing is significant. It is the same with 208 volumes,
+    204 volumes and one TR later (13, 8 and 12 TRs, in both directions, none neighbours). The criterion
+    is met, but this is what chance gives: with the group labels permuted, the same procedure finds 10.7
+    TRs on average (95% range 5 to 18) and meets the criterion in 89% of permutations. The 11 stars of
+    Figure S2 are in that range too. The result is no evidence of a group difference at single moments.'
   deviations:
   - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
     hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
@@ -386,8 +403,9 @@ outcomes:
     the paper's own components is shown.
   - The narrative window starts at index onset/2 plus 4, counted from 0, and has 207 volumes (T1; crop.py
     adds 4 to a volume number counted from 1, which glm_1st_level.py doubles to get seconds). Starting
-    one TR later and 208 volumes are shown as variants. With 204 volumes the second half has 100, one
-    too few for 100 features once the mean is taken out, so that reading was not run.
+    one TR later, 208 and 204 volumes are shown as variants. The halves have 104 TRs as in the Methods
+    (104 and 103 with 207 volumes), and 102 each with 204 volumes, since a half of 100 is one too few
+    for 100 features.
   - The family of the correction is open; the three readings the criterion lists were run, and only reading
     c gives significant time points.
   - The comparison with permuted group labels (1000 permutations of the whole procedure) is not in the
@@ -398,12 +416,13 @@ outcomes:
   output: claim:figs5-alignment-improves-spatial-isc
   notes: 'Fitted on one half of the call and applied to the other, as the Methods say, the alignment lowers
     the mean spatial ISC over 115 ROIs from 0.0011 to 0.0004, and in the temporal ROIs from 0.0036 to
-    0.0022; 18 of 115 ROIs gain. The mean also falls with the deterministic model, with the paper''s own
-    noise components and without AROMA. On made-up data with a strong shared response the same code raises
-    it from 0.001 to 0.975. Applied to the half it was fitted on, which overfits, it gives 0.56. The outcome
-    may reflect the shared response model written again here, or the weak shared signal left by the preprocessing
-    used. Question for the paper''s authors: does Figure S5 apply the alignment to the half of the data
-    it was not fitted on?'
+    0.0022; 18 of 115 ROIs gain. The mean also falls with the deterministic model, with 208 or 204 volumes,
+    one TR later, with the paper''s own noise components and without AROMA. On made-up data with a strong
+    shared response the same code raises it from 0.001 to 0.756 with the 100 features used here (0.975
+    with 10), and with five times the noise only from 0.000 to 0.040. Applied to the half it was fitted
+    on, which overfits, it gives 0.56. The outcome may reflect the shared response model written again
+    here, or the weak shared signal left by the preprocessing used. Question for the paper''s authors:
+    does Figure S5 apply the alignment to the half of the data it was not fitted on?'
   deviations:
   - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
     hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
@@ -412,10 +431,13 @@ outcomes:
     the paper's own components is shown.
   - The narrative window starts at index onset/2 plus 4, counted from 0, and has 207 volumes (T1; crop.py
     adds 4 to a volume number counted from 1, which glm_1st_level.py doubles to get seconds). Starting
-    one TR later and 208 volumes are shown as variants. With 204 volumes the second half has 100, one
-    too few for 100 features once the mean is taken out, so that reading was not run.
+    one TR later, 208 and 204 volumes are shown as variants. The halves have 104 TRs as in the Methods
+    (104 and 103 with 207 volumes), and 102 each with 204 volumes, since a half of 100 is one too few
+    for 100 features.
   - The shared response model was written again (see spatial-isc-no-group-difference). 51 of 166 ROIs
     have fewer than 100 voxels in view in all participants and are left out.
+  - For time, the four further seeds were run on 16 ROIs (the temporal ones and the five of the other
+    claims) and not on all 115.
 - claim: fig5-unpersuaded-stronger-isfc
   outcome: reproduced
   notebook: reproduce_ntoumanis_2024.ipynb
@@ -457,14 +479,15 @@ outcomes:
     adds 4 to a volume number counted from 1, which glm_1st_level.py doubles to get seconds). Starting
     one TR later, 208 and 204 volumes are shown as variants.
   - F1 with the Benjamini-Hochberg correction decides, as the criterion says; the code's Holm correction
-    gives the opposite outcome and is shown.
+    is shown and gives the same outcome.
 - claim: table2-groups-matched
   outcome: reproduced
   notebook: reproduce_ntoumanis_2024.ipynb
   output: claim:table2-groups-matched
   notes: None of the variables has P below 0.05; the smallest is 0.296, for education. The P-values for
     age, sex, education, BMI and the seven scores are those of Table 2. Mean FD gives 0.69 measured here
-    and 0.48 from the repository's confounds (paper 0.482), and tSNR 0.39 to 0.96 by reading (paper 0.814).
+    and 0.48 from the repository's confounds (paper 0.482), and tSNR 0.39 to 0.96 by reading, and 0.77
+    with the paper's own noise components (paper 0.814).
   deviations:
   - Age, sex and the questionnaires come from the repository's table. Mean FD and tSNR are measured here
     from the scans; preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs
@@ -530,7 +553,8 @@ outcomes:
   notebook: reproduce_ntoumanis_2024.ipynb
   output: claim:figs4c-tsnr-dorsal-ventral
   notes: tSNR is higher above z = 10 mm than below it under all three readings (133.3 against 113.1 under
-    a, 143.3 against 122.6 under b, 27.6 against 21.8 under c), in 50 of 50 participants each.
+    a, 143.3 against 122.6 under b, 27.6 against 21.8 under c), in 50 of 50 participants each. With the
+    paper's own noise components reading a gives 135.8 against 113.1, again in all 50.
   deviations:
   - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
     hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
@@ -604,26 +628,28 @@ findings:
   notebook: reproduce_ntoumanis_2024.ipynb
   output: finding-no-trial-events
 - kind: metadata_insufficient
-  statement: 'All 50 onsets of the call are even numbers of seconds, as doubled volume numbers would be,
-    and the sidecar does not say how they were derived. The paper''s code counts volumes from 1 and doubles
-    the number, which puts the stored onset 1 to 3 s after the sound starts. The response of the auditory
-    regions agrees with that: a standard haemodynamic response fits a start 2.5 s before the stored onset
-    (95% of bootstraps over participants 3.5 to 1.5 s before). A response faster than the standard one
-    by about 2 s would look the same, so the offset is supported and not proven. The onsets of the 13
-    arguments are given relative to the same start. Taking 2 s off the onsets repairs it if it is so.
-    No outcome of this attempt depends on it.'
+  statement: 'The stored onsets of the call may be one TR (2 s) late, and the sidecar does not say how
+    they were derived. All 50 are even numbers of seconds, which is no evidence by itself, as the paper
+    locked the onset to the scanner triggers and the TR is 2 s. The reasons are the code and the response.
+    The paper''s code counts volumes from 1 and doubles the number, which puts the stored onset 1 to 3
+    s after the sound starts. The response of the auditory regions agrees with that: a standard haemodynamic
+    response fits a start 2.5 s before the stored onset (95% of bootstraps over participants 3.5 to 1.5
+    s before). A response faster than the standard one by about 2 s would look the same, so the offset
+    is supported and not proven. The onsets of the 13 arguments are given relative to the same start.
+    Taking 2 s off the onsets repairs it if it is so. Every claim that uses the window was also tested
+    one TR later, and no outcome changes.'
   severity: minor
   versions: *id001
   notebook: reproduce_ntoumanis_2024.ipynb
   output: finding-onset-late
 - kind: other
   statement: The lower cerebellum is outside the field of view. Cerebellum_8_L and Cerebellum_8_R are
-    less than half in view in all 50 participants, and 11 of the 166 atlas regions are out of view in
-    at least one. The dataset does not say so.
+    less than half in view in all 50 participants, and 12 of the 166 atlas regions have no voxel in view
+    in at least one. The dataset does not say so.
   severity: minor
   versions: *id001
   notebook: reproduce_ntoumanis_2024.ipynb
-  output: sanity
+  output: finding-field-of-view
   about: data
 - kind: paper_inconsistency
   statement: The paper gives 3.0 as the median of the corrected sugar-free dWTP that divides the groups.
@@ -637,9 +663,9 @@ findings:
     them by position with deltas.csv, whose rows are in numerical order. Run as published on files with
     these names, it gives most participants another person's dWTP. Here the right pairing gives the paper's
     direction (higher ISC in the unpersuaded in five regions, stronger connectivity in four pairs), and
-    the pairing by position gives ISC differences of -0.014 to 0.002 and negative differences in connectivity,
-    so the published numbers probably did not suffer from it; the authors can confirm how their files
-    were named.
+    the pairing by position gives ISC differences of -0.014 to 0.002 and negative differences in connectivity
+    (the cell claim:fig5-unpersuaded-stronger-isfc), so the published numbers probably did not suffer
+    from it; the authors can confirm how their files were named.
   notebook: reproduce_ntoumanis_2024.ipynb
   output: claim:fig3-unpersuaded-more-synchronized
 - kind: code_mismatch
@@ -652,10 +678,11 @@ findings:
 - kind: methods_unavailable
   statement: Questions for the paper's authors. Are the narrative onsets in the events files volume numbers
     counted from 1 and doubled, as the code and the auditory response suggest, or seconds from the first
-    volume? Which implementation of the shared response model was used, and was it fitted on all participants
-    together? Does Figure S5 apply the alignment to data it was not fitted on? How was the behavioural
-    similarity of Figure 4 computed, given that the printed formula gives the opposite sign to the legend's
-    model? Which image and which brain mask gave the mean tSNR of 95.39?
+    volume? How many volumes of the call entered the analysis (207 in crop.py, two halves of 104 in the
+    Methods, or 7 min less 6 TRs)? Which implementation of the shared response model was used, and was
+    it fitted on all participants together? Does Figure S5 apply the alignment to data it was not fitted
+    on? How was the behavioural similarity of Figure 4 computed, given that the printed formula gives
+    the opposite sign to the legend's model? Which image and which brain mask gave the mean tSNR of 95.39?
 verifications:
 - date: '2027-01-02'
   kind: agent
@@ -747,7 +774,7 @@ verifications:
     response: Outcome changed to not_reproduced. The correction of the slice timing (see fig2-auditory-isc-highest)
       changed the numbers. Neither ACC ROI is significant now, and the criterion needs one in each of
       the three regions. Precuneus and vmPFC are significant, and with the paper's own components none
-      of the six is.
+      to three of the six are, by seed.
   - claim: tables3-significant-rois
     agrees: true
     outcome: partially_reproduced
@@ -779,13 +806,13 @@ verifications:
   - claim: figs1-acc-rol-not-significant
     agrees: true
     outcome: reproduced
-    reason: 'Main window: P = 0.103 (ACC) and 0.068 (ROL). ACC falls below 0.05 in all three other windows
-      (B2). Problem 1. With the paper''s components the ACC becomes significant (P = 0.010). Problem 2.
-      The main window may be one TR late relative to the paper''s code. All 50 dataset onsets are even,
-      which fits the 1-based volume index times 2. The dataset''s JSON says only "in seconds", so this
-      is not certain, and the notebook does not discuss it. In that window the ACC correlation has P =
-      0.049, which would turn this claim into not_reproduced. Problem 10. Shared method T says crop.py
-      adds 5 volumes to the 1-based onset; the code adds 4.'
+    reason: 'Reproduced, fragile. Main window: P = 0.103 (ACC) and 0.068 (ROL). ACC falls below 0.05 in
+      all three other windows (B2). Problem 1. With the paper''s components the ACC becomes significant
+      (P = 0.010). Problem 2. The main window may be one TR late relative to the paper''s code. All 50
+      dataset onsets are even, which fits the 1-based volume index times 2. The dataset''s JSON says only
+      "in seconds", so this is not certain, and the notebook does not discuss it. In that window the ACC
+      correlation has P = 0.049, which would turn this claim into not_reproduced. Problem 10. Shared method
+      T says crop.py adds 5 volumes to the 1-based onset; the code adds 4.'
     response: Outcome changed to not_reproduced. The main window now starts one TR earlier, as the code
       gives it, and the notebook discusses this and fits the start of the call to the auditory response
       (2.5 s before the stored onset, 95% of bootstraps 3.5 to 1.5 s). The other start is a variant. After
@@ -921,4 +948,244 @@ verifications:
     reason: No product-trial onsets. The events files have 14 rows each and none for products. The paper's
       repository has no raw PsychoPy logs or event files, and with a random 2 to 6 s fixation onsets cannot
       be rebuilt from RT. No part of the six claims can be tested as specified.
+    response: No change.
+- date: '2027-01-02'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision with its conclusions, the helper modules,
+    the claims file and the attempt record, with the paper. The verifier checked every sentence of the
+    conclusions against the outputs and opened all plots. It had no access to the SI, docs/protocol.md
+    or the questions file. No finding was rated critical, and it would raise none to it, so there is no
+    entry under findings. Of the four rated findings it agreed with every rating. For finding 3 it noted
+    that even onsets are no evidence of doubling, and for finding 4 that the count is 12 and not 11; both
+    statements were corrected, and finding 4 has a cell and a plot of its own. Its report is transcripts/ntoumanis-2024/verifier-2-report.md.
+  results:
+  - claim: repository-participants-link
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 34 stated outcomes. The axes labelled "participant" count from 0, so each
+      is one below the participant number.
+    response: The axes count from 1.
+  - claim: fig1-condition-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 34 stated outcomes.
+    response: No change.
+  - claim: fig1-sugarfree-above-containing
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 34 stated outcomes.
+    response: No change.
+  - claim: fig1-sugarfree-above-nonedible
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 34 stated outcomes.
+    response: No change.
+  - claim: fig1-containing-nonedible-same
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 34 stated outcomes.
+    response: No change.
+  - claim: tables1-effect-survives-rtm
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 34 stated outcomes.
+    response: No change.
+  - claim: table1-sugarfree-tasty-nonsweet
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 34 stated outcomes.
+    response: No change.
+  - claim: table1-sugarcontaining-no-moderation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 34 stated outcomes.
+    response: No change.
+  - claim: tables2-no-trait-moderation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 34 stated outcomes. The summary says that the behaviour reproduces to the
+      printed digits except for the printed median, but the smallest corrected P of Table S2 is 0.092
+      here and .094 in the paper.
+    response: The summary and the notes now give this difference.
+  - claim: median-split-groups
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 34 stated outcomes.
+    response: No change.
+  - claim: fig2-auditory-isc-highest
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 34 stated outcomes. On the preprocessing that all imaging claims share, the
+      number of noise components agrees with the paper's run, but the text omits that only 0.64 of the
+      variance of the components found here lies in the space of the paper's (cell 8), and agreement in
+      number is not agreement in content. The mean EPI of sub-4 is dark at the occipital pole, which cell
+      11 does not mention. The README gives a mean of 43 components for the first version and four changed
+      outcomes, which the notebook does not print.
+    response: The text on the noise components now gives the 0.64 and says what it means. The share of
+      dark occipital voxels is printed for all participants and sub-4 is discussed (1.8% of its occipital
+      voxels, cause not settled). The README no longer gives the 43, and points to this record for the
+      outcomes that changed.
+  - claim: fig2-higher-order-isc
+    agrees: true
+    outcome: not_reproduced
+    reason: Differs from my round-1 outcome, and the new outputs support the change. Neither ACC ROI is
+      significant (P = 0.289 and 0.138), in any seed or window (cell 51). The criterion needs one in each
+      region. "with the paper's own noise components none is" is overstated, since with another seed Precuneus_R
+      (0.043) and Frontal_Med_Orb_L (0.044) are significant under that variant (cell 54). The count depends
+      on the seed.
+    response: The variant with the paper's noise components is now run under five seeds (0, 3, 3, 1 and
+      3 of six significant), and the sentence, here and in the round-1 response, says so. The outcome
+      stands.
+  - claim: tables3-significant-rois
+    agrees: true
+    outcome: partially_reproduced
+    reason: Fragile. 11 of 20 are significant, one above the threshold of "more than half". With the paper's
+      own noise components it is 9 of 20, which would be not reproduced. The notes give the 9 but not
+      that consequence.
+    response: The notes, the conclusion and the summary now state the consequence, with the count over
+      five seeds (7 to 10 of 20, at most half under every seed). The main reading stays the one made from
+      the dataset alone, since the paper's other components are not public and had to be stood in for.
+      The outcome stands.
+  - claim: fig3-unpersuaded-more-synchronized
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 34 stated outcomes. "The paper reports an uncorrected P so small that all
+      five share the corrected 0.003" is an inference, as the paper reports only corrected values.
+    response: The sentence now says that the paper gives corrected P-values only.
+  - claim: fig3-none-higher-in-persuaded
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 34 stated outcomes.
+    response: No change.
+  - claim: figs1-isc-negative-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: Differs from my round-1 outcome, and the new outputs support the change. Under T1 the P-values
+      are 0.081, 0.866 and 0.675 (cell 63). The outcome should carry `assumed`, or the record should say
+      why not. Under T3 (204 volumes), a listed reading, the precuneus is significant (r = -0.317, P =
+      0.025), which would give partially reproduced. The choice of T1 is stated and reasonable, since
+      the claims file names it the main reading, but the outcome rests on it.
+    response: The outcome is now marked as resting on an assumption, with a deviation that states it.
+      The notes and the conclusion say what 204 volumes would give, and the length of the window is a
+      question to the authors. The outcome stands.
+  - claim: figs1-acc-rol-not-significant
+    agrees: true
+    outcome: not_reproduced
+    reason: Differs from my round-1 outcome, and the new outputs support the change. The preACC has P
+      = 0.009, and at most 0.028 in every window and variant (cell 66). The record gives my round-1 rating
+      as reproduced only, where I wrote "reproduced, fragile".
+    response: The word was added to the round-1 reason. The outcome stands.
+  - claim: fig4-anna-karenina
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 34 stated outcomes. The plot shows the ISC matrices and one model, not the
+      result. A plot of r by model form against the paper's values is missing, and the third matrix is
+      drawn smaller than the other two.
+    response: A plot of r by form of the model with the paper's values and tolerance was added, and the
+      matrices have one size.
+  - claim: spatial-isc-no-group-difference
+    agrees: true
+    outcome: reproduced
+    reason: Differs from my round-1 outcome, and the new outputs support the change. The smallest corrected
+      P under K1 is 0.143, or 0.104 to 0.187 over seeds (cell 72). Fragile, as the aligned spatial ISC
+      is close to zero (about 0.000 to 0.0013 in the cell 72 plot), and alignment lowers it (cell 78),
+      so the absence of a difference is weak evidence, which cell 73 does not say. "Every difference is
+      inside the paper's bound of 0.004" is true of K1 only. K2 is not repeated over seeds. The plot shows
+      each participant's spatial ISC with all 49 others, not the within-group ISC that K1 tests.
+    response: The conclusion and the notes now give the caveat with the level of the spatial ISC, and
+      limit the bound to K1. K2 is run under five seeds (smallest corrected P 0.098 to 0.18), and 204
+      volumes was added. The plot now shows the ISC within each group, and beside it the tested difference
+      with its permutation range and the paper's bound. The outcome stands.
+  - claim: figs2-dynamic-spatial-isc-isolated
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 34 stated outcomes. The deviations say that starting one TR later and 208
+      volumes are shown as variants, and cells 75 and 78 show no window variant. "No outcome depends on
+      this one TR" was not tested here. The five panels of the time course have different y ranges.
+    response: The claim was run with 208 volumes, 204 volumes and one TR later. The criterion is met in
+      each (13, 8 and 12 TRs, in both directions, none neighbours). The panels share one y range. The
+      outcome stands.
+  - claim: figs5-alignment-improves-spatial-isc
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 34 stated outcomes. The deviations name window variants that cell 78 does
+      not show, and the one TR was not tested here. "the same code raises it from 0.001 to 0.975" used
+      10 features; with the 100 features used in the analysis it is 0.756, and 0.040 with more noise (cell
+      72). The seeds were repeated for one ROI only.
+    response: The claim was run with 208 volumes, 204 volumes and one TR later, and alignment lowers the
+      mean spatial ISC in each. The made-up data are quoted with 100 features at both noise levels. The
+      seeds are now repeated on 16 ROIs, and the header says that it is a subset. The outcome stands.
+  - claim: fig5-unpersuaded-stronger-isfc
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 34 stated outcomes. In the plot, black numbers on the darkest cells (4.94,
+      5.05, 5.12) can hardly be read, and the colour scale stops at 5, below two of them.
+    response: Numbers on dark cells are white, and the scale goes to 5.2.
+  - claim: isfc-vmpfc-no-group-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 34 stated outcomes. The deviation "the code's Holm correction gives the opposite
+      outcome and is shown" is wrong. Holm leaves vmPFC and ACC significant (P = 0.043), so the outcome
+      is the same. The only reference line of the plot is for uncorrected P = 0.05, while the outcome
+      uses corrected P.
+    response: The deviation was corrected. A second panel shows the corrected P under each reading against
+      0.05.
+  - claim: table2-groups-matched
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 34 stated outcomes. The deviation says that the variant with the paper's
+      own components is shown, and cell 87 shows no such variant.
+    response: The variant was added (tSNR P = 0.77).
+  - claim: bmi-isc-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 34 stated outcomes.
+    response: No change.
+  - claim: figs4a-head-motion-low
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 34 stated outcomes.
+    response: No change.
+  - claim: tsnr-level
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 34 stated outcomes.
+    response: No change.
+  - claim: figs4c-tsnr-dorsal-ventral
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 34 stated outcomes. The deviation says that the variant with the paper's
+      own components is shown, and cell 99 shows no such variant.
+    response: The variant was added (135.8 above and 113.1 at or below the median height, higher above
+      in 50 of 50).
+  - claim: figs3-no-group-effect-food-images
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 34 stated outcomes.
+    response: No change.
+  - claim: glm-condition-roi-interaction
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 34 stated outcomes.
+    response: No change.
+  - claim: glm-sog-habituation
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 34 stated outcomes.
+    response: No change.
+  - claim: glm-wtp-correlates-vmpfc
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 34 stated outcomes.
+    response: No change.
+  - claim: glm-wtp-nacc-none
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 34 stated outcomes.
+    response: No change.
+  - claim: glm-dwtp-no-correlation
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 34 stated outcomes.
     response: No change.

@@ -170,10 +170,12 @@ def srm(X, k=100, n_iter=10, rng=None, deterministic=False):
 def align(X, k=100, rng=None, groups=None, deterministic=False, same_half=False):
     """Fit on each half of the window and apply to the other (Methods, Spatial ISC). X [subject, voxel,
     time]; returns [subject, k, time]. With `same_half`, also the maps applied to the half they were
-    fitted on, which overfits and serves as a diagnosis."""
+    fitted on, which overfits and serves as a diagnosis. The first half has 104 TRs with 207 or 208
+    volumes, as the Methods say, and 102 with 204."""
     N, _, T = X.shape
+    h = (T + 1)//2
     out, inn = np.empty((N, k, T), np.float32), np.empty((N, k, T), np.float32)
-    a, b = slice(0, 104), slice(104, T)
+    a, b = slice(0, h), slice(h, T)
     for g in ([np.ones(N, bool)] if groups is None else groups):
         ix = np.flatnonzero(g)
         for fit, app in ((a, b), (b, a)):
