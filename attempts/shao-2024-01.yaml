@@ -1,0 +1,1004 @@
+schema_version: 3
+id: shao-2024-01
+datasets:
+- archive: openneuro
+  id: ds005529
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds005529.v1.0.1
+  relation: primary
+paper: doi:10.7554/elife.96155
+date: 2027-01-02
+entry: shao-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53273675616
+inputs:
+- what: The AAL atlas for SPM12 (Methods, "Automated Anatomical Atlas (AAL) template"), which defines
+    the regions. The site gives no versioned copy. bbb.py checks SHA-256 1a2817b2745ceae8e92f97a82b8a8390965d8b636dd890348de7c908da18975b.
+  source: https://www.gin.cnrs.fr/wp-content/uploads/aal_for_SPM12.tar.gz
+- what: The tissue priors of SPM12 (tpm/TPM.nii), the target of the paper's normalization and the priors
+    of its segmentation. bbb.py checks their SHA-256.
+  source: https://github.com/spm/spm12 at commit 3085dac00ac804adb190a7e82c6ef11866c8af02
+outcomes:
+- claim: fig1b-gm-kw-decline-after-62
+  outcome: partially_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig1b-gm-kw-decline-after-62
+  measured:
+  - 57
+  - -0.82
+  notes: 'With the paper''s terms and the knot at 62 put in (step B), gray matter kw falls by 0.82 per
+    year after 62 (95% CI -1.38 to -0.26, p = 0.0047), the paper''s -0.82, and all six readings of the
+    gray matter mask and of race agree. Left free (step A), MARS gives no reading, of 21, with the paper''s
+    model. The adopted reading puts a knot at 57 and lets only males decline after it (-0.99 per year).
+    This is weak evidence against the paper: when the paper''s model is the truth, this MARS code meets
+    the criterion in 7 of 40 made-up data sets. The measured knot is the one selected in the adopted reading,
+    and the slope is that of step B. No reading holds at any of the five seeds. Question for the authors,
+    which SAS procedure and settings gave the knot at 62.'
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
+    that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
+    per knot), in place of SAS 9.4. The paper names no procedure and no settings.
+  - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
+    is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
+    and voxels form a region.'
+  - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
+  seed_sensitive: false
+- claim: fig1b-gm-kw-no-sex-difference
+  outcome: not_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig1b-gm-kw-no-sex-difference
+  notes: 'In all 24 readings, and at all five seeds of the adopted one, the gray matter kw model holds
+    a significant age x sex term. In the adopted reading kw falls in males after 57 (-2.02 per year, p
+    = 3e-05) and the fall ends after 70 (+2.99, p = 0.007). When the paper''s model without sex is the
+    truth, a significant sex term appears in 2 of 40 made-up data sets with cross-validation, so chance
+    selection is an unlikely cause. The effects are smaller when added to the paper''s model: sex -7.5
+    per minute (95% CI -14.3 to -0.6, p = 0.033), sex x (age-62)+ -0.85 per year (-1.76 to 0.06, p = 0.067).
+    With one scan per person 4 of 20 readings hold no significant sex term.'
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
+    that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
+    per knot), in place of SAS 9.4. The paper names no procedure and no settings.
+  - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
+    is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
+    and voxels form a region.'
+  seed_sensitive: false
+- claim: fig1c-gm-att-longer-in-males
+  outcome: partially_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig1c-gm-att-longer-in-males
+  measured: 89.9
+  notes: In step B gray matter ATT is 90 ms longer in males (95% CI 43 to 136, p = 0.0002; 84 ms without
+    race), against 83 in the paper, in all six readings. In step A no reading of 24 holds a sex term free
+    of an age x sex term within tolerance. MARS puts the sex difference into age x sex terms. In made-up
+    data from the paper's own model it does so too, with a significant age x sex term in 17 of 40 data
+    sets, so step A says little against the paper. Step A holds in no reading at any of the five seeds.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
+    that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
+    per knot), in place of SAS 9.4. The paper names no procedure and no settings.
+  - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
+    is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
+    and voxels form a region.'
+  - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
+  seed_sensitive: false
+- claim: fig1c-gm-att-rise-after-36
+  outcome: partially_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig1c-gm-att-rise-after-36
+  measured:
+  - 34
+  - 5.48
+  notes: 'In step B ATT rises by 5.5 ms per year after 36 (95% CI 3.9 to 7.0), against 5.55 in the paper,
+    in all six readings. In step A 20 of 24 readings put a knot within 3.6 years of 36, but the slopes
+    of the two sexes differ and none has both within tolerance. In the adopted reading the knot is 34
+    and the slopes are 6.1 in females and 2.8 in males. The threshold is not well determined by the data:
+    the residual sum of squares of the single-knot model is within 2% of its least value, at 14 years,
+    for every knot from 14 to 40. The measured knot is the one selected in the adopted reading, and the
+    slope is that of step B. When the paper''s model is the truth, step A of this code meets the criterion
+    in 2 of 40 made-up data sets with cross-validation. Step A holds in no reading at any of the five
+    seeds.'
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
+    that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
+    per knot), in place of SAS 9.4. The paper names no procedure and no settings.
+  - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
+    is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
+    and voxels form a region.'
+  - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
+  seed_sensitive: false
+- claim: fig1d-gm-cbf-higher-in-females
+  outcome: partially_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig1d-gm-cbf-higher-in-females
+  measured: -9.32
+  notes: In step B gray matter CBF is 9.3 ml/100 g/min lower in males (95% CI 6.3 to 12.3, p = 6e-09;
+    8.9 without race), against 8.91 in the paper, in all six readings. In step A no reading of 24 holds
+    a sex term free of an age x sex term within tolerance. In made-up data from the paper's model, which
+    has no age x sex term, MARS keeps a significant one in 27 of 40 data sets, so step A says little against
+    the paper. Step A holds in no reading at any of the five seeds.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
+    that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
+    per knot), in place of SAS 9.4. The paper names no procedure and no settings.
+  - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
+    is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
+    and voxels form a region.'
+  - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
+  seed_sensitive: false
+- claim: fig1d-gm-cbf-decline-slows-after-22
+  outcome: partially_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig1d-gm-cbf-decline-slows-after-22
+  measured:
+  - 22
+  - -1.71
+  - -0.367
+  notes: 'In step B CBF falls by 1.71 ml/100 g/min per year before 22 and by 0.37 after it (1.44 and 0.36
+    without race), against 1.39 and 0.39 in the paper, in all six readings. The knot is well determined:
+    all 24 readings of step A put one within 2.2 years of 22, and a single knot fits best at 21. No step
+    A reading has both slopes of both sexes within tolerance, because MARS adds age x sex terms and later
+    knots. The measured knot is the one selected in the adopted reading, and the slopes are those of step
+    B. When the paper''s model is the truth, step A of this code meets the criterion in 2 of 40 made-up
+    data sets with cross-validation. Step A holds in no reading at any of the five seeds.'
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
+    that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
+    per knot), in place of SAS 9.4. The paper names no procedure and no settings.
+  - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
+    is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
+    and voxels form a region.'
+  - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
+  seed_sensitive: false
+- claim: fig2a-parietal-kw-age-by-sex
+  outcome: partially_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig2a-parietal-kw-age-by-sex
+  measured:
+  - -0.305
+  - 57
+  - -0.213
+  - -0.519
+  notes: In step B parietal kw falls faster in males after 19 by 0.31 per year (95% CI 0.09 to 0.52, p
+    = 0.006), against 0.20 in the paper, under every reading of the region and of race. The slopes are
+    -0.21 in females and -0.52 in males (paper -0.33 and -0.53). This needs the refit without a sex main
+    effect, as the Methods describe it. With one, the difference is -0.25 (95% CI -0.64 to 0.14, p = 0.20).
+    In step A 26 of 29 readings keep an age x sex term, none with the paper's value and knot. The adopted
+    reading has males declining after 57. The measured knot is the one selected in the adopted reading,
+    and the rest is step B. Step A holds in no reading at any of the five seeds. Question for the authors,
+    was sex in the refit as a main effect beside the age x sex term.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
+    that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
+    per knot), in place of SAS 9.4. The paper names no procedure and no settings.
+  - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
+    is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
+    and voxels form a region.'
+  - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
+  - Assumed that the refit holds only the selected basis functions, without a sex main effect beside the
+    age x sex term. The Methods refit "the basis functions selected by MARS", and Supplementary file 1a
+    lists no sex effect for these models. With the main effect the term is mostly not significant.
+  assumed: true
+  seed_sensitive: false
+- claim: fig2b-temporal-kw-age-by-sex
+  outcome: partially_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig2b-temporal-kw-age-by-sex
+  measured: -0.195
+  notes: In step B temporal kw falls with age in males and not in females, by 0.20 per year (95% CI 0.07
+    to 0.32, p = 0.002), against 0.22 in the paper, under every reading of the region and of race. With
+    a sex main effect the term stays significant (-0.32, p = 0.007) and is within tolerance in 3 of 8
+    readings. In step A 24 of 28 readings keep an age x sex term, and none is within tolerance. The adopted
+    reading has males declining by 0.44 per year after 34. Step A holds in no reading at any of the five
+    seeds. Question for the authors, was sex in the refit as a main effect beside the age x sex term.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
+    that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
+    per knot), in place of SAS 9.4. The paper names no procedure and no settings.
+  - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
+    is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
+    and voxels form a region.'
+  - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
+  - Assumed that the refit holds only the selected basis functions, without a sex main effect beside the
+    age x sex term. The Methods refit "the basis functions selected by MARS", and Supplementary file 1a
+    lists no sex effect for these models. With the main effect the term is mostly not significant.
+  assumed: true
+  seed_sensitive: false
+- claim: fig2c-mtl-kw-age-by-sex
+  outcome: partially_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig2c-mtl-kw-age-by-sex
+  measured: -0.152
+  notes: In step B MTL kw falls with age in males and not in females, by 0.15 per year (95% CI 0.04 to
+    0.27, p = 0.009), the paper's 0.15, under every reading of the region and of race. With a sex main
+    effect the term is -0.21 and is significant in 1 of 8 readings. In step A 16 of 24 readings keep an
+    age x sex term, none within tolerance, and the adopted reading keeps no age term at all. Step A holds
+    in no reading at any of the five seeds. Question for the authors, was sex in the refit as a main effect
+    beside the age x sex term.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
+    that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
+    per knot), in place of SAS 9.4. The paper names no procedure and no settings.
+  - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
+    is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
+    and voxels form a region.'
+  - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
+  - Assumed that the refit holds only the selected basis functions, without a sex main effect beside the
+    age x sex term. The Methods refit "the basis functions selected by MARS", and Supplementary file 1a
+    lists no sex effect for these models. With the main effect the term is mostly not significant.
+  assumed: true
+  seed_sensitive: false
+- claim: fig2d-hippocampus-kw-age-by-sex
+  outcome: partially_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig2d-hippocampus-kw-age-by-sex
+  measured:
+  - -0.187
+  - 60
+  - -0.0909
+  - -0.278
+  notes: In step B hippocampal kw falls faster in males after 19 by 0.19 per year (95% CI 0.01 to 0.36,
+    p = 0.035), against 0.14 in the paper, in all four readings without a sex main effect. The slopes
+    are -0.09 in females and -0.28 in males (paper -0.12 and -0.26). With a sex main effect the difference
+    is -0.12 (p = 0.46). In step A 14 of 15 readings keep an age x sex term, none with the paper's value
+    and knot. The measured knot is the first one selected in the adopted reading, and the rest is step
+    B. Step A holds in no reading at any of the five seeds. Question for the authors, was sex in the refit
+    as a main effect beside the age x sex term.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
+    that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
+    per knot), in place of SAS 9.4. The paper names no procedure and no settings.
+  - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
+    is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
+    and voxels form a region.'
+  - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
+  - Assumed that the refit holds only the selected basis functions, without a sex main effect beside the
+    age x sex term. The Methods refit "the basis functions selected by MARS", and Supplementary file 1a
+    lists no sex effect for these models. With the main effect the term is mostly not significant.
+  assumed: true
+  seed_sensitive: false
+- claim: fig2e-phg-kw-age-by-sex
+  outcome: partially_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig2e-phg-kw-age-by-sex
+  measured: -0.154
+  notes: In step B parahippocampal kw falls with age in males and not in females, by 0.15 per year (95%
+    CI 0.04 to 0.27, p = 0.007), the paper's 0.15, in all four readings without a sex main effect. With
+    one, the term is -0.20 (p = 0.07). In step A 10 of 13 readings keep an age x sex term, none within
+    tolerance. The adopted reading has males declining by 0.93 per year after 62. Step A holds in no reading
+    at any of the five seeds. Question for the authors, was sex in the refit as a main effect beside the
+    age x sex term.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
+    that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
+    per knot), in place of SAS 9.4. The paper names no procedure and no settings.
+  - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
+    is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
+    and voxels form a region.'
+  - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
+  - Assumed that the refit holds only the selected basis functions, without a sex main effect beside the
+    age x sex term. The Methods refit "the basis functions selected by MARS", and Supplementary file 1a
+    lists no sex effect for these models. With the main effect the term is mostly not significant.
+  assumed: true
+  seed_sensitive: false
+- claim: fig2f-hippocampus-cbf-age-by-sex
+  outcome: partially_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig2f-hippocampus-cbf-age-by-sex
+  measured: -0.104
+  notes: 'In step B hippocampal CBF falls faster in males by 0.10 ml/100 g/min per year (95% CI 0.06 to
+    0.15, p = 2e-05), the paper''s 0.10, in all four readings without a sex main effect. With one, nothing
+    is left of it (-0.016, 95% CI -0.13 to 0.10, p = 0.78): the data do not tell a level difference from
+    a difference in slope. In step A 5 of 10 readings keep an age x sex term, and none meets the criterion
+    at the claim''s seed. One does at the seed plus 3000, which would make the claim reproduced, so the
+    outcome depends on the seed. The step B value does not depend on the seed. Readings of step A that
+    hold at the five seeds are 0, 0, 0, 1 and 0. Question for the authors, was sex in the refit as a main
+    effect beside the age x sex term.'
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
+    that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
+    per knot), in place of SAS 9.4. The paper names no procedure and no settings.
+  - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
+    is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
+    and voxels form a region.'
+  - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
+  - Assumed that the refit holds only the selected basis functions, without a sex main effect beside the
+    age x sex term. The Methods refit "the basis functions selected by MARS", and Supplementary file 1a
+    lists no sex effect for these models. With the main effect the term is mostly not significant.
+  assumed: true
+  seed_sensitive: true
+- claim: supp1a-other-regions-kw-no-sex-difference
+  outcome: partially_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:supp1a-other-regions-kw-no-sex-difference
+  notes: 'In the adopted reading 8 of the 9 regions hold no significant age x sex term, and the precuneus
+    does. The count depends on the cross-validation folds: 8, 6, 6, 4 and 3 over the five seeds, the last
+    two below the claim''s cut-off of five. Over readings it runs from 1 to 9. When an age x sex term
+    is added to the paper''s model without a sex main effect, it is significant in the frontal lobe (-0.19
+    per year, p = 0.004), ACC (p = 0.031), precuneus (p = 0.022) and amygdala (p = 0.038). With a sex
+    main effect only the frontal lobe stays (p = 0.006). Question for the authors, how were the folds
+    and the size of the model chosen.'
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
+    that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
+    per knot), in place of SAS 9.4. The paper names no procedure and no settings.
+  - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
+    is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
+    and voxels form a region.'
+  - Assumed, where readings disagree on an absence, 10-fold cross-validation for the size of the model
+    (the Methods say 10-fold), race always in the refit (the Results say it was included as a covariate),
+    no added sex main effect, each person's own segmentation, all voxels and all AAL labels. This was
+    fixed before any result was seen. The reasons are at the head of claims.py.
+  assumed: true
+  seed_sensitive: true
+- claim: supp1a-regional-kw-decline-onset-varies
+  outcome: partially_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:supp1a-regional-kw-decline-onset-varies
+  notes: 'In step B all five slopes agree with the paper under every reading of the regions and of race:
+    -0.88 in white matter and -0.71 in the caudate after 62, -0.31 in the ACC after 36, -0.41 in the PCC
+    and -0.31 in the precuneus after 19 (paper -0.87, -0.83, -0.35, -0.41 and -0.36). In step A at most
+    one region agrees under any reading, at every seed. So the slopes after the paper''s threshold ages
+    are confirmed, and the threshold ages themselves are not. No measured values are listed, because the
+    threshold ages were put in and only the slopes were measured.'
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
+    that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
+    per knot), in place of SAS 9.4. The paper names no procedure and no settings.
+  - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
+    is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
+    and voxels form a region.'
+  - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
+  seed_sensitive: false
+- claim: supp1a-frontal-putamen-amygdala-kw-stable
+  outcome: partially_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:supp1a-frontal-putamen-amygdala-kw-stable
+  notes: In the adopted reading MARS keeps no age term in the putamen and the amygdala, and keeps significant
+    ones for males in the frontal lobe. At four of the five seeds two regions hold, and at the seed plus
+    4000 all three do, so the outcome depends on the seed. A straight line with sex and race falls by
+    0.25 per year in the frontal lobe (95% CI 0.07 to 0.43, p = 0.007), 0.16 in the putamen (p = 0.083)
+    and 0.14 in the amygdala (p = 0.11). Regions that hold at the five seeds are 2, 2, 2, 2 and 3. With
+    one scan per person one region holds. Question for the authors, how were the folds and the size of
+    the model chosen.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
+    that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
+    per knot), in place of SAS 9.4. The paper names no procedure and no settings.
+  - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
+    is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
+    and voxels form a region.'
+  - Assumed, where readings disagree on an absence, 10-fold cross-validation for the size of the model
+    (the Methods say 10-fold), race always in the refit (the Results say it was included as a covariate),
+    no added sex main effect, each person's own segmentation, all voxels and all AAL labels. This was
+    fixed before any result was seen. The reasons are at the head of claims.py.
+  assumed: true
+  seed_sensitive: true
+- claim: fig2-cbf-att-rates-similar-between-sexes
+  outcome: not_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig2-cbf-att-rates-similar-between-sexes
+  notes: In the adopted reading 10 of 27 models hold no significant age x sex term (5 of 13 for CBF, 5
+    of 14 for ATT), and 6 to 10 over the five seeds. The best of 192 readings gives 16, below the 18 needed
+    for a partial reproduction. The test itself is the likely cause. In made-up data without any age x
+    sex term MARS keeps a significant one in 27 of 40 data sets for CBF and 17 of 40 for ATT, because
+    it can code a level difference as a difference in slope. When an age x sex term is added to the paper's
+    models beside a sex main effect, none of the 27 is significant, which agrees with the paper's statement.
+    Every reading gives the same outcome.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
+    that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
+    per knot), in place of SAS 9.4. The paper names no procedure and no settings.
+  - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
+    is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
+    and voxels form a region.'
+  seed_sensitive: false
+- claim: supp1b-regional-cbf-lower-in-males
+  outcome: partially_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:supp1b-regional-cbf-lower-in-males
+  measured:
+  - -8.67
+  - -8.78
+  - -8.85
+  - -10.4
+  - -8.92
+  - -11.5
+  - -11.0
+  - -5.96
+  - -5.33
+  - -6.03
+  - -6.11
+  - -5.99
+  notes: In step B CBF is lower in males in all 12 regions, each within the paper's interval, under every
+    reading of the regions and with and without race (p below 1e-4 in all with race in). The differences
+    run from -5.3 ml/100 g/min in the putamen to -11.5 in the PCC. In step A the best reading has 5 regions
+    with a sex term of that size, and the adopted one 4. Step B alone counts as a partial reproduction
+    (method block M3). The measured values are those of step B with race in.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
+    that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
+    per knot), in place of SAS 9.4. The paper names no procedure and no settings.
+  - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
+    is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
+    and voxels form a region.'
+  - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
+  - The criterion lets step B stand in when step A selects other knots, and method block M3 caps step
+    B at a partial reproduction. The cap is applied.
+  seed_sensitive: false
+- claim: supp1c-regional-att-longer-in-males
+  outcome: partially_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:supp1c-regional-att-longer-in-males
+  measured:
+  - 82.6
+  - 94.2
+  - 98.0
+  - 97.1
+  - 89.9
+  - 71.9
+  notes: In step B ATT is longer in males in all six regions, each within the paper's interval, by 72
+    ms in the amygdala to 98 ms in the temporal lobe, under every reading of the regions and with and
+    without race (p of 0.003 or less with race in). In step A the best reading has one region. The seven
+    regions that the table lists as not significant are significant here as well (58 to 88 ms), which
+    fits the legend's "consistently" better than the table. The measured values are those of step B with
+    race in.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - MARS is written in Python after Friedman (1991) and the manual of SAS's ADAPTIVEREG procedure, with
+    that procedure's defaults (at most 21 basis functions, interactions of two variables, penalty of 2
+    per knot), in place of SAS 9.4. The paper names no procedure and no settings.
+  - 'Open in the paper and run under every reading of method blocks M2 and M3: how the size of the model
+    is chosen, how race enters, a sex main effect in the refit, the tissue masks, and which AAL labels
+    and voxels form a region.'
+  - The outcome rests on step B, where the paper's terms and threshold age are put into the refit.
+  - The criterion lets step B stand in when step A selects other knots, and method block M3 caps step
+    B at a partial reproduction. The cap is applied.
+  seed_sensitive: false
+- claim: fig3a-kw-group-means
+  outcome: reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig3a-kw-group-means
+  measured:
+  - 120.7
+  - 117.5
+  - 97.9
+  - 121.7
+  - 118.9
+  - 114.8
+  notes: With whole-brain means in native space and the legend's groups, all six mean kw values equal
+    the printed ones to the decimal given (males 120.7, 117.5, 97.9; females 121.7, 118.9, 114.8 per minute).
+    The printed SDs are those over participants. All six readings of the mask and the group limits are
+    within 10%.
+  deviations:
+  - The Results and the legend of Figure 3 give different limits for the age groups. Both are run. The
+    measured values are for the legend's groups (8 to 35, 36 to 63, 64 to 92 years), whose counts match
+    the files, over all voxels with data in the native maps.
+- claim: fig3b-cbf-group-means
+  outcome: reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig3b-cbf-group-means
+  measured:
+  - 51.5
+  - 43.9
+  - 31.9
+  - 60.5
+  - 51.2
+  - 39.6
+  notes: With whole-brain means in native space and the legend's groups, all six mean CBF values equal
+    the printed ones to the decimal given (males 51.5, 43.9, 31.9; females 60.5, 51.2, 39.6 ml/100 g/min),
+    and so do the SDs over participants. Five of six readings are within 10% for all six means.
+  deviations:
+  - The Results and the legend of Figure 3 give different limits for the age groups. Both are run. The
+    measured values are for the legend's groups (8 to 35, 36 to 63, 64 to 92 years), whose counts match
+    the files, over all voxels with data in the native maps.
+- claim: fig3c-att-group-means
+  outcome: reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig3c-att-group-means
+  measured:
+  - 1325.8
+  - 1383.9
+  - 1526.7
+  - 1220.2
+  - 1334.4
+  - 1468.1
+  notes: With whole-brain means in native space and the legend's groups, all six mean ATT values equal
+    the printed ones to the decimal given (males 1325.8, 1383.9, 1526.7; females 1220.2, 1334.4, 1468.1
+    ms), and the SDs over participants match to 0.1 ms. All six readings are within 10%.
+  deviations:
+  - The Results and the legend of Figure 3 give different limits for the age groups. Both are run. The
+    measured values are for the legend's groups (8 to 35, 36 to 63, 64 to 92 years), whose counts match
+    the files, over all voxels with data in the native maps.
+- claim: fig3-att-longer-males-by-age-group
+  outcome: reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig3-att-longer-males-by-age-group
+  measured:
+  - 8.66
+  - 3.71
+  - 3.99
+  notes: ATT is longer in males by 8.7, 3.7 and 4.0% in the three groups, against 8.6, 3.7 and 3.9% in
+    the paper. The outcome rests on an assumption, that the ANOVA was run on the voxels of the group average
+    maps, where every p is below 0.001 (differences 8.7, 4.1 and 4.2%). Across participants only the youngest
+    group differs (p = 0.009, 0.31 and 0.10), so the data do not show that older and middle-aged males
+    in general have a longer ATT. The measured values are the participants' whole-brain means. Question
+    for the authors, was the one-way ANOVA run on participants or on voxels.
+  deviations:
+  - The Results and the legend of Figure 3 give different limits for the age groups. Both are run. The
+    measured values are for the legend's groups (8 to 35, 36 to 63, 64 to 92 years), whose counts match
+    the files, over all voxels with data in the native maps.
+  - Assumed that the ANOVA was run on the voxels of the group average maps. The paper does not say, and
+    only voxels give the printed p < 0.001. Voxels are not independent, so this p says nothing about people.
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  assumed: true
+- claim: fig3-cbf-lower-males-by-age-group
+  outcome: reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig3-cbf-lower-males-by-age-group
+  measured:
+  - -15.0
+  - -14.2
+  - -19.6
+  notes: CBF is lower in males by 15.0, 14.2 and 19.6%, against 14.8, 14.3 and 19.4% in the paper, and
+    the ANOVA across participants is significant in each group (p = 0.004, 0.018 and 0.001). The printed
+    p < 0.001 is reached only on voxels. With one scan per person the middle group gives -13.1%, p = 0.06.
+  deviations:
+  - The Results and the legend of Figure 3 give different limits for the age groups. Both are run. The
+    measured values are for the legend's groups (8 to 35, 36 to 63, 64 to 92 years), whose counts match
+    the files, over all voxels with data in the native maps.
+  - The unit of the ANOVA is open. Both participants and voxels are run, and the outcome holds on participants.
+- claim: fig3-kw-lower-older-males
+  outcome: reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig3-kw-lower-older-males
+  measured: -14.7
+  notes: In the oldest group kw is 14.7% lower in males, the paper's value, and the ANOVA across participants
+    gives p = 0.011. The printed p < 0.001 is reached only on voxels. Every reading of the mask and the
+    group limits agrees.
+  deviations:
+  - The Results and the legend of Figure 3 give different limits for the age groups. Both are run. The
+    measured values are for the legend's groups (8 to 35, 36 to 63, 64 to 92 years), whose counts match
+    the files, over all voxels with data in the native maps.
+  - The unit of the ANOVA is open. Both participants and voxels are run, and the outcome holds on both.
+- claim: fig3-kw-similar-young-middle-aged
+  outcome: reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig3-kw-similar-young-middle-aged
+  notes: With the legend's groups whole-brain kw differs by 0.9% in the youngest and 1.2% in the middle
+    group, both under the 2.2% bound, and neither difference is significant across participants (p = 0.83
+    and 0.80). With the limits of the text the middle group differs by 2.6%, so that reading gives one
+    of two.
+  deviations:
+  - The Results and the legend of Figure 3 give different limits for the age groups. Both are run. The
+    measured values are for the legend's groups (8 to 35, 36 to 63, 64 to 92 years), whose counts match
+    the files, over all voxels with data in the native maps.
+- claim: discussion-male-kw-decline-18pct
+  outcome: reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:discussion-male-kw-decline-18pct
+  measured: 18.9
+  notes: Male kw in the oldest group is 18.9% below the youngest group, 16.7% below the middle group and
+    17.8% below all younger males. All three are within 1.8 points of 18%, in every mask and with both
+    sets of limits. The declines of females are 5.7, 3.5 and 4.5%.
+  deviations:
+  - The Results and the legend of Figure 3 give different limits for the age groups. Both are run. The
+    measured values are for the legend's groups (8 to 35, 36 to 63, 64 to 92 years), whose counts match
+    the files, over all voxels with data in the native maps.
+  - The paper does not say what the 18% is taken against. The three readings of the criterion all match,
+    and the first is given as measured.
+- claim: figs3-1ab-older-kw-distribution
+  outcome: reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:figs3-1ab-older-kw-distribution
+  notes: With the voxels of all participants of a sex pooled (reading b), females have the higher mean
+    kw (115 against 98), males the wider kw distribution (SD 37.9 against 33.7) and the longer ATT (1520
+    against 1470 ms). The outcome rests on this pooling. In the voxels of the average maps (reading a)
+    the kw SDs are 5.7 and 5.8, so two of the three parts hold. ATT widths are similar, with a male to
+    female ratio of 0.87 (b) or 1.00 (a). Question for the authors, which voxels do the distributions
+    hold.
+  deviations:
+  - The Results and the legend of Figure 3 give different limits for the age groups. Both are run. The
+    measured values are for the legend's groups (8 to 35, 36 to 63, 64 to 92 years), whose counts match
+    the files, over all voxels with data in the native maps.
+  - Assumed that the voxels of all participants of a sex are pooled. The legend does not say how they
+    are pooled. The SDs of the average maps do not differ between the sexes.
+  assumed: true
+- claim: figs3-1c-kw-difference-not-from-att
+  outcome: reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:figs3-1c-kw-difference-not-from-att
+  notes: 'With ATT lengthened by 60 ms, the mean kw of older females rises from 115 to about 125 per minute
+    (8.5 to 9.6% over tissue T1 from 0.8 to 1.6 s), and stays above the 98 of older males. The rise is
+    not small, but it goes away from the male value, as the paper argues. The outcome rests on an assumption:
+    the signals are not in the dataset, so their ratio was recovered from the kw and ATT maps by inverting
+    the model. Question for the authors, were the measured signals and R1b maps used in the simulation.'
+  deviations:
+  - Assumed that the ratio of the perfusion signals can be recovered from the kw and ATT maps by inverting
+    the model, as the signals are not in the dataset. The model is a single-pass one derived here from
+    the description in the Methods, with T1 of blood 1.66 s (doi:10.3389/fnins.2020.571480) and a uniform
+    tissue T1 run from 0.8 to 1.6 s in place of the R1b map. Shao et al. (2019), which gives the equations,
+    could not be read.
+  assumed: true
+- claim: fig4a-kw-age-decrease-regions
+  outcome: reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig4a-kw-age-decrease-regions
+  notes: All six regions overlap a cluster of decreasing kw under both masks, all three kinds of connectivity,
+    and with one scan per person. In the adopted mask the clusters join into one of 49581 voxels, where
+    the paper lists separate ones, and it covers 22% of the gray matter. The mean T in the overlaps is
+    -2.2 to -2.7 (paper -2.4 to -2.8). The clusters also reach the medial temporal lobe (771 voxels) and
+    the parietal lobe (4503), as the text and the legend say. No cluster of increasing kw is found.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - The paper describes no analysis mask, smoothing or connectivity. No smoothing is applied. Two masks
+    (voxels covered in all scans, or in more than half) and three kinds of connectivity are run. The cluster
+    threshold of 501 voxels is the paper's and is not computed again. Race is coded as indicators, with
+    the undefined code 0 as its own level.
+- claim: fig4b-cbf-age-decrease-widespread
+  outcome: reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig4b-cbf-age-decrease-widespread
+  notes: Significant clusters of decreasing CBF reach all 110 AAL regions in the coverage and 98% of the
+    gray matter, and none of increasing CBF is found. Both readings of "majority" hold, under every mask
+    and connectivity.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - The paper describes no analysis mask, smoothing or connectivity. No smoothing is applied. Two masks
+    (voxels covered in all scans, or in more than half) and three kinds of connectivity are run. The cluster
+    threshold of 501 voxels is the paper's and is not computed again. Race is coded as indicators, with
+    the undefined code 0 as its own level.
+- claim: fig4c-att-age-increase-widespread
+  outcome: reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig4c-att-age-increase-widespread
+  notes: Significant clusters of increasing ATT reach 101 of 110 AAL regions, and none of decreasing ATT
+    is found. By the other reading of "majority", the clusters hold 49% of the gray matter in the adopted
+    mask and 52% in the mask covered by all scans, so that reading is near its limit.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - The paper describes no analysis mask, smoothing or connectivity. No smoothing is applied. Two masks
+    (voxels covered in all scans, or in more than half) and three kinds of connectivity are run. The cluster
+    threshold of 501 voxels is the paper's and is not computed again. Race is coded as indicators, with
+    the undefined code 0 as its own level.
+  - '"Majority of brain regions" has two readings in the criterion. The count of AAL regions matches in
+    both masks, the share of gray matter in one.'
+- claim: fig4-kw-decrease-with-cbf-att-change
+  outcome: partially_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig4-kw-decrease-with-cbf-att-change
+  notes: Where kw decreases, CBF decreases in 99.9% of voxels and ATT increases in 39% (35% in the mask
+    covered by all scans). One of the two shares is over half in every reading. CBF decreases in 97% of
+    the whole mask, so its overlap is not specific to where kw decreases, and ATT increases less often
+    there than in the whole mask (51%).
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - The paper describes no analysis mask, smoothing or connectivity. No smoothing is applied. Two masks
+    (voxels covered in all scans, or in more than half) and three kinds of connectivity are run. The cluster
+    threshold of 501 voxels is the paper's and is not computed again. Race is coded as indicators, with
+    the undefined code 0 as its own level.
+- claim: fig5a-kw-age-by-sex-regions
+  outcome: reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig5a-kw-age-by-sex-regions
+  notes: In the adopted mask, clusters where kw falls faster in males overlap the lateral prefrontal cortex
+    (423 voxels), the parietal lobe (3105) and the temporal lobe (3437, of which 33 medial), with a mean
+    T of -2.2 in each, as in the paper. The outcome rests on the choice of mask. In the smaller mask covered
+    by all scans one cluster is left, and it misses the prefrontal region. The mask of most scans is adopted
+    because 4 of the paper's 15 locations lie outside the smaller one. Question for the authors, which
+    mask was used in the voxel-wise models.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - The paper describes no analysis mask, smoothing or connectivity. No smoothing is applied. Two masks
+    (voxels covered in all scans, or in more than half) and three kinds of connectivity are run. The cluster
+    threshold of 501 voxels is the paper's and is not computed again. Race is coded as indicators, with
+    the undefined code 0 as its own level.
+  - Assumed the mask of voxels covered in more than half of the scans. The paper describes none. 4 of
+    the 15 locations in Supplementary file 1d and 1e lie outside the mask covered in all scans, and none
+    outside this one.
+  assumed: true
+- claim: fig5b-cbf-age-by-sex-clusters
+  outcome: reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig5b-cbf-age-by-sex-clusters
+  notes: Clusters where CBF falls faster in males overlap the supramarginal gyrus (679 voxels), the hippocampus
+    (162) and the frontal lobe (329), under both masks, all kinds of connectivity and with one scan per
+    person. Mean T is -2.5, -2.3 and -2.4 (paper -2.27, -2.35, -2.37). The largest overlap is with the
+    lateral temporal lobe (1211 voxels), which the paper does not name.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - The paper describes no analysis mask, smoothing or connectivity. No smoothing is applied. Two masks
+    (voxels covered in all scans, or in more than half) and three kinds of connectivity are run. The cluster
+    threshold of 501 voxels is the paper's and is not computed again. Race is coded as indicators, with
+    the undefined code 0 as its own level.
+- claim: fig5c-att-age-by-sex-clusters
+  outcome: not_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:fig5c-att-age-by-sex-clusters
+  notes: 'No cluster is found where ATT lengthens faster with age in males, in any reading. The opposite
+    is found: in all three regions of the table, significant clusters show ATT lengthening more slowly
+    in males (798, 2925 and 740 voxels, mean T -2.5, -2.7 and -2.3), and at the paper''s locations T is
+    -2.68, -3.52 and -2.14 where the table has 2.30, 2.54 and 2.33. The paper''s own whole-brain means
+    point the same way: males exceed females by 105.6 ms in the youngest group, 49.5 in the middle and
+    58.6 in the oldest. Without CBF and kw as covariates the sign is the same. The size and place of the
+    effect match the paper and its sign does not, so a reversed sign in the paper''s table or contrast
+    is possible. Question for the authors, what is the sign of the contrast behind Figure 5C.'
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - The paper describes no analysis mask, smoothing or connectivity. No smoothing is applied. Two masks
+    (voxels covered in all scans, or in more than half) and three kinds of connectivity are run. The cluster
+    threshold of 501 voxels is the paper's and is not computed again. Race is coded as indicators, with
+    the undefined code 0 as its own level.
+  - AAL has no posterior temporal label. The lateral temporal labels behind y = -35 mm are used, a choice
+    made here. No cluster of the claimed sign exists anywhere, so it cannot change the outcome.
+- claim: supp1f-kw-cbf-negative-8-61
+  outcome: partially_reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:supp1f-kw-cbf-negative-8-61
+  measured:
+  - -0.421
+  - -0.449
+  - -0.548
+  - -0.496
+  - -0.496
+  notes: 'Four of the five regions agree in all 48 readings: amygdala -0.45, hippocampus -0.55, PHG -0.50
+    and MTL -0.50 (paper -0.57, -0.59, -0.50 and -0.54). In the putamen the coefficient is within tolerance
+    and not significant (-0.42, 95% CI -0.88 to 0.04, p = 0.07). With one scan per person the amygdala
+    is not significant either (p = 0.09). None of the other nine regions is significant.'
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Method from the Discussion, paragraph 3, and the legend of Supplementary file 1f. Open and run under
+    every reading are the regions (24 readings) and whether race is a covariate beside sex.
+- claim: supp1f-kw-cbf-none-62-92
+  outcome: reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:supp1f-kw-cbf-none-62-92
+  notes: With sex as covariate and the adopted reading of the regions, no region is significant. The outcome
+    rests on that reading. The coefficients of the cortical regions are positive and close to significance
+    (parietal lobe 0.56, 95% CI -0.03 to 1.15, p = 0.06), as in the paper (0.40), and under 18 of the
+    24 readings of the regions one to three regions pass 0.05. With race added, three do. Question for
+    the authors, were the AAL regions limited to gray matter voxels.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Method from the Discussion, paragraph 3, and the legend of Supplementary file 1f. Open and run under
+    every reading are the regions (24 readings) and whether race is a covariate beside sex.
+  - Assumed all voxels and all AAL labels for the regions, as the Methods name no restriction. Other readings
+    of the regions find one to three significant regions.
+  assumed: true
+- claim: supp1f-kw-att-negative-8-61
+  outcome: reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:supp1f-kw-att-negative-8-61
+  measured:
+  - -0.027
+  - -0.0234
+  - -0.0322
+  notes: With sex as covariate, kw falls with ATT in gray matter (-0.027 per minute per ms), the temporal
+    lobe (-0.023) and the precuneus (-0.032), all significant and close to the paper's -0.03, under every
+    reading of the regions. The outcome rests on sex being the only covariate, as the Discussion and the
+    table's legend say. With race added the precuneus has p = 0.07 and two of three agree. The parietal
+    lobe is significant too (p = 0.023), and is not in the paper. Question for the authors, was race a
+    covariate in these regressions.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Method from the Discussion, paragraph 3, and the legend of Supplementary file 1f. Open and run under
+    every reading are the regions (24 readings) and whether race is a covariate beside sex.
+  - Assumed sex as the only covariate, as the Discussion and the legend of Supplementary file 1f say.
+    The Results say that race was a covariate in the following analyses.
+  assumed: true
+- claim: supp1f-kw-att-negative-62-92
+  outcome: reproduced
+  notebook: reproduce_shao_2024.ipynb
+  output: claim:supp1f-kw-att-negative-62-92
+  measured:
+  - -0.0705
+  - -0.0672
+  - -0.0712
+  - -0.0556
+  - -0.0484
+  - -0.0547
+  - -0.0442
+  - -0.0522
+  - -0.0636
+  - -0.072
+  - -0.0689
+  notes: All 11 regions agree in all 48 readings, with coefficients from -0.044 to -0.072 per minute per
+    ms, each within 0.01 of the printed value and with p of 0.01 or less. The parietal lobe is also significant
+    here (-0.048, p = 0.034) and is not in the paper.
+  deviations:
+  - SPM12 needs MATLAB and cannot be installed in the locked environment. Normalization to MNI space is
+    done with ANTs, and tissue segmentation with a Gaussian mixture on SPM12's own tissue priors. Coregistration
+    to the T1w image is not repeated, as the headers of the maps already place them on it.
+  - Method from the Discussion, paragraph 3, and the legend of Supplementary file 1f. Open and run under
+    every reading are the regions (24 readings) and whether race is a covariate beside sex.
+findings:
+- kind: other
+  about: data
+  severity: critical
+  statement: Ten of the 186 participants are repeat scans of others. sub-169 to sub-186 are 18 scans of
+    8 persons (169 and 170, 171 and 172, 173 and 174, 175 and 176, 177 and 178, 179 and 180, 181 and 182,
+    and 183 to 186). Within each group the T1w file is the same byte for byte, and age, sex, race and
+    intracranial volume are the same. M0 images correlate at 0.978 or more with the first scan of the
+    group, and at most at 0.944 between different persons. The kw maps differ, so these are separate scans.
+    The dataset holds 176 persons, where the paper reports 186 participants, and no file says that scans
+    repeat. An analysis that counts each subject as a person counts some of them two to four times.
+  notebook: reproduce_shao_2024.ipynb
+  output: finding-repeat-scans
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: In 14 subjects (021, 030 to 035, 096, 165, 171, 172, 174, 177 and 178) the header of the
+    M0 image places it 18 to 101 mm away from the kw, CBF and ATT maps of the same scan. By voxel index
+    the brains match, with map slice k on M0 slice k + 1, as in the other 172 subjects. Software that
+    aligns images by their headers puts M0 in the wrong place for these subjects.
+  notebook: reproduce_shao_2024.ipynb
+  output: finding-m0-header
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: Race code 0 is used for 6 subjects (030 to 035) and is not defined. dataset_description.json
+    lists 1 White, 2 Latinx, 3 African American and 4 Asian. Against the paper's counts, the six would
+    be 2 White, 1 African American and 3 Asian participants.
+  notebook: reproduce_shao_2024.ipynb
+  output: finding-race-zero
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  statement: kw is cut at exactly 200 per minute, which no file says. 104 scans have voxels at that value,
+    up to 15.5% of the brain in sub-095. sub-021 alone is not cut, with a maximum of 254.6 and 29% of
+    its voxels above 200.
+  notebook: reproduce_shao_2024.ipynb
+  output: finding-kw-ceiling
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The maps of sub-001 to sub-005 have voxels of 3.75 mm in plane, where the paper gives 3.5
+    mm for all. The T1w images are skull-stripped and no file says so. Age, sex, race and intracranial
+    volume are in MATLAB files for each subject, with no participants.tsv.
+  notebook: reproduce_shao_2024.ipynb
+  output: finding-metadata
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: methods_unavailable
+  about: paper
+  statement: The settings of the MARS models are not given, and the selected models depend on them. Questions
+    for the authors. Which SAS procedure was used, and with what largest number of basis functions and
+    penalty. Does "10-fold generalized cross-validation" mean 10-fold cross-validation or the GCV criterion.
+    Was race a candidate of MARS or always in the model, and how were the participants of race code 0
+    treated. Did the refit hold a sex main effect beside the age x sex term.
+- kind: methods_unavailable
+  about: paper
+  statement: The regions are not defined. The AAL template has no white matter and no gray matter region,
+    and the labels that form the lobes and the medial temporal lobe are not listed. The paper does not
+    say whether regions were limited to gray matter voxels. Questions for the authors, which labels and
+    tissue thresholds were used.
+- kind: methods_unavailable
+  about: paper
+  statement: The voxel-wise models have no stated mask, smoothing or connectivity for the clusters, and
+    the origin of the locations in Supplementary file 1d and 1e is not given. Read as mm from the corner
+    of the 2 mm MNI grid, they fall in or beside the regions they name. Questions for the authors, which
+    mask and connectivity were used.
+- kind: methods_unavailable
+  about: paper
+  statement: The unit of the one-way ANOVA between the sexes in each age group is not given. The printed
+    p < 0.001 is reached on voxels of the average maps and not on participants, where p is 0.001 to 0.018
+    for CBF, 0.011 for kw in the oldest group and 0.009, 0.31 and 0.10 for ATT. Question for the authors,
+    was the test run on voxels.
+- kind: methods_unavailable
+  about: paper
+  statement: For Figure 3-figure supplement 1 the paper does not say which voxels the distributions hold,
+    nor how the signals and the tissue R1b entered the simulation with a longer ATT. Questions for the
+    authors, were voxels pooled over participants, and were the measured signals used.
+- kind: paper_inconsistency
+  about: paper
+  statement: Supplementary file 1e and Figure 5C report that ATT lengthens faster with age in males. The
+    paper's whole-brain means show the opposite, with males longer than females by 105.6 ms in the youngest
+    group, 49.5 ms in the middle and 58.6 ms in the oldest. In the dataset the age x sex effect on ATT
+    is significant in the same regions with the opposite sign. Question for the authors, is the sign of
+    this contrast reversed.
+- kind: paper_inconsistency
+  about: paper
+  statement: The Results give the age groups as 36 to 61 and 62 to 92 years with 55 and 75 participants,
+    and the legend of Figure 3 gives 36 to 63 years for the middle group with 56. The printed means equal
+    those of the legend's groups, with 64 to 92 years for the oldest.
+- kind: paper_inconsistency
+  about: paper
+  statement: In Supplementary file 1a and 1b the confidence intervals of three female slopes are centred
+    on the male slope. Parietal kw has -0.33 with an interval of -0.76 to -0.3, hippocampal kw has -0.12
+    with -0.43 to -0.09, and hippocampal CBF has -0.17 with -0.34 to -0.19, which does not hold the slope.
