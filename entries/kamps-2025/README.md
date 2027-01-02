@@ -11,6 +11,8 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 The failures on door-layout patterns depend on two choices. With five CompCor components in place of the retained set, overall decoding in OPA is significant in 88 of 128 readings. With five components and each run's onsets moved to V1's best lag, the claims on decoding in OPA and PPA are all reproduced. Neither choice is stated in the paper, and both were examined after the main reading had been fixed and seen, so they do not decide the outcomes.
 
+**Door sides of two conditions.** The stimulus movies and the paper's Figure 2 disagree on codes 12 and 14. In the movies, code 12 turns right toward an open door and code 14 turns right toward the painting, in all eight rooms, and Figure 2 shows the reverse. A reader confirmed that the claims file gives Figure 2 correctly, so no claim changed. The main reading uses the movies, which are what participants saw, and Figure 2's sides are a variant. They change the outcome of 8 of the 17 claims that use the door side of a turn. OPA's greater response to contralateral turns toward a door appears in 256 of 256 readings with the movies' sides and in 0 with Figure 2's.
+
 **Differences from the paper's method.** Preprocessing is done in Python and not with fMRIPrep and FSL. The regions come from a rule and not from hand-drawn clusters. One of the paper's 16 participants is not in the dataset. Fewer participants have each region than in the paper. The choices the paper leaves open are fixed as described in the header, with all alternatives shown.
 
 **About the dataset.** The README's condition numbers do not fit the files. A trial's condition is only in its stimulus file name. In five participants the onsets and the volumes differ by about one repetition time between runs. Two pairs of participants share an identical events file. Participant 1009 is absent, and 1001 is not one of the paper's. Two runs are shorter than their events.
@@ -20,7 +22,7 @@ a rule here.
 
 | Claim | Outcome |
 |---|---|
-| The condition codes in the dataset's stimulus file names can be given their content (which side has the open door, and how the camera moves) through the paper's own stimulus movies. (`stimulus-code-link`) | Partially reproduced |
+| The condition codes in the dataset's stimulus file names can be given their content (which side has the open door, and how the camera moves) through the paper's own stimulus movies. (`stimulus-code-link`) | Reproduced |
 | Activity patterns in OPA carry information about navigational affordances. Patterns are more similar between conditions with the same door layout (left, right or both) than between conditions with different layouts. (`fig3b-affordance-overall-opa`) | Not reproduced |
 | Navigational affordance decoding over all condition pairs is also significant in PPA, with a smaller effect than in OPA. (`fig3b-affordance-overall-ppa`) | Not reproduced |
 | Navigational affordance decoding over all condition pairs is not significant in MPA. (`fig3b-affordance-overall-mpa-absent`) | Reproduced |

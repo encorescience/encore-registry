@@ -212,7 +212,8 @@ def anatomy(t1, tp, tm):
     r = _register(tp, t1, "antsRegistrationSyNQuick[s]", SEED)
     bm = ants.apply_transforms(t1, tm, r["invtransforms"], whichtoinvert=[True, False], interpolator="nearestNeighbor")
     brain = t1 * bm
-    seg = ants.atropos(brain, bm, i="kmeans[3]", m="[0.1,1x1x1]", c="[5,0]")["probabilityimages"]
+    # r=0: a constant seed. Without it Atropos starts from a random one, and the CompCor voxels differ between runs.
+    seg = ants.atropos(brain, bm, i="kmeans[3]", m="[0.1,1x1x1]", c="[5,0]", r=0)["probabilityimages"]
     return dict(t1=t1, brain=brain, mask=bm, seg=[x.numpy() for x in seg], template=tp * tm)
 
 
@@ -853,11 +854,20 @@ def split_half_distances(B):
 
 
 # Conditions by content, with the codes of the stimulus files (the script's numbers) [claims, CONDITION NUMBERS].
+# DOOR: the side of the open door (B both) as the stimulus movies of those names show it. The notebook's link claim
+# measures it in all eight rooms. A code in the events files names a movie, so this is what participants saw.
+# DOOR_FIG2: the sides of the paper's Figure 2, whose panels 12 and 14 are left and right door with a right turn, as the
+# claims file's header gives them and a reader confirmed (questions/kamps-2025.yaml). Shown as a variant.
 DOOR = {1: "B", 2: "L", 3: "R", 6: "B", 7: "L", 8: "R", 11: "L", 12: "R", 13: "R", 14: "L"}
+DOOR_FIG2 = {**DOOR, 12: "L", 14: "R"}
 MOVE = {1: "F", 2: "F", 3: "F", 6: "K", 7: "K", 8: "K", 11: "TL", 13: "TL", 12: "TR", 14: "TR"}  # K is backward
 OPPOSITE = {"F": "K", "K": "F", "TL": "TR", "TR": "TL"}
 FWD, BACK, TURNS = (1, 2, 3), (6, 7, 8), (11, 12, 13, 14)
-CONSISTENT = {c: DOOR[c] == MOVE[c][1] for c in TURNS}
+
+
+def consistent_turns(doors=DOOR):
+    """{turn code: whether the turn goes toward the open door}."""
+    return {c: doors[c] == MOVE[c][1] for c in TURNS}
 
 
 def _contrast(D, conds, within, between, pairs_once=False):
@@ -875,10 +885,11 @@ def _contrast(D, conds, within, between, pairs_once=False):
     return np.mean(b) - np.mean(w)
 
 
-def pattern_measures(D, R, pairs_once=False):
+def pattern_measures(D, R, pairs_once=False, doors=DOOR):
     """Between minus within for each analysis of the paper [claims E and each criterion; paper: Figure 3A;
     data_dictionary.xlsx]. D: 14 x 14 distances, R: 8 x 8 distances between room types."""
-    sd, sm = (lambda i, j: DOOR[i] == DOOR[j]), (lambda i, j: MOVE[i] == MOVE[j])
+    CONSISTENT = consistent_turns(doors)
+    sd, sm = (lambda i, j: doors[i] == doors[j]), (lambda i, j: MOVE[i] == MOVE[j])
     op = lambda i, j: MOVE[j] == OPPOSITE[MOVE[i]]
     c = lambda conds, w, b: _contrast(D, conds, w, b, pairs_once)
     fb, ten = FWD + BACK, FWD + BACK + TURNS
@@ -904,12 +915,13 @@ def pattern_measures(D, R, pairs_once=False):
     )
 
 
-def response_measures(U):
+def response_measures(U, doors=DOOR):
     """Differences of mean beta [claims D]. U: {'L': 14 betas, 'R': 14 betas}, the hemispheres' mean responses."""
+    CONSISTENT = consistent_turns(doors)
     both = (U["L"] + U["R"]) / 2
     m = lambda u, cs: np.mean([u[c - 1] for c in cs])
     con = lambda f: np.mean([f(U[h], "R" if h == "L" else "L") - f(U[h], h) for h in HEMIS])
-    door = lambda u, s: m(u, [c for c in (2, 3, 7, 8) if DOOR[c] == s])
+    door = lambda u, s: m(u, [c for c in (2, 3, 7, 8) if doors[c] == s])
     turn = lambda u, s: m(u, [c for c in TURNS if MOVE[c] == "T" + s])
 
     def agree(field):
@@ -919,17 +931,17 @@ def response_measures(U):
             v.append(m(U[h], [c for c in TURNS if MOVE[c] == "T" + s and CONSISTENT[c]])
                      - m(U[h], [c for c in TURNS if MOVE[c] == "T" + s and not CONSISTENT[c]]))
         return np.mean(v)
-    by_door = lambda u, s: m(u, [c for c in TURNS if DOOR[c] == s])
-    by_header = lambda u, s: m(u, (11, 12) if s == "L" else (13, 14))       # the claims file header's door sides
-    return dict(door=con(door), turn=con(turn), turn_door=con(by_door), turn_door_header=con(by_header), fwd=m(both, FWD) - m(both, BACK),
+    by_door = lambda u, s: m(u, [c for c in TURNS if doors[c] == s])
+    return dict(door=con(door), turn=con(turn), turn_door=con(by_door), fwd=m(both, FWD) - m(both, BACK),
                 cons_contra=agree("contra"), cons_ipsi=agree("ipsi"),
                 field=agree("contra") - agree("ipsi"),
                 consistent=m(both, [c for c in TURNS if CONSISTENT[c]]) - m(both, [c for c in TURNS if not CONSISTENT[c]]),
                 twodoor=m(both, [1]) - m(both, [2, 3]), twodoor_fb=m(both, [1, 6]) - m(both, [2, 3, 7, 8]))
 
 
-def measures(subs, reading, pairs_once=False, min_voxels=N_TOP, source="betas"):
-    """Every difference score, as {measure: DataFrame participants x regions}; a region a participant lacks is NaN."""
+def measures(subs, reading, pairs_once=False, min_voxels=N_TOP, source="betas", doors=DOOR):
+    """Every difference score, as {measure: DataFrame participants x regions}; a region a participant lacks is NaN.
+    doors: the door side of each code, DOOR or DOOR_FIG2."""
     q = {**BASE, **reading}
     glm = (q["smoothing"], q["motion"], q["comps"], q["duration"], q["oneback"])
     rows = {}
@@ -943,8 +955,8 @@ def measures(subs, reading, pairs_once=False, min_voxels=N_TOP, source="betas"):
                 continue
             ix = {h: [pos[v] for v in pick[reg, h]] for h in HEMIS}
             al = ix["L"] + ix["R"]
-            v = {**pattern_measures(split_half_distances(C[:, :, al]), split_half_distances(W[:, :, al]), pairs_once),
-                 **response_measures({h: C[:, :, ix[h]].mean((0, 2)) for h in HEMIS})}
+            v = {**pattern_measures(split_half_distances(C[:, :, al]), split_half_distances(W[:, :, al]), pairs_once, doors),
+                 **response_measures({h: C[:, :, ix[h]].mean((0, 2)) for h in HEMIS}, doors)}
             for k, x in v.items():
                 rows.setdefault(k, {}).setdefault(reg, {})[s] = x
     return {k: pd.DataFrame(v).reindex(index=sorted(subs), columns=list(REGIONS)) for k, v in rows.items()}
@@ -1130,51 +1142,140 @@ def show(r):
 
 
 # --- the paper's stimulus movies (OSF component 6mbrc), which name the condition codes ---
+# Name: (OSF file id, sha256). All conditions of room 1, and the turns and one-door backward conditions of every room, in
+# layout A, the only one the events files name.
 MOVIES = {
-    "room1_cond1_A.mov": ("https://osf.io/download/bmp8z/",
+    "room1_cond1_A.mov": ("bmp8z",
         "c71305965c087e3c0757820b1051511b34ec5de35e5ff551cfec0f1d646ff462"),
-    "room1_cond2_A.mov": ("https://osf.io/download/q9zht/",
+    "room1_cond2_A.mov": ("q9zht",
         "2e933d97ce4c40636b68d6b002cc10368de3478c47949ff9355f6e5056d728c4"),
-    "room1_cond3_A.mov": ("https://osf.io/download/kheav/",
+    "room1_cond3_A.mov": ("kheav",
         "2c629d3cf242f7517fc3848a899b839ff9defee0dabc75193620617f7019630a"),
-    "room1_cond4_A.mov": ("https://osf.io/download/vhj8b/",
+    "room1_cond4_A.mov": ("vhj8b",
         "7c5660c128c2c3e8bafe15a1c268945492f25490962ab91d068e959b3b80ca75"),
-    "room1_cond5_A.mov": ("https://osf.io/download/ns2wc/",
+    "room1_cond5_A.mov": ("ns2wc",
         "18cf9804e9518c816fd2fbeae3016f77ea0e7f4df0e24bdb938959807c9c9448"),
-    "room1_cond6_A.mov": ("https://osf.io/download/633f0d1224289c0da0c13df5/",
+    "room1_cond6_A.mov": ("633f0d1224289c0da0c13df5",
         "6d401e8b6dffeb86a8717b690d2a2da92dd1ee8eac6e653d41cdc75c1191bd5d"),
-    "room1_cond7_A.mov": ("https://osf.io/download/z57qv/",
+    "room1_cond7_A.mov": ("z57qv",
         "c6a9d146119d634c721140d322aff2e2ff48bd81f356de064b5315acb09a645e"),
-    "room1_cond8_A.mov": ("https://osf.io/download/633f0d1d0db48e0cd5e10960/",
+    "room1_cond8_A.mov": ("633f0d1d0db48e0cd5e10960",
         "c4649255ece77828d54822cd8fb9481f24fb687893414188ade0ca49c5457ddd"),
-    "room1_cond9_A.mov": ("https://osf.io/download/7mxae/",
+    "room1_cond9_A.mov": ("7mxae",
         "edb8b339c82f6f67362580d98a3722e7297299330c0a71c169c2c50f377258a2"),
-    "room1_cond10_A.mov": ("https://osf.io/download/vbxfa/",
+    "room1_cond10_A.mov": ("vbxfa",
         "5414f86c3410d10024e9ea776a39f4a329530a65f55b20a9a3b2e63df335a3a4"),
-    "room1_cond11_A_left.mov": ("https://osf.io/download/vt24x/",
+    "room1_cond11_A_left.mov": ("vt24x",
         "adff091de595dbea2639839af44e716c32944d6bad95e36333ad7f1c534987e1"),
-    "room1_cond12_A_right.mov": ("https://osf.io/download/8hkbq/",
+    "room1_cond12_A_right.mov": ("8hkbq",
         "abc367b53c9e0cd5a19a53d3b5fd0d648a89a9a6d6ff2e1c4e4267672d76967f"),
-    "room1_cond13_A_left.mov": ("https://osf.io/download/633f0d36ec7f3f0d65f614c5/",
+    "room1_cond13_A_left.mov": ("633f0d36ec7f3f0d65f614c5",
         "516ae2169a9778c25f66a6cc8f01f28539ed27fdd03b219b856b62f90764afec"),
-    "room1_cond14_A_right.mov": ("https://osf.io/download/633f0d3ed5b0100d931f9de2/",
+    "room1_cond14_A_right.mov": ("633f0d3ed5b0100d931f9de2",
         "eeaf474a2e0e01a85b526d78626255b3da81af7b9c2aaabfe587651a022f5cf3"),
-    "room5_cond11_B_left.mov": ("https://osf.io/download/633f0e3531d6530d402dd94a/",
-        "44899b709b1b2ab89ba3d13aa838195c0cdb123ba6b3c50ded23ddf82b541b23"),
-    "room5_cond12_B_right.mov": ("https://osf.io/download/frwk4/",
-        "39682b1f3e3a5b7b3c082044fde379a8e03d2b1b017cc18bcf7c23ab58e61545"),
-    "room5_cond13_B_left.mov": ("https://osf.io/download/633f0e42ec7f3f0d7ff5f384/",
-        "4f2ca88beaf1afdd14c791d12486d73c86aba038b3d20caee1c3fc569f8d1203"),
-    "room5_cond14_B_right.mov": ("https://osf.io/download/633f0e4331d6530d402dd989/",
-        "41799715562adc95acd34c8ea4f151151e465e274a127a426eb3795f4b6514b0"),
+    "room2_cond7_A.mov": ("633f0d6131d6530d432dc89d",
+        "3a085e6fe105061bffa13f632cc52c8d705e3b3ed32c3bfa48a51ae53e731f3a"),
+    "room2_cond8_A.mov": ("633f0d64d5b0100da11f7cc4",
+        "6397341d0dc6ae3daea3de15c9f3f21ca2102a99b9782f3d9625ace54d585a81"),
+    "room2_cond11_A_left.mov": ("633f0d70d5b0100da11f7cec",
+        "fc4a0b38e5efbb1c0a6e32033f8a1dbdb349d4ad5294bbbeb136dfadaf59377c"),
+    "room2_cond12_A_right.mov": ("633f0d7624289c0d77c14da2",
+        "5e1218a70ae458d50e12e63736cd319ab9d552012beab68a2765ec25934cc4ec"),
+    "room2_cond13_A_left.mov": ("633f0d7a0db48e0cd5e10a9b",
+        "7a7adea85bdc12298c11cbd00040b7a3453a558ed1980214e712b3c467568501"),
+    "room2_cond14_A_right.mov": ("633f0d86d5b0100da11f7d2b",
+        "f062371290c00817ecaddfef998c3babf8bf8352a1d6d7bc9bd718c2985947c5"),
+    "room3_cond7_A.mov": ("t4zv9",
+        "89e53a25a81237baab93b181fba08081c576155312a1a658b9364bc166f51215"),
+    "room3_cond8_A.mov": ("633f0daa24289c0c79c13951",
+        "3fcaaed1f0aa1e9bd45b6d96b3cc1629f592ca057aad1c96bab12386de1a3b7b"),
+    "room3_cond11_A_left.mov": ("633f0db7ec7f3f0d77f5f74f",
+        "3d3b1735b8b5a163508a37fb8410555ac821ca93d47df8beafe48597f0285229"),
+    "room3_cond12_A_right.mov": ("633f0dbb24289c0da7c12fed",
+        "15c67c2eb3fe8bcc685d4971391a3bb9b000862ebb7d78146d42d62b2cfcb7ef"),
+    "room3_cond13_A_left.mov": ("633f0dbfd5b0100d651f96e5",
+        "a0332e4ba23bf8c2541942e5e24efec11092cb9dd1d10d8db28ad7951c03f2b3"),
+    "room3_cond14_A_right.mov": ("633f0dc7d5b0100da81f7a71",
+        "118695c9979f25ecedce3e64a3606572a8c0813b597506f1a70be37655b79b1f"),
+    "room4_cond7_A.mov": ("633f0de1d5b0100da81f7ae7",
+        "1e9600fce430721b8f76b61e32cea74785219da2bdbd8c06df64948bac64e2d9"),
+    "room4_cond8_A.mov": ("633f0de9d5b0100d9c1f8139",
+        "f2dc78400c305c1943eacda8c80265162a0f4845875349b158cb6466404c9cde"),
+    "room4_cond11_A_left.mov": ("rvzqm",
+        "dc0996acc354c275f7ec9ea5e2cd09f6c6bf57cc82ddcdbc284b0e9069c50e9b"),
+    "room4_cond12_A_right.mov": ("633f0df80db48e0cd2e10e6b",
+        "de7e030317fdea7ec1361cf034c70b8a1a5bb9ca33593b317894a5c7c9b2c23c"),
+    "room4_cond13_A_left.mov": ("633f0dffd5b0100da81f7b60",
+        "84768e99a94248c4cbdb8197722c16d3060a8e5e76f0feccc4be20ea8b22dd40"),
+    "room4_cond14_A_right.mov": ("633f0e04ec7f3f0d3bf60f8c",
+        "71ce5a5c07d60276e732b458c6cad9cb578ceecaa1344cd1a9fb4778ac37df26"),
+    "room5_cond7_A.mov": ("633f0e1eec7f3f0d61f6114f",
+        "698d977432b63bd9442fd8e4caf0502cc5fd8f74346afb8a2c968a8d8a583e95"),
+    "room5_cond8_A.mov": ("633f0e2624289c0da5c1323b",
+        "d8d7c07ad252530d074ec975d88b5c3c2cf8603928d83687c29fd2b6ee0ddd69"),
+    "room5_cond11_A_left.mov": ("633f0e35d5b0100da81f7c30",
+        "a4a4e17c2839376d5bbed6b02fd4319b21ef652be4e501ac50475aaace0d10f8"),
+    "room5_cond12_A_right.mov": ("633f0e3531d6530d432dcd5c",
+        "7ebad473b22f6be50e0c01e1beaa31bc98dff108258920cb3d232e7ecae73e6a"),
+    "room5_cond13_A_left.mov": ("633f0e370db48e0cc7e122e5",
+        "63e4c52edfc261943695cab39741266655c1bb59f7c8d51f309128ef8f27771a"),
+    "room5_cond14_A_right.mov": ("633f0e4424289c0db3c12cb4",
+        "1e32f7933b959afe59b35c4429c7e3bbf790072e3c46301384ba55d9a33e9b63"),
+    "room6_cond7_A.mov": ("633f0e6024289c0db3c12cf9",
+        "5dab9ecc33d17a8bc2d770ab03e7c7d04c4f1ccfc9de6fc8bae6977f7c1ec696"),
+    "room6_cond8_A.mov": ("633f0e6731d6530d432dce4e",
+        "4d61d515bce2c16f8731370a04f7218ba3f005f83171fa6d267b38a47c24530e"),
+    "room6_cond11_A_left.mov": ("633f0e73ec7f3f0d83f5f1b6",
+        "13c6c7bb93788f5a7960dbea2065a4a7b5b6e2f8ba0cce7d95f35afbc6ea6130"),
+    "room6_cond12_A_right.mov": ("633f0e7431d6530d402dda5a",
+        "77ccdab4de6fe289b25ae7303b9566cbb94cdb2566b98873df7a6f24ab0aed18"),
+    "room6_cond13_A_left.mov": ("633f0e8224289c0da8c1326b",
+        "4dc3955f42a2ded3ea0309fb8275f4f3ce8d50f62dd5358d0bc93e561d1c06c8"),
+    "room6_cond14_A_right.mov": ("633f0e8331d6530d432dcedc",
+        "a305fdfc73e0aa3838a1c28ca50ed3101bb123b259468d0363b327bf3bc29e13"),
+    "room7_cond7_A.mov": ("633f0ea624289c0db3c12da0",
+        "5431ea8a42a44565fbe81bc1c6c0c8ce54cadc6c472bd6e88b165edab27e42b0"),
+    "room7_cond8_A.mov": ("633f0ea7d5b0100da51f7d3b",
+        "fb803fc0cb39f93653a213c0dea9e48edea9880f084f7b5fac7e3289ceed46ae"),
+    "room7_cond11_A_left.mov": ("en3cw",
+        "136e0836d57661bac47ebc2a57dc1f63668f85c1ba48e69a01c8ecd71ea886db"),
+    "room7_cond12_A_right.mov": ("633f0ebaec7f3f0d7af5fa74",
+        "840a50f888b5d2fea02cc4dbc63c8c0baa23899de2db9fdcd713fb1cf72959bd"),
+    "room7_cond13_A_left.mov": ("633f0ebd31d6530d402ddb6b",
+        "c97541adb2410b81550138e80114aace0946e6608dd687fda48955a1692610ff"),
+    "room7_cond14_A_right.mov": ("633f0ec10db48e0caae12148",
+        "82d2e6634b2b9ec32be4b4e50e240bbb1554466731abb82b22f708750e215d94"),
+    "room8_cond7_A.mov": ("633f0ee524289c0daec130d2",
+        "d4f6edb412b78c3ee0c815ac6c23d1bf55dd0cadd1853134829add856e1bf48f"),
+    "room8_cond8_A.mov": ("633f0eed31d6530d402ddc32",
+        "72a2229b789480b0fbbad89e4569e5316368ef18917270f48f8724b4a19916e5"),
+    "room8_cond11_A_left.mov": ("633f0ef70db48e0cd5e10f5e",
+        "3ce9905b1250d6acf15b5b6e899211286bfbcd070f0ce4f30ad8c55a4d80da48"),
+    "room8_cond12_A_right.mov": ("633f0efb31d6530d402ddc6a",
+        "bca90934fc61812e2ae6bafbe1b5861624cadf5dcf32ca525bbe5da8aeafc06d"),
+    "room8_cond13_A_left.mov": ("633f0f000db48e0cc3e11b00",
+        "8ab113258cb4785c5ae3e4c7a92b0171ea437eac1604c38fa4d2b9f33ac9d9b7"),
+    "room8_cond14_A_right.mov": ("633f0f02d5b0100da11f800f",
+        "174fb9f99f8ff1d64fd75a799e65894e7cf702516de608af7601aa9eb58f264e"),
 }
+OSF_STIMULI = "https://api.osf.io/v2/nodes/6mbrc/files/osfstorage/633f0cd4d5b0100d8b1f98e8/?page[size]=100"
+
+
+def osf_names():
+    """Names of all movies in the experiment's stimulus folder on OSF."""
+    out, u = set(), OSF_STIMULI
+    while u:
+        d = json.loads(fetch(u))
+        out |= {x["attributes"]["name"] for x in d["data"]}
+        u = d["links"].get("next")
+    return out
 
 
 def movie(name, tries=3):
     """Frames of a stimulus movie (every 4th pixel), from OSF, checked against its sha256."""
     import av
-    url, sha = MOVIES[name]
-    b = fetch(url, tries)
+    osf, sha = MOVIES[name]
+    b = fetch(f"https://osf.io/download/{osf}/", tries)
     if hashlib.sha256(b).hexdigest() != sha:
         raise ValueError(f"{name} is not the pinned file")
     return np.stack([f.to_ndarray(format="rgb24")[::4, ::4] for f in av.open(io.BytesIO(b)).decode(video=0)])
@@ -1217,6 +1318,16 @@ VARIANTS = [                                                        # name, read
     ("onsets aligned to V1", {}, dict(source="aligned")),
     ("onsets aligned to V1, five CompCor components", dict(comps="five"), dict(source="aligned")),
 ]
+
+
+# Claims that use the door side of a turn, and so depend on the sides of codes 12 and 14.
+DOOR_CLAIMS = ("fig3b-egomotion-generalize-opa-ppa", "fig3b-egomotion-generalize-mpa-absent",
+               "fig3b-egomotion-generalize-regions-no-difference", "fig3b-egomotion-generalize-evc-absent",
+               "fig3b-egomotion-opa-evc-no-difference", "fig6b-conflict-opa-ppa", "fig6b-conflict-mpa-evc-absent",
+               "fig6b-conflict-regions-no-difference", "fig6c-contralateral-opa", "fig6c-ipsilateral-opa-absent",
+               "fig6c-contralateral-ppa-mpa", "fig6c-ipsilateral-ppa-mpa-absent", "fig6c-field-by-region-absent",
+               "fig6c-contralateral-evc-reversed", "fig6c-ipsilateral-evc-absent", "supp-consistent-overall-regions",
+               "supp-consistent-overall-opa-evc")
 
 
 def evaluate(S, reading, seed=0, **kw):
