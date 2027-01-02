@@ -565,6 +565,9 @@ class Refit:
         return design(self.terms, np.full(n, float(age)), np.full(n, float(sex)), self.race).mean(0)
 
     def slope(self, a, sex):
+        """Slope at an age, of a sex (0, 1) or, for None, the mean of the two."""
+        if sex is None:
+            return self.contrast(sum(self.row(a + 0.01, s) - self.row(a - 0.01, s) for s in (0, 1)) / 0.04)
         return self.contrast((self.row(a + 0.01, sex) - self.row(a - 0.01, sex)) / 0.02)
 
     def slope_diff(self, a):
@@ -573,6 +576,11 @@ class Refit:
 
     def sex_diff(self, a=50.0):
         return self.contrast(self.row(a, 1) - self.row(a, 0))
+
+    def sex_average(self):
+        """Male minus female, averaged over the ages of the sample."""
+        v, n = np.unique(self.age, return_counts=True)
+        return self.contrast(sum(k * (self.row(a, 1) - self.row(a, 0)) for a, k in zip(v, n)) / n.sum())
 
     def segments(self):
         """Mid-points of the age ranges between knots."""

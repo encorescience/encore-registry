@@ -6,12 +6,25 @@ size "gcv" (Friedman's criterion, penalty 2, the SAS default) or "cv" (10-fold c
 "forced"; the refit without or with a sex main effect beside an age x sex term.
 
 ADOPTED. Where readings disagree on a claim of absence, the criterion asks for the one the paper best supports. It
-was fixed before any result was seen: "cv", because the Methods say 10-fold cross-validation and that is the only
+was chosen from the paper's text, but not blind: trial fits of gray matter kw, CBF and ATT under both sizes and both
+ways of race had been seen by then. The choice is "cv", because the Methods say 10-fold cross-validation and that is the only
 10-fold option of the SAS procedure; race "forced", because the Results say race "was included as a covariate in
 the following statistical analyses"; no added sex main effect, because the Methods refit "the basis functions
 selected by MARS"; GM and WM from each person's segmentation, the only tissue segmentation in the Methods; all
 voxels and all labels, because the Methods name no restriction; and the amygdala in the MTL, as the same group
 lists it (doi:10.3389/fnins.2020.571480, "MTL (amygdala, hippocampus and parahippocampal gyrus)").
+
+ASSUMED. Two points the criteria leave open, each shown under every choice:
+- Whose slope must match when a free model gives the sexes different slopes (`knee`). Both sexes must comply, because
+  Supplementary file 1a prints the same gray matter slope for females and males, and 1b and 1c head the column
+  "Slope for female and male". Females alone, males alone and the mean of the two are shown beside it (`knee_rules`).
+- The voxel-wise mask. "most" (covered in more than half of the scans) is adopted over "all", because 4 of the 15
+  locations in Supplementary file 1d and 1e lie outside "all" and none outside "most". This was decided after the
+  results under both masks had been seen. It decides one outcome, fig5a.
+
+THE SEX TERM. The criteria on a sex level ask for "the sex term" of the model. That is the coefficient of sex, whether
+or not the model also holds an age x sex term (`sex_level`). The difference averaged over the ages of the sample
+is shown beside it and decides nothing, as it can come from age x sex terms alone.
 """
 import zlib
 from concurrent.futures import ProcessPoolExecutor
@@ -160,12 +173,17 @@ def term_p(fit, which):
     return out
 
 
-def knee(fit, age, tol_age, slope, tol, before="none", slope_before=None, tol_before=None):
+RULES = ("both", "females", "males", "mean")
+
+
+def knee(fit, age, tol_age, slope, tol, before="none", slope_before=None, tol_before=None, sexes="both"):
     """Does the model change course at `age` as the claim says? Returns (holds, description of the nearest knot).
 
     before: "none", no age term acts below the knot; "ns", none is significant there; "slope", the slope just below
-    is `slope_before` within `tol_before`. The slopes of both sexes must comply.
+    is `slope_before` within `tol_before`. sexes: whose slopes must comply, "both" (the assumption explained at the head
+    of this file), "females", "males", or the "mean" of the two.
     """
+    who = {"both": (0, 1), "females": (0,), "males": (1,), "mean": (None,)}[sexes]
     if not fit.knots:
         return False, dict(knot=np.nan)
     seg, best = fit.segments(), None
@@ -173,19 +191,20 @@ def knee(fit, age, tol_age, slope, tol, before="none", slope_before=None, tol_be
         aft, bef = [s for s in seg if abs(s[0] - k) < 1e-9], [s for s in seg if s[1] <= k + 1e-9]
         if not aft:
             continue
-        a = [fit.slope(aft[0][2], s) for s in (0, 1)]
-        b = [fit.slope(x[2], s) for x in bef for s in (0, 1)]
+        a = [fit.slope(aft[0][2], s) for s in (0, 1, None)]
+        b = [fit.slope(x[2], s) for x in bef for s in who]
         good = lambda r, v, t: r["p"] < 0.05 and np.sign(r["est"]) == np.sign(v) and within(r["est"], v, t)
         if before == "none":
             okb = all(r["est"] == 0 for r in b)
         elif before == "ns":
             okb = all(r["p"] >= 0.05 for r in b)
         else:
-            okb = bool(bef) and all(good(fit.slope(bef[-1][2], s), slope_before, tol_before) for s in (0, 1))
+            okb = bool(bef) and all(good(fit.slope(bef[-1][2], s), slope_before, tol_before) for s in who)
         near = within(k, age, tol_age)
         d = dict(knot=k, slope_f=a[0]["est"], p_f=a[0]["p"], slope_m=a[1]["est"], p_m=a[1]["p"],
                  before_f=fit.slope(bef[-1][2], 0)["est"] if bef else np.nan, near=near, before_ok=okb,
-                 slope_ok=all(good(r, slope, tol) for r in a))
+                 slope_ok=all(good(a[2 if s is None else s], slope, tol) for s in who), slope_mean=a[2]["est"], p_mean=a[2]["p"],
+                 before_mean=fit.slope(bef[-1][2], None)["est"] if bef else np.nan)
         score = (near and okb and d["slope_ok"], near, -abs(k - age))
         if best is None or score > best[0]:
             best = (score, d)
@@ -219,8 +238,13 @@ def female_decline(fit):
 
 
 def sex_level(fit):
-    """Male minus female, when the model holds sex without an age x sex term; None otherwise."""
-    return fit.sex_diff() if fit.sex_terms and not fit.axs else None
+    """The sex term of a model: the coefficient of sex (male minus female), None when the model has none.
+
+    Beside an age x sex term with a hinge at a knot, it is the difference on the side of the knot where the hinge is 0."""
+    if not fit.axs:
+        return fit.sex_diff() if fit.sex_terms else None
+    c = np.array([0.0 if len(t) != 1 or t[0][0] != "sex" else 1.0 if t[0] in (("sex",), ("sex", 1)) else -1.0 for t in fit.terms])
+    return fit.contrast(c) if c.any() else None
 
 
 # ---------------------------------------------------------------- regional regressions (M6)
@@ -261,6 +285,33 @@ def survey(M, claim, measure, region, test, add=0):
                          holds=bool(ok), **(d or {}), model=" + ".join(bbb.name(t) for t in f.terms if t and t[0][0] != "race" or len(t) > 1),
                          adopted=variant(region, roi) == variant(region, ADOPTED_ROI) and model == ADOPTED_MODEL))
     return pd.DataFrame(rows)
+
+
+def knee_rules(M, claim, measure, region, *args):
+    """The slope after the knot under each reading, and which readings hold when other sexes must comply."""
+    t = {r: survey(M, claim, measure, region, lambda f: knee(f, *args, sexes=r)) for r in RULES}
+    b = t["both"][["roi", "size", "race", "sex_main", "knot", "near", "slope_f", "p_f", "slope_m", "p_m", "slope_mean", "p_mean", "before_mean"]].copy()
+    b.insert(10, "holds_for", [", ".join(r for r in RULES if t[r].holds[i]) or "none" for i in b.index])
+    print("\nStep A, slopes after the knot nearest to the paper's, by sex and as the mean of both:")
+    print(table(b))
+    print("Readings that hold, by whose slopes must comply, at the five seeds: " + "; ".join(
+        f"{r} " + "/".join(str(int(survey(M, claim, measure, region, lambda f: knee(f, *args, sexes=r), a).holds.sum())) for a in SEEDS) for r in RULES), "of", len(b))
+
+
+def sex_rules(M, claim, measure, region, v, tol):
+    """The sex term, and the sex difference averaged over the sample's ages, under each reading of a free model."""
+    ok = lambda r: r is not None and r["p"] < 0.05 and within(r["est"], v, tol)
+
+    def g(f):
+        r, a = sex_level(f), f.sex_average()
+        return ok(a), dict(average=a["est"], lo=a["lo"], hi=a["hi"], p_average=a["p"], sex_term=r["est"] if r else np.nan, p_term=r["p"] if r else np.nan,
+                           term_holds=ok(r), age_x_sex_min_p=min([p for _, p in term_p(f, f.axs).values()], default=np.nan))
+    t = {a: survey(M, claim, measure, region, g, a) for a in SEEDS}
+    print("\nStep A, male minus female: averaged over the sample's ages (holds), and the sex term of the criterion (term_holds):")
+    print(table(t[0], drop=("region", "model")))
+    print("Readings that hold at the five seeds, sex term: " + "/".join(str(int(x.term_holds.sum())) for x in t.values()), "| average: "
+          + "/".join(str(int(x.holds.sum())) for x in t.values()), "of", len(t[0]))
+    return t[0]
 
 
 def bundles(M, claim, measure, tests, add=0):
@@ -319,7 +370,7 @@ def report(M, M1, claim, measure, region, test, step_b, rows=12):
     step_b: a table from `fixed_table`. Returns the outcome, the survey and whether the outcome is the same at all seeds."""
     s = survey(M, claim, measure, region, test)
     print(f"Step A, MARS free. {int(s.holds.sum())} of {len(s)} readings meet the criterion. Those that do, then the adopted one:")
-    print(table(pd.concat([s[s.holds].head(rows), s[s.adopted & ~s.holds]]), drop=("region", "near", "before_ok", "slope_ok")))
+    print(table(pd.concat([s[s.holds].head(rows), s[s.adopted & ~s.holds]]), drop=("region", "near", "before_ok", "slope_ok", "slope_mean", "p_mean", "before_mean")))
     print("\nBy reading (number that hold / number run):")
     for c in ("roi", "size", "race", "sex_main"):
         print("  " + c + ": " + ", ".join(f"{k} {int(g.holds.sum())}/{len(g)}" for k, g in s.groupby(c, sort=False)))
@@ -341,23 +392,62 @@ def recovery(M, region="Gray matter", n=40):
     """How often MARS finds the paper's model when that model is the truth.
 
     Made-up data: the step B model fitted to the real values of a region, plus normal noise of its residual SD, at the
-    real ages, sexes and races. Counts, over n data sets, how often step A's criterion is met, and how often a
-    significant sex or age x sex term appears that is not in the model the data were made from."""
-    tests = {"kw": lambda f: knee(f, 62, 6.2, -0.82, 0.535)[0], "ATT": lambda f: knee(f, 36, 3.6, 5.55, 1.72, "ns")[0],
-             "CBF": lambda f: knee(f, 22, 2.2, -0.39, 0.08, "slope", -1.39, 0.62)[0]}
+    real ages, sexes and races. Counts, over n data sets, how often step A's criterion is met (and with the mean slope of
+    the sexes), how often a significant sex or age x sex term appears, and, where the truth has a sex difference, how
+    often it is recovered as a sex term (also with a sex main effect in the refit) and as an average over ages."""
+    args = {"kw": (62, 6.2, -0.82, 0.535), "ATT": (36, 3.6, 5.55, 1.72, "ns"), "CBF": (22, 2.2, -0.39, 0.08, "slope", -1.39, 0.62)}
+    lev = {"ATT": (83.15, 45.965), "CBF": (-8.91, 3.03)}
+    good = lambda r, m: r is not None and r["p"] < 0.05 and within(r["est"], *lev[m])
     rows, (a, s, r) = [], M.v
     any_sig = lambda f, which: any(p < 0.05 for _, p in term_p(f, which).values())
     with ProcessPoolExecutor(M.workers) as ex:
-        for m, test in tests.items():
+        for m, ar in args.items():
             b = fixed(M.V[(m, region, variant(region, ADOPTED_ROI))], M.tab, m, region)
             mu, rng = bbb.design(b.terms, a, s, r) @ b.b, np.random.default_rng(seed("mars-recovery"))
             ys = [mu + rng.normal(0, b.s2 ** 0.5, len(a)) for _ in range(n)]
             for size in ("cv", "gcv"):
                 jobs = [(i, y, a, s, r, size, "forced", seed("mars-recovery", 1 + i)) for i, y in enumerate(ys)]
                 fits = [bbb.Refit(t, y, a, s, r) for (_, t), y in zip(ex.map(_fit, jobs), ys)]
-                rows.append(dict(measure=m, size=size, data_sets=n, step_A_met=sum(map(test, fits)),
+                rows.append(dict(measure=m, size=size, data_sets=n, step_A_met=sum(knee(f, *ar)[0] for f in fits), with_mean_slope=sum(knee(f, *ar, sexes="mean")[0] for f in fits),
                                  age_by_sex_significant=sum(any_sig(f, f.axs) for f in fits),
-                                 any_sex_term_significant=sum(any_sig(f, f.sex_terms) for f in fits), true_model_has_sex=m != "kw"))
+                                 any_sex_term_significant=sum(any_sig(f, f.sex_terms) for f in fits), true_model_has_sex=m != "kw",
+                                 **({} if m == "kw" else dict(sex_term=sum(good(sex_level(f), m) for f in fits),
+                                                              sex_term_main_added=sum(good(sex_level(bbb.Refit(f.terms, y, a, s, r, sex_main=True)), m) for f, y in zip(fits, ys)),
+                                                              sex_average=sum(good(f.sex_average(), m) for f in fits)))))
+    return pd.DataFrame(rows)
+
+
+def independent(V, tab):
+    """The same regions through another MARS program, `pymars` (package mars-earth 1.0.4), as a check of `bbb.mars`.
+
+    Settings as near as it allows: 21 basis functions, interactions of two, GCV with penalty 2. It differs in taking a
+    linear term beside hinges, in coding race as four indicators, and in its knots, which are all observed ages. The
+    result is compared with `bbb.mars` with GCV and race as a candidate. It decides no outcome."""
+    from pymars import Earth
+    from scipy import stats
+    a, s, r = (tab[c].to_numpy(float) for c in ("age", "sex", "race"))
+    X = lambda sx: np.column_stack([a, sx] + [(r == l).astype(float) for l in (1, 2, 3, 4)])
+    rows = []
+    for m in bbb.MAPS:
+        for reg in bbb.REGIONS:
+            y = V[(m, reg, variant(reg, ADOPTED_ROI))]
+            e = Earth(max_degree=2, max_terms=21, penalty=2.0).fit(X(s), y)
+            B = lambda sx: e._build_basis_matrix(X(sx), e.basis_, np.zeros((len(a), 6), bool))
+            D = B(s)
+            G = np.linalg.pinv(D.T @ D)
+            b = G @ D.T @ y
+            dof = len(y) - np.linalg.matrix_rank(D)
+            s2 = ((y - D @ b) ** 2).sum() / dof
+            pv = lambda c: 2 * stats.t.sf(abs(c @ b) / np.sqrt(s2 * (c @ G @ c)), dof)
+            inv = [set(t.get_involved_variables()) for t in e.basis_]
+            I = np.eye(len(b))
+            av = (B(np.ones_like(s)) - B(np.zeros_like(s))).mean(0)
+            f = bbb.Refit(bbb.mars(y, a, s, r, "candidate"), y, a, s, r)
+            av2 = f.sex_average()
+            rows.append(dict(measure=m, region=reg, axs_sig_pymars=any({0, 1} <= v and pv(I[j]) < 0.05 for j, v in enumerate(inv)),
+                             axs_sig_here=any(p < 0.05 for _, p in term_p(f, f.axs).values()), sex_term_pymars=sum(b[j] for j, v in enumerate(inv) if v == {1}) or np.nan,
+                             average_pymars=av @ b, p_pymars=pv(av) if av.any() else np.nan, average_here=av2["est"], p_here=av2["p"],
+                             gcv_pymars=s2 * dof / len(y) / (1 - (2 * len(b) - 1) / len(y)) ** 2, gcv_here=gcv(f), terms_pymars=" + ".join(str(t).replace("(Intercept) * ", "") for t in e.basis_[1:])))
     return pd.DataFrame(rows)
 
 

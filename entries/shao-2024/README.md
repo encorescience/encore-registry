@@ -11,7 +11,7 @@ transit time (ATT) from 186 scans of people aged 8 to 92.
 | No sex difference in gray matter kw (Figure 1B) | Not reproduced |
 | Gray matter ATT is longer in males (Figure 1C) | Partially reproduced |
 | Gray matter ATT lengthens after 36 (Figure 1C) | Partially reproduced |
-| Gray matter CBF is higher in females (Figure 1D) | Partially reproduced |
+| Gray matter CBF is higher in females (Figure 1D) | Reproduced |
 | Gray matter CBF falls steeply until 22 (Figure 1D) | Partially reproduced |
 | Parietal lobe kw (Figure 2A) | Partially reproduced |
 | Temporal lobe kw (Figure 2B) | Partially reproduced |
@@ -52,20 +52,22 @@ reasoning and the differences from the paper's method.
 
 Most partial outcomes have one cause. The slopes and sex differences of the regional models match the
 paper when its terms and threshold ages are put in, but the MARS models selected freely are not the
-paper's, and its settings are not given. When the paper's own models are the truth, this code recovers
-them in at most 7 of 40 made-up data sets.
+paper's, and its settings are not given. When the paper's own models are the truth, this code meets the
+criteria for a threshold age in at most 7 of 40 made-up data sets. An independent MARS program
+(`mars-earth`) selects other terms again, so a failure of the free models is weak evidence against the paper.
 
 Ten of the 186 participants are repeat scans: sub-169 to sub-186 are 18 scans of 8 persons. The claims
 are tested on all 186 scans, as in the paper, and most are shown with one scan per person as well.
 
 Checks made of the data: counts by sex, age and race against the paper, ranges and units of the maps,
 duplicate files and images, whether the headers of the maps, the M0 image and the T1w image agree, voxel
-sizes, the fit of every normalization, and the files of version 1.0.0 against 1.0.1.
+sizes, the fit of every normalization, and the files of version 1.0.0 against 1.0.1. Five scans where CBF
+does not follow gray matter are shown, and the main results are repeated without them.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/shao-2024-01.yaml`](../../attempts/shao-2024-01.yaml).
 
-- `reproduce_shao_2024.ipynb`: the analysis. It takes about 40 minutes, most of it the normalization of
+- `reproduce_shao_2024.ipynb`: the analysis. It takes about 50 minutes, most of it the normalization of
   the 186 scans to MNI space.
 - `bbb.py`: loading, normalization without SPM12, regional values, MARS, the voxel-wise model and the kw
   model. Other notebooks on this dataset can import it.
