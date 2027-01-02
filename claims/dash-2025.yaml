@@ -1,0 +1,1108 @@
+# Claims for Dash et al. (2025), eLife, "Sequence action representations contextualize during
+# early skill learning". Its data are in OPENNEURO:ds006502 (doi:10.18112/openneuro.ds006502.v1.0.0,
+# the version the paper cites).
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2027-01-02, protocol as stated in docs/protocol.md, reader role.
+#
+# Text read. The full text as served by PubMed Central (PMC12431778, JATS flattened,
+# paper/10.7554-elife.102475.txt), with Results, Discussion, Materials and methods, and the legends
+# of Figures 1 to 5 and of all their figure supplements. The article's only additional file is the
+# MDAR checklist, on which no result rests; it was not read. No PDF was supplied and no figure
+# image was seen, so values shown only in a figure are not known here.
+#
+# Code read. github.com/hcps-ninds/SequenceActionRepresentationsContextualizeDuringEarlySkillLearning
+# at commit 11d27bc37017e6073e9cf44bf80d0e8856fecc64, the revision archived at Software Heritage.
+# 22 MATLAB functions and scripts for preprocessing, source reconstruction, parcellation, keypress
+# decoding, contextualization and gaze decoding. It holds no outputs, no statistical tests, no
+# behavioural skill measures, no Day 2 analysis and no 5-class decoding script.
+#
+# Not seen: the dataset's files or values. The registry's own record of the dataset (title, MEG and
+# MRI, 31 subjects) was seen.
+#
+# Data the paper used. 33 healthy adults (16 female, mean age 26.6), of whom 26 are analysed: 2 were
+# excluded for MEG malfunction and 5 for having no correct sequence in two or more consecutive
+# trials (Methods, Study participants).
+#   Day 1 Training   36 trials of 10 s typing and 10 s rest, sequence 4-1-3-2-4, left hand
+#                    (1 little, 2 ring, 3 middle, 4 index); 6 min of rest MEG come before
+#   Day 2 Retest     9 trials of the same sequence
+#   Day 2 Control    one trial each of 2-1-3-4-2, 4-2-4-3-1, 3-4-2-3-1, 1-4-3-4-2, 3-2-4-3-1,
+#                    1-4-2-3-1, 3-2-4-2-1, 2-3-1-4-2 and 4-2-3-1-4 (Methods and Figure 5 legend;
+#                    Figure 1 and the Results print 3-2-1-4-2 for 2-3-1-4-2)
+# Measured: keypress times and identities, 275-channel CTF MEG at 600 Hz (272 channels used), head
+# position at the start and end of each recording, EyeLink gaze, T1 MRI. Every claim tests these
+# data; the paper relies on no outside data.
+#
+# Methods shared by the criteria. "Variant" marks what the code does where it departs from the
+# Methods; the Methods give the main result.
+# B1 Correct keypress: member of five consecutive keypresses that match any circular shift of the
+#    sequence. Instantaneous speed: inverse of the mean keypress transition time (KTT) across one
+#    correct sequence iteration, updated at each correct keypress. Trial skill: the median speed of
+#    the trial (Methods, Skill). Open: whether an iteration's mean takes (a) the 4 KTTs within five
+#    keypresses or (b) 5 KTTs, with the transition into the next iteration.
+# B2 Micro-offline gain: instantaneous speed at the onset of a trial minus that at the end of the
+#    trial before. Micro-online gain: end minus onset of one trial. Early learning is trials 1 to 11
+#    and total early learning is the sum of both gains over them (Methods, Micro-offline and -online
+#    gains). Trials 1 to 11 hold 11 practice periods and 10 rests between them. Open: whether the
+#    rest after trial 11 is counted, so sums over rests are read as (a) 10 or (b) 11 rests.
+# P1 Preprocessing: band-pass 1-100 Hz (4th-order non-causal Butterworth), 60 Hz DFT notch, ICA to
+#    remove eye, muscle and cardiac components, visual marking of other artifacts (Methods,
+#    Preprocessing). The code runs ICA (runica) before the filters. Open: the components removed,
+#    chosen by eye and not listed.
+# P2 Source space: single-shell head model from the T1, LCMV beamformer, 15,684 surface dipoles,
+#    noise covariance from the 6 min of pre-training rest (Methods, Source reconstruction). The code
+#    uses a fixed orientation and the mean of the rest and task covariances.
+# P3 Parcels: 148 regions, mean over the voxels after flipping those oriented more than 90 degrees
+#    from the parcel mode (Methods). The text names the Desikan-Killiany atlas but cites Destrieux;
+#    the code loads aparc.a2009s (Destrieux), which the count of 148 fits. Variant: the code flips
+#    by the sign of each voxel's first sample.
+# P4 Hybrid space: the 148 parcels and all voxels of 8 regions, bilateral superior frontal, middle
+#    frontal, pre-central and post-central, 1295 +- 20 features (Methods, Hybrid spatial approach).
+#    Open: which atlas labels these are. The readings are the gyri alone, or the gyri with the
+#    sulci named after them; the printed 1147 +- 20 regional voxels shows which applies.
+# D1 Feature: MEG averaged over a window at each keypress. Windows start 0 to 100 ms after KeyDown in
+#    10 ms steps and last 25 to 350 ms in 25 ms steps; each participant's best window by
+#    cross-validation is used, per band and spatial scale (Methods, Temporal analysis). The code
+#    z-scores each keypress's feature vector across features. Variant: in the code the window of
+#    keypress 1 starts at KeyDown but those of keypresses 2 to 4 also cover the time before it
+#    (get_kp_MEG_data_post.m).
+# D2 Decoder: per participant, keypresses of correct sequences only, 8 random splits into 90%
+#    training and 10% test, 8-fold cross-validation in the training part to choose the
+#    configuration, keypresses 1 to 3 oversampled in training folds only, LDA classifier with
+#    hyperparameters by Bayesian optimization, accuracy as the mean test accuracy over the 8 splits
+#    (Methods, Decoding analysis). Variant: the code has one 8-fold split and keeps the accuracy of
+#    the best fold. Seeds of the splits follow the protocol.
+# D3 LDA dimension reduction is fitted on training data, then applied to test data (Methods,
+#    Dimension reduction); 3 dimensions for 4 classes, 4 for 5 classes. Variant: the code
+#    fits it on all keypresses with their labels, test ones included, before the split.
+# D4 Tests between decoders are paired over the 26 participants (df = 25). The sides are not stated;
+#    p = 0.035 for t = 1.89 is one-tailed.
+# N1 Contextualization: Euclidean distance between the hybrid spatial features of index finger
+#    keypresses (Methods, Neural representation analysis), 200 ms windows from KeyDown for everyone
+#    (Figure 3 supplement 5 legend). Offline: last Index_OP5 of a trial to first Index_OP1 of the
+#    next. Online, sequence-based: mean distance of Index_OP1 and Index_OP5 over the correct
+#    sequences of a trial. Online, trial-based: first Index_OP1 to last Index_OP5 of the trial. From
+#    do_contextualization.m: each time sample is scaled to 0-1 across features, averaged over the
+#    window, and the vector z-scored across features; a trial with no correct keypress takes the
+#    next trial's data. Variant: the code's window is 200 samples, 333 ms at 600 Hz.
+# N2 Open: the space the distance is taken in. The readings are (a) the hybrid features, as the
+#    Methods and the code have it, and (b) the LDA manifold of a decoder trained with the group
+#    parameters, as Results, Neural representation of keypress sequence location, paragraph 1 can be
+#    read.
+#
+# Readings. Where a criterion names readings of a reported number, it is reproduced if one of them
+# matches. Where it names readings of a method, the outcome is the one they all give (protocol,
+# Reader, step 3). The readings of B1, B2, P4 and N2 apply to every claim that uses them.
+#
+# Tolerances. Decoding accuracies take the SD across participants the paper prints, its stated
+# spread. Behavioural means on the same participants take the half-width of the 95% interval of the
+# mean, 2 SD / sqrt(26), since the SD would pass almost any value. Everything else is 10% unless the
+# criterion gives a reason.
+#
+# Numbers in the paper that do not agree with each other, all kept as printed.
+# - The reduction of misclassifications from 219 to 119 is called 54.3%; it is 45.7% (119 is 54.3%
+#   of 219).
+# - Index finger keypresses are said to have the highest false positive rate (0.067), yet the range
+#   for the other digits is 0.085 to 0.131; the Discussion says lowest.
+# - C1, C2 and k of 0.5, 0.15 and 0.2 put 95% of the modelled gain at trial 15, not 11.
+# - A gain of 0.68 with SD 0.56 in 26 participants gives t = 6.2, not 7.21.
+# - Parcel-space accuracy has SD 7.11% in one place and 7.48% in another.
+schema_version: 2
+paper: doi:10.7554/elife.102475
+claims:
+- id: fig1b-early-learning-trial-11
+  statement: Group skill reaches 95% of its Day 1 maximum by trial 11 of 36 and then stays on a plateau.
+  source: Figure 1B; Figure 1 supplement 1A; Methods, Early learning
+  quote: participants on average reached 95% of peak performance during Day 1 Training by trial 11.
+    Note that after trial 11, performance stabilizes around a plateau through trial 36
+  expected:
+    quantity: first trial at 95% of the total skill performance
+    value: 11
+    tolerance: 1
+    unit: trial
+  criterion: Group mean of the trial skill (B1) over trials 1 to 36, fitted by constrained nonlinear
+    least squares with L(t) = C1 + C2 (1 - exp(-k t)); the cut-off is the first trial where 95% of the
+    learning is achieved (Methods, Early learning). The bounds and starting values are not given; use
+    positive bounds, a standard choice. What the 95% is of is open. The readings are (a) 95% of the
+    fitted gain C2, (b) 95% of the fitted asymptote C1 + C2, (c) the first trial whose group mean is
+    at least 95% of the highest group mean of the 36 trials ("95% of peak performance", Figure 1B legend).
+    Reproduced when one reading gives trial 10, 11 or 12. The tolerance is 10% of 11, as whole trials.
+    The fitted C1, C2 and k are reported next to the printed 0.5, 0.15 and 0.2, whose unit is not stated.
+- id: fig1b-micro-offline-accounts-for-learning
+  statement: Total early learning is accounted for by micro-offline gains over rest. Cumulative micro-online
+    gains are lower than both micro-offline gains and total learning, which do not differ from each
+    other.
+  source: Figure 1B, inset and legend; Results, paragraph 2
+  quote: At the group level, total early learning was exclusively accounted for by micro-offline gains
+    during inter-practice rest intervals
+  statistics:
+  - about: micro-online, micro-offline and total early learning
+    test: one-way ANOVA
+    statistic: F(2,75) = 14.79
+    p: 3.86e-06
+    n: 26 participants
+  - about: micro-online against micro-offline
+    test: post hoc Tukey test
+    p: 7.98e-06
+    n: 26 participants
+  - about: micro-online against total
+    test: post hoc Tukey test
+    p: 0.0002
+    n: 26 participants
+  - about: micro-offline against total
+    test: post hoc Tukey test
+    p: 0.669
+    n: 26 participants
+  criterion: Per participant, micro-online gains, micro-offline gains and their sum over trials 1 to
+    11 (B1, B2), compared by a one-way ANOVA with participants as independent observations (the printed
+    df are 2 and 75) and post hoc Tukey tests (Methods, Micro-offline and -online gains). Reproduced
+    when the ANOVA has p < 0.05, micro-online is below micro-offline and below total at p < 0.05, and
+    micro-offline against total has p > 0.05. Partially reproduced when micro-offline exceeds micro-online
+    at p < 0.05 but another part fails.
+- id: fig1b-gains-not-preplanning
+  statement: Cumulative micro-online and micro-offline gains do not change when the first 3 keypresses
+    of each trial are left out.
+  source: Figure 1B legend; Methods, Micro-offline and -online gains
+  quote: alternative measurements of cumulative micro-online and -offline gains remain unchanged after
+    omission of the first 3 keypresses in each trial from the correct sequence speed computation
+  statistics:
+  - about: micro-online gains, all keypresses against first 3 omitted
+    test: paired t-test
+    statistic: t(25) = -0.0223
+    p: 0.982
+    n: 26 participants
+  - about: micro-offline gains, all keypresses against first 3 omitted
+    test: paired t-test
+    statistic: t(25) = -0.879
+    p: 0.388
+    n: 26 participants
+  criterion: A claim of absence, on the paper's test. Cumulative gains over trials 1 to 11 (B1, B2)
+    computed from all keypresses and again with the first 3 keypresses of each trial omitted, compared
+    by two-sided paired t-tests, one for micro-online and one for micro-offline. Reproduced when both
+    have p > 0.05; partially reproduced when one does. The mean differences are given either way.
+- id: fig1c-ktt-pattern-stabilizes
+  statement: The relative timing of the five keypress transitions within a sequence varies at first
+    and becomes stable by trial 6, and stays so through Day 1 Training and Day 2 Retest.
+  source: Figure 1C; Figure 1 supplement 1B; Results, paragraph 2
+  quote: Note that the initial variability of the five component transitions in the sequence (i.e. 4-1,
+    1-3, 3-2, 2-4, 4-4) stabilize by trial 6 in the early learning period and remain stable throughout
+    the rest of Day 1 Training (through trial 36) and Day 2 Retest
+  criterion: KTTs of correct sequence iterations divided by the participant's median correct sequence
+    time (Figure 1 supplement 1B legend). The paper shows distributions and names no measure of variability
+    and no test. The readings of variability, per trial, are (a) the SD over iterations within participant
+    of each normalized KTT, averaged over the five transitions and then over participants ("more consistent
+    across repeated sequence iterations", Results, paragraph 2), and (b) the SD of the normalized KTTs
+    pooled over participants, averaged over transitions (the distributions drawn). Reproduced when the
+    mean variability of trials 1 to 5 is higher than that of trials 6 to 36 and of the nine Retest trials,
+    by paired t-tests over participants at p < 0.05 for (a), the paper's test for paired comparisons,
+    and by the values alone for (b). The course over trials 6 to 36 is shown.
+- id: error-rate
+  statement: On average 2.32% of keypresses are errors.
+  source: Results, paragraph 2
+  quote: On average across subjects, 2.32% ± 1.48% (mean ± SD) of all keypresses performed were errors
+  expected:
+    quantity: mean percentage of keypresses that are errors
+    value: 2.32
+    tolerance: 0.58
+    unit: '%'
+  criterion: Mean over the 26 participants of errors over all keypresses. How an error is counted is
+    open, since the paper also says that 94.64% of keypresses belong to correct iterations, which leaves
+    5.36% outside them. The readings are (a) keypresses that are not correct under B1, and (b) keypresses
+    that differ from the item due at the displayed position. The session is taken as Day 1 Training
+    ("over the training session"). Reproduced when one reading is within tolerance.
+- id: error-ratio-stable
+  statement: Errors are spread evenly over the four keypress responses. They increase over trials in
+    proportion to correct keypresses, so the ratio of correct to incorrect keypresses stays stable over
+    training.
+  source: Results, paragraph 2
+  quote: which were evenly distributed across the four possible keypress responses. While errors increased
+    progressively over practice trials, they did so in proportion to the increase in correct keypresses,
+    so that the overall ratio of correct-to-incorrect keypresses remained stable over the training session
+  criterion: The paper names no test. Errors as in error-rate, both readings. Three parts, with the
+    tests the paper uses elsewhere. (1) Even spread, a one-way ANOVA over the four fingers of each participant's
+    share of errors has p > 0.05; the share is read as (a) of all the participant's errors, or (b) of
+    the presses made with that finger. (2) A linear regression of the group mean number of errors on
+    trial number (1 to 36) has a positive slope at p < 0.05. (3) The same regression of the group mean
+    error percentage has p > 0.05; the percentage replaces the ratio, which is undefined in trials without
+    errors. Reproduced when all three hold; partially reproduced when (2) and (3) hold alone.
+- id: keypress-counts
+  statement: Over training each participant gives on average 219 little, 205 ring, 209 middle and 426
+    index finger samples, from correct sequence iterations that hold 94.64% of all keypresses.
+  source: Methods, Decoding analysis
+  quote: 'the total number of individual keypress samples for the entire duration of training was 219
+    ± SD: 66 (keypress 1: little), 205 ± SD: 66 (keypress 2: ring), 209±66 (keypress 3: middle), and
+    426 ± SD: 131 (keypress 4: index) across participants. Only keypresses belonging to correctly typed
+    sequence iterations (94.64% ± 4.04% of all keypresses) were considered'
+  expected:
+  - quantity: mean keypress 1 (little) samples
+    value: 219
+    tolerance: 26
+  - quantity: mean keypress 2 (ring) samples
+    value: 205
+    tolerance: 26
+  - quantity: mean keypress 3 (middle) samples
+    value: 209
+    tolerance: 26
+  - quantity: mean keypress 4 (index) samples
+    value: 426
+    tolerance: 51
+  - quantity: keypresses in correct sequence iterations
+    value: 94.64
+    tolerance: 1.58
+    unit: '%'
+  criterion: Correct keypresses (B1) of the 36 Day 1 Training trials, counted by finger and averaged
+    over the 26 participants. Whether the counts are of the whole training or of the samples used after
+    the code's rule that drops everything in a trial after its first error (get_kp_MEG_data_post.m,
+    break at NaN) is open; both are read. Reproduced when all five values are within tolerance under
+    one reading; partially reproduced when three or four are.
+- id: figs1a-overnight-gain
+  statement: Performance of the trained sequence is higher at Day 2 Retest than on Day 1, by 0.68 keypresses/s.
+  source: Results, paragraph 3; Figure 1 supplement 1A
+  quote: an upward shift in performance of the trained sequence (0.68 ± SD 0.56 keypresses/s; t =7.21,
+    p<0.001) was observed during Day 2 Retest , indicative of an overnight skill consolidation effect
+  statistics:
+  - test: t-test
+    statistic: t = 7.21
+    p: 0.001
+    p_relation: <
+    n: 26 participants
+  expected:
+    quantity: mean gain from Day 1 to Day 2 Retest
+    value: 0.68
+    tolerance: 0.22
+    unit: keypresses/s
+  criterion: Difference of trial skill (B1) per participant, tested by a paired t-test. Which trials
+    are compared is open. The readings are mean of the nine Retest trials minus (a) the mean of the
+    last nine Day 1 trials, (b) trial 36, (c) the mean of the plateau trials 12 to 36; and (d) the first
+    Retest trial minus trial 36. Reproduced when one reading is within tolerance with a gain at p <
+    0.05; partially reproduced when every reading shows a gain at p < 0.05 but none is within tolerance.
+- id: fig2a-broadband-over-narrowband
+  statement: Decoders of the four fingers trained on broadband MEG are more accurate than decoders trained
+    on any narrow band, in whole-brain voxel space (74.51%) and parcel space (70.11%).
+  source: Figure 2A and legend; Results, Keypress actions are represented in multi-scale hybrid-space
+    manifolds, paragraph 1
+  quote: decoding accuracy (i.e. test sample performance) was highest for whole-brain voxel-space (74.51%
+    ± SD 7.34%, t =8.08, p<0.001) and parcel-space (70.11% ± SD 7.11%, t =13.22, p<0.001) MEG activity.
+    Thus, decoders trained on whole-brain broadband data consistently outperformed those trained on
+    narrowband activity
+  statistics:
+  - about: voxel space, broadband against narrowband
+    test: t-test
+    statistic: t = 8.08
+    p: 0.001
+    p_relation: <
+    n: 26 participants
+  - about: parcel space, broadband against narrowband
+    test: t-test
+    statistic: t = 13.22
+    p: 0.001
+    p_relation: <
+    n: 26 participants
+  expected:
+  - quantity: voxel-space broadband accuracy
+    value: 74.51
+    tolerance: 7.34
+    unit: '%'
+  - quantity: parcel-space broadband accuracy
+    value: 70.11
+    tolerance: 7.11
+    unit: '%'
+  criterion: 4-class decoding (P1 to P3, D1, D2) without dimension reduction, for broadband (1-100 Hz)
+    and delta 1-3, theta 4-7, alpha 8-14, beta 15-24, gamma 25-50 and high gamma 51-100 Hz. Which band
+    the printed t compares with is open. The readings are (a) each of the six bands and (b) the best
+    of them. Reproduced when both accuracies are within tolerance and broadband is higher by a paired
+    t-test at p < 0.05 in both spaces; partially reproduced when only the comparisons hold.
+- id: fig2d-whole-brain-over-regional
+  statement: Whole-brain parcel-space and voxel-space decoders are more accurate than every decoder
+    built from the voxels of one region, the best of which reaches 68.77%.
+  source: Results, Keypress actions are represented in multi-scale hybrid-space manifolds, paragraph
+    1; Figure 2A and 2D
+  quote: decoders exhibited greater accuracy than all regional voxel-space decoders constructed from
+    individual brain areas ( Figure 2D ; maximum accuracy of 68.77% ± SD 7.6%
+  statistics:
+  - about: parcel space against regional voxel space
+    test: t-test
+    statistic: t = 1.89, df = 25, Cohen's d = 0.17
+    p: 0.035
+    n: 26 participants
+  - about: voxel space against regional voxel space
+    test: t-test
+    statistic: t = 7.18, df = 25, Cohen's d = 0.76
+    p: 0.001
+    p_relation: <
+    n: 26 participants
+  expected:
+    quantity: accuracy of the best regional decoder
+    value: 68.77
+    tolerance: 7.6
+    unit: '%'
+  criterion: Broadband 4-class accuracy of each of the 148 regional voxel-space decoders (Methods, Hybrid
+    spatial approach; P3, D1, D2). The best region is the one with the highest group mean, and it is
+    compared with the parcel-space and voxel-space decoders by paired t-tests, one-tailed as the printed
+    p implies (D4). Reproduced when the best regional accuracy is within tolerance and both whole-brain
+    decoders are higher at p < 0.05; partially reproduced when one of them is.
+- id: figs2-1-top-regions
+  statement: Broadband regional decoding is best in bilateral superior frontal, middle frontal, pre-central
+    and post-central cortex. In narrow bands only delta activity of bilateral superior frontal cortex
+    reaches 60%.
+  source: Figure 2D; Figure 2 supplement 1
+  quote: Optimal decoding performance for broadband regional voxel-space decoders was obtained from
+    bilateral superior frontal ... middle frontal ... pre-central ... and post-central ... brain regions
+    ... only Delta-band voxel-space activity from bilateral superior frontal regions achieved at least
+    60% decoding accuracy of keypresses
+  expected:
+  - quantity: left superior frontal accuracy
+    value: 68.77
+    tolerance: 7.6
+    unit: '%'
+  - quantity: right superior frontal accuracy
+    value: 67.52
+    tolerance: 6.78
+    unit: '%'
+  - quantity: left middle frontal accuracy
+    value: 63.41
+    tolerance: 7.58
+    unit: '%'
+  - quantity: right middle frontal accuracy
+    value: 62.78
+    tolerance: 6.28
+    unit: '%'
+  - quantity: left pre-central accuracy
+    value: 62.37
+    tolerance: 6.32
+    unit: '%'
+  - quantity: right pre-central accuracy
+    value: 62.69
+    tolerance: 5.94
+    unit: '%'
+  - quantity: left post-central accuracy
+    value: 61.71
+    tolerance: 6.62
+    unit: '%'
+  - quantity: right post-central accuracy
+    value: 61.09
+    tolerance: 6.2
+    unit: '%'
+  criterion: Group mean accuracy of each regional decoder, as in fig2d-whole-brain-over-regional, for
+    broadband and each narrow band. Reproduced when these eight regions are the eight highest in broadband,
+    all eight values are within tolerance, and delta in left and right superior frontal cortex are the
+    only narrowband decoders at 60% or more. Partially reproduced when at least six of the eight are
+    among the eight highest. The printed SD for right middle frontal (76.94%) cannot be right, so its
+    tolerance is 10%.
+- id: fig3b-hybrid-over-single-scale
+  statement: A hybrid decoder that joins all parcels with the voxels of the top eight regions is more
+    accurate (78.15%) than voxel-space and parcel-space decoders.
+  source: Figure 3B; Results, Keypress actions are represented in multi-scale hybrid-space manifolds,
+    paragraph 2
+  quote: 'Accuracy was higher for hybrid- (78.15% ± SD 7.03%; weighted mean F1 score of 0.78 ± SD 0.07)
+    than for voxel- (74.51% ± SD 7.34%; paired t -test: t =6.30, p<0.001, df = 25, Cohen’s d =0.39)
+    and parcel-space decoders (70.11% ± SD 7.48%; paired t -test: t =12.08, p<0.001, df = 25, Cohen’s
+    d =0.98'
+  statistics:
+  - about: hybrid against voxel space
+    test: paired t-test
+    statistic: t = 6.30, df = 25, Cohen's d = 0.39
+    p: 0.001
+    p_relation: <
+    n: 26 participants
+  - about: hybrid against parcel space
+    test: paired t-test
+    statistic: t = 12.08, df = 25, Cohen's d = 0.98
+    p: 0.001
+    p_relation: <
+    n: 26 participants
+  expected:
+  - quantity: hybrid-space accuracy
+    value: 78.15
+    tolerance: 7.03
+    unit: '%'
+  - quantity: hybrid-space weighted mean F1
+    value: 0.78
+    tolerance: 0.07
+  criterion: Broadband 4-class decoding in hybrid space (P4, D1, D2) without dimension reduction, against
+    the voxel and parcel decoders of fig2a-broadband-over-narrowband. Reproduced when both values are
+    within tolerance and hybrid is higher than each at p < 0.05 by paired t-tests; partially reproduced
+    when the comparisons hold but a value is outside.
+- id: figs3-1-hybrid-best-every-band
+  statement: In sensor, parcel, voxel and hybrid space accuracy is highest for broadband and next for
+    delta activity, and hybrid space is the most accurate in broadband and in every narrow band.
+  source: Figure 3 supplement 1
+  quote: was highest for broadband MEG activity, followed by Delta-band activity. The hybrid approach
+    resulted in the highest decoding accuracy, regardless of whether input features were broadband or
+    narrowband-limited
+  criterion: Group mean accuracy for the four spaces and seven bands, decoded as in fig2a-broadband-over-narrowband
+    (sensor space has 272 channels). Reproduced when in each space broadband ranks first and delta second,
+    and in each band hybrid ranks first. Partially reproduced when one of the two orderings holds throughout.
+    The legend marks differences at p < 0.001 without naming the test; paired t-tests, as for Figure
+    3B, are shown.
+- id: figs3-1-sensor-parcel-voxel-similar
+  statement: Sensor-space, parcel-space and voxel-space decoders have similar accuracy for broadband
+    and for every narrow band.
+  source: Figure 3 supplement 1
+  quote: Sensor-, parcel-, and voxel-space decoders displayed similar accuracy with respect to one another
+    for broadband MEG activity, and also for all narrowband ranges assessed
+  criterion: A claim of absence. The legend marks n.s. as p > 0.05 and does not name the test or a correction;
+    the paired t-test of the Figure 3B comparisons is taken, uncorrected. For each of the seven bands,
+    the three pairs among sensor, parcel and voxel space. Reproduced when none of the 21 differs at
+    p < 0.05, not reproduced when any does; the mean differences are given either way. The printed broadband
+    means are 74.51% for voxels and 70.11% for parcels. Tukey-corrected p-values are shown as a variant.
+- id: fig3b-lda-reduction-gains
+  statement: LDA-based dimension reduction gives the largest gain, raising hybrid-space accuracy to
+    90.47% and parcel-space accuracy to 82.95%, while voxel-space accuracy falls to 40.38%.
+  source: Figure 3B; Results, Keypress actions are represented in multi-scale hybrid-space manifolds,
+    paragraph 3
+  quote: LDA-based manifold extraction led to the greatest classifier performance gains, improving keypress
+    decoding accuracy to 90.47% ± SD 3.44% ... whole-brain parcel-space decoder performance also improved
+    following LDA-based dimensionality reduction (82.95% ± SD 5.48%), while whole-brain voxel-space
+    decoder accuracy dropped substantially (40.38% ± SD 6.78%
+  expected:
+  - quantity: hybrid-space accuracy with LDA reduction
+    value: 90.47
+    tolerance: 3.44
+    unit: '%'
+  - quantity: hybrid-space weighted mean F1 with LDA reduction
+    value: 0.91
+    tolerance: 0.05
+  - quantity: parcel-space accuracy with LDA reduction
+    value: 82.95
+    tolerance: 5.48
+    unit: '%'
+  - quantity: voxel-space accuracy with LDA reduction
+    value: 40.38
+    tolerance: 6.78
+    unit: '%'
+  criterion: 4-class decoders with LDA reduction fitted on training data only (D1 to D3), per participant.
+    Reproduced when the four values are within tolerance. Partially reproduced when accuracy rises in
+    hybrid and parcel space and falls in voxel space against the decoders without reduction, but a value
+    is outside. The code's variant, in which the reduction sees the test labels, is shown next to it
+    and does not decide the outcome.
+- id: figs3-2-dimension-reduction-methods
+  statement: PCA and LDA improve parcel-space decoding, no method improves voxel-space decoding, and
+    PCA, MDS, MRMR and LDA all improve hybrid-space decoding, LDA the most.
+  source: Figure 3 supplement 2
+  quote: For parcel-space input features, all these approaches increased the mean decoding accuracy
+    with PCA and LDA ... showing statistically significant improvement ... For voxel-space features,
+    there was no statistically significant improvement with any of the approaches (p>0.05) ... all dimensionality
+    reduction techniques improved decoding performance significantly
+  statistics:
+  - about: parcel space, all methods
+    test: one-way ANOVA
+    statistic: F = 13.05
+    p: 0.001
+    p_relation: <
+    n: 26 participants
+  - about: parcel space, PCA against all features (the legend prints the p before the method name)
+    test: post hoc Tukey test
+    p: 0.032
+    n: 26 participants
+  - about: parcel space, LDA against all features (the legend prints the p before the method name)
+    test: post hoc Tukey test
+    p: 0.001
+    p_relation: <
+    n: 26 participants
+  - about: voxel space, MRMR against all features
+    test: post hoc Tukey test
+    p: 0.14
+    n: 26 participants
+  - about: hybrid space, each method against all features (one-way ANOVA F = 21.32)
+    test: post hoc Tukey test
+    p: 0.05
+    p_relation: <
+    n: 26 participants
+  criterion: 4-class broadband accuracies with all features and after PCA, MDS, MRMR and LDA, each fitted
+    on training data (D1 to D3), compared within each space by a one-way ANOVA and post hoc Tukey tests
+    (legend). PCA components and MRMR features are added one by one until accuracy saturates (Methods,
+    Dimension reduction); the saturation rule and the number of MDS dimensions are open, read as (a)
+    the number with the best cross-validated training accuracy, or (b) the smallest number within 1
+    SE of it. Reproduced when, at p < 0.05, PCA and LDA improve parcel space and MDS and MRMR do not,
+    nothing improves voxel space, and all four improve hybrid space with LDA highest. Partially reproduced
+    when the hybrid-space part holds alone.
+- id: figs3-6-overlap-adds-information
+  statement: The hybrid decoder that keeps the parcels overlapping its regional voxels is more accurate
+    than one without those 8 parcels.
+  source: Figure 3 supplement 6
+  quote: significantly outperforms the Hybrid Non-overlap approach (Wilcoxon signed rank test, z =3.7410,
+    p=1.8326e-04), despite the removed features (n=8) only comprising less than 1% of the overall input
+    feature space
+  statistics:
+  - test: Wilcoxon signed rank test
+    statistic: z = 3.7410
+    p: 0.00018326
+    n: 26 participants
+  criterion: 4-class accuracy per participant of the hybrid decoder (P4) and of the same decoder without
+    the 8 parcel features of its regions, on the same splits. Whether LDA reduction was applied is open,
+    and both are run. Reproduced when the overlap decoder is higher at p < 0.05 by a two-sided Wilcoxon
+    signed rank test.
+- id: figs3-5-best-window
+  statement: Across participants the best decoding window lasts 200 ms and starts at the KeyDown event.
+  source: Figure 3 supplement 5A
+  quote: The best decoding accuracy across subjects was obtained using a window duration of 200ms with
+    the leading edge aligned to the KeyDown event
+  expected:
+  - quantity: best window duration
+    value: 200
+    tolerance: 25
+    unit: ms
+  - quantity: best window onset
+    value: 0
+    tolerance: 10
+    unit: ms
+  criterion: Group mean 4-class accuracy for the windows of D1, in hybrid space; the best is the highest
+    mean. The tolerance is one step of the paper's grid (25 ms and 10 ms). The legend does not say whether
+    LDA reduction was applied to the heatmap; both are run. Reproduced when the best window is within
+    tolerance in both values.
+- id: figs3-7-lda-best-classifier
+  statement: Of the classifiers tried, LDA is the most accurate on average across participants.
+  source: Figure 3 supplement 7
+  quote: The results show that the linear discriminant analysis (LDA) classifier outperformed other
+    methods, on average, across the group
+  criterion: Group mean 4-class accuracy of naive Bayes, decision tree, ensemble, KNN, SVM, neural network
+    and LDA, with the settings of Methods, Machine learning classifiers. The legend does not name the
+    input features; the readings are broadband hybrid space (a) without and (b) with LDA reduction.
+    Reproduced when LDA has the highest mean under both.
+- id: fig3c-index-most-missed
+  statement: Index finger keypresses, made at two places in the sequence, have the highest false negative
+    rate of the four fingers in 4-class decoding (11.55%).
+  source: Figure 3C and legend; Results, Keypress actions are represented in multi-scale hybrid-space
+    manifolds, paragraph 4
+  quote: Please note that the index finger keypress had the highest false-negative misclassification
+    rate (11.55%)
+  expected:
+  - quantity: false negative rate of index finger keypresses
+    value: 11.55
+    tolerance: 1.16
+    unit: '%'
+  - quantity: false positive rate of index finger keypresses, per prediction
+    value: 0.067
+    tolerance: 0.0067
+  criterion: Confusion matrix of the hybrid decoder with LDA reduction (fig3b-lda-reduction-gains),
+    test samples summed over participants and splits. False negatives are off-diagonal shares of a row
+    and false positives of a column (legend). Reproduced when the index finger has the highest false
+    negative rate and that rate is within tolerance; partially reproduced when it is highest but outside.
+    The false positive rate is reported and does not decide, as the paper calls 0.067 the highest in
+    the Results and the lowest in the Discussion. Summing one split or the mean over splits gives the
+    same rates in expectation.
+- id: figs3-3-label-shuffle-chance
+  statement: With test labels shuffled at random, the 4-class hybrid decoder falls to near chance, 22.12%.
+  source: Results, Keypress actions are represented in multi-scale hybrid-space manifolds, paragraph
+    4; Figure 3 supplement 3C
+  quote: after randomly shuffling keypress labels for held-out test data resulted in a performance drop
+    approaching expected chance levels (22.12% ± SD 9.1%
+  expected:
+    quantity: accuracy with shuffled test labels
+    value: 22.12
+    tolerance: 9.1
+    unit: '%'
+  criterion: The decoder of fig3b-lda-reduction-gains tested on held-out keypresses whose labels are
+    permuted. The number of shuffles is not given; 100 per split is a standard choice. Reproduced when
+    the group mean is within tolerance.
+- id: figs3-3-artifact-components-chance
+  statement: A 4-class decoder trained on the ICA components removed as artifacts does not exceed the
+    chance level found by shuffling labels, and is below the MEG hybrid decoder in every participant.
+  source: Figure 3 supplement 3B and 3C; Results, Keypress actions are represented in multi-scale hybrid-space
+    manifolds, paragraph 4
+  quote: These components failed to predict keypress labels above empirically determined chance levels
+    (as shown by decoding performance after random label shuffling). Note that in all cases, decoding
+    performance from movement and physiological artifacts was substantially lower than 4-class MEG hybrid-space
+    decoding for all participants
+  criterion: Time series of the removed components (P1) as features, decoded as in D1 and D2. The paper
+    gives no accuracy in the text and names no test against chance; the paper's paired t-test, one-tailed
+    for accuracy above the shuffled-label accuracy of the same decoder, is taken. Reproduced when p
+    > 0.05 and accuracy is below the hybrid decoder in all participants; partially reproduced when only
+    the second holds. The components are open (P1). The readings are the artifact components (a) marked
+    in the dataset, if any, and (b) chosen by the Methods' description (eye, muscle, cardiac, movement).
+- id: figs3-3-head-movement
+  statement: Head movement between the start and the end of a recording averages 1.159 mm.
+  source: Figure 3 supplement 3D; Methods, Experimental setup
+  quote: The mean measured head movement across the study group was 1.159 mm (±1.077 SD)
+  expected:
+    quantity: mean head movement
+    value: 1.159
+    tolerance: 0.42
+    unit: mm
+  criterion: Distance between head positions at the beginning and end of each recording, from the localization
+    coils at nasion and left and right pre-auricular points (Methods, MEG acquisition). How the three
+    coils are joined is open. The readings are (a) the mean displacement of the three coils, (b) the
+    displacement of their centroid, (c) the largest of the three. Recordings are read as Day 1, or Day
+    1 and Day 2. Reproduced when one reading is within tolerance.
+- id: figs3-4-day2-generalization
+  statement: The hybrid decoder built on Day 1 stays accurate on Day 2, at 87.11% for the trained sequence
+    and 79.44% for untrained control sequences.
+  source: Results, Keypress actions are represented in multi-scale hybrid-space manifolds, paragraph
+    5; Figure 3 supplement 4
+  quote: The decoding accuracy for Day 2 MEG data remained high (87.11% ± SD 8.54% for the trained sequence
+    during Retest , and 79.44% ± SD 5.54% for the untrained Control sequences
+  expected:
+  - quantity: 4-class accuracy, Day 2 Retest
+    value: 87.11
+    tolerance: 8.54
+    unit: '%'
+  - quantity: 4-class accuracy, Day 2 Control
+    value: 79.44
+    tolerance: 5.54
+    unit: '%'
+  criterion: The 4-class hybrid decoder with LDA reduction (fig3b-lda-reduction-gains), trained on Day
+    1 and applied to the correct keypresses of the nine Retest trials and the nine Control trials. Which
+    trained decoder is applied is open. The readings are (a) the mean accuracy of the decoders of the
+    eight splits and (b) one decoder refitted on all Day 1 keypresses. Day 2 data go through the Day
+    1 pipeline (P1 to P4) with that day's head position. Reproduced when both values are within tolerance
+    under one reading; partially reproduced when one value is.
+- id: fig4-importance-shift
+  statement: Contralateral (right) pre-central cortex contributes most to decoding in early trials,
+    and right superior and middle frontal cortex contribute most in later ones.
+  source: Figure 4A, bottom row; Figure 4 supplement 1; Discussion, Neural representations of individual
+    sequence actions, paragraph 2
+  quote: Note that the feature importance is initially higher for the contralateral pre-central cortex
+    in early trials before shifting towards the contralateral middle and superior frontal cortex during
+    later trials, as can be seen with the divergence of line plots beginning around trial 11
+  criterion: MRMR feature importance (Methods, Feature importance scores) of the right superior frontal,
+    middle frontal, pre-central and post-central parcels for the keypress label, computed in each Day
+    1 trial with the 200 ms window and averaged over participants. The paper gives no test. Periods
+    from the Discussion, trials 1 to 10 and trials 15 to 36. Reproduced when pre-central has the highest
+    mean score of the four in the first period, and superior and middle frontal the two highest in the
+    second; partially reproduced when one holds. Whether scores are scaled within a trial before averaging
+    is open; raw scores and scores divided by the trial's sum are both run.
+- id: fig4a-tsne-subclusters
+  statement: In a representative participant the keypress representations separate with training, and
+    index finger keypresses form two sub-clusters by ordinal position at trial 11 that remain at trial
+    36.
+  source: Figure 4A, top row
+  quote: Individual keypress manifold representation clustering in trial 11 (top-center; end of early
+    learning) depicts sub-clustering for the index finger keypress performed at the two different ordinal
+    positions in the sequence (Index OP1 and Index OP5 ), which remains present by trial 36
+- id: fig4b-context-improves-decoding
+  statement: Splitting the index finger keypresses by sequence position (5-class decoding) raises accuracy
+    from 90.47% to 94.15%.
+  source: Figure 4B; Results, Inclusion of keypress sequence context location, paragraph 2
+  quote: 'improved decoding accuracy ( t =7.09, p<0.001, df = 25, Cohen’s d =0.86, Figure 4B ) from
+    90.47% (± SD 3.44%) to 94.15% (± SD 4.84%; weighted mean F1 score: 0.94)'
+  statistics:
+  - about: 5-class against 4-class accuracy
+    test: t-test
+    statistic: t = 7.09, df = 25, Cohen's d = 0.86
+    p: 0.001
+    p_relation: <
+    n: 26 participants
+  expected:
+  - quantity: 5-class accuracy
+    value: 94.15
+    tolerance: 4.84
+    unit: '%'
+  - quantity: 5-class weighted mean F1
+    value: 0.94
+    tolerance: 0.094
+  criterion: 5-class hybrid decoder (Index_OP1, Little, Middle, Ring, Index_OP5) with LDA reduction
+    and no oversampling (Methods, Decoding sequence elements; D1 to D3), against the 4-class decoder
+    of fig3b-lda-reduction-gains by a paired t-test. Reproduced when both values are within tolerance
+    and 5-class is higher at p < 0.05; partially reproduced when it is higher at p < 0.05 but a value
+    is outside.
+- id: fig4b-fewer-misclassifications
+  statement: 5-class decoding cuts all misclassifications from 219 to 119 and those of the index finger
+    from 141 to 82.
+  source: Figure 4B legend; Results, Inclusion of keypress sequence context location, paragraph 2; Figure
+    3C
+  quote: and the misclassification of keypress 4 was significantly reduced (from 141 to 82) ... reduced
+    overall misclassifications by 54.3% (from 219 to 119
+  expected:
+  - quantity: misclassifications, 5-class over 4-class
+    value: 0.543
+    tolerance: 0.054
+  - quantity: index finger misclassifications, 5-class over 4-class
+    value: 0.582
+    tolerance: 0.058
+  criterion: Sums of the off-diagonal entries of the group confusion matrices of the two decoders in
+    fig4b-context-improves-decoding, on the same test keypresses. The counts depend on how many test
+    samples the matrices hold, which the paper does not say, so the ratios are judged (119/219 and 82/141)
+    and the counts reported. In the 5-class matrix, whether an Index_OP1 and Index_OP5 swap is an index
+    finger error is open; both are counted. Reproduced when both ratios are within tolerance under one
+    reading; partially reproduced when both are below 1 but outside.
+- id: fig4c-op1-op5-decoding-rises
+  statement: Trial-by-trial 2-class decoding of Index_OP1 against Index_OP5 improves over early learning
+    and is stable around 96% from trial 11.
+  source: Figure 4C; Figure 4 supplement 2; Methods, Decoding during skill learning progression
+  quote: Decoder accuracy progressively improved over early learning, stabilizing around 96% by trial
+    11 (end of early learning)
+  expected:
+    quantity: group mean 2-class accuracy at trial 11
+    value: 96
+    tolerance: 9.6
+    unit: '%'
+  criterion: Hybrid features in the 200 ms window from KeyDown, LDA reduction, LDA classifier, accuracy
+    per trial with the same number of first keypresses k in each trial (Methods). From do_contextualization.m,
+    each trial is the test set of a decoder trained on the other 35. k is not given. The readings are
+    the smallest number of index finger keypresses in any trial (a) of that participant and (b) of the
+    group. Reduction is fitted on training trials (D3), and the code's fit on all trials with their
+    labels is a variant. No test is reported; the rise is judged by a linear regression of group mean
+    accuracy on trial number over trials 1 to 11 (the paper's tool for trends, Methods, Neural representation
+    analysis). Reproduced when its slope is positive at p < 0.05 and both trial 11 and the mean of trials
+    12 to 36 are within 9.6 of 96%; partially reproduced when one part holds.
+- id: figs4-2-decoding-rises-all-windows
+  statement: The same rise in 2-class accuracy is seen with windows of 50, 100, 150, 250 and 300 ms,
+    with accuracy slightly lower than at 200 ms.
+  source: Figure 4 supplement 2
+  quote: Similar results were observed for all other decoding window sizes (50, 100, 150, 250, and 300ms),
+    with overall accuracy slightly lower compared to 200ms
+  criterion: The analysis of fig4c-op1-op5-decoding-rises at each window length. Reproduced when the
+    slope over trials 1 to 11 is positive at p < 0.05 for all five windows and each one's mean accuracy
+    over the 36 trials is below that at 200 ms; partially reproduced when the rises hold but not the
+    order.
+- id: figs4-3-five-class-shuffle-chance
+  statement: With shuffled labels the 5-class hybrid decoder is near chance, 18.41% on Day 1.
+  source: Results, Inclusion of keypress sequence context location, paragraph 2; Figure 4 supplement
+    3C
+  quote: the 5-class hybrid-space decoder performance approached chance levels when tested with randomly
+    shuffled keypress labels (18.41% ± SD 7.4% for Day 1 data
+  expected:
+    quantity: 5-class accuracy with shuffled test labels
+    value: 18.41
+    tolerance: 7.4
+    unit: '%'
+  criterion: The 5-class decoder of fig4b-context-improves-decoding tested on held-out keypresses with
+    permuted labels, as in figs3-3-label-shuffle-chance. Reproduced when the group mean is within tolerance.
+- id: figs4-3-eye-movements-chance
+  statement: A 5-class decoder built from three eye movement features performs at chance (accuracy 0.2181)
+    and below the MEG hybrid decoder in all participants.
+  source: Figure 4 supplement 3B and 3C; Results, Inclusion of keypress sequence context location, paragraph
+    2
+  quote: an alternate 5-class decoder constructed from three eye movement features (gaze position at
+    the KeyDown event, gaze position 200ms later, and peak eye movement velocity within this window;
+    Figure 4—figure supplement 3A ) performed at chance levels (cross-validated test accuracy = 0.2181
+  expected:
+    quantity: cross-validated accuracy from eye movement features
+    value: 0.2181
+    tolerance: 0.0218
+  criterion: LDA classifier (do_gaze_analysis.m) on the three features, z-scored, with five folds as
+    printed in the legend. The readings are (a) one decoder on the keypresses of all participants and
+    (b) one per participant, averaged, as the code has it. Variant, the code's gaze x and y alone. Reproduced
+    when the accuracy is within tolerance under one reading and every participant's accuracy is below
+    that of the 5-class MEG decoder.
+- id: day2-context-gain-trained-only
+  statement: On Day 2 the 5-class decoder improves accuracy for the trained sequence only, from 87.11%
+    to 90.22%, and is at most 30.22% for the control sequences.
+  source: Results, Inclusion of keypress sequence context location, paragraph 3
+  quote: incorporating contextual information into the hybrid-space decoder enhanced classification
+    accuracy for the trained sequence only (improving from 87.11% for 4-class to 90.22% for 5-class),
+    while performing at or below-chance levels for the control sequences (≤30.22% ± SD 0.44%)
+  expected:
+    quantity: 5-class accuracy, Day 2 Retest
+    value: 90.22
+    tolerance: 9.02
+    unit: '%'
+  criterion: The 5-class decoder trained on Day 1 (fig4b-context-improves-decoding) applied to Day 2,
+    with the two readings of figs3-4-day2-generalization for which decoder is applied. No test is reported.
+    How control keypresses are labelled is open. The readings are (a) by ordinal position, as the class
+    of the trained sequence at that position, and (b) by finger, with index keypresses scored only at
+    positions 1 and 5. Reproduced when Retest accuracy is within tolerance and above the 4-class value,
+    and every control sequence has a group mean of at most 33.2% (the bound widened by 10%) under one
+    reading. Partially reproduced when one of the two holds. The bound is the paper's; chance for five
+    equal classes is 20%.
+  depends_on:
+  - figs3-4-day2-generalization
+- id: figs2-2-voxel-parcel-correlation
+  statement: Voxels used in the hybrid decoder are less correlated with the time series of their own
+    parcel than the voxels left out.
+  source: Figure 2 supplement 2
+  quote: 'voxels included in the hybrid-space decoder (red) are correlated less overall (two-sample
+    Kolmogorov-Smirnov test: D =0.2484, p<1 × 10 -10 ) with their respective parcel-space time-series
+    relative to excluded voxels'
+  statistics:
+  - test: two-sample Kolmogorov-Smirnov test
+    statistic: D = 0.2484
+    p: 1.0e-10
+    p_relation: <
+  expected:
+    quantity: Kolmogorov-Smirnov D
+    value: 0.2484
+    tolerance: 0.0248
+  criterion: Absolute correlation of each voxel's broadband time series with that of its parcel (P2,
+    P3), voxels of all participants pooled, those of the 8 hybrid regions against the rest. The stretch
+    of data correlated is open. The readings are (a) the whole Day 1 recording and (b) the practice
+    periods. Reproduced when D is within tolerance at p < 0.05 and the included voxels have the lower
+    median; partially reproduced when only the direction and p hold.
+- id: fig5a-contextualization-rises-early
+  statement: Online and offline distances between Index_OP1 and Index_OP5 representations increase over
+    early learning and are then stable for the rest of Day 1 Training.
+  source: Figure 5A; Results, Neural representation of keypress sequence location, paragraph 2
+  quote: Both online and offline contextualization between the two index finger representations increases
+    sharply over Early Learning before stabilizing across later Day 1 Training trials
+  criterion: Distances as in N1 and N2, per participant. Online is sequence-based, the measure for which
+    the supplement reports an increase (Figure 5 supplement 2B). No test is reported. The rise and the
+    plateau are judged by linear regression of the group mean distance on trial or rest number, the
+    paper's tool for trends (Methods, Neural representation analysis), over trials 1 to 11 and over
+    trials 12 to 36. Reproduced when, for both measures, the early slope is positive at p < 0.05 and
+    the later slope is smaller than it; partially reproduced when this holds for offline only.
+- id: fig5b-offline-exceeds-online
+  statement: Cumulative contextualization during early learning is greater over rest (offline) than
+    during practice (online).
+  source: Figure 5B; Results, Neural representation of keypress sequence location, paragraph 2
+  quote: The cumulative neural representation differences during early learning were significantly greater
+    over rest (Offline contextualization; right) than during practice (Online contextualization; left)
+    periods (t=4.84, p<0.001, df = 25, Cohen’s d=1.2)
+  statistics:
+  - about: cumulative offline against cumulative online contextualization
+    test: paired t-test
+    statistic: t = 4.84, df = 25, Cohen's d = 1.2
+    p: 0.001
+    p_relation: <
+    n: 26 participants
+  criterion: Distances as in N1 and N2, per participant. Sequence-based online distances summed over
+    trials 1 to 11, and offline distances summed over the rests of early learning, compared by a paired
+    t-test (Methods, Neural representation analysis). What is summed is open. The readings are (a) the
+    distances, over 10 rests and 11 trials, (b) the distances, over 11 of each, (c) the changes of each
+    distance from its first value, over the same trials, since the legend speaks of contextualization
+    that develops. Reproduced when offline is greater at p < 0.05 under every reading.
+- id: figs5-2-trial-based-online-below-offline
+  statement: Offline contextualization also exceeds online contextualization when the online distance
+    spans a whole trial, which equals the time between the keypresses compared.
+  source: Results, Neural representation of keypress sequence location, paragraph 2; Figure 5 supplement
+    2B
+  quote: An alternative online contextualization determination equaling the time interval between online
+    and offline comparisons ( Trial-based; 10 s between Index OP1 and Index OP5 observations in both
+    cases) rendered a similar result
+  criterion: As fig5b-offline-exceeds-online, with its three readings, and trial-based online distances
+    (first Index_OP1 to last Index_OP5 of a trial). The paper gives no numbers for this version. Reproduced
+    when offline is greater at p < 0.05 by a paired t-test under every reading.
+- id: figs5-2-trial-based-online-no-rise
+  statement: Trial-based online contextualization does not increase over early learning, and ends early
+    learning at a magnitude similar to the sequence-based measure.
+  source: Figure 5 supplement 2B
+  quote: Note that the trial-based approach showed no increase in online contextualization over early
+    learning. Importantly, the overall magnitude of online contextualization by the end of early learning
+    was similar for both measurement approaches
+  criterion: Distances as in N1 and N2, per participant. A claim of absence for which the paper names
+    no test. The readings are (a) linear regression of the group mean trial-based distance on trial
+    number over trials 1 to 11 and (b) a paired t-test of trial 11 against trial 1. The magnitudes at
+    trial 11 are compared by a paired t-test between the two approaches. Reproduced when neither (a)
+    nor (b) finds an increase at p < 0.05 and the approaches do not differ at p < 0.05; partially reproduced
+    when only the first part holds. Effect sizes are given either way.
+- id: figs5-1-offline-tracks-micro-offline
+  statement: Over early learning, offline contextualization correlates with cumulative micro-offline
+    gains (r = 0.903, R2 = 0.816).
+  source: Figure 5 supplement 1A, inset; Results, Neural representation of keypress sequence location,
+    paragraph 3
+  quote: Offline contextualization strongly correlated with cumulative micro-offline gains ( r =0.903,
+    R² =0.816, p<0.001
+  statistics:
+  - test: linear regression and Pearson correlation
+    statistic: r = 0.903, R2 = 0.816
+    p: 0.001
+    p_relation: <
+    n: group means over the rests of early learning
+  expected:
+  - quantity: correlation coefficient r
+    value: 0.903
+    tolerance: 0.09
+  - quantity: R2
+    value: 0.816
+    tolerance: 0.082
+  criterion: Distances as in N1 and N2, per participant. Group mean offline distance at each rest of
+    early learning against the group mean cumulative micro-offline gain (B1, B2) up to that rest (Methods,
+    Neural representation analysis, paragraph 2). The points are the 10 or 11 rests of B2. The fit is
+    open. The readings are (a) Pearson correlation with an ordinary fit and (b) fitlm with robust (IRLS)
+    weights, as the Methods describe. Reproduced when r and R2 are within tolerance and p < 0.05 under
+    one reading; partially reproduced when r is positive at p < 0.05 but outside.
+- id: figs5-1-robust-to-window
+  statement: The relation between offline contextualization and micro-offline gains holds for windows
+    of 50 to 250 ms (R2 from 0.598 to 0.816) and weakens at 300 ms (R2 = 0.284).
+  source: Figure 5 supplement 1B and 1C; Results, Neural representation of keypress sequence location,
+    paragraph 3
+  quote: This strong temporal relationship was observed for all window durations (0.598 ≥ R 2 ≥0.816),
+    except for 300ms (R 2 =0.284) where temporal overlap of individual keypress features was most prominent
+  expected:
+    quantity: R2 at 300 ms
+    value: 0.284
+    tolerance: 0.028
+  criterion: The analysis of figs5-1-offline-tracks-micro-offline with windows of 50, 100, 150, 200,
+    250 and 300 ms from KeyDown. Reproduced when R2 for 50 to 250 ms all lie between 0.538 and 0.898
+    (the printed range widened by 10% of each bound), and R2 at 300 ms is within tolerance. Partially
+    reproduced when the relation is positive at p < 0.05 for 50 to 250 ms and R2 is lowest at 300 ms.
+- id: figs5-2-not-preplanning
+  statement: Offline contextualization measured to the second sequence of the next trial, skipping the
+    first, gives results comparable to the main measure.
+  source: Results, Neural representation of keypress sequence location, paragraph 3; Figure 5 supplement
+    2A
+  quote: The offline contextualization between the final sequence of each trial and the second sequence
+    of the subsequent trial (excluding the first sequence) yielded comparable results. This indicates
+    that pre-planning at the start of each practice trial did not directly influence the offline contextualization
+    measure
+  criterion: Distances as in N1 and N2, per participant. Offline distance from the last Index_OP5 of
+    a trial to the Index_OP1 of the second correct sequence of the next. "Comparable" is not defined
+    and no number is given; it is judged by the two results the paper draws from the main measure. Reproduced
+    when this measure also (1) correlates positively with cumulative micro-offline gains at p < 0.05
+    (figs5-1-offline-tracks-micro-offline) and (2) exceeds sequence-based online contextualization at
+    p < 0.05 (fig5b-offline-exceeds-online); partially reproduced when one holds. The two curves are
+    shown together.
+- id: figs5-3-online-not-related-to-micro-online
+  statement: Online contextualization has no significant relation with micro-online learning over early
+    learning, for the sequence-based or the trial-based measure.
+  source: Figure 5 supplement 3; Results, Neural representation of keypress sequence location, paragraph
+    3
+  quote: There was no significant relationship between online learning and online contextualization
+    regardless of the measurement approach
+  criterion: Distances as in N1 and N2, per participant. A claim of absence, on the paper's test, linear
+    regression and Pearson correlation of the group mean online distance of trials 1 to 11 with the
+    group mean cumulative micro-online gain (B1, B2; Methods, Neural representation analysis, paragraph
+    2). No p is printed; the threshold is the paper's 0.05. Reproduced when p > 0.05 for both measures,
+    not reproduced when either is significant. r and R2 are given either way.
+- id: figs5-4-within-subject-offline-correlation
+  statement: Within participants, offline contextualization correlates with micro-offline gains, with
+    a mean correlation above zero.
+  source: Figure 5 supplement 4, left; Results, Neural representation of keypress sequence location,
+    paragraph 3
+  quote: The average correlation between offline contextualization and micro-offline gains within individuals
+    was significantly greater than zero ( Figure 5—figure supplement 4 , left; t =3.87, p=0.00035, df
+    = 25, Cohen’s d =0.76)
+  statistics:
+  - about: mean within-participant correlation against zero
+    test: t-test
+    statistic: t = 3.87, df = 25, Cohen's d = 0.76
+    p: 0.00035
+    n: 26 participants
+  criterion: Distances as in N1 and N2, per participant. For each participant, the Pearson correlation
+    over the rests of early learning between offline distance and micro-offline gain, tested against
+    zero by a one-sample t-test, one-tailed as the printed p implies. The gain is open. The readings
+    are (a) the cumulative gain up to that rest, as in the Methods, and (b) the gain over that rest
+    alone, as the legend can be read. Reproduced when the mean is above zero at p < 0.05. Whether the
+    coefficients were Fisher-transformed is not said; they are used as they are.
+- id: figs5-4-offline-correlation-stronger
+  statement: The within-participant correlation of offline contextualization with micro-offline gains
+    is stronger than those of online contextualization with micro-online or micro-offline gains.
+  source: Figure 5 supplement 4, middle and right; Results, Neural representation of keypress sequence
+    location, paragraph 3
+  quote: stronger than correlations between online contextualization and either micro-online ( Figure
+    5—figure supplement 4 , middle; t =3.28, p=0.0015, df = 25, Cohen’s d =1.2) or micro-offline gains
+    ( Figure 5—figure supplement 4 , right; t =3.7021, p=5.3013e-04, df = 25, Cohen’s d =0.69)
+  statistics:
+  - about: against online contextualization with micro-online gains
+    test: t-test
+    statistic: t = 3.28, df = 25, Cohen's d = 1.2
+    p: 0.0015
+    n: 26 participants
+  - about: against online contextualization with micro-offline gains
+    test: t-test
+    statistic: t = 3.7021, df = 25, Cohen's d = 0.69
+    p: 0.00053013
+    n: 26 participants
+  criterion: Per-participant correlations as in figs5-4-within-subject-offline-correlation, with its
+    two readings of the gain, compared by paired t-tests, one-tailed as the printed p implies. The online
+    measure is not named; sequence-based and trial-based are both run. Online distance of a trial is
+    paired with the micro-offline gain of (a) the rest after it or (b) the rest before it, which the
+    paper leaves open. Reproduced when both comparisons have p < 0.05 under every reading; partially
+    reproduced when one comparison does.
+- id: figs5-5-typing-rhythm
+  statement: Changes in typing rhythm do not differ between online and offline periods, so they do not
+    explain the difference in contextualization.
+  source: Figure 5 supplement 5; Results, Neural representation of keypress sequence location, paragraph
+    3
+  quote: These findings were not explained by behavioral changes of typing rhythm ( t =-0.03, p=0.976
+  statistics:
+  - about: cumulative online against offline pattern distance
+    test: t-test
+    statistic: t = -0.03
+    p: 0.976
+    n: 26 participants
+  criterion: A claim of absence. For each correct sequence, the vector of KTTs as shares of the full
+    sequence duration. Online pattern distance is the Euclidean distance between the first and last
+    sequence of a trial, and offline between the last sequence of a trial and the first of the next,
+    summed over all 45 trials of Days 1 and 2 (legend). Compared by a two-sided paired t-test, the paper's
+    test for cumulative distances. The vector is open. The readings are (a) the four KTTs within a sequence
+    and (b) five, with the 4-4 transition into the next sequence where there is one. The break between
+    days is not a rest and is left out. Reproduced when p > 0.05, not reproduced otherwise.
+- id: figs5-6-adjacent-transitions
+  statement: The time taken by adjacent index finger transitions explains almost none of the variance
+    of online contextualization (R2 = 0.00507).
+  source: Figure 5 supplement 6; Results, Neural representation of keypress sequence location, paragraph
+    3
+  quote: A simple linear regression between keypress transition time predictor and the online contextualization
+    response variable showed a very weak linear relationship between the two (R 2 =0.00507, F[1,3202]=16.3)
+  expected:
+    quantity: R2
+    value: 0.00507
+    tolerance: 0.055
+  criterion: Distances as in N1 and N2, per participant. Sum of the 4-4 transition that ends a sequence
+    and the 4-1 transition that starts the next, against online distance, both z-scored within participant
+    and then pooled, by simple linear regression (legend). The paper calls the relation very weak and
+    prints no p. The tolerance makes the bound 0.06, the largest R2 the paper itself calls low (Figure
+    5 supplement 7B). The 3204 observations are fewer than the sequences typed, and the paper does not
+    say which are used. The readings are (a) every pair of consecutive correct sequences of Day 1 Training,
+    (b) those of trials 1 to 11, (c) those of trials 12 to 36; and the distance is that of the sequence
+    before or after the transition. Reproduced when R2 is at most 0.06 under every reading. The number
+    of observations is reported next to 3204.
+- id: figs5-7-typing-speed-between-subjects
+  statement: Across participants, plateau typing speed is not related to the degree of online contextualization
+    (R2 = 0.028, p = 0.41).
+  source: Figure 5 supplement 7A; Results, Neural representation of keypress sequence location, paragraph
+    3
+  quote: The plateau performance typing speed showed no significant relationship with the degree of
+    online contextualization ( R 2 =0.028, p=0.41)
+  statistics:
+  - test: linear regression
+    statistic: R2 = 0.028
+    p: 0.41
+    n: 26 participants
+  criterion: Distances as in N1 and N2, per participant. A claim of absence, on the paper's linear regression
+    over the 26 participants of online contextualization on the maximum speed attained (legend). The
+    contextualization that corresponds to it is open. The readings are the online distance (sequence-based)
+    (a) in the trial where the participant's trial skill is highest and (b) averaged over the plateau
+    trials 12 to 36. Reproduced when p > 0.05 under both, not reproduced when both are significant.
+    R2 is given either way.
+- id: figs5-7-typing-speed-within-trials
+  statement: In regressions made trial by trial, typing speed does not explain the degree of online
+    contextualization (mean R2 = 0.06, p > 0.05).
+  source: Figure 5 supplement 7B
+  quote: The R 2 values obtained for regression analyses performed on individual trials were also low
+    and not statistically significant (mean R 2 =0.06; p>0.05)
+  statistics:
+  - test: linear regression for each trial
+    statistic: mean R2 = 0.06
+    p: 0.05
+    p_relation: '>'
+    n: 26 participants in each trial
+  criterion: Distances as in N1 and N2, per participant. A claim of absence. For each of the 36 Day
+    1 trials, linear regression over participants of online distance (sequence-based) on the median
+    typing speed of that trial. Whether p > 0.05 is meant for every trial or for the set is open. The
+    readings are (a) no trial has p < 0.05 and (b) no more trials than the 5% expected by chance, 2
+    of 36. Reproduced when both hold, not reproduced when both fail. The mean and median R2 are given
+    next to 0.06.
+- id: fig5c-retained-on-day-2
+  statement: Contextualization of the trained sequence gained on Day 1 is retained at Day 2 Retest.
+  source: Figure 5C; Results, Neural representation of keypress sequence location, paragraph 4; Discussion,
+    Differentiation of neural representations developed predominantly during rest, paragraph 2
+  quote: The neural representation differences assessed across both rest and practice for the trained
+    sequence (4-1-3-2-4) were retained at Day 2 Retest
+  criterion: Distances as in N1 and N2, per participant. A claim of no loss. Mean over the nine Retest
+    trials of online (sequence-based) and offline distances, against Day 1, by a paired t-test, the
+    test the Methods name for the Day 2 comparisons; no result of it is printed. The Day 1 reference
+    is open. The readings are (a) trial 11, the end of early learning, and (b) the mean of trials 11
+    to 36, which the Discussion calls stable. Reproduced when Retest is not lower at p < 0.05 for online
+    and for offline distances under both readings; partially reproduced when that holds for one of the
+    two distances. The change is given in percent.
+- id: fig5c-specific-to-trained-sequence
+  statement: On Day 2, distances between two presses of the same finger in untrained sequences are lower
+    than for the trained sequence, by 51.05% with another pattern between positions 1 and 5, 35.80%
+    with another finger, and 22.06% with the index finger at other positions.
+  source: Figure 5C and legend; Results, Neural representation of keypress sequence location, paragraph
+    4
+  quote: '(Pattern Specificity Control: 4-2-3-1-4, 51.05% lower contextualization) ... (Finger Specificity
+    Control: 2-1-3-4-2, 1-4-2-3-1 and 2-3-1-4-2; 35.80% lower contextualization) ... (Position Specificity
+    Control: 4-2-4-3-1 and 1-4-3-4-2; 22.06% lower contextualization)'
+  expected:
+  - quantity: reduction, pattern specificity control
+    value: 51.05
+    tolerance: 5.1
+    unit: '%'
+  - quantity: reduction, finger specificity control
+    value: 35.8
+    tolerance: 3.58
+    unit: '%'
+  - quantity: reduction, position specificity control
+    value: 22.06
+    tolerance: 2.21
+    unit: '%'
+  criterion: Distances as in N1 and N2, per participant. For each control sequence, the mean distance
+    within correct iterations between the two presses of the repeated finger (positions 1 and 5; 1 and
+    3 in 4-2-4-3-1; 2 and 4 in 1-4-3-4-2), averaged over the sequences of a control. Each is compared
+    with Day 2 Retest by a paired t-test over participants (Methods, Neural representation analysis).
+    The Retest value is open. The readings are (a) its online sequence-based distance, the measure the
+    controls have, and (b) the mean of its online and offline distances ("across both rest and practice").
+    Reproduced when all three reductions are within tolerance under one reading. Partially reproduced
+    when all three controls are lower at p < 0.05 but a value is outside.
