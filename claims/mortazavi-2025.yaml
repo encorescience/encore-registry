@@ -1,0 +1,2063 @@
+# Claims for Mortazavi, Wu, Ghasemi & Knutson (2025), "Deconstructing neural predictors of risky
+# choice", PNAS Nexus 4(7), doi:10.1093/pnasnexus/pgaf204, tested on OpenNeuro ds006105 and ds006108.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2027-01-02,
+# protocol as stated in docs/protocol.md (version pilot-21, Reader).
+#
+# Text read. The version of record, paper/10.1093-pnasnexus-pgaf204.txt (PubMed Central PMC12230699,
+# JATS flattened), with main text, Methods, Tables 1 and 2 and figure legends. The supplement was not
+# under paper/. It was read from the OSF project the paper links (osf.io/fvd69, folder Manuscript,
+# pgaf204_supplementary_data.docx, md5 ad85303cc17b0ef35718dbbe41cf5790), with Figures S1 to S12,
+# Tables S1 to S13 and Supplemental Methods. The article PDF there (lm25pnasn.pdf, md5
+# 5f1ce97584510258808707da6568af53) was opened for Figures 2 to 5. Quotes are all from the main text.
+#
+# Code read. The same OSF project, folder Code, files dated 2024-07-25 (OSF has no commits; md5 given).
+# behavioral_analyses.Rmd (336a6eb3df0056d3bb1b117b3b093d0f), plot_VOItimecourses.Rmd
+# (4d7490df053e1dad4235ac0e8fd0a445), predictChoice.Rmd (989f6bcea8247bed69a2bb55dddd43a5) and
+# individual_difference_analyses.Rmd (e5395cb11b08954c071a934b269d57a3). They start from a table of VOI
+# time courses. No code for preprocessing, whole-brain regression, SVM-RFE, the ACC analysis, the
+# t-tests on VOI activity or the regressions of Tables S6 to S11 is there. The code predates the
+# paper's final models (predictChoice.Rmd fits NAcc, AIns and their interaction, without MPFC).
+# The OSF folder Data was not opened or listed.
+#
+# Seen of the datasets: title and README of each, and the registry's match notes (75 subjects each, same
+# file counts and sizes). No file was opened. Data Availability cites ds006105 version 1.0.0 for the
+# original sample. Both READMEs describe the same thing, the original sample of 75 on this task, so the two
+# look like two deposits of one sample. Claims on the original sample name both. The subjects are to be
+# counted once; ds006105 is the one the paper cites, and ds006108 a second copy if the contents agree.
+#
+# Data the paper used.
+# Original sample, n = 75 right-handed adults (25 women, 50 men, 26.31 +/- 7.05 years), from two groups of 27
+#   and 48, after exclusion of 8 for head motion and 1 for making no risky choice. Skewed Gambles Task, one
+#   run, 72 trials, 24 of each gamble type, all of expected value 0. Negatively skewed (25% -5.25, 75%
+#   +1.75), symmetric (50% +/-3.05), positively skewed (25% +5.25, 75% -1.75). Trial (Fig. S2) of 2 s gamble
+#   and safe option one above the other, 4 s response period with left and right prompts, 2 s outcome, 2 to
+#   6 s interval. GE 3T, TR 2 s, TE 25 ms, 2.9 mm isotropic, 46 slices. Variables used are choice, gamble
+#   type, gamble position (top or bottom), button (left or right), outcome, response time, running total.
+# Replication sample, n = 32, same task (Leong et al. 2016). No raw data deposit is named. Its behavioral and VOI
+#   data are at OSF fvd69 (Data Availability; the code selects it as dataset "Replication").
+# Generalization sample 1, n = 15 of 16 (one missed over 30% of trials), Mixed Gambles Task, OpenNeuro ds000005
+#   version 00001. Generalization sample 2, n = 108 (54 equal range, 54 unequal range), ds001734 version 1.0.4.
+# Questionnaire on assets and debt, 71 subjects of the original (59) and replication (12) samples, OSF fvd69.
+#
+# SHARED METHODS, cited in the criteria by letter.
+#
+# (P) Preprocessing. Methods, Neuroimaging data preprocessing. AFNI 19.3.08. First six volumes (12 s) dropped,
+#   slice timing and motion correction, 4 mm FWHM smoothing, conversion to percent signal change over
+#   the scan, high-pass filter at 90 s (0.011 Hz), alignment to the T1 and to the MNI template
+#   mni_icbm152_t1_tal_nlin_asym_09a at 2.9 mm. Registrations were adjusted by hand where needed, which cannot
+#   be repeated. Whether the deposited runs still hold the first six volumes, and so how event onsets relate to
+#   the first volume, is for the author to establish from the data.
+#
+# (V) VOI activity. Methods, VOI activity timecourse analyses. Spheres of 8 mm diameter, both hemispheres
+#   averaged, at MNI NAcc (+/-12, 12, -7), MPFC (+/-6, 49, -8), AIns (+/-37, 18, -5). The Methods print
+#   y = -18 for AIns, which is behind the anterior insula. Figures 3g, 4c and S6 label slices through the
+#   NAcc and anterior insula y = -10 to -15 and the frontal pole side y = -50, the AFNI sign convention in
+#   which anterior is negative, so -18 is read as 18 mm anterior (reading a). The literal y = -18 with anterior
+#   positive is reading (b). Volumes that moved over 0.5 mm from the one before, and values over 3 SD from
+#   the subject's mean, are left out.
+#   Prechoice activity is the value of the volume 6 s after trial onset (Methods, lag of 6 s; the code keeps
+#   time == 6), one value per trial. Averaging the volumes at 6 and 8 s is a variant, as the legend of Figure 2
+#   highlights 6 to 8 s. Trials without a response are left out (code, !is.na(gamble)).
+#
+# (T) VOI t-tests. Methods, Univariate VOI analyses. Mean activity per subject and condition, then a paired
+#   t-test over subjects. One-sided in the stated direction and Bonferroni corrected. The number of tests is
+#   not stated; the printed P of MPFC (1.6e-6 for t(74) = 5.32) is three times the one-sided P, so three, one
+#   per VOI, is used. Alpha 0.05.
+#
+# (L) Trial-by-trial logistic model. Methods, Multivariate VOI analyses. glmer(gamble ~ 1 + NAcc + MPFC + AIns +
+#   (1 | subject), binomial). P from the Wald z of each predictor (Table 2; summary() in predictChoice.Rmd). The
+#   Methods also describe comparison with a model holding only the intercepts, which tests all predictors together;
+#   dropping one predictor at a time is a variant. Scale of the predictors, which sets the odds ratio, is open.
+#   Reading (a), centered on the sample mean and left in percent signal change (code, scale = F). Reading (b), z-scored
+#   (Methods, "standardized fits"). Odds ratios are compared with the paper's 95% CI, and the tolerance under
+#   `expected` is the distance from the value to the nearer end of that interval.
+#
+# (G) Whole-brain regression. Methods, Univariate whole-brain analyses. Per subject in native space, seven task
+#   regressors (trial onset, choice, outcome as unit regressors; prechoice risky against safe on the first
+#   volume; gamble top against bottom on the first two volumes; left against right button on the second or
+#   third volume by response time; gain against loss on the fourth volume) and eight controls (six motion, CSF,
+#   white matter), convolved with a single gamma function; volumes over 0.5 mm censored. Maps turned to Z,
+#   warped to MNI, one-sample tests over subjects (3dttest++ -Clustsim), gray matter mask dilated by two voxels.
+#   Clusters of 10 or more face-touching voxels at P < 0.0001 (original) or P < 0.00015 (replication), with two
+#   midline voxels left out for the cluster table. Left open are the coordinates of the CSF and white matter
+#   spheres and the coding of contrasts on trials without a response or without a gamble outcome.
+#   The paper names clusters by atlas label and then by hand. Here a region counts as found when a surviving
+#   cluster of the stated sign holds voxels inside the region; for NAcc and MPFC the region is the sphere of (V),
+#   for others the AAL label (the paper's atlas). The peaks of Table S1 are compared and reported.
+#
+# (S) SVM-RFE. Methods, Multivariate whole-brain analyses, and Table S3. LinearSVC with C = 0.0001 on all
+#   voxels of the dilated gray matter mask, one pattern per trial at the stated lag, 5% of voxels with the lowest
+#   weights removed at each step until 1% remain, leave-one-subject-out cross-validation, classes balanced by
+#   random undersampling to the smaller class, accuracy averaged over folds, chance 50%. The accuracy
+#   reported is that of the number of voxels that did best (Table S3). Lag 6 s except 4 s for button press. Open,
+#   with the readings allowed. Undersampling (a) over the pooled training trials and the test subject's trials
+#   separately, or (b) within every subject. Patterns (a) as percent signal change or (b) z-scored per voxel. For
+#   gamble position, button and outcome, the volume is (a) the first volume of the phase modeled in (G), or (b)
+#   the average of the phase's volumes. Table S3 gives optima of 0.13% and 0.78% of voxels, below the 1% at which the
+#   Methods stop, so elimination is continued to 0.1% where those are tested. Maps show the top 30% of voxels
+#   over the 75 folds.
+#
+# (B) Behavior. behavioral_analyses.Rmd. Percent risky choice is the mean of choice (1 risky, 0 safe) over answered
+#   trials, per subject, then mean, SD and median over subjects. For the ANOVA and the pairwise tests the code
+#   divides the number of risky choices by 72, so a missed trial counts as not risky; the code is followed and the
+#   percentage of answered trials is a variant. Repeated-measures ANOVA with ezANOVA, sphericity corrected (readings
+#   Greenhouse-Geisser or Huynh-Feldt, as it prints both). Pairwise paired t-tests, two-sided, Bonferroni over three.
+#
+# (I) Individual differences. Methods, Individual difference analyses. Per subject the mean prechoice activity of
+#   the three VOIs, entered together in a linear regression on percent risky choice. "Standardized beta" in
+#   the text is the t statistic of the coefficient, as Tables S6 and S7 show (for example MPFC 2.57 under
+#   Statistic). Sample is open. Figure 5 and the code for it use the original 75 subjects (reading a), while Tables S6 and
+#   S7 give 71 observations, the number of the combined subjects who reported finances (reading b, which needs the
+#   replication VOI data and the questionnaire at OSF fvd69). An outcome from the datasets alone is that of reading (a).
+#   Percent risky choice over all gambles is the mean of the three gamble types' percentages (code). The Spearman rho
+#   in Figure 5 is over the original 75 with a one-sided P; the code computes Pearson for panels d and e, where the legend
+#   says Spearman, and the legend is followed. The legend gives rho only "to facilitate interpretation of the effect size
+#   estimate" and refers to Tables S6 and S7 for the models, so the regression decides and rho is reported beside it.
+#
+# (F) Finances. Text and individual_difference_analyses.Rmd. Combined 71 subjects, linear regression of total debt or
+#   assets (questionnaire items 22 and 15, as category codes) on prechoice VOI activity and the other of the two.
+#   "Standardized beta" is again the t statistic.
+#
+# Alpha is 0.05 throughout (stars of Table 2). Random seeds are not given. Tolerances are 10% of the value unless
+# stated. Spreads reported as SD over subjects describe the sample and are not used as tolerances.
+#
+# Inconsistencies in the paper that bear on the claims. The comparisons of skewed gambles in the replication sample are
+# printed with 74 degrees of freedom, though n = 32. The text cites Figure S5 for the AIns skewness result, which is
+# in Figure S7. In Table S4 the headings of the second and third models are swapped (the chi-squared values follow from
+# the log-likelihoods once they are exchanged). Figure 4c gives 65, 65, 86 and 66% where Table S3 gives 66.2, 64.6, 86.5
+# and 67.1%. The text gives P = 0.46 for NAcc without naming the tail; it is half the two-tailed 0.917 of Table S6, so it
+# is read as one-tailed. Not every P of the VOI t-tests is three times the one-sided P of its t. The AIns skewness result
+# is printed as P < 0.00001, where t(74) = 4.18 gives 3.9e-5 uncorrected and 1.2e-4 after correction for three tests, and
+# MPFC in generalization sample 1 as P = 0.0003, where t(14) = 4.23 gives 4.2e-4 and 1.3e-3. Both stay below 0.05.
+# Table S13 gives AIns z of -1.97 and -1.80 in the count part, outside the range of -2.27 to -2.13 that the text gives for
+# Tables S12 and S13.
+# The Results give the replication sample's ages as 18 to 65 years, the supplement as 18 to 85.
+schema_version: 2
+paper: doi:10.1093/pnasnexus/pgaf204
+claims:
+- id: fig1c-orig-risky-choice-rate
+  statement: In the original sample subjects chose the gamble on 62.74% of trials on average (median 65.28%).
+  source: Results, Individuals show comparable risky choice behavior across tasks, paragraph 1; Figure
+    1c
+  quote: subjects chose gambles on an average of 62.74% of trials in the original sample (SD = 19.07;
+    median = 65.28
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  expected:
+  - quantity: mean percent risky choice, original sample
+    value: 62.74
+    tolerance: 6.274
+    unit: '%'
+  - quantity: median percent risky choice, original sample
+    value: 65.28
+    tolerance: 6.528
+    unit: '%'
+  criterion: Shared method B. Reproduced when mean and median are both within tolerance, partially when
+    one is. The SD (19.07) is reported beside the paper's.
+- id: figs1a-orig-choice-by-gamble-type
+  statement: In the original sample symmetric gambles were chosen most often (70.74%), then positively
+    skewed (61.61%), then negatively skewed gambles (55.75%).
+  source: Results, Individuals show comparable risky choice behavior across tasks, paragraph 1; Figure
+    S1a
+  quote: 'Subjects chose symmetric gambles most often (original: 70.74 ± 25.26 SD, median = 75.00 ...
+    followed by positively skewed gambles (original: 61.61% ± 29.79 SD, median = 66.67 ... and then by
+    negatively skewed gambles (original: 55.75% ± 36.74 SD, median = 66.67'
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  expected:
+  - quantity: mean percent risky choice, symmetric
+    value: 70.74
+    tolerance: 7.074
+    unit: '%'
+  - quantity: mean percent risky choice, positively skewed
+    value: 61.61
+    tolerance: 6.161
+    unit: '%'
+  - quantity: mean percent risky choice, negatively skewed
+    value: 55.75
+    tolerance: 5.575
+    unit: '%'
+  criterion: Shared method B, per gamble type. Reproduced when the three means are in the stated order
+    and within tolerance, partially when only the order holds.
+- id: orig-gamble-type-anova
+  statement: Gamble type had a significant main effect on risky choice in the original sample.
+  source: Results, Individuals show comparable risky choice behavior across tasks, paragraph 1
+  quote: 'ANOVA indicated a significant main effect of gamble type on risky choice in the original sample
+    and a marginally significant effect in the replication sample (original: F (2,148) = 4.85, P = 0.018
+    sphericity corrected'
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  statistics:
+  - test: repeated-measures ANOVA, main effect of gamble type
+    statistic: F(2,148) = 4.85
+    p: 0.018
+    corrected: sphericity corrected
+    n: 75 subjects
+  criterion: Shared method B (ANOVA). Reproduced when the corrected P is below 0.05 under both sphericity
+    corrections, not reproduced when it is above under both.
+- id: orig-symmetric-over-negative
+  statement: In the original sample symmetric gambles were chosen significantly more often than negatively
+    skewed gambles.
+  source: Results, Individuals show comparable risky choice behavior across tasks, paragraph 1
+  quote: 'choice of symmetric gambles significantly exceeded that of negatively skewed gambles in both
+    samples (original: t (74) = 3.64, P = 0.002'
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  statistics:
+  - test: paired t-test
+    statistic: t(74) = 3.64
+    p: 0.002
+    corrected: Bonferroni, three comparisons
+    n: 75 subjects
+  criterion: Shared method B (pairwise tests). Reproduced when the symmetric percentage is higher and
+    the corrected P is below 0.05.
+- id: orig-symmetric-over-positive-marginal
+  statement: In the original sample symmetric gambles were chosen marginally more often than positively
+    skewed gambles.
+  source: Results, Individuals show comparable risky choice behavior across tasks, paragraph 1
+  quote: 'but marginally exceeded that of positively skewed gambles only in the original sample (original:
+    t (74) = 2.39, P = 0.058'
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  statistics:
+  - test: paired t-test
+    statistic: t(74) = 2.39
+    p: 0.058
+    corrected: Bonferroni, three comparisons
+    n: 75 subjects
+  criterion: Shared method B (pairwise tests). The paper sets no bound for "marginally"; it uses the word
+    for P = 0.058 and 0.054. Read as a corrected P from 0.05 to below 0.10, a conventional bound fixed
+    here. Reproduced when symmetric is higher with P in that range, partially when symmetric is higher
+    with P below 0.05, not reproduced otherwise.
+- id: orig-positive-vs-negative-no-difference
+  statement: Choice of positively and negatively skewed gambles did not differ significantly in the original
+    sample.
+  source: Results, Individuals show comparable risky choice behavior across tasks, paragraph 1; Figure
+    S1
+  quote: Choices of positively versus negatively skewed gambles did not significantly differ in either
+    sample ( t < 1.9, P > 0.7
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  statistics:
+  - test: paired t-test
+    statistic: t < 1.9
+    p: 0.7
+    p_relation: '>'
+    corrected: Bonferroni, three comparisons
+    n: 75 subjects
+  criterion: A claim of absence, judged on the paper's paired t-test (shared method B). Reproduced when
+    the corrected two-sided P is 0.05 or more. The printed bounds do not fit each other for the original
+    sample (t = 1.9 would give a corrected P near 0.2), so the value of P is reported and does not decide.
+- id: figs1c-orig-response-time
+  statement: In the original sample response time depended on gamble type, with faster responses to symmetric
+    than to positively skewed gambles.
+  source: Figure S1c and legend (supplement)
+  inferred: Stated only in the legend of Figure S1 in the supplement, which is not in the stored text.
+    It gives the ANOVA and the t-tests.
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  statistics:
+  - about: response time by gamble type
+    test: repeated-measures ANOVA, main effect of gamble type
+    statistic: F(2,148) = 5.48
+    p: 0.005
+    corrected: sphericity corrected
+    n: 75 subjects
+  - about: symmetric against positively skewed
+    test: paired t-test
+    statistic: t(74) = -3.40
+    p: 0.003
+    corrected: Bonferroni
+    n: 75 subjects
+  criterion: behavioral_analyses.Rmd. Mean response time per subject and gamble type, measured from the
+    onset of the response prompts (legend of Figure S1), then ANOVA and paired t-tests as in shared method
+    B. Reproduced when the corrected ANOVA P is below 0.05 and symmetric is faster than positively skewed
+    with a corrected P below 0.05. Partially reproduced when only one holds.
+- id: fig2-orig-nacc-before-risky
+  statement: In the original sample prechoice NAcc activity was higher before risky than before safe choices.
+  source: Results, Univariate VOI analyses; Figure 2
+  quote: 'NAcc and MPFC activity was higher prior to risky than safe choices ... in both the original
+    sample (NAcc: t (74) = 9.84, P = 3e−16'
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  statistics:
+  - test: paired t-test, one-sided
+    statistic: t(74) = 9.84
+    p: 3.0e-16
+    corrected: Bonferroni
+    n: 75 subjects
+  criterion: Shared methods P, V and T. NAcc, risky against safe trials. Reproduced when the difference
+    has the stated direction and its corrected one-sided P is below 0.05. The t value is reported beside
+    the paper's.
+- id: fig2-orig-mpfc-before-risky
+  statement: In the original sample prechoice MPFC activity was higher before risky than before safe choices.
+  source: Results, Univariate VOI analyses; Figure 2
+  quote: 'NAcc and MPFC activity was higher prior to risky than safe choices ... MPFC: t (74) = 5.32,
+    P = 1.6e−6, one-sided, Bonferroni corrected'
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  statistics:
+  - test: paired t-test, one-sided
+    statistic: t(74) = 5.32
+    p: 1.6e-06
+    corrected: Bonferroni
+    n: 75 subjects
+  criterion: Shared methods P, V and T. MPFC, risky against safe trials. Reproduced when the difference
+    has the stated direction and its corrected one-sided P is below 0.05. The t value is reported beside
+    the paper's.
+- id: fig2-orig-ains-univariate-null
+  statement: In univariate analyses prechoice AIns activity did not significantly predict safe choices.
+  source: Results, Univariate whole-brain analyses, paragraph 3; Figure 2
+  quote: Although AIns activity did not significantly predict safe choices (Figs. 2 and S3 ; | t| < −1.19,
+    P > 0.24) in univariate regional and whole-brain analyses
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  statistics:
+  - test: paired t-test
+    statistic: '|t| < 1.19 (printed as |t| < -1.19)'
+    p: 0.24
+    p_relation: '>'
+  criterion: A claim of absence. Shared methods P and V, and the paired t-test of T for AIns, risky against
+    safe trials, two-sided and uncorrected (the printed P of 0.24 is the two-sided P of t = 1.19 with
+    74 degrees of freedom). Reproduced when P is 0.05 or more, under reading (a) of the AIns coordinates;
+    reading (b) is shown. The sample is not named; the original sample is tested here. The whole-brain
+    part is in orig-no-safe-clusters.
+- id: figs7a-orig-ains-skewed
+  statement: In the original sample prechoice AIns activity was higher on skewed than on symmetric gamble
+    trials.
+  source: Results, Univariate VOI analyses; Figure S7a (cited in the text as S5a)
+  quote: skewed gamble trials increased AIns prechoice activity relative to symmetric gambles in the original
+    sample ( t (74) = 4.18, P < 0.00001 one-sided, Bonferroni corrected)
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  statistics:
+  - test: paired t-test, one-sided
+    statistic: t(74) = 4.18
+    p: 1.0e-05
+    p_relation: <
+    corrected: Bonferroni
+    n: 75 subjects
+  criterion: Shared methods P, V and T. AIns, positively and negatively skewed trials pooled (legend of
+    Figure S7) against symmetric trials. Both readings of the AIns coordinates are run. Reproduced when
+    the difference has the stated direction and its corrected one-sided P is below 0.05. The t value is
+    reported beside the paper's.
+- id: figs7c-orig-nacc-positive-skew
+  statement: In the original sample prechoice NAcc activity was higher on positively than on negatively
+    skewed gamble trials.
+  source: Results, Univariate VOI analyses; Figure S7c
+  quote: 'positively versus negatively skewed gamble trials increased NAcc prechoice activity in both
+    samples (original: t (74) = 4.34, P < 0.0001 one-sided, Bonferroni corrected'
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  statistics:
+  - test: paired t-test, one-sided
+    statistic: t(74) = 4.34
+    p: 0.0001
+    p_relation: <
+    corrected: Bonferroni
+    n: 75 subjects
+  criterion: Shared methods P, V and T. NAcc, positively against negatively skewed trials. Reproduced
+    when the difference has the stated direction and its corrected one-sided P is below 0.05. The t value
+    is reported beside the paper's.
+- id: figs3a-orig-nacc-clusters
+  statement: In the original sample whole-brain regression found increased activity in the bilateral NAcc
+    before risky choices.
+  source: Results, Univariate whole-brain analyses, paragraph 1; Figure S3a; Table S1
+  quote: increased activity in mesolimbic brain regions, including the NAcc and MPFC, preceded risky choice
+    in the original sample
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  criterion: Shared methods P and G, contrast of risky against safe choice, model without response time.
+    Reproduced when surviving positive clusters hold voxels in both the left and the right NAcc sphere,
+    partially when in one. Table S1 gives peaks of Z 7.79 at (13.1, 9.6, -7) and Z 8.04 at (-10.2, 15.4,
+    -4.1).
+- id: figs3a-orig-mpfc-clusters
+  statement: In the original sample whole-brain regression found increased activity in the MPFC before
+    risky choices.
+  source: Results, Univariate whole-brain analyses, paragraph 1; Figure S3a; Table S1
+  quote: increased activity in mesolimbic brain regions, including the NAcc and MPFC, preceded risky choice
+    in the original sample
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  criterion: Shared methods P and G, as for figs3a-orig-nacc-clusters. The MPFC clusters of Table S1 peak
+    at (-7.2, 38.6, -1.2) with Z 5.43 and (10.2, 38.6, -4.1) with Z 5.53, about 10 mm behind the MPFC
+    spheres of shared method V, so two readings of the region are allowed, (a) the spheres and (b) 8 mm
+    diameter spheres at these two peaks. Reproduced when a surviving positive cluster holds voxels of
+    the region under either reading.
+- id: figs3a-orig-additional-clusters
+  statement: In the original sample clusters in dorsomedial prefrontal, anterior cingulate, posterior
+    insula, precentral and postcentral, and thalamic regions also preceded risky choice.
+  source: Results, Univariate whole-brain analyses, paragraph 1; Figure S3a; Table S1
+  quote: Additional clusters of activity preceding risky choice appeared in dorsomedial prefrontal, anterior
+    cingulate, posterior insula, precentral and postcentral gyri, and thalamic regions
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  criterion: Shared methods P and G, contrast of risky against safe choice, without response time. For
+    each of the six regions named, whether a surviving positive cluster has its peak in the AAL label
+    of the region. For dorsomedial prefrontal cortex,
+    which AAL does not name, the label is medial superior frontal gyrus, as in figs6-orig-svm-other-safe-features.
+    AAL has one insula label, so its part behind y = 0 is taken as posterior, a choice
+    fixed here (the peak in Table S1 is at y = -10.8). Reproduced when all six are found, partially when
+    two to five are, not reproduced below two. The paper gives no measure of agreement; this one is fixed
+    here.
+- id: figs4-orig-response-time-model
+  statement: Adding a parametric response time regressor left the clusters that precede risky choice in
+    the original sample similar.
+  source: Results, Univariate whole-brain analyses, paragraph 1; Figure S4; Table S1
+  quote: a model including a parametric response time regressor revealed similar clusters in the original
+    sample
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  criterion: Shared method G, with and without a regressor for response time on the second volume of each
+    trial (Methods). "Similar" has no measure in the paper. Reproduced when the model with response time
+    gives surviving positive clusters in the NAcc of both sides and in the MPFC (as in figs3a-orig-mpfc-clusters),
+    as the model without it does in Table S1, partially when it gives NAcc only. The overlap of the two
+    thresholded maps is reported.
+- id: orig-no-safe-clusters
+  statement: In the original sample no whole-brain cluster was significantly more active before safe choices.
+  source: Results, Univariate whole-brain analyses, paragraph 1
+  quote: No activation clusters significantly predicted safe choices in either the original or replication
+    samples in univariate whole-brain analyses
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  criterion: A claim of absence, judged on shared method G, risky against safe choice. Reproduced when
+    no negative cluster of 10 or more voxels survives at P < 0.0001, in the model without response time.
+    The replication sample is in figs3b-rep-nacc-not-mpfc.
+- id: fig3b-orig-nacc-odds
+  statement: In the original sample higher prechoice NAcc activity predicted risky choice trial by trial
+    (odds ratio 4.29).
+  source: Results, Multivariate VOI analyses; Figure 3b; Table 2
+  quote: across all four samples, higher NAcc and lower AIns activity consistently predicted risky choices
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  expected:
+  - quantity: odds ratio, NAcc
+    value: 4.29
+    tolerance: 0.8
+  statistics:
+  - test: mixed-effects logistic regression, Wald z
+    statistic: odds ratio 4.29, z = 13.89
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: 3.49
+      high: 5.26
+    n: 75 subjects, 5,288 trials
+  criterion: Shared methods P, V and L. Reproduced when the odds ratio is above 1 with P below 0.05 and,
+    under one reading of the predictor scale, lies inside the paper's 95% CI (3.49 to 5.26). Partially
+    reproduced when the direction and significance hold and the odds ratio is outside it.
+- id: fig3b-orig-mpfc-odds
+  statement: In the original sample higher prechoice MPFC activity predicted risky choice trial by trial
+    (odds ratio 1.30).
+  source: Results, Multivariate VOI analyses; Figure 3b; Table 2
+  quote: higher MPFC activity also predicted risky choices in three out of the four samples
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  expected:
+  - quantity: odds ratio, MPFC
+    value: 1.3
+    tolerance: 0.16
+  statistics:
+  - test: mixed-effects logistic regression, Wald z
+    statistic: odds ratio 1.30, z = 3.83
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: 1.14
+      high: 1.49
+    n: 75 subjects, 5,288 trials
+  criterion: Shared methods P, V and L. Reproduced when the odds ratio is above 1 with P below 0.05 and,
+    under one reading of the predictor scale, lies inside the paper's 95% CI (1.14 to 1.49). Partially
+    reproduced when the direction and significance hold and the odds ratio is outside it.
+- id: fig3b-orig-ains-odds
+  statement: In the original sample lower prechoice AIns activity predicted risky choice trial by trial
+    (odds ratio 0.53).
+  source: Results, Multivariate VOI analyses; Figure 3b; Table 2
+  quote: across all four samples, higher NAcc and lower AIns activity consistently predicted risky choices
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  expected:
+  - quantity: odds ratio, AIns
+    value: 0.53
+    tolerance: 0.09
+  statistics:
+  - test: mixed-effects logistic regression, Wald z
+    statistic: odds ratio 0.53, z = -6.19
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: 0.44
+      high: 0.65
+    n: 75 subjects, 5,288 trials
+  criterion: Shared methods P, V and L. Both readings of the AIns coordinates are run. Reproduced when
+    the odds ratio is below 1 with P below 0.05 and, under one reading of the predictor scale, lies inside
+    the paper's 95% CI (0.44 to 0.65). Partially reproduced when the direction and significance hold and
+    the odds ratio is outside it.
+- id: fig3b-orig-auc
+  statement: The model of NAcc, MPFC and AIns activity separated risky from safe choices in the original
+    sample with an area under the ROC curve of 0.76.
+  source: Figure 3b, lower panel
+  inferred: The value is printed only inside the figure; the legend says that ROC curves describe the
+    performance of each model.
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  depends_on:
+  - fig3b-orig-nacc-odds
+  expected:
+  - quantity: AUC, the original sample
+    value: 0.76
+    tolerance: 0.076
+  criterion: Shared methods P, V and L. The ROC curve is described only as the performance of each model.
+    Predictions are read as (a) the fitted probabilities of the model on the same trials, with the subject
+    intercepts (the code loads broom "for getting model predictions with augment", whose fitted values
+    include them), or (b) the fixed effects alone. Reproduced when the AUC is within tolerance under one
+    reading.
+- id: tables4-orig-ains-improves-model
+  statement: In the original sample a model with AIns activity fitted choice significantly better than
+    models with NAcc alone or with NAcc and MPFC.
+  source: Results, Univariate whole-brain analyses, paragraph 3; Table S4
+  quote: a model including AIns activity significantly outperformed models including only NAcc activity
+    ( χ 2 = 27.74, P < 0.0001) or NAcc and MPFC activity ( χ 2 = 38.72, P < 0.0001
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  statistics:
+  - about: NAcc + AIns against NAcc
+    test: likelihood ratio test
+    statistic: chi-squared = 27.74
+    p: 0.0001
+    p_relation: <
+    n: 75 subjects, 5,288 trials
+  - about: NAcc + MPFC + AIns against NAcc + MPFC
+    test: likelihood ratio test
+    statistic: chi-squared = 38.72
+    p: 0.0001
+    p_relation: <
+    n: 75 subjects, 5,288 trials
+  criterion: Shared methods P, V and L. Likelihood ratio tests (anova() in predictChoice.Rmd) of NAcc
+    + AIns against NAcc, and of NAcc + MPFC + AIns against NAcc + MPFC, on the same trials, each with
+    one degree of freedom. The pairs follow from the log-likelihoods of Table S4. Reproduced when both
+    have P below 0.05, partially when one does. Both readings of the AIns coordinates are run.
+- id: tables5-orig-task-predictors
+  statement: In the original sample subjects chose the safe option more often on skewed than on symmetric
+    trials, and responded more slowly when choosing it, in a model that also held VOI activity.
+  source: Results, Multivariate VOI analyses; Table S5
+  quote: subjects chose the safe option more often on skewed versus symmetric gamble trials and responded
+    more slowly while making safe choices
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  expected:
+  - quantity: odds ratio, skewed against symmetric
+    value: 0.54
+    tolerance: 0.07
+  - quantity: odds ratio, response time
+    value: 0.58
+    tolerance: 0.07
+  statistics:
+  - about: skewed against symmetric
+    test: mixed-effects logistic regression, Wald z
+    statistic: odds ratio 0.54, z = -8.51
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: 0.47
+      high: 0.63
+    n: 75 subjects, 5,287 trials
+  - about: response time
+    test: mixed-effects logistic regression, Wald z
+    statistic: odds ratio 0.58, z = -7.96
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: 0.51
+      high: 0.66
+    n: 75 subjects, 5,287 trials
+  criterion: Shared methods P, V and L, with added predictors for skewed (1) against symmetric (0), positively
+    (1) against negatively (-1) skewed with symmetric 0 (coding of plot_VOItimecourses.Rmd), total gain
+    up to the previous trial (legend of Figure S12) and response time. Scale of response time is open,
+    read as (a) seconds from the prompts or (b) z-scored. Reproduced when both odds ratios are below 1
+    with P below 0.05 and lie inside the paper's 95% CI under one reading, partially when only direction
+    and significance hold.
+- id: fig3g-orig-svm-features
+  statement: In the original sample whole-brain classification gave prechoice NAcc activity positive weight
+    for risky choice and AIns activity negative weight.
+  source: Results, Multivariate whole-brain analyses, paragraph 1; Figure 3g; Figure S6
+  quote: prechoice NAcc activity classified risky choices but prechoice ventral and dorsal AIns activity
+    instead classified safe choices
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  criterion: Shared methods P and S, risky against safe choice at a lag of 6 s. The map is the top 30%
+    of voxels over the 75 folds (legend of Figure 3). How voxels are ranked over folds is open, read as
+    (a) the number of folds in which a voxel is kept, or (b) the absolute mean weight. Reproduced when
+    the map holds positive voxels in the NAcc sphere and negative voxels in the anterior insula on both
+    sides, partially when this holds on one side or for one region. The anterior insula is the AAL insula
+    label in front of y = 0, a bound fixed here, since the paper's ventral and dorsal parts go beyond
+    its sphere.
+- id: fig3h-orig-svm-accuracy
+  statement: Whole-brain SVM-RFE classified risky against safe choices in the original sample with 65%
+    leave-one-subject-out accuracy, above the 50% chance level.
+  source: Results, Multivariate whole-brain analyses, paragraph 1; Figure 3h; Table S3
+  quote: These features classified risky choice with similar but slightly lower cross-validated accuracy
+    (i.e. 60.14 versus 65% LOSO in the original sample
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  expected:
+  - quantity: leave-one-subject-out accuracy, whole brain
+    value: 65
+    tolerance: 6.5
+    unit: '%'
+  criterion: Shared methods P and S, lag 6 s. Table S3 gives 64.6% at 21.5% of voxels. Reproduced when
+    the accuracy is within tolerance under the readings of S. The accuracy over subjects is also compared
+    with 50%.
+- id: orig-voi-loso-accuracy
+  statement: Regression on the three VOIs alone classified risky choice in the original sample with 63%
+    leave-one-subject-out accuracy, slightly below the whole-brain classifier.
+  source: Results, Multivariate whole-brain analyses, paragraph 1
+  quote: the features also classified risky choice with similar but slightly higher cross-validated accuracy
+    (65 versus 63% LOSO in the original sample
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  depends_on:
+  - fig3h-orig-svm-accuracy
+  expected:
+  - quantity: leave-one-subject-out accuracy, VOI regression
+    value: 63
+    tolerance: 6.3
+    unit: '%'
+  criterion: Shared methods P and V. How the regression was cross-validated is not described. It is read
+    as logistic regression on NAcc, MPFC and AIns activity, trained on all but one subject and tested
+    on the one left out at a threshold of 0.5, averaged over subjects. Class balance is open, (a) undersampled
+    as in shared method S, or (b) not balanced. Reproduced when the accuracy is within tolerance and not
+    above that of fig3h-orig-svm-accuracy under one reading, partially when only the first holds.
+- id: tables3-orig-svm-optimum
+  statement: For risky choice in the original sample the classifier did best with a 6 s lag and C = 0.0001.
+  source: Results, Multivariate whole-brain analyses, paragraph 1; Table S3
+  quote: In the original dataset, maximum accuracy was achieved with a 6 s hemodynamic lag (similar to
+    the lag used in VOI analyses) and a C -value of 0.0001
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  criterion: Shared methods P and S, with C of 0.0001, 1 and 1000 and lags of 4 and 6 s, in the whole-brain
+    mask (Table S3, rows with "brain mask"). Reproduced when the highest of the six accuracies is at 6
+    s and C = 0.0001, partially when 6 s is better at each C and the best C is another. Table S3 gives
+    57.5, 55.4 and 55.0% at 4 s and 64.5, 62.2 and 62.3% at 6 s.
+- id: figs6-orig-svm-other-safe-features
+  statement: In the original sample prechoice activity in the left anterior cingulate, right amygdala
+    and bilateral dorsomedial prefrontal cortex also classified safe choices.
+  source: Results, Multivariate whole-brain analyses, paragraph 1; Figure S6
+  quote: prechoice activity in the left anterior cingulate cortex, right amygdala, and bilateral dorsomedial
+    prefrontal cortex also predicted safe choices
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  criterion: Shared methods P and S, and the map of fig3g-orig-svm-features. Coordinates are not given.
+    Regions are the AAL labels for left anterior cingulate, right amygdala, and left and right medial
+    superior frontal gyrus. Reproduced when negatively weighted voxels are in all four, partially when
+    in two or three.
+- id: orig-acc-slower-responses
+  statement: In the original sample higher prechoice activity in the left anterior cingulate predicted
+    slower responses.
+  source: Results, Multivariate whole-brain analyses, paragraph 2
+  quote: 'left anterior cingulate cortex prechoice activity robustly predicted slower responses across
+    both Skewed Gambles Task samples (original: standardized β = 10.14, P < 0.00001 two-sided, Bonferroni
+    corrected'
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  statistics:
+  - test: mixed-effects regression, two-sided
+    statistic: standardized beta = 10.14
+    p: 1.0e-05
+    p_relation: <
+    corrected: Bonferroni
+  criterion: Shared method P. No coordinates or definition of the region are given. Readings are (a) the
+    negatively weighted cluster in the left anterior cingulate of the original sample's SVM-RFE map (Figure
+    S6), and (b) the AAL left anterior cingulate label. Model lmer(response time ~ 1 + ACC + (1 | subject)),
+    after Methods, Multivariate VOI analyses, on prechoice activity as in shared method V. The printed
+    "standardized beta" is read as the t statistic, as in Tables S6 and S7. The number of tests corrected
+    for is not stated; the replication P is three times the uncorrected one, so three is used. Reproduced
+    when the coefficient is positive with a corrected two-sided P below 0.05 under both readings.
+- id: figs8a-orig-position-visual
+  statement: In the original sample showing the gamble at the top against the bottom changed activity
+    in visual cortex and not in mesolimbic regions.
+  source: Results, Neural predictors of risky choice dissociate from sensory and motor processing, paragraph
+    2; Figure S8a; Table S1
+  quote: presentation of the gamble on the top versus bottom of the screen influenced activity in associated
+    primary visual cortical regions but did not influence activity in mesolimbic regions
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  criterion: Shared methods P and G, contrast of top against bottom. Reproduced when surviving clusters
+    are in the AAL cuneus (positive) and lingual gyrus (negative), the signs of Table S1, and none holds
+    voxels in the NAcc or MPFC spheres. Partially reproduced when the visual clusters are found and a
+    mesolimbic one is too, or only one of cuneus and lingual gyrus is found.
+- id: figs8a-orig-choice-not-sensorimotor
+  statement: In the original sample activity in visual or motor regions did not precede risky against
+    safe choice, while NAcc and MPFC activity did.
+  source: Results, Neural predictors of risky choice dissociate from sensory and motor processing, paragraph
+    2; Figure S8a
+  quote: NAcc and MPFC activity preceded risky versus safe choice, but activity in visual or motor regions
+    did not
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  depends_on:
+  - figs3a-orig-nacc-clusters
+  - figs3a-orig-mpfc-clusters
+  criterion: A claim of absence for visual and motor regions. Shared methods P and G, risky against safe
+    choice. Reproduced when no surviving cluster has its peak in the AAL calcarine, cuneus or lingual
+    labels, or in the precentral or postcentral labels. The paper is not consistent here, as its own Table
+    S1 lists precentral, postcentral and left cuneus clusters for this contrast in this sample; they are
+    to be reported beside the result.
+- id: figs8a-orig-button-motor
+  statement: In the original sample a left against right button press changed activity in contralateral
+    motor cortex, contralateral thalamus and ipsilateral cerebellum, and not in mesolimbic regions.
+  source: Results, Neural predictors of risky choice dissociate from sensory and motor processing, paragraph
+    2; Figure S8a; Table S1
+  quote: Responding with a left or right button press increased activity in contralateral motor cortex,
+    contralateral thalamus, and ipsilateral cerebellum, but did not influence activity in mesolimbic regions
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  criterion: Shared methods P and G, contrast of right against left. Motor cortex is the AAL precentral
+    and postcentral labels. Reproduced when surviving clusters are positive in left motor cortex and right
+    cerebellum and negative in right motor cortex, left cerebellum and right thalamus (Table S1 lists
+    no left thalamus cluster), and none holds voxels in the NAcc or MPFC spheres. Partially reproduced
+    when the motor cortex part holds and another does not.
+- id: figs8a-orig-outcome-mesolimbic
+  statement: In the original sample gains against losses after risky choices raised activity in NAcc and
+    MPFC, and in visual and premotor cortex.
+  source: Results, Neural predictors of risky choice dissociate from sensory and motor processing, paragraph
+    2; Figure S8a; Table S1
+  quote: Subsequent feedback notification of risky choice outcomes contrasting gains versus losses, did
+    however, elicit correlated activity in mesolimbic regions including the NAcc and MPFC, as well as
+    visual and premotor cortical regions
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  criterion: Shared methods P and G, contrast of gain against loss after risky choices. Reproduced when
+    surviving positive clusters hold voxels in the NAcc spheres of both sides and the MPFC spheres, and
+    others are in visual (AAL lingual or inferior occipital) and premotor cortex (AAL supplementary motor
+    area or precentral). Partially reproduced when NAcc and MPFC hold and another does not.
+- id: fig4c-orig-position-visual
+  statement: In the original sample visual cortex activity classified whether the gamble was at the top
+    or bottom of the screen, with 65% accuracy.
+  source: Results, Neural predictors of risky choice dissociate from sensory and motor processing, paragraph
+    3; Figure 4c; Table S3
+  quote: activity in the primary visual cortex classified gamble presentation location (i.e. screen top
+    versus bottom)
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  expected:
+  - quantity: leave-one-subject-out accuracy, gamble position
+    value: 65
+    tolerance: 6.5
+    unit: '%'
+  criterion: Shared methods P and S. Top against bottom, lag 6 s. Table S3 gives 66.2% at 0.13% of voxels.
+    Reproduced when the accuracy is within tolerance and the map (top 30% of voxels over folds) has voxels
+    in the AAL calcarine, cuneus or lingual labels and none in the NAcc spheres. Partially reproduced
+    when only one holds.
+- id: fig4c-orig-button-motor
+  statement: In the original sample motor cortex activity contralateral to the hand classified left against
+    right button presses, with 86% accuracy.
+  source: Results, Neural predictors of risky choice dissociate from sensory and motor processing, paragraph
+    3; Figure 4c; Table S3
+  quote: contralateral motor cortical activity classified button press responses (i.e. right versus left)
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  expected:
+  - quantity: leave-one-subject-out accuracy, button press
+    value: 86
+    tolerance: 8.6
+    unit: '%'
+  criterion: Shared methods P and S. Right against left, lag 4 s. Table S3 gives 86.5% at 0.78% of voxels.
+    Reproduced when the accuracy is within tolerance and the map (top 30% of voxels over folds) has positive
+    voxels in left and negative voxels in right motor cortex (AAL precentral and postcentral) for right
+    against left, and none in the NAcc spheres. Partially reproduced when only one holds.
+- id: fig4c-orig-outcome-mpfc-nacc
+  statement: In the original sample MPFC and NAcc activity classified gains against losses after risky
+    choices, with 66% accuracy.
+  source: Results, Neural predictors of risky choice dissociate from sensory and motor processing, paragraph
+    3; Figure 4c; Table S3
+  quote: MPFC and NAcc activity classified outcomes after risky choice (i.e. gain versus loss
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  expected:
+  - quantity: leave-one-subject-out accuracy, outcome
+    value: 66
+    tolerance: 6.6
+    unit: '%'
+  criterion: Shared methods P and S. Gain against loss after risky choices, lag 6 s. Table S3 gives 67.1%
+    at 2.5% of voxels. Reproduced when the accuracy is within tolerance and the map (top 30% of voxels
+    over folds) has positive voxels in the NAcc and MPFC spheres. Partially reproduced when only one holds.
+- id: fig5a-nacc-not-associated
+  statement: Across subjects, average prechoice NAcc activity over all gambles was not associated with
+    percent risky choice.
+  source: Results, Neural predictors of risky choice account for individual differences in risk preference,
+    paragraph 2; Figure 5a; Table S6
+  quote: NAcc activity was not significantly associated (standardized β = 0.10, P = 0.46
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  statistics:
+  - test: multiple linear regression
+    statistic: standardized beta = 0.10
+    p: 0.46
+    n: 71 observations (Table S6)
+  criterion: A claim of absence. Shared methods P, V and I, all gambles, judged on the NAcc coefficient
+    in the regression with all three VOIs. Reproduced when its one-tailed P is 0.05 or more. Figure 5a
+    gives rho = -0.13, shown as a variant.
+- id: fig5b-mpfc-more-risky-choice
+  statement: Across subjects, higher average prechoice MPFC activity went with more risky choices overall.
+  source: Results, Neural predictors of risky choice account for individual differences in risk preference,
+    paragraph 2; Figure 5b; Table S6
+  quote: MPFC activity was positively associated (standardized β = 2.57, P = 0.006 one-tailed
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  statistics:
+  - about: coefficient in the model with all three VOIs
+    test: multiple linear regression, one-tailed
+    statistic: standardized beta = 2.57
+    p: 0.006
+    n: 71 observations (Table S6)
+  - about: simple correlation, stars in the figure
+    test: Spearman correlation, one-sided
+    statistic: rho = 0.32
+    p: 0.01
+    p_relation: <
+    n: 75 subjects (code)
+  criterion: Shared methods P, V and I, all gambles. Reproduced when the MPFC coefficient is positive
+    with a one-tailed P below 0.05 in the regression. Spearman rho and its one-sided P are reported
+    beside it and do not decide (shared method I).
+- id: fig5c-ains-fewer-risky-choice
+  statement: Across subjects, higher average prechoice AIns activity went with fewer risky choices overall.
+  source: Results, Neural predictors of risky choice account for individual differences in risk preference,
+    paragraph 2; Figure 5c; Table S6
+  quote: AIns activity was negatively associated with percent risky choices overall (standardized β =
+    −2.42, P = 0.009 one-tailed
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  statistics:
+  - about: coefficient in the model with all three VOIs
+    test: multiple linear regression, one-tailed
+    statistic: standardized beta = -2.42
+    p: 0.009
+    n: 71 observations (Table S6)
+  - about: simple correlation, stars in the figure
+    test: Spearman correlation, one-sided
+    statistic: rho = -0.34
+    p: 0.01
+    p_relation: <
+    n: 75 subjects (code)
+  criterion: Shared methods P, V and I, all gambles. Reproduced when the AIns coefficient is negative
+    with a one-tailed P below 0.05 in the regression. Spearman rho and its one-sided P are reported
+    beside it and do not decide (shared method I). Both readings of the AIns coordinates are run.
+- id: fig5d-nacc-positive-skew
+  statement: Across subjects, higher NAcc activity on positively skewed trials went with more choices
+    of positively skewed gambles.
+  source: Results, Neural predictors of risky choice account for individual differences in risk preference,
+    paragraph 3; Figure 5d; Table S7
+  quote: average NAcc prechoice response was most strongly associated with percent risky choices of positively
+    skewed gambles (standardized β = 4.65, P < 0.001
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  statistics:
+  - about: coefficient in the model with all three VOIs
+    test: multiple linear regression
+    statistic: standardized beta = 4.65
+    p: 0.001
+    p_relation: <
+    n: 71 observations (Table S7)
+  - about: simple correlation, stars in the figure
+    test: Spearman correlation, one-sided
+    statistic: rho = 0.57
+    p: 0.001
+    p_relation: <
+    n: 75 subjects (code)
+  criterion: Shared methods P, V and I, activity and choices of positively skewed gambles only.
+    Reproduced when the NAcc coefficient is positive with a one-tailed P below 0.05 in the regression.
+    Spearman rho and its one-sided P are reported beside it and do not decide (shared method I).
+- id: fig5e-mpfc-symmetric
+  statement: Across subjects, higher MPFC activity on symmetric trials went with more choices of symmetric
+    gambles.
+  source: Results, Neural predictors of risky choice account for individual differences in risk preference,
+    paragraph 3; Figure 5e; Table S7
+  quote: Mean MPFC prechoice response was also associated with percent risky choices of symmetric gambles
+    (standardized β = 2.14, P = 0.018 one-tailed
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  statistics:
+  - about: coefficient in the model with all three VOIs
+    test: multiple linear regression, one-tailed
+    statistic: standardized beta = 2.14
+    p: 0.018
+    n: 71 observations (Table S7)
+  - about: simple correlation, stars in the figure
+    test: Spearman correlation, one-sided
+    statistic: rho = 0.23
+    p: 0.05
+    p_relation: <
+    n: 75 subjects (code)
+  criterion: Shared methods P, V and I, activity and choices of symmetric gambles only. Reproduced
+    when the MPFC coefficient is positive with a one-tailed P below 0.05 in the regression. Spearman rho
+    and its one-sided P are reported beside it and do not decide (shared method I).
+- id: fig5f-ains-negative-skew
+  statement: Across subjects, higher AIns activity on negatively skewed trials went with fewer choices
+    of negatively skewed gambles.
+  source: Results, Neural predictors of risky choice account for individual differences in risk preference,
+    paragraph 3; Figure 5f; Table S7
+  quote: average AIns prechoice response was most strongly associated with percent safe choices of negatively
+    skewed gambles (standardized β = 3.19, P = 0.001 one-tailed
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  statistics:
+  - about: coefficient in the model with all three VOIs
+    test: multiple linear regression, one-tailed
+    statistic: standardized beta = 3.19 for safe choices (-3.19 for risky choices, Table S7)
+    p: 0.001
+    n: 71 observations (Table S7)
+  - about: simple correlation, stars in the figure
+    test: Spearman correlation, one-sided
+    statistic: rho = -0.21
+    p: 0.05
+    p_relation: <
+    n: 75 subjects (code)
+  criterion: Shared methods P, V and I, activity and choices of negatively skewed gambles only.
+    Reproduced when the AIns coefficient is negative with a one-tailed P below 0.05 in the regression.
+    Spearman rho and its one-sided P are reported beside it and do not decide (shared method I). Both
+    readings of the AIns coordinates are run.
+- id: figs9-ains-trend-with-loss
+  statement: The negative association of AIns activity with risky choice grew with the size of the potential
+    loss, weakest for positively skewed and strongest for negatively skewed gambles.
+  source: Results, Neural predictors of risky choice account for individual differences in risk preference,
+    paragraph 3; Figure S9; Table S7
+  quote: the magnitude of association between AIns activity and percent risky choices showed a linear
+    trend with respect to the magnitude but not probability of potential loss across gamble types (i.e.
+    weakest on positively skewed gambles but strongest on negatively skewed gambles
+  datasets:
+  - openneuro-ds006105
+  - openneuro-ds006108
+  depends_on:
+  - fig5f-ains-negative-skew
+  criterion: Shared methods P, V and I, one regression per gamble type. The paper reports no test of the
+    trend. Measure is open, read as (a) the coefficient (Table S7, -0.69 positively skewed, -1.21 symmetric,
+    -1.69 negatively skewed) or (b) its t statistic (-2.07, -2.98, -3.19; Figure S9). Reproduced when
+    the three are negative and ordered positively skewed, symmetric, negatively skewed from weakest to
+    strongest under both readings, partially under one.
+- id: fig1d-rep-risky-choice-rate
+  statement: In the replication sample subjects chose the gamble on 57.25% of trials on average (median
+    61.97%).
+  source: Results, Individuals show comparable risky choice behavior across tasks, paragraph 1; Figure
+    1d
+  quote: on an average of 57.25% of trials in the replication sample (SD = 22.05; median = 61.97
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  expected:
+  - quantity: mean percent risky choice, replication sample
+    value: 57.25
+    tolerance: 5.725
+    unit: '%'
+  - quantity: median percent risky choice, replication sample
+    value: 61.97
+    tolerance: 6.197
+    unit: '%'
+  criterion: Shared method B. Reproduced when mean and median are both within tolerance, partially when
+    one is.
+- id: figs1b-rep-choice-by-gamble-type
+  statement: In the replication sample symmetric gambles were chosen most often (67.14%), then positively
+    skewed (57.82%), then negatively skewed gambles (47.02%).
+  source: Results, Individuals show comparable risky choice behavior across tasks, paragraph 1; Figure
+    S1b
+  quote: 'replication: 67.14% ± 31.42, median = 80.89), followed by positively skewed gambles ... replication:
+    57.82% ± 35.42 SD, median = 66.67), and then by negatively skewed gambles ... replication: 47.02%
+    ± 32.32 SD, median = 46.83'
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  expected:
+  - quantity: mean percent risky choice, symmetric
+    value: 67.14
+    tolerance: 6.714
+    unit: '%'
+  - quantity: mean percent risky choice, positively skewed
+    value: 57.82
+    tolerance: 5.782
+    unit: '%'
+  - quantity: mean percent risky choice, negatively skewed
+    value: 47.02
+    tolerance: 4.702
+    unit: '%'
+  criterion: Shared method B, per gamble type. Reproduced when the three means are in the stated order
+    and within tolerance, partially when only the order holds.
+- id: rep-gamble-type-anova-marginal
+  statement: The effect of gamble type on risky choice was marginal in the replication sample.
+  source: Results, Individuals show comparable risky choice behavior across tasks, paragraph 1
+  quote: 'a marginally significant effect in the replication sample ... replication: F (2,62) = 3.27,
+    P = 0.054 sphericity corrected'
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  statistics:
+  - test: repeated-measures ANOVA, main effect of gamble type
+    statistic: F(2,62) = 3.27
+    p: 0.054
+    corrected: sphericity corrected
+    n: 32 subjects
+  criterion: Shared method B (ANOVA). "Marginal" is read as a corrected P from 0.05 to below 0.10, as
+    in orig-symmetric-over-positive-marginal. Reproduced when P is in that range under one sphericity
+    correction, partially when it is below 0.05 under both.
+- id: rep-symmetric-over-negative
+  statement: In the replication sample symmetric gambles were chosen significantly more often than negatively
+    skewed gambles.
+  source: Results, Individuals show comparable risky choice behavior across tasks, paragraph 1
+  quote: 'choice of symmetric gambles significantly exceeded that of negatively skewed gambles in both
+    samples ... replication: t (31) = 3.33, P = 0.007'
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  statistics:
+  - test: paired t-test
+    statistic: t(31) = 3.33
+    p: 0.007
+    corrected: Bonferroni, three comparisons
+    n: 32 subjects
+  criterion: Shared method B (pairwise tests). Reproduced when the symmetric percentage is higher and
+    the corrected P is below 0.05.
+- id: rep-positive-skew-no-difference
+  statement: In the replication sample choice of positively skewed gambles differed significantly neither
+    from symmetric nor from negatively skewed gambles.
+  source: Results, Individuals show comparable risky choice behavior across tasks, paragraph 1
+  quote: 'marginally exceeded that of positively skewed gambles only in the original sample ... replication:
+    t (31) = 1.16, P = 0.77). Choices of positively versus negatively skewed gambles did not significantly
+    differ in either sample'
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  statistics:
+  - about: symmetric against positively skewed
+    test: paired t-test
+    statistic: t(31) = 1.16
+    p: 0.77
+    corrected: Bonferroni, three comparisons
+    n: 32 subjects
+  - about: positively against negatively skewed
+    test: paired t-test
+    statistic: t < 1.9
+    p: 0.7
+    p_relation: '>'
+    corrected: Bonferroni, three comparisons
+    n: 32 subjects
+  criterion: A claim of absence, judged on the two paired t-tests of shared method B. Reproduced when
+    both corrected two-sided P values are 0.05 or more.
+- id: figs1d-rep-response-time-null
+  statement: In the replication sample response time did not depend on gamble type.
+  source: Figure S1d and legend (supplement)
+  inferred: Stated only in the legend of Figure S1 in the supplement, which is not in the stored text.
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  statistics:
+  - test: repeated-measures ANOVA, main effect of gamble type
+    statistic: F(2,62) = 0.96
+    p: 0.39
+    corrected: sphericity corrected
+    n: 32 subjects
+  criterion: A claim of absence, judged on the ANOVA of figs1c-orig-response-time. Reproduced when the
+    corrected P is 0.05 or more.
+- id: fig2-rep-nacc-mpfc-before-risky
+  statement: In the replication sample prechoice NAcc and MPFC activity was higher before risky than before
+    safe choices.
+  source: Results, Univariate VOI analyses; Figure 2
+  quote: 'NAcc and MPFC activity was higher prior to risky than safe choices ... and the replication sample
+    (NAcc: t (31) = 4.90, P = 1.13e−05; MPFC: t (31) = 3.66, P = 0.0015, one-sided, Bonferroni corrected'
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  statistics:
+  - about: NAcc
+    test: paired t-test, one-sided
+    statistic: t(31) = 4.90
+    p: 1.13e-05
+    corrected: Bonferroni
+    n: 32 subjects
+  - about: MPFC
+    test: paired t-test, one-sided
+    statistic: t(31) = 3.66
+    p: 0.0015
+    corrected: Bonferroni
+    n: 32 subjects
+  criterion: Shared methods V and T. NAcc and MPFC, risky against safe trials, each tested. Reproduced
+    when the difference has the stated direction and its corrected one-sided P is below 0.05. The t value
+    is reported beside the paper's. Both regions must pass; partially reproduced when one does. The VOI
+    time courses at OSF are already preprocessed, so shared method P and the AIns coordinates are not
+    open here.
+- id: figs7b-rep-ains-skewed-null
+  statement: In the replication sample AIns activity did not differ significantly between skewed and symmetric
+    gamble trials.
+  source: Results, Univariate VOI analyses; Figure S7b (cited in the text as S5b)
+  quote: but not in the replication sample ( t (74) = 1.68, P = 0.14 one-sided, Bonferroni corrected
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  statistics:
+  - test: paired t-test, one-sided
+    statistic: t(74) = 1.68
+    p: 0.14
+    corrected: Bonferroni
+    n: 32 subjects, though printed with 74 degrees of freedom
+  criterion: A claim of absence. Shared methods V and T, AIns, skewed against symmetric trials. Reproduced
+    when the corrected one-sided P is 0.05 or more. The VOI time courses at OSF are already preprocessed,
+    so shared method P and the AIns coordinates are not open here.
+- id: figs7d-rep-nacc-positive-skew
+  statement: In the replication sample prechoice NAcc activity was higher on positively than on negatively
+    skewed gamble trials.
+  source: Results, Univariate VOI analyses; Figure S7d
+  quote: 'positively versus negatively skewed gamble trials increased NAcc prechoice activity in both
+    samples ... replication: t (74) = 3.81, P = 0.0002 one-sided, Bonferroni corrected'
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  statistics:
+  - test: paired t-test, one-sided
+    statistic: t(74) = 3.81
+    p: 0.0002
+    corrected: Bonferroni
+    n: 32 subjects, though printed with 74 degrees of freedom
+  criterion: Shared methods V and T. NAcc, positively against negatively skewed trials. Reproduced when
+    the difference has the stated direction and its corrected one-sided P is below 0.05. The t value is
+    reported beside the paper's. The VOI time courses at OSF are already preprocessed, so shared method
+    P and the AIns coordinates are not open here.
+- id: fig3c-rep-nacc-odds
+  statement: In the replication sample higher prechoice NAcc activity predicted risky choice trial by
+    trial (odds ratio 2.74).
+  source: Results, Multivariate VOI analyses; Figure 3c; Table 2
+  quote: across all four samples, higher NAcc and lower AIns activity consistently predicted risky choices
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  expected:
+  - quantity: odds ratio, NAcc
+    value: 2.74
+    tolerance: 0.65
+  statistics:
+  - test: mixed-effects logistic regression, Wald z
+    statistic: odds ratio 2.74, z = 7.34
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: 2.09
+      high: 3.58
+    n: 32 subjects, 2,212 trials
+  criterion: Shared methods V and L. Reproduced when the odds ratio is above 1 with P below 0.05 and,
+    under one reading of the predictor scale, lies inside the paper's 95% CI (2.09 to 3.58). Partially
+    reproduced when the direction and significance hold and the odds ratio is outside it. The VOI time
+    courses at OSF are already preprocessed, so shared method P and the AIns coordinates are not open
+    here.
+- id: fig3c-rep-mpfc-odds
+  statement: In the replication sample higher prechoice MPFC activity predicted risky choice trial by
+    trial (odds ratio 1.58).
+  source: Results, Multivariate VOI analyses; Figure 3c; Table 2
+  quote: higher MPFC activity also predicted risky choices in three out of the four samples
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  expected:
+  - quantity: odds ratio, MPFC
+    value: 1.58
+    tolerance: 0.3
+  statistics:
+  - test: mixed-effects logistic regression, Wald z
+    statistic: odds ratio 1.58, z = 4.31
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: 1.28
+      high: 1.94
+    n: 32 subjects, 2,212 trials
+  criterion: Shared methods V and L. Reproduced when the odds ratio is above 1 with P below 0.05 and,
+    under one reading of the predictor scale, lies inside the paper's 95% CI (1.28 to 1.94). Partially
+    reproduced when the direction and significance hold and the odds ratio is outside it. The VOI time
+    courses at OSF are already preprocessed, so shared method P and the AIns coordinates are not open
+    here.
+- id: fig3c-rep-ains-odds
+  statement: In the replication sample lower prechoice AIns activity predicted risky choice trial by trial
+    (odds ratio 0.57).
+  source: Results, Multivariate VOI analyses; Figure 3c; Table 2
+  quote: across all four samples, higher NAcc and lower AIns activity consistently predicted risky choices
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  expected:
+  - quantity: odds ratio, AIns
+    value: 0.57
+    tolerance: 0.14
+  statistics:
+  - test: mixed-effects logistic regression, Wald z
+    statistic: odds ratio 0.57, z = -3.97
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: 0.43
+      high: 0.75
+    n: 32 subjects, 2,212 trials
+  criterion: Shared methods V and L. Reproduced when the odds ratio is below 1 with P below 0.05 and,
+    under one reading of the predictor scale, lies inside the paper's 95% CI (0.43 to 0.75). Partially
+    reproduced when the direction and significance hold and the odds ratio is outside it. The VOI time
+    courses at OSF are already preprocessed, so shared method P and the AIns coordinates are not open
+    here.
+- id: fig3c-rep-auc
+  statement: The model of NAcc, MPFC and AIns activity separated risky from safe choices in the replication
+    sample with an area under the ROC curve of 0.78.
+  source: Figure 3c, lower panel
+  inferred: The value is printed only inside the figure; the legend says that ROC curves describe the
+    performance of each model.
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  depends_on:
+  - fig3c-rep-nacc-odds
+  expected:
+  - quantity: AUC, the replication sample
+    value: 0.78
+    tolerance: 0.078
+  criterion: Shared methods V and L. The ROC curve is described only as the performance of each model.
+    Predictions are read as (a) the fitted probabilities of the model on the same trials, with the subject
+    intercepts (the code loads broom "for getting model predictions with augment", whose fitted values
+    include them), or (b) the fixed effects alone. Reproduced when the AUC is within tolerance under one
+    reading. The VOI time courses at OSF are already preprocessed, so shared method P and the AIns coordinates
+    are not open here.
+- id: tables5-rep-task-predictors
+  statement: In the replication sample subjects chose the safe option more often on skewed than on symmetric
+    trials, and responded more slowly when choosing it, in a model that also held VOI activity.
+  source: Results, Multivariate VOI analyses; Table S5
+  quote: subjects chose the safe option more often on skewed versus symmetric gamble trials and responded
+    more slowly while making safe choices
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  expected:
+  - quantity: odds ratio, skewed against symmetric
+    value: 0.43
+    tolerance: 0.08
+  - quantity: odds ratio, response time
+    value: 0.74
+    tolerance: 0.11
+  statistics:
+  - about: skewed against symmetric
+    test: mixed-effects logistic regression, Wald z
+    statistic: odds ratio 0.43, z = -7.59
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: 0.35
+      high: 0.54
+    n: 32 subjects, 2,212 trials
+  - about: response time
+    test: mixed-effects logistic regression, Wald z
+    statistic: odds ratio 0.74, z = -3.79
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: 0.63
+      high: 0.86
+    n: 32 subjects, 2,212 trials
+  criterion: Shared methods V and L, with added predictors for skewed (1) against symmetric (0), positively
+    (1) against negatively (-1) skewed with symmetric 0 (coding of plot_VOItimecourses.Rmd), total gain
+    up to the previous trial (legend of Figure S12) and response time. Scale of response time is open,
+    read as (a) seconds from the prompts or (b) z-scored. Reproduced when both odds ratios are below 1
+    with P below 0.05 and lie inside the paper's 95% CI under one reading, partially when only direction
+    and significance hold. The VOI time courses at OSF are already preprocessed, so shared method P and
+    the AIns coordinates are not open here.
+- id: rep-voi-loso-accuracy
+  statement: Regression on the three VOIs classified risky choice in the replication sample with 58% leave-one-subject-out
+    accuracy.
+  source: Results, Multivariate whole-brain analyses, paragraph 1
+  quote: 60 versus 58% LOSO in the replication sample
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  expected:
+  - quantity: leave-one-subject-out accuracy, VOI regression, replication sample
+    value: 58
+    tolerance: 5.8
+    unit: '%'
+  criterion: Method and readings as in orig-voi-loso-accuracy. Whether the regression was trained within
+    the replication sample or on the original sample is also open; "LOSO in the replication sample" supports
+    the first, which is the main reading, and the second is the other. Reproduced when the accuracy is
+    within tolerance under one reading. The VOI time courses at OSF are already preprocessed, so shared
+    method P and the AIns coordinates are not open here.
+- id: figs3b-rep-nacc-not-mpfc
+  statement: In the replication sample whole-brain regression found NAcc activity before risky choices,
+    while MPFC did not survive cluster correction and no cluster predicted safe choices.
+  source: Results, Univariate whole-brain analyses, paragraph 1; Figure S3b; Table S1
+  quote: In the replication sample, more focused activity in mesolimbic regions, including the NAcc, preceded
+    risky choices, but activity in the MPFC did not survive cluster correction
+  criterion: Shared methods P and G at P < 0.00015, without response time. Reproduced when surviving positive
+    clusters are in the NAcc of both sides, none is in the MPFC (region as in figs3a-orig-mpfc-clusters)
+    and no negative cluster survives. The raw images of the replication sample are in no deposit the paper
+    names, so the claim rests on data in neither dataset.
+- id: fig3h-rep-svm-accuracy
+  statement: Features selected in the original sample classified risky choice in the replication sample
+    with 60.14% cross-validated accuracy.
+  source: Results, Multivariate whole-brain analyses, paragraph 1; Figure 3h
+  quote: These features classified risky choice with similar but slightly lower cross-validated accuracy
+    (i.e. 60.14 versus 65% LOSO in the original sample
+  depends_on:
+  - fig3h-orig-svm-accuracy
+  expected:
+  - quantity: leave-one-subject-out accuracy, replication sample
+    value: 60.14
+    tolerance: 6.014
+    unit: '%'
+  criterion: Shared methods P and S. Voxels whose weights in the original sample pass Z > 3.89 form a
+    mask, and the SVM is run once in the replication sample without elimination (Results). Reproduced
+    when the accuracy is within tolerance. The raw images of the replication sample are in no deposit
+    the paper names, so the claim rests on data in neither dataset.
+- id: rep-acc-slower-responses
+  statement: In the replication sample higher prechoice activity in the left anterior cingulate predicted
+    slower responses.
+  source: Results, Multivariate whole-brain analyses, paragraph 2
+  quote: 'replication: standardized β = 3.66, P = 0.0008 two-sided, Bonferroni corrected), consistent
+    with a proposed role in choice conflict'
+  statistics:
+  - test: mixed-effects regression, two-sided
+    statistic: standardized beta = 3.66
+    p: 0.0008
+    corrected: Bonferroni
+  criterion: Shared method P. No coordinates or definition of the region are given. Readings are (a) the
+    negatively weighted cluster in the left anterior cingulate of the original sample's SVM-RFE map (Figure
+    S6), and (b) the AAL left anterior cingulate label. Model lmer(response time ~ 1 + ACC + (1 | subject)),
+    after Methods, Multivariate VOI analyses, on prechoice activity as in shared method V. The printed
+    "standardized beta" is read as the t statistic, as in Tables S6 and S7. The number of tests corrected
+    for is not stated; the replication P is three times the uncorrected one, so three is used. Reproduced
+    when the coefficient is positive with a corrected two-sided P below 0.05 under both readings. The
+    ACC is not among the VOIs the paper's code reads from the OSF table. The raw images of the replication
+    sample are in no deposit the paper names, so the claim rests on data in neither dataset.
+- id: figs8b-rep-univariate-dissociation
+  statement: In the replication sample gamble position changed visual activity, button press changed contralateral
+    motor activity, and neither changed mesolimbic activity.
+  source: Results, Neural predictors of risky choice dissociate from sensory and motor processing, paragraph
+    2; Figure S8b; Table S1
+  quote: In both original and replication samples, univariate whole-brain analyses indicated that, as
+    hypothesized, presentation of the gamble on the top versus bottom of the screen influenced activity
+    in associated primary visual cortical regions but did not influence activity in mesolimbic regions
+  criterion: Shared methods P and G at P < 0.00015. Judged as figs8a-orig-position-visual and figs8a-orig-button-motor,
+    except that Table S1 lists no thalamus cluster for this sample, so it is not required. The raw images
+    of the replication sample are in no deposit the paper names, so the claim rests on data in neither
+    dataset.
+- id: fig4c-rep-svm-accuracies
+  statement: In the replication sample the classifiers of gamble position, choice, button press and outcome
+    reached 61, 60, 86 and 68% accuracy.
+  source: Figure 4c, row "Out-of-sample"
+  inferred: The accuracies are printed only inside Figure 4c; the legend says that in-sample and out-of-sample
+    rates are given below each column.
+  expected:
+  - quantity: accuracy, gamble position
+    value: 61
+    tolerance: 6.1
+    unit: '%'
+  - quantity: accuracy, choice
+    value: 60
+    tolerance: 6.0
+    unit: '%'
+  - quantity: accuracy, button press
+    value: 86
+    tolerance: 8.6
+    unit: '%'
+  - quantity: accuracy, outcome
+    value: 68
+    tolerance: 6.8
+    unit: '%'
+  criterion: As fig3h-rep-svm-accuracy, for each of the four classifications. Reproduced when all four
+    are within tolerance, partially when two or three are. The raw images of the replication sample are
+    in no deposit the paper names, so the claim rests on data in neither dataset.
+- id: fig1g-gen1-acceptance-rate
+  statement: In the first generalization sample subjects accepted the gamble on 51.24% of trials on average
+    (median 48.51%).
+  source: Results, Individuals show comparable risky choice behavior across tasks, paragraph 2; Figure
+    1g
+  quote: in the first generalization sample ( 8 ) ( n = 15), subjects accepted the gamble on an average
+    of 51.24% of the trials (only the unequal range condition; SD = 22.20%; median = 48.51
+  data: elsewhere
+  where: OpenNeuro ds000005 version 00001 (Tom et al. 2007)
+  expected:
+  - quantity: mean percent accepted
+    value: 51.24
+    tolerance: 5.124
+    unit: '%'
+  - quantity: median percent accepted
+    value: 48.51
+    tolerance: 4.851
+    unit: '%'
+  criterion: Percent accepted over answered trials per subject, as in shared method B. Generalization
+    sample 1 (16 subjects less the one who missed over 30% of trials, Supplemental Methods), strong and
+    weak accept pooled as risky, strong and weak reject as safe (Methods). Reproduced when mean and median
+    are within tolerance, partially when one is.
+- id: fig2-gen1-nacc-mpfc-before-risky
+  statement: In the first generalization sample prechoice NAcc and MPFC activity was higher before accepted
+    than before rejected gambles.
+  source: Results, Univariate VOI analyses; Figure 2
+  quote: 'the first generalization sample (NAcc: t (14) = 4.86, P = 0.0003; MPFC: t (14) = 4.23, P = 0.0003,
+    one-sided, Bonferroni corrected'
+  data: elsewhere
+  where: OpenNeuro ds000005 version 00001 (Tom et al. 2007)
+  statistics:
+  - about: NAcc
+    test: paired t-test, one-sided
+    statistic: t(14) = 4.86
+    p: 0.0003
+    corrected: Bonferroni
+    n: 15 subjects
+  - about: MPFC
+    test: paired t-test, one-sided
+    statistic: t(14) = 4.23
+    p: 0.0003
+    corrected: Bonferroni
+    n: 15 subjects
+  criterion: Shared methods P, V and T. NAcc and MPFC, accepted against rejected gambles, each tested.
+    Generalization sample 1 (16 subjects less the one who missed over 30% of trials, Supplemental Methods),
+    strong and weak accept pooled as risky, strong and weak reject as safe (Methods). Reproduced when
+    the difference has the stated direction and its corrected one-sided P is below 0.05. The t value is
+    reported beside the paper's. Both regions must pass; partially reproduced when one does.
+- id: fig3d-gen1-nacc-odds
+  statement: In the first generalization sample higher prechoice NAcc activity predicted risky choice
+    trial by trial (odds ratio 2.44).
+  source: Results, Multivariate VOI analyses; Figure 3d; Table 2
+  quote: across all four samples, higher NAcc and lower AIns activity consistently predicted risky choices
+  data: elsewhere
+  where: OpenNeuro ds000005 version 00001 (Tom et al. 2007)
+  expected:
+  - quantity: odds ratio, NAcc
+    value: 2.44
+    tolerance: 0.51
+  statistics:
+  - test: mixed-effects logistic regression, Wald z
+    statistic: odds ratio 2.44, z = 7.53
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: 1.93
+      high: 3.07
+    n: 15 subjects, 3,700 trials
+  criterion: Shared methods P, V and L. Generalization sample 1 (16 subjects less the one who missed over
+    30% of trials, Supplemental Methods), strong and weak accept pooled as risky, strong and weak reject
+    as safe (Methods). Reproduced when the odds ratio is above 1 with P below 0.05 and, under one reading
+    of the predictor scale, lies inside the paper's 95% CI (1.93 to 3.07). Partially reproduced when the
+    direction and significance hold and the odds ratio is outside it.
+- id: fig3d-gen1-mpfc-odds
+  statement: In the first generalization sample prechoice MPFC activity did not significantly predict
+    risky choice trial by trial.
+  source: Results, Multivariate VOI analyses; Figure 3d; Table 2
+  quote: MPFC activity also predicted risky choices in three out of the four studies (all but d)
+  data: elsewhere
+  where: OpenNeuro ds000005 version 00001 (Tom et al. 2007)
+  statistics:
+  - test: mixed-effects logistic regression, Wald z
+    statistic: odds ratio 1.06, z = 0.71
+    p: 0.479
+    ci:
+      level: 0.95
+      low: 0.91
+      high: 1.23
+    n: 15 subjects, 3,700 trials
+  criterion: Shared methods P, V and L. Generalization sample 1 (16 subjects less the one who missed over
+    30% of trials, Supplemental Methods), strong and weak accept pooled as risky, strong and weak reject
+    as safe (Methods). A claim of absence, judged on the Wald test of this predictor. Reproduced when
+    its P is 0.05 or more.
+- id: fig3d-gen1-ains-odds
+  statement: In the first generalization sample lower prechoice AIns activity predicted risky choice trial
+    by trial (odds ratio 0.78).
+  source: Results, Multivariate VOI analyses; Figure 3d; Table 2
+  quote: across all four samples, higher NAcc and lower AIns activity consistently predicted risky choices
+  data: elsewhere
+  where: OpenNeuro ds000005 version 00001 (Tom et al. 2007)
+  expected:
+  - quantity: odds ratio, AIns
+    value: 0.78
+    tolerance: 0.14
+  statistics:
+  - test: mixed-effects logistic regression, Wald z
+    statistic: odds ratio 0.78, z = -2.57
+    p: 0.01
+    ci:
+      level: 0.95
+      low: 0.64
+      high: 0.94
+    n: 15 subjects, 3,700 trials
+  criterion: Shared methods P, V and L. Generalization sample 1 (16 subjects less the one who missed over
+    30% of trials, Supplemental Methods), strong and weak accept pooled as risky, strong and weak reject
+    as safe (Methods). Both readings of the AIns coordinates are run. Reproduced when the odds ratio is
+    below 1 with P below 0.05 and, under one reading of the predictor scale, lies inside the paper's 95%
+    CI (0.64 to 0.94). Partially reproduced when the direction and significance hold and the odds ratio
+    is outside it.
+- id: fig3d-gen1-auc
+  statement: The model of NAcc, MPFC and AIns activity separated risky from safe choices in the first
+    generalization sample with an area under the ROC curve of 0.77.
+  source: Figure 3d, lower panel
+  inferred: The value is printed only inside the figure; the legend says that ROC curves describe the
+    performance of each model.
+  data: elsewhere
+  where: OpenNeuro ds000005 version 00001 (Tom et al. 2007)
+  depends_on:
+  - fig3d-gen1-nacc-odds
+  expected:
+  - quantity: AUC, the first generalization sample
+    value: 0.77
+    tolerance: 0.077
+  criterion: Shared methods P, V and L. The ROC curve is described only as the performance of each model.
+    Predictions are read as (a) the fitted probabilities of the model on the same trials, with the subject
+    intercepts (the code loads broom "for getting model predictions with augment", whose fitted values
+    include them), or (b) the fixed effects alone. Reproduced when the AUC is within tolerance under one
+    reading.
+- id: figs5a-gen1-nacc-ofc
+  statement: In the first generalization sample NAcc and medial orbitofrontal activity correlated with
+    accepting gambles in the whole brain.
+  source: Results, Univariate whole-brain analyses, paragraph 2; Figure S5a; Table S2
+  quote: In both generalization samples, NAcc and medial orbitofrontal cortex activity were correlated
+    with risky choice
+  data: elsewhere
+  where: OpenNeuro ds000005 version 00001 (Tom et al. 2007)
+  criterion: Shared methods P and G, with clusters of 6 or more voxels at P < 0.00015. One task regressor
+    of interest (accept against reject on the first volume), two trial-phase regressors and the eight
+    controls (Methods, Univariate whole-brain analyses, generalization datasets). Generalization sample
+    1 (16 subjects less the one who missed over 30% of trials, Supplemental Methods), strong and weak
+    accept pooled as risky, strong and weak reject as safe (Methods). Medial orbitofrontal cortex is the
+    AAL label of that name. Reproduced when surviving positive clusters are in a NAcc (Table S2 lists
+    the right one only) and the medial orbitofrontal cortex, partially when in one of them. The Table
+    S2 NAcc peak (6, 10, -2) is beside the sphere, so an 8 mm diameter sphere at that peak is a second
+    reading of the region.
+- id: gen1-acc-slower-responses
+  statement: In the first generalization sample higher prechoice activity in the left anterior cingulate
+    predicted slower responses.
+  source: Results, Multivariate whole-brain analyses, paragraph 2
+  quote: 'generalization sample 1: standardized β = 7.30, P < 0.00001 two-sided, Bonferroni corrected'
+  data: elsewhere
+  where: OpenNeuro ds000005 version 00001 (Tom et al. 2007)
+  statistics:
+  - test: mixed-effects regression, two-sided
+    statistic: standardized beta = 7.30
+    p: 1.0e-05
+    p_relation: <
+    corrected: Bonferroni
+  criterion: Shared method P. No coordinates or definition of the region are given. Readings are (a) the
+    negatively weighted cluster in the left anterior cingulate of the original sample's SVM-RFE map (Figure
+    S6), and (b) the AAL left anterior cingulate label. Model lmer(response time ~ 1 + ACC + (1 | subject)),
+    after Methods, Multivariate VOI analyses, on prechoice activity as in shared method V. The printed
+    "standardized beta" is read as the t statistic, as in Tables S6 and S7. The number of tests corrected
+    for is not stated; the replication P is three times the uncorrected one, so three is used. Reproduced
+    when the coefficient is positive with a corrected two-sided P below 0.05 under both readings. Generalization
+    sample 1 (16 subjects less the one who missed over 30% of trials, Supplemental Methods), strong and
+    weak accept pooled as risky, strong and weak reject as safe (Methods).
+- id: fig1h-gen2-acceptance-rate
+  statement: In the second generalization sample subjects accepted the gamble on 55.38% of trials on average
+    (median 54.69%).
+  source: Results, Individuals show comparable risky choice behavior across tasks, paragraph 2; Figure
+    1h
+  quote: in the second generalization sample ( 17 ), subjects accepted the gamble on an average of 55.38%
+    of the trials overall ( n = 108; SD = 18.72%; median = 54.69
+  data: elsewhere
+  where: OpenNeuro ds001734 version 1.0.4 (Botvinik-Nezer et al. 2020)
+  expected:
+  - quantity: mean percent accepted
+    value: 55.38
+    tolerance: 5.538
+    unit: '%'
+  - quantity: median percent accepted
+    value: 54.69
+    tolerance: 5.469
+    unit: '%'
+  criterion: Percent accepted over answered trials per subject, as in shared method B, strong and weak
+    responses pooled. Reproduced when mean and median are within tolerance, partially when one is.
+- id: fig1h-gen2-unequal-range-higher
+  statement: In the second generalization sample gambles were accepted more often in the unequal range
+    condition (65.73%) than in the equal range condition (45.02%).
+  source: Results, Individuals show comparable risky choice behavior across tasks, paragraph 2; Figure
+    1h
+  quote: subjects in the unequal range condition accepted the gambles more frequently ( n = 54; mean =
+    65.73 ± 17.27 SD; median = 68.36; Fig. 1 h) than subjects in the equal range condition ( n = 54; mean
+    = 45.02 ± 13.82 SD; median = 48.42
+  data: elsewhere
+  where: OpenNeuro ds001734 version 1.0.4 (Botvinik-Nezer et al. 2020)
+  expected:
+  - quantity: mean percent accepted, unequal range
+    value: 65.73
+    tolerance: 6.573
+    unit: '%'
+  - quantity: mean percent accepted, equal range
+    value: 45.02
+    tolerance: 4.502
+    unit: '%'
+  criterion: As fig1h-gen2-acceptance-rate, per condition. The paper reports no test of the difference.
+    Reproduced when both means are within tolerance and the unequal range mean is higher, partially when
+    only the order holds.
+- id: fig2-gen2-nacc-mpfc-before-risky
+  statement: In the second generalization sample prechoice NAcc and MPFC activity was higher before accepted
+    than before rejected gambles.
+  source: Results, Univariate VOI analyses; Figure 2
+  quote: 'the second generalization sample (NAcc: t (107) = 3.80, P = 0.0003; MPFC: t (107) = 3.14:, P
+    = 0.003, one-sided, Bonferroni corrected'
+  data: elsewhere
+  where: OpenNeuro ds001734 version 1.0.4 (Botvinik-Nezer et al. 2020)
+  statistics:
+  - about: NAcc
+    test: paired t-test, one-sided
+    statistic: t(107) = 3.80
+    p: 0.0003
+    corrected: Bonferroni
+    n: 108 subjects
+  - about: MPFC
+    test: paired t-test, one-sided
+    statistic: t(107) = 3.14
+    p: 0.003
+    corrected: Bonferroni
+    n: 108 subjects
+  criterion: Shared methods P, V and T. NAcc and MPFC, accepted against rejected gambles, each tested.
+    Generalization sample 2, strong and weak accept pooled as risky, strong and weak reject as safe, with
+    an added 0.15 Hz low-pass filter (Methods). With a TR of 1 s two details are open. Prechoice activity
+    is (a) the mean of the volumes at 6 and 7 s, which cover the first 2 s after the lag, or (b) the volume
+    at 6 s. The volumes dropped at the start are (a) six or (b) 12 s, as the Methods give both. Reproduced
+    when the difference has the stated direction and its corrected one-sided P is below 0.05. The t value
+    is reported beside the paper's. Both regions must pass; partially reproduced when one does.
+- id: fig3e-gen2-nacc-odds
+  statement: In the second generalization sample higher prechoice NAcc activity predicted risky choice
+    trial by trial (odds ratio 1.16).
+  source: Results, Multivariate VOI analyses; Figure 3e; Table 2
+  quote: across all four samples, higher NAcc and lower AIns activity consistently predicted risky choices
+  data: elsewhere
+  where: OpenNeuro ds001734 version 1.0.4 (Botvinik-Nezer et al. 2020)
+  expected:
+  - quantity: odds ratio, NAcc
+    value: 1.16
+    tolerance: 0.08
+  statistics:
+  - test: mixed-effects logistic regression, Wald z
+    statistic: odds ratio 1.16, z = 4.26
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: 1.08
+      high: 1.24
+    n: 108 subjects, 26,644 trials
+  criterion: Shared methods P, V and L. Generalization sample 2, strong and weak accept pooled as risky,
+    strong and weak reject as safe, with an added 0.15 Hz low-pass filter (Methods). With a TR of 1 s
+    two details are open. Prechoice activity is (a) the mean of the volumes at 6 and 7 s, which cover
+    the first 2 s after the lag, or (b) the volume at 6 s. The volumes dropped at the start are (a) six
+    or (b) 12 s, as the Methods give both. Reproduced when the odds ratio is above 1 with P below 0.05
+    and, under one reading of the predictor scale, lies inside the paper's 95% CI (1.08 to 1.24). Partially
+    reproduced when the direction and significance hold and the odds ratio is outside it.
+- id: fig3e-gen2-mpfc-odds
+  statement: In the second generalization sample higher prechoice MPFC activity predicted risky choice
+    trial by trial (odds ratio 1.13).
+  source: Results, Multivariate VOI analyses; Figure 3e; Table 2
+  quote: higher MPFC activity also predicted risky choices in three out of the four samples
+  data: elsewhere
+  where: OpenNeuro ds001734 version 1.0.4 (Botvinik-Nezer et al. 2020)
+  expected:
+  - quantity: odds ratio, MPFC
+    value: 1.13
+    tolerance: 0.07
+  statistics:
+  - test: mixed-effects logistic regression, Wald z
+    statistic: odds ratio 1.13, z = 3.51
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: 1.05
+      high: 1.2
+    n: 108 subjects, 26,644 trials
+  criterion: Shared methods P, V and L. Generalization sample 2, strong and weak accept pooled as risky,
+    strong and weak reject as safe, with an added 0.15 Hz low-pass filter (Methods). With a TR of 1 s
+    two details are open. Prechoice activity is (a) the mean of the volumes at 6 and 7 s, which cover
+    the first 2 s after the lag, or (b) the volume at 6 s. The volumes dropped at the start are (a) six
+    or (b) 12 s, as the Methods give both. Reproduced when the odds ratio is above 1 with P below 0.05
+    and, under one reading of the predictor scale, lies inside the paper's 95% CI (1.05 to 1.2). Partially
+    reproduced when the direction and significance hold and the odds ratio is outside it.
+- id: fig3e-gen2-ains-odds
+  statement: In the second generalization sample lower prechoice AIns activity predicted risky choice
+    trial by trial (odds ratio 0.91).
+  source: Results, Multivariate VOI analyses; Figure 3e; Table 2
+  quote: across all four samples, higher NAcc and lower AIns activity consistently predicted risky choices
+  data: elsewhere
+  where: OpenNeuro ds001734 version 1.0.4 (Botvinik-Nezer et al. 2020)
+  expected:
+  - quantity: odds ratio, AIns
+    value: 0.91
+    tolerance: 0.07
+  statistics:
+  - test: mixed-effects logistic regression, Wald z
+    statistic: odds ratio 0.91, z = -2.52
+    p: 0.012
+    ci:
+      level: 0.95
+      low: 0.84
+      high: 0.98
+    n: 108 subjects, 26,644 trials
+  criterion: Shared methods P, V and L. Generalization sample 2, strong and weak accept pooled as risky,
+    strong and weak reject as safe, with an added 0.15 Hz low-pass filter (Methods). With a TR of 1 s
+    two details are open. Prechoice activity is (a) the mean of the volumes at 6 and 7 s, which cover
+    the first 2 s after the lag, or (b) the volume at 6 s. The volumes dropped at the start are (a) six
+    or (b) 12 s, as the Methods give both. Both readings of the AIns coordinates are run. Reproduced when
+    the odds ratio is below 1 with P below 0.05 and, under one reading of the predictor scale, lies inside
+    the paper's 95% CI (0.84 to 0.98). Partially reproduced when the direction and significance hold and
+    the odds ratio is outside it.
+- id: fig3e-gen2-auc
+  statement: The model of NAcc, MPFC and AIns activity separated risky from safe choices in the second
+    generalization sample with an area under the ROC curve of 0.72.
+  source: Figure 3e, lower panel
+  inferred: The value is printed only inside the figure; the legend says that ROC curves describe the
+    performance of each model.
+  data: elsewhere
+  where: OpenNeuro ds001734 version 1.0.4 (Botvinik-Nezer et al. 2020)
+  depends_on:
+  - fig3e-gen2-nacc-odds
+  expected:
+  - quantity: AUC, the second generalization sample
+    value: 0.72
+    tolerance: 0.072
+  criterion: Shared methods P, V and L. The ROC curve is described only as the performance of each model.
+    Predictions are read as (a) the fitted probabilities of the model on the same trials, with the subject
+    intercepts (the code loads broom "for getting model predictions with augment", whose fitted values
+    include them), or (b) the fixed effects alone. Reproduced when the AUC is within tolerance under one
+    reading.
+- id: figs5b-gen2-whole-brain
+  statement: In the second generalization sample NAcc, medial orbitofrontal, MPFC and dorsomedial prefrontal
+    activity correlated with accepting gambles, and lateral orbitofrontal, putamen, postcentral and cerebellar
+    activity with rejecting them.
+  source: Results, Univariate whole-brain analyses, paragraph 2; Figure S5b; Table S2
+  quote: NAcc and medial orbitofrontal cortex activity were correlated with risky choice ... In the second
+    generalization sample, activity in MPFC, dorsomedial prefrontal cortex, retrosplenial cortex, precentral
+    and postcentral gyri, and middle temporal gyrus were also correlated with risky choice, while activity
+    in the lateral orbitofrontal cortex, putamen, postcentral gyrus, occipital lobe, and cerebellum correlated
+    were correlated with safe choices
+  data: elsewhere
+  where: OpenNeuro ds001734 version 1.0.4 (Botvinik-Nezer et al. 2020)
+  criterion: Shared methods P and G, with clusters of 25 or more voxels at P < 0.00015. One task regressor
+    of interest (accept against reject on the first volume), two trial-phase regressors and the eight
+    controls (Methods, Univariate whole-brain analyses, generalization datasets). Generalization sample
+    2, strong and weak accept pooled as risky, strong and weak reject as safe, with an added 0.15 Hz low-pass
+    filter (Methods). With a TR of 1 s two details are open. Prechoice activity is (a) the mean of the
+    volumes at 6 and 7 s, which cover the first 2 s after the lag, or (b) the volume at 6 s. The volumes
+    dropped at the start are (a) six or (b) 12 s, as the Methods give both. The statement leaves out the
+    regions that Table S2 does not list with the stated sign (occipital lobe) or that bear least on the
+    finding. Reproduced when surviving clusters of the stated sign are in all eight regions, partially
+    when NAcc and one medial prefrontal region are found with positive sign, not reproduced otherwise.
+    Regions are the spheres of V for NAcc and MPFC and AAL labels for the others, with medial superior
+    frontal gyrus for dorsomedial prefrontal cortex. Table S2 puts the peak it calls dorsomedial prefrontal
+    at (7, 61, -9), which is not dorsal, and the MPFC peak at (11, 43, -9), about 8 mm from the centre
+    of the sphere. So for these two regions an 8 mm diameter sphere at the peak of Table S2 is a second
+    reading.
+- id: gen2-acc-slower-responses
+  statement: In the second generalization sample higher prechoice activity in the left anterior cingulate
+    predicted slower responses.
+  source: Results, Multivariate whole-brain analyses, paragraph 2
+  quote: 'generalization sample 2: standardized β = 27.65, P < 0.00001 two-sided, Bonferroni corrected'
+  data: elsewhere
+  where: OpenNeuro ds001734 version 1.0.4 (Botvinik-Nezer et al. 2020)
+  statistics:
+  - test: mixed-effects regression, two-sided
+    statistic: standardized beta = 27.65
+    p: 1.0e-05
+    p_relation: <
+    corrected: Bonferroni
+  criterion: Shared method P. No coordinates or definition of the region are given. Readings are (a) the
+    negatively weighted cluster in the left anterior cingulate of the original sample's SVM-RFE map (Figure
+    S6), and (b) the AAL left anterior cingulate label. Model lmer(response time ~ 1 + ACC + (1 | subject)),
+    after Methods, Multivariate VOI analyses, on prechoice activity as in shared method V. The printed
+    "standardized beta" is read as the t statistic, as in Tables S6 and S7. The number of tests corrected
+    for is not stated; the replication P is three times the uncorrected one, so three is used. Reproduced
+    when the coefficient is positive with a corrected two-sided P below 0.05 under both readings. Generalization
+    sample 2, strong and weak accept pooled as risky, strong and weak reject as safe, with an added 0.15
+    Hz low-pass filter (Methods). With a TR of 1 s two details are open. Prechoice activity is (a) the
+    mean of the volumes at 6 and 7 s, which cover the first 2 s after the lag, or (b) the volume at 6
+    s. The volumes dropped at the start are (a) six or (b) 12 s, as the Methods give both.
+- id: assets-debt-correlated
+  statement: Across the 71 subjects who reported them, assets and debt were positively correlated (R =
+    0.47).
+  source: Results, Neural predictors of risky choice account for individual differences in risk preference,
+    paragraph 4
+  quote: Since assets and debt were positively associated ( R = 0.47, P < 0.0001)
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  expected:
+  - quantity: correlation of assets and debt
+    value: 0.47
+    tolerance: 0.047
+  statistics:
+  - test: correlation
+    statistic: R = 0.47
+    p: 0.0001
+    p_relation: <
+    n: 71 subjects
+  criterion: Shared method F. The coefficient is not named, so Pearson and Spearman are the readings.
+    Reproduced when R is within tolerance with P below 0.05 under one.
+- id: figs10a-nacc-assets-null
+  statement: NAcc responses to positively skewed gambles were not significantly associated with assets.
+  source: Results, Neural predictors of risky choice account for individual differences in risk preference,
+    paragraph 5; Figure S10a; Table S8
+  quote: NAcc responses to positively skewed gambles were not significantly associated with more assets
+    (standardized β = −0.98, P = 0.17
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  statistics:
+  - test: linear regression controlling for debt
+    statistic: standardized beta = -0.98
+    p: 0.17
+    n: 71 subjects
+  criterion: A claim of absence. Shared method F, regression of assets on NAcc activity on positively
+    skewed trials and debt (code). Reproduced when the two-sided P of NAcc is 0.05 or more. The printed
+    P is the one-tailed P of t = -0.98. The model with all three VOIs (Table S8, t = -1.13) is a variant.
+    The VOI data of both samples and the questionnaire are at OSF; the datasets cannot supply the replication
+    sample.
+- id: figs10b-ains-less-debt
+  statement: Higher AIns responses to negatively skewed gambles were associated with less debt, controlling
+    for assets.
+  source: Results, Neural predictors of risky choice account for individual differences in risk preference,
+    paragraph 5; Figure S10b; Table S9
+  quote: AIns responses to negatively skewed gambles were associated with less debt (standardized β =
+    −2.41, P = 0.018 one-tailed Bonferroni corrected
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  statistics:
+  - test: linear regression controlling for assets, one-tailed
+    statistic: standardized beta = -2.41
+    p: 0.018
+    corrected: Bonferroni
+    n: 71 subjects
+  criterion: Shared method F, regression of debt on AIns activity on negatively skewed trials and assets
+    (code). The printed P is twice the one-tailed P of t = -2.41, so the correction is for two tests (debt
+    and assets). Reproduced when the AIns coefficient is negative with a corrected one-tailed P below
+    0.05. Table S9 gives t = -2.20 with all three VOIs, shown as a variant. The VOI data of both samples
+    and the questionnaire are at OSF; the datasets cannot supply the replication sample.
+- id: tables9-mpfc-assets-debt
+  statement: MPFC responses to negatively skewed gambles were associated with more assets and less debt,
+    and the association of AIns with less debt held beside them.
+  source: Results, Neural predictors of risky choice account for individual differences in risk preference,
+    paragraph 5; Table S9
+  quote: While MPFC responses to negatively skewed gambles were also associated with life financial outcomes
+    (i.e. positively with assets and negatively with debt; Table S9 ), these unpredicted associations
+    did not diminish the predicted association of AIns activity with reduced debt
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  statistics:
+  - about: MPFC and assets (Table S9)
+    test: linear regression, two-tailed
+    statistic: t = 2.34
+    p: 0.022
+    n: 71 subjects
+  - about: MPFC and debt (Table S9)
+    test: linear regression, two-tailed
+    statistic: t = -2.12
+    p: 0.038
+    n: 71 subjects
+  - about: AIns and debt, same model (Table S9)
+    test: linear regression, two-tailed
+    statistic: t = -2.20
+    p: 0.031
+    n: 71 subjects
+  criterion: Shared method F, with NAcc, MPFC and AIns activity on negatively skewed trials together (Table
+    S9), one model for assets controlling for debt and one for debt controlling for assets. Reproduced
+    when MPFC is positive for assets and negative for debt and AIns negative for debt, each with a two-tailed
+    P below 0.05. Partially reproduced when one or two hold. The VOI data of both samples and the questionnaire
+    are at OSF; the datasets cannot supply the replication sample.
+- id: tables10-ains-debt-robust
+  statement: The association of AIns activity with less debt held after controlling, one at a time, for
+    sex, education, risky choice, risk aversion, investment approach and cash allocation.
+  source: Results, Neural predictors of risky choice account for individual differences in risk preference,
+    paragraph 6; Table S10; Figure S10c
+  quote: the association of AIns activity with reduced debt remained robust even after controlling for
+    potential individual difference confounds including sex (standardized β = −2.40, P = 0.01 one-tailed),
+    education (standardized β = −2.36, P = 0.01 one-tailed), percent risky choice on negatively skewed
+    gambles (standardized β = −2.58, P = 0.006 one-tailed), percent risky choice overall (standardized
+    β = −2.59, P = 0.006 one-tailed), self-reported risk aversion (standardized β = −2.29, P = 0.01 one-tailed
+    ... self-reported investment approach (standardized β = −2.42, P = 0.009 one-tailed ... proportion
+    of a windfall (i.e. $10,000) allocated to cash (versus equities and bonds; standardized β = −2.39,
+    P = 0.01 one-tailed
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  depends_on:
+  - figs10b-ains-less-debt
+  statistics:
+  - about: AIns and debt, controlling for assets and sex
+    test: linear regression, one-tailed
+    statistic: standardized beta = -2.40
+    p: 0.01
+  - about: AIns and debt, controlling for assets and education
+    test: linear regression, one-tailed
+    statistic: standardized beta = -2.36
+    p: 0.01
+  - about: AIns and debt, controlling for assets and risky choice on negatively skewed gambles
+    test: linear regression, one-tailed
+    statistic: standardized beta = -2.58
+    p: 0.006
+  - about: AIns and debt, controlling for assets and risky choice overall
+    test: linear regression, one-tailed
+    statistic: standardized beta = -2.59
+    p: 0.006
+  - about: AIns and debt, controlling for assets and risk aversion
+    test: linear regression, one-tailed
+    statistic: standardized beta = -2.29
+    p: 0.01
+  - about: AIns and debt, controlling for assets and investment approach
+    test: linear regression, one-tailed
+    statistic: standardized beta = -2.42
+    p: 0.009
+  - about: AIns and debt, controlling for assets and windfall allocated to cash
+    test: linear regression, one-tailed
+    statistic: standardized beta = -2.39
+    p: 0.01
+  criterion: Shared method F, the model of figs10b-ains-less-debt with one covariate added at a time.
+    Risk aversion is the mean of items 25a, 25b and 25d, investment approach item 24, cash item 23c (Results,
+    Supplemental Methods). One subject lacks risk aversion (Methods). Reproduced when AIns is negative
+    with an uncorrected one-tailed P below 0.05 in all seven models, partially in four to six. The VOI
+    data of both samples and the questionnaire are at OSF; the datasets cannot supply the replication
+    sample.
+- id: tables11-ains-debt-all-covariates
+  statement: The association of AIns activity with less debt also held with all covariates in one model,
+    collinear terms left out, and across all combinations of five covariates.
+  source: Results, Neural predictors of risky choice account for individual differences in risk preference,
+    paragraph 6; Table S11; Figure S10c
+  quote: The effect remained robust to including all covariates in the same model
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  depends_on:
+  - figs10b-ains-less-debt
+  statistics:
+  - about: AIns and debt, all covariates together (Table S11, Combined)
+    test: linear regression, two-tailed
+    statistic: t = -2.06
+    p: 0.044
+    n: 70 subjects
+  criterion: Shared method F. The combined model of Table S11 regresses debt on AIns and MPFC activity on
+    negatively skewed trials, percent risky choice overall, sex, education, risk aversion, percent of the
+    windfall allocated to cash, and assets. The multiverse (Methods, Individual difference analyses; legend
+    of Figure S10) fits debt on AIns activity and assets with every combination of sex, education, percent
+    risky choice, risk aversion and percent cash. Covariates are defined as in tables10-ains-debt-robust.
+    Reproduced when AIns is negative with a one-tailed P below 0.05 in the combined model and in every
+    combination, partially when this holds in the combined model or in every combination but not both.
+    The legend gives -2.59 to -2.19 as the range over the combinations, reported beside the result. The
+    VOI data of both samples and the questionnaire are at OSF; the datasets cannot supply the replication
+    sample.
+- id: tables12-hurdle-amount-of-debt
+  statement: A hurdle model tied AIns activity to the amount of debt and not to whether there was any.
+  source: Results, Neural predictors of risky choice account for individual differences in risk preference,
+    paragraph 7; Tables S12 and S13
+  quote: the association of AIns responses to negatively skewed gambles with debt was driven by variation
+    in debt rather than its mere presence
+  data: elsewhere
+  where: OSF fvd69 (osf.io/fvd69), anonymized behavioral, questionnaire and VOI data of the original and
+    replication samples
+  depends_on:
+  - figs10b-ains-less-debt
+  statistics:
+  - about: largest of the range over models
+    test: truncated Poisson part of a hurdle model, one-tailed
+    statistic: standardized beta = -2.27
+    p: 0.012
+  - about: smallest of the range over models
+    test: truncated Poisson part of a hurdle model, one-tailed
+    statistic: standardized beta = -2.13
+    p: 0.016
+  criterion: Methods, Individual difference analyses, hurdle() of the R package pscl 1.5.5.1, truncated
+    Poisson for the count and binomial logit for zero. Outcome is the debt category less 1, so that the
+    lowest is 0 (code). Covariates are assets and, in turn, the demographic, behavioral and self-reported
+    groups of Table S12. Reproduced when AIns is negative with a one-tailed P below 0.05 in the count
+    part and not significant in the zero part (two-tailed P of 0.05 or more) in all three models, partially
+    in one or two. Table S12 gives z of -2.27, -2.19 and -2.19, against the -2.27 to -2.13 of the text.
+    Table S13 (all
+    covariates together, and a selected set, both with MPFC) gives z of -1.97 and -1.80 in the count part,
+    outside the range of the text; these models are reported and do not decide.
+    The code's model without assets is a variant. The VOI data of both samples and the questionnaire are
+    at OSF; the datasets cannot supply the replication sample.
+checks:
+- date: 2027-01-02
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Read against the full text, the supplement and article PDF on the OSF project (same md5 as the header gives), the
+    four code files, and Figures 2 to 5 as rendered from that PDF. The OSF folder Data was not opened. The four values
+    the checker did not find before this check (0.35, 0.022, 0.038, 0.031) are in Tables S5 and S9, and 0.044, added
+    here, is in Table S11.
+  - fig5b, fig5c, fig5d, fig5e and fig5f, criterion, and header I. Full reproduction also required a significant Spearman
+    rho. The legend of Figure 5 gives rho only to help read the effect size and refers to Tables S6 and S7 for the
+    models, so the regression now decides and rho is reported.
+  - fig5a to fig5f, statistics. Added the 71 observations of Tables S6 and S7 as n of the regressions.
+  - fig5d-nacc-positive-skew, statistics. The test was called one-tailed. The text names no tail for P < 0.001 and Table
+    S7 is two-tailed, so the word was removed.
+  - figs3a-orig-additional-clusters, criterion. AAL has no dorsomedial prefrontal label and none was named. Medial
+    superior frontal gyrus is now named, as in figs6-orig-svm-other-safe-features.
+  - figs5b-gen2-whole-brain, criterion. Named the same label, and added spheres at the peaks of Table S2 as a second
+    reading for dorsomedial prefrontal cortex and MPFC, since those peaks lie outside or at the edge of the regions
+    that were the only reading.
+  - rep-positive-skew-no-difference, statistics. Added the test of positively against negatively skewed gambles (t < 1.9,
+    P > 0.7), which the statement covers and the text reports for either sample.
+  - tables11-ains-debt-all-covariates. Added. The model with all covariates and the multiverse analysis (Results,
+    paragraph 6) had no claim. tables10-ains-debt-robust no longer cites Table S11, which its criterion does not test.
+  - tables12-hurdle-amount-of-debt, criterion. It cited Table S13 without saying that its z values (-1.97 and -1.80) fall
+    outside the range the text gives. Now stated, and said not to decide.
+  - Header, inconsistencies. The text does not say that P = 0.46 for NAcc is one-tailed; this is inferred from Table S6.
+    Added two printed P values that do not follow from their t (AIns skewness, MPFC in generalization sample 1)
+    and the range against Table S13.
+  - Not settled. The sign of the AIns y coordinate (printed as -18). The figures support 18 mm anterior; both readings stay.
+  - Not settled. Regression sample of Tables S6 and S7 (71 observations) against the 75 of Figure 5. The datasets alone
+    give only the reading with 75.
+  - Not settled. figs8a-orig-choice-not-sensorimotor restates the text, which Table S1 contradicts (precentral,
+    postcentral and left cuneus clusters for risky against safe choice), so a failure to reproduce would agree with the
+    paper's own table.
+  - Not settled. The definition of the left anterior cingulate region, the cross-validation of the VOI regression, and how
+    voxels are ranked over folds are in neither the paper nor the code. The criteria name readings.
+  - Not settled. Bounds such as "two of six regions" and the P range read as marginal are the registry's, and the criteria
+    say so or give them as operational choices.
