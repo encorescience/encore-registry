@@ -1,0 +1,413 @@
+# Claims for Moerel et al. (2025), "Neural decoding of competitive decision-making in
+# Rock-Paper-Scissors", doi:10.1093/scan/nsaf101. Data: OPENNEURO ds006761,
+# version 1.0.0 (the version the paper cites, Data availability).
+#
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2027-01-02, protocol as stated in docs/protocol.md. No data of the dataset were looked at.
+#
+# TEXT READ. The full text as served by PubMed Central (PMC12628313, JATS flattened), with main text,
+# Methods and figure legends. It names no supplement. No PDF was supplied. The figures were read from
+# the authors' own PNG files in the OSF project below (figures/Figure1.png to Figure3.png).
+#
+# CODE READ. OSF project yjxkn (doi:10.17605/OSF.IO/YJXKN), folder code/, files dated 2025-01-10. OSF
+# has no commits, so the first 12 characters of each sha256 are given. Called [S1] and so on below.
+#   [S1]  step1_preprocessing.m      897eddd1d3cc   epoching, channel repair, down-sampling
+#   [S2a] step2a_decoding.m          04da3c1d1144   baseline, time bins, decoding, searchlight
+#   [S2b] step2b_markovchain.m       8dad11fbfa3c   Markov chain
+#   [S3a] step3a_plot_Fig1.m         10699e7e94bf   behavioural measures and Figure 1
+#   [S3b] step3b_plot_Fig2_Fig3.m    d77b10794a23   Bayes factors, Figures 2 and 3
+#   [BF]  helper_files/bayesfactor_R_wrapper.m  a8a7f97f9bb5   call to ttestBF in R
+# The project also holds example data and derivatives of pair 1. They were not opened.
+#
+# DATA THE PAPER USED. 68 participants in 34 pairs were recorded and 3 pairs excluded, leaving 31 pairs
+# (62 participants; 38 female, 22 male, 2 non-binary; mean age 27.85, SD 6.73). [S1] names the excluded
+# pairs as 10 and 24 (CMS problems for one player) and 23 (no triggers), and uses pairs 1-9, 11-22, 25-34.
+# Each pair played 480 games in 12 blocks of 40. A game is Decision (0-2 s), Response (2-4 s) and
+# Feedback (4-5 s). EEG: BioSemi, 64 channels per player, 2048 Hz, both players in one BDF file per
+# pair. By [S1], player 1 is channels 2-A1 to 2-B32 and player 2 is channels 1-A1 to 1-B32, a
+# deliberate swap. By [S2a] the events file gives each player's response (1 Rock, 2 Paper, 3 Scissors,
+# not above 0 when there was none) and the outcome (1 draw, 2 player 1 wins, 3 player 2 wins), with
+# trial onsets in samples; the participants file lists the noisy channels of each player.
+#
+# [WINNER] Overall match winner: the player with more wins over all 480 games (Results, Behavioural
+# strategies and biases, paragraph 2). A game with one missing response is won by the other player
+# (Methods, Stimuli and experiment) and counts here, as in [S3a] and [S3b]. The code only warns of a pair
+# with equal wins and cannot split it; the paper's 31 winners and 31 losers imply there was none.
+#
+# [DECODING] The method shared by all claims of Figures 2 and 3.
+#   1. Pre-processing (Methods, EEG acquisition and pre-processing). Common average reference over the
+#      64 channels; epochs from -200 to 5000 ms around Decision onset; no filter; the listed noisy
+#      channels interpolated from neighbours (ft_channelrepair, distance 0.5 in normalised space);
+#      down-sampling to 256 Hz. The Methods re-reference first. [S2a] re-references after the repair
+#      and down-sampling. The Methods' order is the main result and the code's order is a variant.
+#   2. Separate epochs for Decision, Response and Feedback, each baseline corrected on the 200 ms before
+#      its own screen, then averaged into 250 ms bins, 20 in all (Methods). Samples on a bin edge are
+#      left out ([S2a]).
+#   3. The first game of every block is removed for all four analyses, as it has no previous game
+#      ([S2a]; the Methods do not mention it). Games where the decoded response is missing are removed
+#      (Methods); by [S2a] only the decoded response counts, so a game stays when another one is missing.
+#   4. Per participant and bin: 10 folds balanced over the three responses (cosmo_chunkize, [S2a]); in
+#      each fold and response 20 pseudo-trials, each the mean of 4 trials (Methods; drawn at random by
+#      cosmo_average_samples, [S2a]). A fold holds about 16 trials per response, so the 80 draws use each
+#      trial about five times, as evenly as possible (the toolbox's rule). The folds are not random.
+#      cosmo_chunkize deals the trials of each response to the 10 folds in turn, in trial order.
+#      LDA with regularisation 0.01 on the 64 channel voltages, trained on nine folds and tested on the tenth; accuracy averaged over the three responses (Methods).
+#      Chance is 1/3. Toolbox: CoSMoMVPA 1.1.0.
+#   5. The random draws: only the averaging is random, and [S2a] gives it seed 1 for every participant
+#      (rng(pair index) is also set, but the seeded averaging does not use it). Seed 1 in CoSMoMVPA gives
+#      the code's draws. An implementation that cannot repeat them uses one fixed seed, a standard
+#      choice. Other seeds are shown as variants, as a Bayes factor near a cut may move across it.
+#   Toolbox behaviour in 4 and 5 was read in the current CoSMoMVPA source on GitHub, not release 1.1.0.
+#
+# [BAYES] Evidence against chance, per bin, over the 62 participants (Figure 2) or the 31 winners and 31
+# losers (Figure 3). Methods, Statistics: directional Bayesian t-tests in the R BayesFactor package with
+# a null interval from d = 0 to d = 0.5. The Methods do not say what the denominator is or give the
+# prior; [S3b] and [BF] settle both: ttestBF(x = accuracy - 1/3, mu = 0, rscale = "medium",
+# nullInterval = c(0.5, Inf)), first value, which is d > 0.5 against the point d = 0. The
+# ratio of d > 0.5 to 0 < d < 0.5, another reading of "null interval", is shown as a variant. It is not
+# what the paper printed. The means and 95% intervals drawn in Figure 2 give about 61, 742,000 and 87,000
+# by the code's definition where the paper prints 57, 729,735 and 87,847, and 0.3, 17 and 6 by the ratio.
+#
+# [CUT] OPEN: the Bayes factor that counts as information being present. The legend of Figure 2 says
+# only that values above 1 show evidence for above chance decoding, and no numeric cut is stated. The
+# legend's line of 1 cannot be the one the Results use, since Figure 3D shows winners above 1 in several
+# bins while the text says winners did not encode previous trials. The Results call a maximum of 4
+# "anecdotal" and a maximum of 8 "evidence", so the cut lies between. The readings are
+#   (a) low cut, a Bayes factor that rounds to more than 4 (4.5 or above);
+#   (b) high cut, a Bayes factor that rounds to 8 or more (7.5 or above).
+# A claim that information is present, or present in losers only, is run under both. A claim of absence
+# alone is judged on the low cut, the stricter one for it. The customary cut of 3 (in the work the
+# Methods cite, Kass and Raftery 1995) is a variant only: read off Figure 3D, winners reach about 3 to 4.
+# Measured from the dots of Figures 2 and 3, the low cut agrees with every sentence of the Results on
+# presence or absence. Largest values where the text reports no encoding are 3.7 (winners, Figure 3D).
+# Figure 3A also has 3.9 (winners) and 3.0 (losers) in the Decision phase, which the text leaves out.
+# Where the two cuts give different outcomes, the low cut is therefore the reading the paper best
+# supports, and the outcome is marked as resting on that assumption.
+# "Present in a phase" means at least one bin of that phase passes, as the paper reports the maximum.
+#
+# PRINTED BAYES FACTORS are in the criteria and must be shown beside the computed maxima. They are not
+# in `expected`, because a Bayes factor of this kind moves by far more than 10% with the random
+# pseudo-trials. The paper reports no p-value and no numeric interval, and a `statistics` entry needs one
+# of them, so no claim has `statistics`.
+#
+# VALUES READ FROM FIGURE 1 carry an absolute tolerance, given with its reason in the criterion, since
+# 10% of a percentage near chance would be wider than the effects shown.
+#
+# TENSION WITHIN THE PAPER, for the author to know: the Abstract says losers "uniquely" represented prior
+# trials, while the Results say the direct comparison of winners and losers mostly favours no
+# difference. Both are claims here (fig3c, fig3d and fig3-no-group-difference).
+schema_version: 2
+paper: doi:10.1093/scan/nsaf101
+claims:
+- id: fig1c-winner-loser-close
+  statement: Although some pairs had a clear winner, the overall match winner and loser performed very
+    similarly in many pairs.
+  source: Results, Behavioural strategies and biases, paragraph 2; Figure 1C
+  quote: although there was a clear winner for some pairs, the overall match winner and loser performed
+    very similar in many pairs
+  expected:
+  - quantity: median over pairs of the percentage of games won by the overall match winner (read from Figure 1C)
+    value: 35.1
+    tolerance: 0.5
+    unit: percent
+  - quantity: median over pairs of the percentage of games won by the overall match loser (read from Figure 1C)
+    value: 31.7
+    tolerance: 0.5
+    unit: percent
+  - quantity: median over pairs of the percentage of draws (read from Figure 1C)
+    value: 33.5
+    tolerance: 0.5
+    unit: percent
+  criterion: Winner as in [WINNER]. Per pair, the percentage of games won by the winner, won by the loser
+    and drawn (Methods, Behavioural analysis). By [S3a] games in which either player gave no response are
+    left out of these percentages; the text does not say so, and the other reading keeps all 480 games.
+    The paper gives no number for "very similar" or "many", so the claim is judged on the
+    distribution it shows. Reproduced when the three medians match Figure 1C under either reading;
+    partially reproduced when one or two do. The tolerance is 0.5 points, the accuracy of reading
+    the white median lines. The winner minus loser difference of every pair is shown.
+- id: fig1d-rock-most-played
+  statement: There was a bias towards Rock. 51.61% of participants had Rock as their most played response,
+    33.87% Paper and 14.52% Scissors.
+  source: Results, Behavioural strategies and biases, paragraph 2; Figure 1D, left pie chart
+  quote: there was a bias towards Rock, 51.61% of participants had Rock as their most played response,
+    followed by Paper (33.87%). Only 14.52% of participants had Scissors as their most played response
+  expected:
+  - quantity: participants whose most played response is Rock
+    value: 51.61
+    tolerance: 5.161
+    unit: percent
+  - quantity: participants whose most played response is Paper
+    value: 33.87
+    tolerance: 3.387
+    unit: percent
+  - quantity: participants whose most played response is Scissors
+    value: 14.52
+    tolerance: 1.452
+    unit: percent
+  criterion: Per participant, the response chosen most often (Methods, Behavioural analysis), then the
+    share of the 62 participants for each response. The printed values are 32, 21 and 9 of 62. The games
+    counted are open in the text. The readings are (a) games in which both players responded, as in
+    [S3a]; (b) all games in which the participant responded. Ties go to the first of Rock, Paper,
+    Scissors, as the sort in [S3a] does; any tie is reported. Reproduced when all three values are within
+    tolerance under one reading; partially reproduced when only the order Rock, Paper, Scissors holds.
+- id: fig1d-response-bias-spread
+  statement: Participants varied in how strongly they were biased towards one response option, as shown by
+    how often their most, mid and least chosen responses were played.
+  source: Results, Behavioural strategies and biases, paragraph 2; Figure 1D, raincloud plots
+  quote: The data illustrate that there was a spread in participants’ bias towards one option
+  expected:
+  - quantity: median over participants of the percentage of the most played response (read from Figure 1D)
+    value: 35.7
+    tolerance: 0.5
+    unit: percent
+  - quantity: median over participants of the percentage of the mid played response (read from Figure 1D)
+    value: 33.6
+    tolerance: 0.5
+    unit: percent
+  - quantity: median over participants of the percentage of the least played response (read from Figure 1D)
+    value: 30.7
+    tolerance: 0.5
+    unit: percent
+  criterion: Per participant, the percentages of Rock, Paper and Scissors sorted from most to least played
+    (Methods, Behavioural analysis), with the two readings of the games counted given in
+    fig1d-rock-most-played. The paper gives no measure of "spread", so the claim is judged on the
+    distribution it shows. Reproduced when the three medians match under one reading; partially
+    reproduced when one or two do. The tolerance is 0.5 points, the accuracy of reading the white median
+    lines. The range of the most played percentage is reported beside the figure's (about 34 to 46).
+- id: fig1d-scissors-under-selected
+  statement: Scissors was generally under-selected.
+  source: Discussion, paragraph 1; Figure 1D, pie charts
+  quote: There were variations between players, but Rock was generally over-selected and Scissors
+    under-selected
+  criterion: The paper's evidence is the pie charts of Figure 1D, which show for the most, mid and least
+    chosen responses the share of participants for each option. Computed as in fig1d-rock-most-played,
+    with its two readings and its rule for ties. Reproduced when, under one reading, Scissors has the
+    smallest share of the most played pie and the largest share of the least played pie, as in the figure;
+    partially reproduced when one of the two holds. The paper reports no test.
+- id: fig1e-bias-to-change
+  statement: Many participants were biased towards changing their response from one game to the next,
+    whether the previous game was won, lost or drawn.
+  source: Results, Behavioural strategies and biases, paragraph 2; Figure 1E
+  quote: Many participants were biased towards changing their response, regardless of the outcome of the
+    previous game
+  expected:
+  - quantity: median over participants of the percentage of response changes after a win (read from Figure 1E)
+    value: 75.5
+    tolerance: 1
+    unit: percent
+  - quantity: median over participants of the percentage of response changes after a loss (read from Figure 1E)
+    value: 72.7
+    tolerance: 1
+    unit: percent
+  - quantity: median over participants of the percentage of response changes after a draw (read from Figure 1E)
+    value: 72.9
+    tolerance: 1
+    unit: percent
+  criterion: Per participant, the percentage of games whose response differs from that of the game before,
+    split by the participant's outcome in the game before (Methods, Behavioural analysis). By [S3a] the
+    first game of each block is skipped, as is any pair of games in which either player missed a
+    response. Chance is 66.7% (Figure 1 legend). The paper reports no test and no number for "many"; it is
+    read as more than half of the 62 participants, which the figure's medians show. Reproduced when
+    the median is above 66.7% after wins, losses and draws and all three medians are within tolerance;
+    partially reproduced when they are above 66.7% but not all within tolerance, or above it for
+    only one or two outcomes. The tolerance is 1 point, the accuracy of reading the white median lines on
+    this wider axis.
+- id: fig1f-markov-above-chance
+  statement: Most participants were not completely unpredictable. A Markov chain predicted their next
+    response with above-chance accuracy.
+  source: Results, Behavioural strategies and biases, paragraph 2; Figure 1F
+  quote: The data show that most participants were not completely unpredictable, as the Markov chain accuracy
+    was above chance
+  expected:
+  - quantity: mean accuracy over participants, window of 5 games (read from Figure 1F)
+    value: 35.5
+    tolerance: 1
+    unit: percent
+  - quantity: mean accuracy over participants, window of 100 games (read from Figure 1F)
+    value: 39.7
+    tolerance: 1
+    unit: percent
+  criterion: A Markov chain predicts each response from the participant's previous games, for windows of 5 to
+    100 games in steps of 1 (Methods, Behavioural analysis). The Methods give no more, so the rest follows
+    [S2b], including its starting counts of 1 per transition and 3 per response, its use of all games so
+    far until the window is filled, its prediction of the most frequent follower of the last given
+    response (ties to the first of Rock, Paper, Scissors), and accuracy over games 3 to 480. Also by [S2b], a
+    filled window of N games holds N - 1 transitions, windows run across blocks, a transition to a missing
+    response is counted as one to Scissors, and a game with a missing response counts as a wrong
+    prediction. Chance is 33.3%. The paper names no test and no window for "most participants". The
+    readings are more than half of the 62 participants above 33.3% (a) at every window; (b) in
+    accuracy averaged over windows; (c) at the longest window, 100. Reproduced when one reading holds, the
+    lower bound of the 95% confidence interval of the group mean (t-based, [S3a]) is above 33.3% at every
+    window, as in the figure, and the two means are within tolerance; partially reproduced when a
+    reading holds but another part fails. The tolerance is 1 point, for reading the thick line.
+- id: fig2a-own-response-decision
+  statement: The player's own response was encoded in the EEG during the Decision phase, before they were
+    asked to respond.
+  source: Results, Neural decoding of player and opponent decisions, paragraph 1; Figure 2A
+  quote: information about the player’s own response was encoded in the EEG signal during the Decision phase
+    (max BF = 57)
+  criterion: Decoding of the participant's response in the current game as in [DECODING], Bayes factors
+    over 62 participants as in [BAYES]. Reproduced when at least one of the eight Decision bins (0 to 2 s)
+    passes, under both readings in [CUT]; if the two readings differ, both are shown and the outcome
+    rests on an assumption. Not reproduced when none passes. Shown beside the printed maximum
+    of 57, which Figure 2A places at 0.5 to 0.75 s with a mean accuracy of about 35.7%.
+- id: fig2a-own-response-response
+  statement: The player's own response was encoded in the EEG during the Response phase.
+  source: Results, Neural decoding of player and opponent decisions, paragraph 1; Figure 2A
+  quote: information about the player’s own response was encoded in the EEG signal during the Decision phase
+    (max BF = 57) as well as the Response phase (max BF = 729,735)
+  criterion: As fig2a-own-response-decision, for the eight Response bins (2 to 4 s). Shown beside the
+    printed maximum of 729,735, which Figure 2A places at 2.25 to 2.5 s with a mean accuracy of about 38.5%.
+- id: fig2a-own-response-feedback
+  statement: The player's own response was encoded in the EEG during the Feedback phase.
+  source: Results, Neural decoding of player and opponent decisions, paragraph 1; Figure 2A
+  quote: information about the player’s own response was encoded in the EEG signal ... and the Feedback phase
+    (max BF = 16,028)
+  criterion: As fig2a-own-response-decision, for the four Feedback bins (4 to 5 s). Shown beside the
+    printed maximum of 16,028, which Figure 2A places at 4.5 to 4.75 s with a mean accuracy of about 36.8%.
+- id: fig2b-opponent-response-absent-before-feedback
+  statement: There was no information about the opponent's response during the Decision and Response phases.
+  source: Results, Neural decoding of player and opponent decisions, paragraph 1; Figure 2B
+  quote: There was no information about the other player’s response during the Decision and Response phases
+  criterion: A claim of absence, judged on the paper's test. Decoding of the opponent's response in the
+    current game as in [DECODING], Bayes factors over 62 participants as in [BAYES]. Reproduced when none
+    of the 16 bins from 0 to 4 s passes the low cut in [CUT]; not reproduced when any does. The
+    largest Bayes factor and accuracy are given either way, with the number of bins below 1 (evidence for
+    chance by the legend of Figure 2; the figure shows all 16 below 1).
+- id: fig2b-opponent-response-feedback
+  statement: The EEG contained information about the opponent's response during the Feedback phase.
+  source: Results, Neural decoding of player and opponent decisions, paragraph 1; Figure 2B
+  quote: the EEG signal contained information about the other player’s response during the Feedback phase (max
+    BF = 87,847)
+  criterion: Decoding of the opponent's response in the current game, judged as in
+    fig2a-own-response-decision for the four Feedback bins (4 to 5 s). Shown beside the printed
+    maximum of 87,847, which Figure 2B places at 4.25 to 4.5 s with a mean accuracy of about 37.6%.
+- id: fig2c-own-previous-decision
+  statement: The player's own previous response was encoded during the Decision phase.
+  source: Results, Neural decoding of player and opponent decisions, paragraph 1; Figure 2C
+  quote: there was evidence that the player’s own previous response was encoded during the Decision phase (max
+    BF = 8)
+  criterion: Decoding of the participant's response in the game before, judged as in
+    fig2a-own-response-decision for the eight Decision bins (0 to 2 s). The printed maximum is 8, at the
+    edge of the high cut in [CUT], so the two readings may differ. Figure 2C places it at 1 to
+    1.25 s with a mean accuracy of about 35.2%.
+- id: fig2c-own-previous-response-anecdotal
+  statement: There was anecdotal evidence that the player's own previous response was encoded during the
+    Response phase.
+  source: Results, Neural decoding of player and opponent decisions, paragraph 1; Figure 2C
+  quote: the player’s own previous response was encoded during the Decision phase (max BF = 8), and anecdotal
+    evidence during the Response phase (max BF = 4)
+  criterion: Decoding of the participant's response in the game before as in [DECODING], Bayes factors over
+    62 participants as in [BAYES], eight Response bins (2 to 4 s). "Anecdotal" is above 1 (the legend
+    of Figure 2) and not past the cut in [CUT]. Reproduced when the largest Bayes factor is above 1 and
+    does not pass, under either reading; partially reproduced when it passes both, which is stronger
+    evidence than the paper reports; not reproduced when no bin is above 1. The printed maximum is 4.
+- id: fig2d-opponent-previous-decision
+  statement: The opponent's previous response was encoded during the Decision phase.
+  source: Results, Neural decoding of player and opponent decisions, paragraph 1; Figure 2D
+  quote: there was information about the other player’s previous response during the Decision phase (max BF =
+    16,659)
+  criterion: Decoding of the opponent's response in the game before, judged as in
+    fig2a-own-response-decision for the eight Decision bins (0 to 2 s). Shown beside the printed maximum
+    of 16,659, which Figure 2D places at 0.5 to 0.75 s with a mean accuracy of about 37.0%.
+- id: fig2-topographies
+  statement: Encoding of current and previous decisions in the Decision and Response phases is distributed
+    across the scalp, while in the Feedback phase posterior channels contribute strongly.
+  source: Results, Neural decoding of player and opponent decisions, paragraph 1; Figure 2, topographies
+  quote: the encoding of current and previous decisions during the Decision and Response phases is driven by
+    distributed responses across the brain. This contrasts with the Feedback phase, where we see a strong
+    contribution of posterior channels to the above chance decoding
+  criterion: Channel searchlight, which repeats [DECODING] for each channel with its neighbours, averaged
+    over participants and into 1 s bins (Figure 2 legend). The Methods use the main channel and 4 or 5
+    neighbours and do not say how they are chosen or when there are 5. Main result, the 4 nearest
+    channels in the sensor layout, and a fifth when it is as near as the fourth. Variant, the code's
+    clusters. [S2a] asks cosmo_meeg_chan_neighborhood for a count of 4, and the toolbox counts the main
+    channel among them, so its clusters hold 4 channels in all, or more when distances tie. The paper compares the maps by eye, with no measure or list of posterior
+    channels, so the measure here is an assumption. It is the mean accuracy of posterior channels
+    minus that of all others. The readings of "posterior" are (a) the P, PO, O and I channels; (b) the
+    PO, O and I channels only. Reproduced when in Feedback the difference is above zero for both the own and
+    the opponent's current response, and is larger there than in each 1 s bin of the Decision and Response
+    phases for the own response, and than in each Decision bin for the own and opponent's previous
+    responses. Partially reproduced when only the first part holds. Not reproduced when the first part fails.
+    Both readings are run; if they differ, both are shown and the outcome rests on an assumption. The
+    maps are shown on the figure's scale (33.3 to 36%).
+- id: fig3a-own-response-both-groups
+  statement: The player's own response was encoded during the Response and Feedback phases in both overall
+    match winners and losers.
+  source: Results, Neural decoding of player and opponent decisions, paragraph 2; Figure 3A
+  quote: The player’s own response was encoded in the EEG signal during the Response and Feedback phases for
+    both winners (max BF = 573) and losers (max BF = 3,337)
+  criterion: Accuracies of fig2a split by [WINNER], Bayes factors within the 31 winners and the 31
+    losers as in [BAYES]. Reproduced when each group has at least one passing bin in Response (2 to 4 s) and
+    at least one in Feedback (4 to 5 s), under both readings in [CUT]; partially reproduced when one
+    to three of these four cells pass. If the two readings differ, both are shown and the outcome rests
+    on an assumption. The printed maxima, 573 and 3,337, both lie in the Response phase in Figure 3A. The
+    Decision phase, which the sentence leaves out, is reported as well.
+- id: fig3b-opponent-response-feedback-only
+  statement: In both winners and losers the opponent's response was encoded during the Feedback phase only.
+  source: Results, Neural decoding of player and opponent decisions, paragraph 2; Figure 3B
+  quote: Both groups showed neural information about the other player’s response during the Feedback phase only
+  criterion: Accuracies of fig2b split by [WINNER], Bayes factors within each group as in [BAYES].
+    Reproduced when each group has at least one passing bin in Feedback (4 to 5 s) and none of the 16 bins
+    from 0 to 4 s, under both readings in [CUT]; partially reproduced when this holds for one group only. If
+    the two readings differ, both are shown and the outcome rests on an assumption. The paper prints no
+    Bayes factor for this finding.
+- id: fig3c-own-previous-losers-only
+  statement: Only losers showed encoding of their own previous response, during the Response phase.
+  source: Results, Neural decoding of player and opponent decisions, paragraph 2; Figure 3C
+  quote: only losers showed neural encoding of their own previous response during the Response phase (max BF =
+    11)
+  criterion: Accuracies of fig2c split by [WINNER], Bayes factors within each group as in [BAYES].
+    Losers must have at least one passing bin in Response (2 to 4 s) and winners none. Where winners must
+    have none can be read as (i) the Response phase, as this sentence says; (ii) all 20 bins, as the
+    same paragraph ends with "whereas winners did not". Each is run under both cuts in [CUT]. Reproduced when
+    it holds under (i) or (ii) at both cuts; partially reproduced when losers pass and winners pass too;
+    not reproduced when losers have no passing bin. If the two cuts differ, both are shown and the outcome
+    rests on an assumption. The printed maximum for losers is 11. That one group passes and the other
+    does not is no test of their difference, which is fig3-no-group-difference.
+- id: fig3d-opponent-previous-losers-only
+  statement: Only losers showed encoding of the opponent's previous response, during the Decision phase.
+  source: Results, Neural decoding of player and opponent decisions, paragraph 2; Figure 3D
+  quote: only losers showed neural encoding of ... the other player’s previous response during the Decision
+    phase (max BF = 2,382)
+  criterion: Accuracies of fig2d split by [WINNER], Bayes factors within each group as in [BAYES]. Losers
+    must have at least one passing bin in Decision (0 to 2 s) and winners none, in (i) the Decision phase or
+    (ii) all 20 bins, with the readings, cuts and outcomes of fig3c-own-previous-losers-only. The printed
+    maximum for losers is 2,382. Read off Figure 3D, winners reach about 3 to 4 in some Decision and Response
+    bins, close below the low cut, so the winners' largest value is reported with other random seeds.
+- id: fig3-no-group-difference
+  statement: The direct comparison gave no evidence of strong differences between winners and losers, and most
+    Bayes factors favoured no difference.
+  source: Results, Neural decoding of player and opponent decisions, paragraph 2; Figure 3A to 3D, Difference rows
+  quote: inter-group Bayes Factors did not provide direct evidence of strong differences between winners and
+    losers ... indeed, most Bayes Factors showed evidence for no difference between these groups
+  criterion: A claim of absence, judged on the paper's test, a two-tailed Bayesian t-test per bin (Methods,
+    Statistics). The Methods do not say whether it is paired or has a null interval; [S3b] settles both. It
+    takes winner minus loser within each pair and calls ttestBF with mu = 0, rscale = "medium" and
+    nullInterval = c(-0.5, 0.5), second value, which is an effect beyond 0.5 in either direction
+    against d = 0. Reproduced when none of the 80 bins (20 bins, four analyses) passes the low cut in
+    [CUT] and more than half are below 1 (evidence for no difference, by the legend's rule); not
+    reproduced otherwise. The number below 1/3 and the largest value are reported; the figure shows
+    78 of the 80 bins below 1 and the other two at about 1.5 (Figure 3B, 4 to 4.25 s) and 1.1 (Figure 3D,
+    3.25 to 3.5 s). The same test with no null interval, and with independent groups, are variants.
+checks:
+- date: 2027-01-02
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the code and the three figure files on OSF (the sha256 prefixes of the code match the header). Statements, quotes, sources, expected values and printed Bayes factors agree with them and were not changed.
+  - Header, data. Added version 1.0.0 of ds006761, which the Data availability section cites and the author needs for pinning.
+  - Header, WINNER. Added that the code cannot split a pair with equal wins, and that the paper's 31 and 31 imply none.
+  - Header, DECODING 4. Added that trials are reused about five times across the 20 pseudo-trials and that fold assignment is fixed, since 20 times 4 trials exceeds what a fold holds and the file did not say how.
+  - Header, DECODING 5. It said the draws cannot be repeated outside MATLAB and that rng(pair index) matters. The averaging uses seed 1 alone, and the toolbox states that its seeded draws are the same in Octave.
+  - Header, BAYES. Added that values read from Figure 2 give the printed Bayes factors under the code's definition and not under the ratio variant.
+  - Header, CUT. Named the low cut as the reading to adopt when the two differ, because the values measured in Figures 2 and 3 agree with the text under it. The file had not said which outcome to adopt.
+  - Header, printed Bayes factors. Gave the actual reason for leaving out statistics, which is that an entry needs a p-value or an interval.
+  - fig1f-markov-above-chance, criterion. Spelled out how the code treats missing responses, blocks and window length, which was only referred to.
+  - fig2-topographies, criterion. The code's count of 4 includes the main channel, so it differs from the Methods' main channel plus 4 or 5. Stated the main result and the variant, and added the missing rules for not reproduced and for readings that differ.
+  - fig3-no-group-difference, criterion. "Nearly all bins below 1" replaced by the count measured in Figure 3, 78 of 80.
+  - Open. The paper states no Bayes factor cut. Both cuts stand, and the preference for the low one is inferred from the figures.
+  - Open. The Methods do not say how searchlight neighbours are chosen, and the paper gives no measure for the topographies. The measure in fig2-topographies is this file's and tests the posterior contribution in Feedback more than the distributed pattern before it.
+  - Open. The order of re-referencing and channel repair differs between the Methods and the code. The Methods' order is the main result, though the figures come from the code.
+  - Open. The CoSMoMVPA source read is the current one, not release 1.1.0, so its defaults should be confirmed in the release used.
