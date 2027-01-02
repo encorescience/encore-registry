@@ -8,10 +8,12 @@ normalized), EEGLAB's spherical interpolation, and laplacian_perrinX (m = 4, 20 
 
 Standard choices for details that the paper does not fix, or that are changed to fit the time limit:
 - the ICA is the same infomax objective as EEGLAB's runica, solved by Picard, on every
-  18th sample (about 60,000 per recording; on three recordings this gave cleaned signals that correlated at
-  0.995 or more with a fit on twice the samples to a stricter tolerance, not shown here);
+  18th sample (about 60,000 per recording; `ica_check` compares it with a fuller fit);
 - after the artifact steps every second sample is kept (250 Hz; the recordings are low-passed at 100 Hz);
-- each epoch is convolved on its own from -2 to 3 s, where STEP2 convolves the epochs end to end.
+- each epoch is convolved on its own from -2 to 3 s, where STEP2 convolves the epochs end to end (`steps` compares
+  the two).
+
+`steps` changes one processing step at a time, for the comparison with the synchrony the authors deposited.
 """
 import os
 
@@ -74,16 +76,23 @@ class Montage:
         s = Gi.sum(0)
         return H @ (Gi - np.outer(s, s) / s.sum())
 
-    def interpolation(self, bad):
-        """EEGLAB's spherical spline (m = 4, 7 terms) as a 60 by 60 matrix that replaces the bad channels."""
+    def interpolation(self, bad, exact=False):
+        """EEGLAB's spherical spline (m = 4, 7 terms) as a 60 by 60 matrix that replaces the bad channels.
+
+        EEGLAB's computeg (functions/popfunc/eeg_interp.m) takes 1 minus the distance between two sites on the unit
+        sphere where the cosine of their angle, 1 minus half the squared distance, belongs. The authors' data went
+        through that code, so it is followed here. exact: the cosine, for comparison."""
+        u = self.xyz / np.sqrt((self.xyz ** 2).sum(1))[:, None]
+        d2 = ((u[:, None] - u[None]) ** 2).sum(-1)
+        ei = np.clip(1 - d2 / 2, -1, 1) if exact else 1 - np.sqrt(d2)
         good = np.setdiff1d(np.arange(60), bad)
         n = len(good)
         A = np.zeros((n + 1, n))
         A[:n] = np.eye(n) - 1 / n  # the mean of the good channels is taken out and put back
-        C = np.linalg.pinv(np.vstack([self._series(self.cos[np.ix_(good, good)], 4, 7), np.ones(n)])) @ A
+        C = np.linalg.pinv(np.vstack([self._series(ei[np.ix_(good, good)], 4, 7), np.ones(n)])) @ A
         M = np.eye(60)
         M[bad] = 0
-        M[np.ix_(bad, good)] = self._series(self.cos[np.ix_(bad, good)], 4, 7) @ C + 1 / n
+        M[np.ix_(bad, good)] = self._series(ei[np.ix_(bad, good)], 4, 7) @ C + 1 / n
         return M
 
 
@@ -133,7 +142,7 @@ def bad_epochs(D):
     return (np.abs(_z(p)) > 3).any(1)
 
 
-def fit_ica(X):
+def fit_ica(X, tol=1e-3, max_iter=300):
     """Infomax ICA of channels by samples, started from the whitened data (no random start), after a reduction to the rank of the data (pop_runica does the same)."""
     from picard import picard
     X = X - X.mean(1, keepdims=True)
@@ -143,7 +152,7 @@ def fit_ica(X):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         _, W, _, n_iter = picard((K @ X).astype(np.float32), ortho=False, extended=False, whiten=False,
-                                 centering=False, max_iter=300, tol=1e-3, return_n_iter=True,
+                                 centering=False, max_iter=max_iter, tol=tol, return_n_iter=True,
                                  w_init=np.eye(keep.sum(), dtype=np.float32))
     U = W @ K
     return U, np.linalg.pinv(U), n_iter
@@ -220,9 +229,55 @@ def epochs(stem, tr, mon):
     return D, veog, ok, [mon.index(c) for c in lacking]
 
 
-def preprocess(stem, tr, key, mon):
+def _reref(mon, bad, exact=False):
+    """Bad channels interpolated in the FCz reference, as APPLE_DPX does, then the average reference."""
+    if not len(bad):
+        return np.eye(60, dtype=np.float32)
+    T = mon.interpolation(bad, exact) @ (np.eye(60) - np.eye(60)[mon.index("FCz")])
+    return (T - T.mean(0)).astype(np.float32)
+
+
+def steps(raw, whole, rej, bad, clean, tr, keys, mon):
+    """Left ISPC (FCz with F5), B minus A, at 4.6 Hz over TMAP, mean over the draws in keys, with one step changed at
+    a time. raw: every epoch before interpolation; whole: FCz and F5 of the epochs kept, after every step of reading
+    (b), from -2 to 7 s, for the convolution end to end."""
+    sel, K = [mon.index("FCz"), mon.index("F5")], kernels(TMAP, [F45])[0]
+    good, marked, unmarked = ~rej, tr.cue_ok.values == 1, tr.cue_ok.values != 0
+    T, L = _reref(mon, bad), mon.laplacian
+
+    def diff(z, ok):
+        u = _unit(z)
+        d = u[:, 0] * u[:, 1].conj()
+        isB, isA = tr.B.values & ok, ~tr.B.values & ok
+        n = int(min(isB.sum(), isA.sum()))
+        order = np.argsort(np.where(isA[None], keys[:, tr.cue.values], np.inf), 1)[:, :n]
+        return (np.abs(d[isB].mean(0)) - np.mean([np.abs(d[o].mean(0)) for o in order], 0)).astype(np.float32)
+
+    def one(M, ok):
+        return diff(np.einsum("ect,to->eco", np.einsum("ij,ejt->eit", M[sel].astype(np.float32), raw, optimize=True), K,
+                              optimize=True), ok)
+
+    out = {"as run, reading (a)": one(L @ clean["a"] @ T, good & marked),
+           "as run, reading (b)": one(L @ clean["b"] @ T, good & marked),
+           "(b), interpolation with the exact cosine": one(L @ clean["b"] @ _reref(mon, bad, True), good & marked),
+           "(b), no interpolation": one(L @ clean["b"], good & marked),
+           "no blink component removed": one(L @ T, good & marked),
+           "(b), no epoch rejected": one(L @ clean["b"] @ T, marked),
+           "(b), unmarked cue responses kept": one(L @ clean["b"] @ T, good & unmarked),
+           "(b), no surface Laplacian": one(clean["b"] @ T, good & marked)}
+    t = np.arange(-500, 501) / 250
+    w = np.exp(2j * np.pi * FREX[F45] * t - t ** 2 / (2 * WIDTH[F45] ** 2))
+    z = signal.fftconvolve(whole.transpose(1, 0, 2).reshape(2, -1), w[None], mode="same", axes=1)
+    z = z.reshape(2, len(whole), -1)[:, :, (TMAP + 2000) // 4].transpose(1, 0, 2)
+    full = np.ones((len(rej), 2, len(TMAP)), complex)
+    full[~rej] = z
+    out["(b), epochs convolved end to end"] = diff(full, good & marked)
+    return out
+
+
+def preprocess(stem, tr, key, mon, keys=None, ica_check=False):
     """Claims C. Returns the epochs kept (60 channels, average reference, -2 to 3 s at 250 Hz), and the matrices
-    that remove the blink components under each reading."""
+    that remove the blink components under each reading. keys: also run `steps` with these draws."""
     D, veog, ok, lacking = epochs(stem, tr, mon)
     tr = tr[ok].reset_index(drop=True)
     there = [i for i, c in enumerate(ORDER) if c not in [mon.labels[k] for k in lacking]]
@@ -236,13 +291,10 @@ def preprocess(stem, tr, key, mon):
     R = D - D[:, [mon.index("FCz")]]
     bad = np.union1d(bad_channels(R.transpose(1, 0, 2).reshape(60, -1), mon, key, lacking), lacking).astype(int)
     del R
+    raw = D[:, :, :2500:2].copy() if keys is not None else None
     if len(bad):
-        # interpolated in the FCz reference, as APPLE_DPX does; the average reference follows
-        T = np.eye(60) - np.eye(60)[mon.index("FCz")]
-        T = mon.interpolation(bad) @ T
-        T = (T - T.mean(0)).astype(np.float32)
-        D = np.einsum("ij,ejt->eit", T, D, optimize=True)
-    rej = bad_epochs(D)
+        D = np.einsum("ij,ejt->eit", _reref(mon, bad), D, optimize=True)
+    rej, all_tr = bad_epochs(D), tr
     D, veog, tr = D[~rej], veog[~rej], tr[~rej].reset_index(drop=True)
     step = int(np.clip(len(D) * 9 * FS // 60000, 1, 18))
     X = D[:, :, ::step].transpose(1, 0, 2).reshape(60, -1).astype(float)
@@ -256,6 +308,17 @@ def preprocess(stem, tr, key, mon):
     info = {"cues": int(ok.sum()), "bad_channels": [mon.labels[c] for c in bad], "rejected": int(rej.sum()),
             "ica_iter": n_iter, "samples": X.shape[1], "blink_a": a.tolist(), "blink_b": b.tolist(),
             "r_veog": float(r.max()), "r_veog_raw": float(raw_r)}
+    if ica_check:  # a fit on twice the samples, to a tenth of the tolerance: FCz, F5 and F6 after the Laplacian
+        X2 = D[:, :, ::max(step // 2, 1)].transpose(1, 0, 2).reshape(60, -1).astype(float)
+        U2, A2, it = fit_ica(X2, 1e-4, 1000)
+        a2, b2, _, _ = blink_components(U2 @ X2, A2, veog[:, ::max(step // 2, 1)].ravel(), mon)
+        sel = [mon.index(c) for c in ("FCz", "F5", "F6")]
+        info["ica_check"] = {"samples": X2.shape[1], "iterations": it, "r": {
+            n: [float(np.corrcoef((mon.laplacian[i] @ clean[n]) @ X, (mon.laplacian[i] @ (np.eye(60) - A2[:, c] @ U2[c])) @ X)[0, 1])
+                for i in sel] for n, c in (("a", a2), ("b", b2))}}
+    if keys is not None:
+        M = (mon.laplacian @ clean["b"])[[mon.index("FCz"), mon.index("F5")]].astype(np.float32)
+        info["steps"] = steps(raw, np.einsum("ij,ejt->eit", M, D[:, :, ::2], optimize=True), rej, bad, clean, all_tr, keys, mon)
     return D[:, :, :2500:2], tr, clean, info
 
 
@@ -312,6 +375,10 @@ def measure(D, tr, clean, mon, keys, map_draws):
     if nB == 0 or nA == 0:
         return out
     (pA, sA), (pB, sB) = window(W, isB)
+    # the share of the mean power of a condition that its largest trial holds
+    each = pw[:, :len(t)][:, wp].mean(1)
+    out["largest_A"] = ((W * each).max(1) / (W @ each)).astype(np.float32)
+    out["largest_B"] = float(each[isB].max() / each[isB].sum())
     out["power"], out["ispc"] = (pB - pA).astype(np.float32), (sB - sA).astype(np.float32)
     Wv, isBv, nAv, nBv = select(tr.cue_ok.values != 0)  # variant: unmarked responses stay in (STEP2)
     (pA, sA), (pB, sB) = window(Wv, isBv)
@@ -334,11 +401,11 @@ def measure(D, tr, clean, mon, keys, map_draws):
     return out
 
 
-def process(stem, tr, key, mon, keys, map_draws):
-    """Everything for one recording. key is (participant number, session)."""
+def process(stem, tr, key, mon, keys, map_draws, compare=False, ica_check=False):
+    """Everything for one recording. key is (participant number, session). compare: also run `steps`."""
     try:
         tr = tr.assign(cue=np.arange(len(tr)))
-        D, tr, clean, info = preprocess(stem, tr, key, mon)
+        D, tr, clean, info = preprocess(stem, tr, key, mon, keys if compare else None, ica_check)
         # Mean cue-locked response of every epoch kept, -1 to 2 s, to check the clock of the triggers
         info["erp"] = np.stack([D[:, mon.index(c), 250:1001].mean(0) for c in ("FCz", "POz", "Oz")]).astype(np.float32)
         return key, info, {k: measure(D, tr, clean[k], mon, keys, map_draws) for k in ("a", "b")}
@@ -363,14 +430,16 @@ def draw_keys(claims, cue_counts):
     return rows, keys
 
 
-def run(recs, trials, keys, map_draws, workers=4):
-    """process() on every recording, in parallel. {(participant, session): (info, measures)}"""
+def run(recs, trials, keys, map_draws, compare=(), ica_check=(), workers=4):
+    """process() on every recording, in parallel. {(participant, session): (info, measures)}
+    compare, ica_check: the recordings, as (participant, session), for which these are run."""
     from concurrent.futures import ProcessPoolExecutor
     from multiprocessing import get_context
     dpx.files()
     mon = Montage()
     with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as ex:
-        jobs = [ex.submit(process, r.stem, trials[r.stem], (r.id, r.session), mon, k, map_draws)
+        jobs = [ex.submit(process, r.stem, trials[r.stem], (r.id, r.session), mon, k, map_draws,
+                          (r.id, r.session) in compare, (r.id, r.session) in ica_check)
                 for r, k in zip(recs.itertuples(index=False), keys)]
         out = {}
         for j in jobs:

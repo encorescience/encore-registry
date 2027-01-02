@@ -17,20 +17,21 @@ with sub-acute mild traumatic brain injury and in controls over three sessions, 
 | nsi-dimensions-correlated | Reproduced |
 | fig3b-slower-rt-in-mtbi | Not reproduced |
 | fig3a-accuracy-not-different | Not reproduced |
-| table3-no-control-specific-deficit | Reproduced |
+| table3-no-control-specific-deficit | Reproduced, not with the task program's probe codes |
 | table3-task-reliability-range | Not reproduced |
-| fig4ac-theta-power-cue-effect | Reproduced, depends on the seed |
-| fig4eg-theta-synchrony-cue-effect | Not reproduced |
-| fig4d-theta-power-no-group-effect | Reproduced |
+| fig4ac-theta-power-cue-effect | Partially reproduced, depends on the seed |
+| fig4eg-theta-synchrony-cue-effect | Not reproduced (assumption), depends on the seed |
+| fig4d-theta-power-no-group-effect | Reproduced, depends on the seed |
 | fig4h-bilateral-synchrony-no-group-effect | Reproduced |
-| table3-left-synchrony-group-by-session | Not reproduced |
+| table3-left-synchrony-group-by-session | Partially reproduced, depends on the seed |
 | table3-right-synchrony-no-group-effect | Reproduced |
-| table3-eeg-reliability | Partially reproduced (assumption), depends on the seed |
-| fig5-synchrony-predicts-recovery | Not reproduced |
-| suppfig7-recovery-by-hemisphere | Reproduced (assumption), depends on the seed |
+| table3-eeg-reliability | Partially reproduced |
+| fig5-synchrony-predicts-recovery | Not reproduced, depends on the seed |
+| suppfig7-recovery-by-hemisphere | Not reproduced, depends on the seed |
 | suppfig6-f5-misses-peak-session3 | Reproduced |
-| suppfig11-no-posterior-difference | Reproduced (assumption), depends on the seed |
+| suppfig11-no-posterior-difference | Reproduced (assumption) |
 | suppfig8-no-fa-group-difference | Blocked: data missing |
+| suppfig8-no-subject-specific-abnormalities | Reproduced, last step only |
 | fig6ab-one-component-separates-groups | Blocked: data missing |
 | fig6b-left-synchrony-lower-in-mtbi | Blocked: data missing |
 | topf-does-not-explain-synchrony | Blocked: data missing |
@@ -43,13 +44,17 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 Checks made on the data: sex, age and group of participants.tsv against the authors' table; number of trials and shares
 of the probe types; ranges of scores and reaction times; sampling rate and duration against the file sizes; the clock
-of the triggers, from the response to the cue (within 40 ms of the other recordings in 158 of 181; the rest are named
-in the notebook); recordings stored twice; and the left synchrony against the values the authors deposited.
+of the triggers, from the response to the cue (within 40 ms of the other recordings in 159 of 181; the rest are named
+in the notebook); recordings stored twice; the order of the channels; and the left synchrony against the
+values the authors deposited, also with one processing step changed at a time (r = 0.81 over 58 participants).
+
+The first version interpolated bad channels with the exact cosine, where EEGLAB uses another formula. This was corrected
+after the first verification round, and all EEG results were computed again.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/cavanagh-2019-joint-01.yaml`](../../attempts/cavanagh-2019-joint-01.yaml).
 
-- `reproduce_cavanagh_2019.ipynb`: the analysis. It takes about 22 minutes, most of it reading and processing 49 GB of EEG.
+- `reproduce_cavanagh_2019.ipynb`: the analysis. It takes about 15 minutes, most of it reading and processing 49 GB of EEG.
 - `dpx.py`: loading the tables and events at the pinned version, scoring behavior, exclusions.
 - `eeg_dpx.py`: the EEG pipeline (artifacts, ICA, surface Laplacian, wavelets, phase synchrony), in memory.
 - `stats_dpx.py`: the mixed model with autoregressive residuals, reliabilities and the cluster test.
