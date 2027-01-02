@@ -1,439 +1,541 @@
-"""Loading and measures for dandiset 001888 (Hristova et al. 2025, Epilepsia, doi:10.1111/epi.18606).
+"""Loading and measures for DANDI:001888, the EEG/EMG recordings of Hristova, Fasol et al. (2025).
 
-The dandiset holds one NWB file per rat: the full 72 to 99 h wireless EEG (14 skull-surface
-channels) and EMG (2 neck channels) at 250.4 Hz, an epochs table marking two consecutive 24-h
-baseline windows (BL1, BL2), and per baseline window the lab's automated outputs: sleep scores in
-5-s epochs, SWD (seizure) events, an SWD flag per 5-s epoch, per-hour seizure totals and per-state
-spectra.
+The files are streamed from the archive. Times inside a baseline day are seconds from zeitgeber time (ZT) 0, and the
+5-s scoring epochs of the two consecutive days BL1 and BL2 form arrays of shape (2, 17280).
 
-Where parameters come from:
-- 5-s epochs, 24-h windows from Zeitgeber time 0 (07:00, lights on), values averaged over the two
-  days, SWD state taken from the epoch before the SWD, wake-NREM transitions judged on the six
-  epochs before it: the paper's Supplementary Methods.
-- SWD epochs: the Methods exclude "SWD times" from the sleep states; here the epochs an SWD event
-  overlaps (scored_states mode "events", the main choice). The lab's sleep scorer
-  (AUTOMATIC-SLEEP-SCORER, commit 95b25fb, function correct.C) instead sets an epoch to SWD
-  (code 4) where its per-epoch SWD file holds 6; the dandiset stores that file as
-  `swd_epoch_counts` (mode "flag", a variant).
-- Spectra: the Supplementary Methods (third-order 0.2 to 100 Hz Butterworth band-pass, 5-s
-  epochs dropped when any sample exceeds 3000 (stated as mV; taken here as microvolts, as the
-  amplifier's full range is 13 mV), Welch with a Hann window and 50% overlap, each epoch
-  normalized to the animal's average spectrum over REM, NREM and wake). The Welch segment length
-  (2 s) is a common choice made here. The spectral-slope rejection (slope over 1 to 48 Hz from a
-  first-order polyfit, thresholds of -5 for the slope and 500 for the offset, units as stated
-  "log10(mV2)/Hz" and "mV") is not fully specified; window_epochs computes the slope and offset of
-  log10 power (mV^2/Hz) against log10 frequency, a reading chosen here, and the rejection is a
-  variant.
-- Channel: the Methods detect SWDs on S1_Tr_R and chose, by eye, the S1 channel (left or right)
-  with fewer artefacts for sleep scoring; that choice is not in the dandiset. S1_Tr_R is the main
-  channel here; the variant takes, per animal, whichever of S1_Tr_R and S1_Tr_L has fewer epochs
-  above the artefact threshold in the windows read.
-- Frequency bands: not defined in the paper. Common choices: delta 1-4, theta 4-8, sigma 10-15,
-  beta 15-30, gamma 30-48 Hz (BANDS); a contiguous variant is in BANDS_ALT.
-- Bouts: a run of consecutive epochs of one state; SWD epochs are a state of their own and so
-  end a bout. The paper does not define a bout; this is a common choice. A variant drops SWD
-  epochs before forming bouts, so a bout of one state interrupted by an SWD stays one bout
-  (state_measures, bridge=True).
+Where the method choices come from ("claims" is claims/hristova-2025.yaml, which cites the paper; "SM" is the
+Supplementary Methods, section "Absence seizure detection and sleep-wake scoring"):
+
+- SWD epochs are the epochs an SWD event overlaps; a bout is a run of one state; SWD epochs end a bout (claims).
+- The state of an SWD, and a wake-NREM transition in the six epochs before it (claims; SM: "SWD distribution across
+  wake and REM was determined by evaluating the first 5 second epoch prior to a seizure occurring, while the first 30
+  seconds (six epochs) prior were used to assess SWD initiation in NREM and wake-NREM transitions").
+- Spectra: third-order 0.2-100 Hz Butterworth, epochs with a sample above 3000 uV dropped, Welch with Hann taper and
+  50% overlap, each epoch divided by the animal's mean spectrum over wake, NREM and REM (claims; SM). The 2-s segments
+  and the bands are the claims file's. SM prints the limit as "3000 mV"; the recording range is 13 mV, so uV is meant.
+- Lost samples are bridged by a straight line before filtering, as the lab's scorer does (rat.patchsgn in
+  Sleep_autoscore_Beta.R of AUTOMATIC-SLEEP-SCORER, commit 95b25fb), and every epoch that holds one is dropped (claims).
+- "SM" does not name the channel of the spectra; the Results say "one representative channel". The claims file takes
+  S1_Tr_R. The first author's public code for the paper (CODE_BANDS below) plots channel 2, M2_anterior_R, a variant here.
+- The filter is run forwards and backwards, a standard choice: it only sets the phase and the slope outside the bands.
 """
 
 from __future__ import annotations
 
 import json
+import time
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 
 import h5py
 import numpy as np
 import pandas as pd
 import remfile
-from dandi.dandiapi import DandiAPIClient
 from scipy import signal, stats
 
-DANDISET_ID = "001888"
-DANDISET_VERSION = "draft"  # the dandiset has no published version
-DRAFT_MODIFIED = "2026-07-31T09:37:44.644146Z"  # the draft read for this entry
-N_ASSETS = 17
+DANDISET, VERSION = "001888", "0.261119.1736"      # the dataset as dandi:001888/0.261119.1736
+API = f"https://api.dandiarchive.org/api/dandisets/{DANDISET}/versions/{VERSION}/"
 
-
-FS = 250.4                      # Hz, Methods
-EPOCH_S = 5.0                   # s, Methods
-EPOCHS_PER_DAY = 17280
-STATES = {0: "Wake", 1: "NREM", 2: "REM", 4: "SWD"}
-SWD_FLAG = 6                    # value of the per-epoch SWD file that marks an SWD epoch (scorer code)
-DROPOUT = 32767                 # raw value written on all channels at once during signal loss
-ADC_MAX = 4095                  # 12-bit amplifier: valid codes are 0 to 4095
-ARTEFACT_UV = 3000.0            # Supplementary Methods
-WELCH_SEG_S = 2.0               # common choice
+WAKE, NREM, REM, SWD = 0, 1, 2, 4                   # 0-2 as stored in sleep_states; 4 as the lab's scorer writes SWD
+STATES = {"wake": WAKE, "NREM": NREM, "REM": REM}
+EPOCH_S, N_EPOCHS, DAY_S = 5, 17280, 86400
+RATE, EPOCH_SAMPLES = 250.4, 1252
+LOST = 32767                                        # raw value of a lost sample (description of the series)
 BANDS = {"delta": (1, 4), "theta": (4, 8), "sigma": (10, 15), "beta": (15, 30), "gamma": (30, 48)}
-BANDS_ALT = {"delta": (0.5, 4), "theta": (4, 8), "sigma": (8, 15), "beta": (15, 30), "gamma": (30, 100)}
-SWD_CHANNEL = "S1_Tr_R"         # AP -3.0, ML 2.8 right: the SWD detection channel of the Methods
-ALT_CHANNEL = "S1_Tr_L"         # the left S1 channel, the other channel the Methods chose from
-SLOPE_MIN, OFFSET_MAX = -5.0, 500.0  # spectral-slope rejection thresholds (Supplementary Methods)
-RAW_ZT_HOURS = (0, 4, 8, 12, 16, 20)  # one storage chunk (about 24 min) read at each of these ZT hours
+# The bands, and the limits of the spectral-slope step, in the public analysis code of one of the paper's first authors
+# (github.com/melissafasol/GRIN2B at commit fc5313c, notebooks/wake_power_barplots.ipynb and scripts/power.py). The paper
+# does not link that code, so it gives variants here and not the main analysis.
+CODE_BANDS = {"delta": (1, 5), "theta": (5, 10), "sigma": (10, 16), "beta": (16, 30), "gamma": (30, 48)}
+SLOPE_MIN, OFFSET_MAX = -5, 500                     # also the numbers in the SM
+# The SWD event times of GRIN2B-424 run on another clock than its traces and sleep states: they must be multiplied by
+# 1.02396 to fall on the SWDs of its own raw EEG. The value is measured in the notebook (cell finding-event-clock-424),
+# with no constant offset left.
+EVENT_CLOCK = {"424": 1.02396}
+WINDOWS = (b"baseline_window_1", b"baseline_window_2")
 
 
-# --- archive ------------------------------------------------------------------
+# ---- archive -------------------------------------------------------------------------------------------------------
 
-def check_version() -> dict:
-    """The draft's state; raises if it changed since this entry was written."""
-    with urllib.request.urlopen(f"https://api.dandiarchive.org/api/dandisets/{DANDISET_ID}/versions/"
-                                f"{DANDISET_VERSION}/info/") as r:
-        info = json.load(r)
-    if info["modified"] != DRAFT_MODIFIED or info["asset_count"] != N_ASSETS:
-        raise RuntimeError(f"draft of {DANDISET_ID} changed: modified {info['modified']}, "
-                           f"{info['asset_count']} assets (expected {DRAFT_MODIFIED}, {N_ASSETS})")
-    return info
-
-
-def assets():
-    ds = DandiAPIClient().get_dandiset(DANDISET_ID, DANDISET_VERSION)
-    return sorted(ds.get_assets(), key=lambda a: a.path)
+def _get(url, tries=5):
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as r:
+                return json.load(r)
+        except Exception:
+            if attempt == tries - 1:
+                raise
+            time.sleep(2 * (attempt + 1))
 
 
-def _open(url):
+def list_files():
+    """One row per file of the pinned version: animal, path, size, and where to stream it from."""
+    rows = []
+    for a in _get(API + "assets/?page_size=200")["results"]:
+        meta = _get(f"{API}assets/{a['asset_id']}/")
+        rows.append(dict(animal=a["path"].split("/")[0].replace("sub-GRIN2B-", ""), path=a["path"], size=a["size"],
+                         url=next(u for u in meta["contentUrl"] if "s3" in u)))
+    return pd.DataFrame(rows).sort_values("animal").set_index("animal")
+
+
+def open_nwb(url):
     return h5py.File(remfile.File(url), "r")
 
 
-def _str(x):
-    v = x[()]
-    return v.decode() if isinstance(v, bytes) else v
+def _table(f, path):
+    if path not in f:
+        return None
+    return {k: f[path][k][:] for k in f[path].attrs["colnames"] if k not in ("tags", "group")}
 
 
-def _table(g) -> pd.DataFrame:
-    cols = {}
-    for k in g.attrs["colnames"]:
-        v = g[k][:]
-        if v.dtype == object:
-            v = np.array([s.decode() if isinstance(s, bytes) else s for s in v], dtype=object)
-        cols[k] = v
-    return pd.DataFrame(cols)
+def _load_tables(args):
+    animal, url = args
+    with open_nwb(url) as f:
+        text = lambda p: f[p][()].decode()
+        eeg, emg = f["acquisition/EEGElectricalSeries"], f["acquisition/EMGElectricalSeries"]
+        return dict(
+            animal=animal, url=url, genotype=text("general/subject/genotype"), sex=text("general/subject/sex"),
+            session_start=text("session_start_time"), windows=f["intervals/epochs/start_time"][:],
+            window_stops=f["intervals/epochs/stop_time"][:], epochs=_table(f, "intervals/epochs"),
+            sleep=_table(f, "processing/behavior/sleep_states"), events=_table(f, "processing/behavior/seizure_events"),
+            flags=_table(f, "processing/behavior/swd_epochs"),
+            hourly=_table(f, "processing/behavior/seizure_counts_by_zt_hour"),
+            spectra=_table(f, "processing/ecephys/sleep_state_power_spectra"),
+            electrodes=_table(f, "general/extracellular_ephys/electrodes"),
+            eeg_shape=eeg["data"].shape, emg_shape=emg["data"].shape, rate=eeg["starting_time"].attrs["rate"],
+            uv_per_code=eeg["data"].attrs["conversion"] * 1e6, chunk=eeg["data"].chunks[0],
+            eeg_description=eeg.attrs["description"])
 
 
-def load_session(asset) -> dict:
-    """Metadata and the processed tables of one file (not the raw signals)."""
-    url = asset.get_content_url(follow_redirects=1, strip_query=True)
-    f = _open(url)
-    subj = {k: _str(f["general/subject"][k]) for k in f["general/subject"]}
-    eeg, emg = f["acquisition/EEGElectricalSeries"], f["acquisition/EMGElectricalSeries"]
-    elec = f["general/extracellular_ephys/electrodes"]
-    channel_names = [s.decode() if isinstance(s, bytes) else s for s in elec["channel_name"][:]]
-    beh, ece = f["processing/behavior"], f["processing/ecephys"]
-    s = {
-        "path": asset.path, "url": url,
-        "subject_id": subj["subject_id"], "sex": subj.get("sex"), "age": subj.get("age"),
-        "species": subj.get("species"), "strain": subj.get("strain"),
-        "subject_fields": sorted(subj),
-        "session_start_time": _str(f["session_start_time"]),
-        "eeg_shape": eeg["data"].shape, "emg_shape": emg["data"].shape,
-        "eeg_chunks": eeg["data"].chunks, "rate": float(eeg["starting_time"].attrs["rate"]),
-        "starting_time": float(eeg["starting_time"][()]),
-        "conversion": float(eeg["data"].attrs["conversion"]), "offset": float(eeg["data"].attrs["offset"]),
-        "unit": eeg["data"].attrs["unit"],
-        "eeg_channels": [channel_names[i] for i in eeg["electrodes"][:]],
-        "emg_channels": [channel_names[i] for i in emg["electrodes"][:]],
-        "epochs": _table(f["intervals/epochs"]).drop(columns=["tags_index"], errors="ignore"),
-        "sleep_states": _table(beh["sleep_states"]),
-        "swd_flags": _table(beh["swd_epoch_counts"]),
-        "seizure_totals_by_zt": _table(beh["seizure_totals_by_zt"]),
-        "seizures": (_table(beh["seizure_events"]) if "seizure_events" in beh
-                     else pd.DataFrame(columns=["start_time", "stop_time", "duration", "baseline_window"])),
-        "spectra": _table(ece["sleep_state_power_spectra"]),
-        "descriptions": {k: beh[k].attrs.get("description", "") for k in beh} |
-                        {k: ece[k].attrs.get("description", "") for k in ece},
-    }
-    g = subj.get("genotype")
-    s["genotype"] = {"het": "Het", "wt": "WT"}[g.lower()] if g else None
-    s["genotype_stored"] = g
-    s["animal"] = int(s["subject_id"].split("-")[1])
-    s["epochs"]["tags"] = [t.decode() if isinstance(t, bytes) else t
-                           for t in f["intervals/epochs/tags"][:]]
-    s["days"] = _days(s)
-    return s
-
-
-def load_all(max_workers: int = 6) -> list[dict]:
-    with ThreadPoolExecutor(max_workers) as ex:
-        return list(ex.map(load_session, assets()))
-
-
-# --- one baseline day ---------------------------------------------------------
-
-def _days(s) -> list[dict]:
-    """Per baseline window: the epoch grid, scores, SWD flags and SWD events, times from its start."""
-    out = []
-    for _, ep in s["epochs"].iterrows():
-        bl = ep["tags"]
-        st = s["sleep_states"][s["sleep_states"].baseline_window == bl].sort_values("start_time")
-        fl = s["swd_flags"][s["swd_flags"].baseline_window == bl].sort_values("start_time")
-        sz = s["seizures"][s["seizures"].baseline_window == bl].sort_values("start_time")
-        t0 = float(ep["start_time"])
-        out.append({
-            "bl": bl, "t0": t0, "t1": float(ep["stop_time"]),
-            "epoch_start": st.start_time.to_numpy() - t0,
-            "states": st.sleep_score.to_numpy().astype(int),
-            "flags": fl.swd_count.to_numpy().astype(int),
-            "flag_start": fl.start_time.to_numpy() - t0,
-            "sz_start": sz.start_time.to_numpy(float) - t0, "sz_stop": sz.stop_time.to_numpy(float) - t0,
-            "sz_dur": sz.duration.to_numpy(float),
-        })
+def load_tables(files, workers=8):
+    """Everything in the files but the raw traces, one dict per animal. Processes, as h5py reads one file at a time."""
+    with ProcessPoolExecutor(workers) as pool:
+        out = list(pool.map(_load_tables, files.url.items()))
+    for d in out:
+        if d["genotype"] not in ("WT", "LE-Grin2bem1Mcwi"):
+            raise ValueError(f"unknown genotype {d['genotype']} in {d['animal']}")
+        d["het"] = d["genotype"] != "WT"
+        d["stored"] = d["sleep"]["sleep_score"].reshape(2, N_EPOCHS)
+        d["swd_stored"] = swd_events(d)
+        d["swd"] = [e * EVENT_CLOCK.get(d["animal"], 1.0) for e in d["swd_stored"]]
     return out
 
 
-def scored_states(day, mode: str = "events") -> np.ndarray:
-    """Sleep scores with SWD epochs as state 4.
+# ---- SWD events and states -----------------------------------------------------------------------------------------
 
-    mode "events": where an SWD event overlaps the epoch (Methods; main).
-    mode "flag": where the per-epoch SWD file holds 6 (the scorer code).
-    mode "stored": the stored scores, which hold no SWD state.
-    """
-    s = day["states"].copy()
-    if mode == "flag":
-        s[day["flags"] == SWD_FLAG] = 4
-    elif mode == "events":
-        s[event_epochs(day)] = 4
-    elif mode != "stored":
-        raise ValueError(mode)
-    return s
+def swd_events(d):
+    """[start, stop] of each SWD event in seconds from ZT 0, one array per day. A file without the table has none."""
+    if d["events"] is None:
+        return [np.zeros((0, 2)), np.zeros((0, 2))]
+    e, out = d["events"], []
+    for w, start in zip(WINDOWS, d["windows"]):
+        k = e["baseline_window"] == w
+        out.append(np.round(np.c_[e["start_time"][k], e["stop_time"][k]] - start, 3))
+    return out
 
 
-def event_epochs(day) -> np.ndarray:
-    """Boolean per epoch: an SWD event overlaps it."""
-    m = np.zeros(len(day["states"]), bool)
-    for a, b in zip(day["sz_start"], day["sz_stop"]):
-        m[int(a // EPOCH_S): int(np.ceil(b / EPOCH_S))] = True
+def as_stored(data):
+    """The same animals with the SWD event times as the files have them (only GRIN2B-424 differs)."""
+    return [{**d, "swd": d["swd_stored"]} for d in data]
+
+
+def swd_epoch_mask(d, rule="overlap"):
+    """Which epochs are SWD. 'overlap': an event overlaps them (main). 'flag': the lab scorer's rule, the point 0.1 s
+    into the epoch lies in an event (it gives the files' swd_epochs table). 'none': no epoch."""
+    m = np.zeros((2, N_EPOCHS), bool)
+    point = np.arange(N_EPOCHS) * EPOCH_S + 0.1
+    for day, events in enumerate(d["swd"]):
+        for a, b in events:
+            if rule == "overlap":
+                m[day, int(a // EPOCH_S):int(np.ceil(b / EPOCH_S - 1e-9))] = True
+            elif rule == "flag":
+                m[day] |= (point >= a - 1e-3) & (point <= b + 1e-3)
     return m
 
 
-def runs(states: np.ndarray):
-    """(state, length in epochs) of each run of consecutive equal states."""
-    change = np.flatnonzero(np.diff(states)) + 1
-    starts = np.r_[0, change]
-    lengths = np.diff(np.r_[starts, len(states)])
-    return states[starts], lengths
+def event_power(events, power, scales=1.0, shifts=0.0):
+    """Mean of a 0.2-s power trace inside the SWD events, with the event times scaled and then shifted (s), for every pair
+    of a scale and a shift. The power is integrated between the exact event limits."""
+    c, edge = np.r_[0, np.cumsum(power, dtype=float)], np.arange(len(power) + 1) / 5
+    out = np.array([[np.diff(np.interp(events * a + b, edge, c)).sum() for b in np.atleast_1d(shifts)] for a in np.atleast_1d(scales)])
+    out = out / (5 * np.atleast_1d(scales)[:, None] * max(1e-9, np.diff(events).sum()))
+    return float(out[0, 0]) if np.ndim(scales) == np.ndim(shifts) == 0 else out
 
 
-def state_measures(states: np.ndarray, bridge: bool = False) -> dict:
-    """Minutes, number of bouts and mean bout duration (s) of wake, NREM and REM in one day.
-
-    With bridge=True, SWD epochs (state 4) are dropped before bouts are formed, so they do not
-    split a bout; minutes are unchanged.
-    """
-    codes, lengths = runs(states[states != 4] if bridge else states)
-    out = {}
-    for c, name in ((0, "wake"), (1, "nrem"), (2, "rem")):
-        L = lengths[codes == c]
-        out[f"{name}_min"] = (states == c).sum() * EPOCH_S / 60
-        out[f"{name}_bouts"] = len(L)
-        out[f"{name}_bout_s"] = L.mean() * EPOCH_S if len(L) else np.nan
-    return out
+def log_power(power):
+    """z-scored log of a 0.2-s power trace, its top 0.1% clipped."""
+    x = np.log(np.minimum(power, np.quantile(power, 0.999)) + 1)
+    return (x - x.mean()) / x.std()
 
 
-def exact_minutes(day) -> dict:
-    """Minutes of wake, NREM and REM in the stored scores, less the SWD time inside each epoch.
-
-    Removes the SWD time itself (event start to stop), where removing SWD epochs removes whole
-    5-s epochs.
-    """
-    swd_s = np.zeros(len(day["states"]))
-    for a, b in zip(day["sz_start"], day["sz_stop"]):
-        for k in range(int(a // EPOCH_S), int(np.ceil(b / EPOCH_S))):
-            swd_s[k] += min(b, (k + 1) * EPOCH_S) - max(a, k * EPOCH_S)
-    left = EPOCH_S - np.minimum(swd_s, EPOCH_S)
-    return {f"{name}_min": left[day["states"] == c].sum() / 60
-            for c, name in ((0, "wake"), (1, "nrem"), (2, "rem"))}
+def states(d, rule="overlap"):
+    s = d["stored"].copy()
+    s[swd_epoch_mask(d, rule)] = SWD
+    return s
 
 
-def hourly_minutes(states: np.ndarray, code: int) -> np.ndarray:
-    return (states.reshape(24, -1) == code).sum(1) * EPOCH_S / 60
+def bouts(day_states):
+    """State and length (epochs) of each run of one state."""
+    cuts = np.r_[0, np.flatnonzero(np.diff(day_states)) + 1, len(day_states)]
+    return day_states[cuts[:-1]], np.diff(cuts)
 
 
-def swd_measures(day) -> dict:
-    n = len(day["sz_start"])
-    hours = np.floor(day["sz_start"] / 3600).astype(int)
-    return {"swd_n": n, "swd_mean_s": day["sz_dur"].mean() if n else np.nan,
-            "swd_total_min": day["sz_dur"].sum() / 60,
-            "swd_light": int((hours < 12).sum()), "swd_dark": int((hours >= 12).sum()),
-            "swd_hourly": np.bincount(hours, minlength=24)[:24]}
+def _nanmean(x):
+    x = np.asarray(x, float)
+    return x[~np.isnan(x)].mean() if (~np.isnan(x)).any() else np.nan
 
 
-def swd_onsets(day, nrem_rule: str = "prev") -> pd.DataFrame:
-    """State before each SWD, from the stored scores.
-
-    The state is that of the 5-s epoch before the epoch holding the SWD start. With nrem_rule "any6"
-    an SWD is called NREM when any of the six epochs before it is NREM. `transition` is True when
-    the six epochs before the SWD hold a change from wake to NREM.
-    """
-    st = day["states"]
-    k = (day["sz_start"] // EPOCH_S).astype(int)
+def swd_measures(data):
+    """SWD number, mean duration (s) and total duration (min) per day, averaged over the two days. The mean duration
+    is missing for a day without SWDs."""
     rows = []
-    for i in k:
-        prev = st[i - 1] if i >= 1 else st[0]
-        six = st[max(i - 6, 0):i]
-        trans = bool(np.any((six[:-1] == 0) & (six[1:] == 1))) if len(six) > 1 else False
-        state = prev
-        if nrem_rule == "any6" and np.any(six == 1):
-            state = 1
-        rows.append({"state": int(state), "transition": trans})
-    return pd.DataFrame(rows, columns=["state", "transition"])
+    for d in data:
+        dur = [e[:, 1] - e[:, 0] for e in d["swd"]]
+        rows.append(dict(animal=d["animal"], het=d["het"], sex=d["sex"], number=np.mean([len(x) for x in dur]),
+                         mean_duration=_nanmean([x.mean() if len(x) else np.nan for x in dur]),
+                         total_min=np.mean([x.sum() / 60 for x in dur])))
+    return pd.DataFrame(rows).set_index("animal")
 
 
-# --- raw signals --------------------------------------------------------------
-
-def raw_windows(s, zt_hours=RAW_ZT_HOURS) -> list[dict]:
-    """For each baseline day, the storage chunk of raw EEG and EMG holding each ZT hour in zt_hours.
-
-    Returns the SWD-detection EEG channel (eeg), the left S1 channel (eeg_alt) and both EMG
-    channels as raw integer codes, with the time (s from the start of the day) of the first sample.
-    """
-    f = _open(s["url"])
-    eeg, emg = f["acquisition/EEGElectricalSeries/data"], f["acquisition/EMGElectricalSeries/data"]
-    chunk = eeg.chunks[0]
-    ch = s["eeg_channels"].index(SWD_CHANNEL)
-    ch_alt = s["eeg_channels"].index(ALT_CHANNEL)
-    out = []
-    for day in s["days"]:
-        for zt in zt_hours:
-            i0 = int(round((day["t0"] + zt * 3600) * FS)) // chunk * chunk
-            i1 = min(i0 + chunk, eeg.shape[0])
-            x = eeg[i0:i1, :]
-            out.append({"bl": day["bl"], "zt": zt, "t_start": i0 / FS - day["t0"],
-                        "eeg": x[:, ch], "eeg_alt": x[:, ch_alt], "emg": emg[i0:i1, :]})
-    return out
-
-
-def _volts_uv(codes, s):
-    """Microvolts with the DC level removed (the files store unsigned codes with offset 0).
-
-    Samples that are not valid 12-bit codes (signal loss, 32767; negative or above 4095) are bad.
-    """
-    x = codes.astype(float)
-    bad = (codes < 0) | (codes > ADC_MAX)
-    x[bad] = np.nan
-    x = (x - np.nanmedian(x)) * s["conversion"] * 1e6
-    return x, bad
-
-
-def window_epochs(win, s, day, channel: str = "eeg") -> pd.DataFrame:
-    """Per whole 5-s epoch of the day's grid inside a raw window: EEG Welch PSD (Methods filter and
-    artefact rule), its spectral slope and offset, EMG 60-90 Hz log power (right minus left), and
-    whether the epoch is usable. `channel` is "eeg" (S1_Tr_R) or "eeg_alt" (S1_Tr_L)."""
-    eeg, bad = _volts_uv(win[channel], s)
-    emg_r, bad_r = _volts_uv(win["emg"][:, 0], s)
-    emg_l, bad_l = _volts_uv(win["emg"][:, 1], s)
-    bad = bad | bad_r | bad_l
-    sos = signal.butter(3, [0.2, 100], btype="bandpass", fs=FS, output="sos")
-    filled = np.where(bad, 0.0, eeg)
-    filt = signal.sosfiltfilt(sos, filled)
-    emg = np.where(bad, 0.0, emg_r - emg_l)
-    n = len(filt)
-    first = int(np.ceil(win["t_start"] / EPOCH_S))
-    rows, psds = [], []
-    nseg = int(WELCH_SEG_S * FS)
-    pad = int(FS)  # one second around an epoch must be free of dropouts (filter edges)
-    fw = welch_freq()
-    fit_band = (fw >= 1) & (fw <= 48)
-    k = first
-    while True:
-        a = int(round((k * EPOCH_S - win["t_start"]) * FS))
-        b = a + int(round(EPOCH_S * FS))
-        if b > n:
-            break
-        if k >= len(day["states"]):
-            break
-        seg = filt[a:b]
-        dropout = bad[max(a - pad, 0):min(b + pad, n)].any()
-        artefact = np.abs(seg).max() > ARTEFACT_UV
-        freq, p = signal.welch(seg, fs=FS, window="hann", nperseg=nseg, noverlap=nseg // 2)
-        fe, pe = signal.welch(emg[a:b], fs=FS, window="hann", nperseg=nseg, noverlap=nseg // 2)
-        emg_pow = np.log10(pe[(fe >= 60) & (fe <= 90)].mean() + 1e-12)
-        # log10 power in mV^2/Hz (1 uV^2 = 1e-6 mV^2) against log10 frequency, 1-48 Hz
-        slope, offset = np.polyfit(np.log10(fw[fit_band]), np.log10(p[fit_band] * 1e-6 + 1e-30), 1)
-        rows.append({"epoch": k, "dropout": bool(dropout), "artefact": bool(artefact),
-                     "emg_logpow": emg_pow, "slope": slope, "offset": offset})
-        psds.append(p)
-        k += 1
-    df = pd.DataFrame(rows)
-    df["psd"] = list(psds)
-    return df
-
-
-def welch_freq() -> np.ndarray:
-    """Frequencies of the PSDs returned by window_epochs."""
-    return np.fft.rfftfreq(int(WELCH_SEG_S * FS), 1 / FS)
-
-
-def swd_band_series(win, s, bin_s: float = 0.5):
-    """EEG 5-10 Hz power (log) in bins of bin_s seconds, and bin centre times from the day's start."""
-    eeg, bad = _volts_uv(win["eeg"], s)
-    sos = signal.butter(3, [5, 10], btype="bandpass", fs=FS, output="sos")
-    y = signal.sosfiltfilt(sos, np.where(bad, 0.0, eeg)) ** 2
-    m = int(round(bin_s * FS))
-    nb = len(y) // m
-    p = np.log10(y[:nb * m].reshape(nb, m).mean(1) + 1e-6)
-    okb = ~bad[:nb * m].reshape(nb, m).any(1)
-    t = win["t_start"] + (np.arange(nb) + 0.5) * m / FS
-    return t, p, okb
-
-
-def in_events(t, starts, stops, shift: float = 0.0) -> np.ndarray:
-    """Boolean per time: inside an event once the events are shifted by `shift` seconds."""
-    a, b = starts + shift, stops + shift
-    i = np.searchsorted(a, t, side="right") - 1
-    ok = i >= 0
-    out = np.zeros(len(t), bool)
-    out[ok] = t[ok] < b[i[ok]]
-    return out
-
-
-def band_power(freq, psd, bands=BANDS) -> dict:
-    return {b: psd[(freq >= lo) & (freq < hi)].mean() for b, (lo, hi) in bands.items()}
-
-
-# --- statistics ---------------------------------------------------------------
-
-def split_plot_anova(df: pd.DataFrame, value: str, subject: str, between: str, within: str) -> pd.DataFrame:
-    """F tests of a random-intercept model with one between-subject and one within-subject factor.
-
-    For complete data this is the classical split-plot ANOVA, which a linear mixed model with a
-    random intercept per animal (the paper's lmerTest) reproduces: the between factor is tested
-    against the subject error, the within factor and the interaction against the residual.
-    """
-    d = df[[value, subject, between, within]].copy()
-    grand = d[value].mean()
-    a_lv, b_lv = sorted(d[between].unique()), sorted(d[within].unique())
-    nb = len(b_lv)
-    subj = d.groupby(subject).agg(m=(value, "mean"), g=(between, "first"))
-    N = len(subj)
-    gmean = d.groupby(between)[value].mean()
-    n_g = subj.groupby("g").size()
-    ss_a = sum(n_g[g] * nb * (gmean[g] - grand) ** 2 for g in a_lv)
-    ss_s = nb * sum((subj.m - gmean[subj.g].to_numpy()) ** 2)
-    cell = d.groupby([between, within])[value].mean()
-    wmean = d.groupby(within)[value].mean()
-    ss_b = N * sum((wmean - grand) ** 2)
-    ss_ab = sum(n_g[g] * (cell[(g, w)] - gmean[g] - wmean[w] + grand) ** 2 for g in a_lv for w in b_lv)
-    ss_t = ((d[value] - grand) ** 2).sum()
-    ss_r = ss_t - ss_a - ss_s - ss_b - ss_ab
-    df_a, df_s, df_b = len(a_lv) - 1, N - len(a_lv), nb - 1
-    df_ab, df_r = df_a * df_b, (N - len(a_lv)) * (nb - 1)
+def sleep_measures(data, rule="overlap"):
+    """Minutes, number of bouts and mean bout duration (s) per day of each state, averaged over the two days."""
     rows = []
-    for name, ss, dfn, err, dfd in ((between, ss_a, df_a, ss_s, df_s), (within, ss_b, df_b, ss_r, df_r),
-                                    (f"{between} x {within}", ss_ab, df_ab, ss_r, df_r)):
-        F = (ss / dfn) / (err / dfd)
-        rows.append({"effect": name, "F": F, "df": dfn, "df_error": dfd, "p": stats.f.sf(F, dfn, dfd)})
-    return pd.DataFrame(rows)
+    for d in data:
+        s, row = states(d, rule), dict(animal=d["animal"], het=d["het"])
+        for name, code in STATES.items():
+            per_day = [bouts(day) for day in s]
+            row[f"{name}_min"] = (s == code).sum(1).mean() * EPOCH_S / 60
+            row[f"{name}_bouts"] = np.mean([(v == code).sum() for v, _ in per_day])
+            row[f"{name}_bout_s"] = np.mean([n[v == code].mean() * EPOCH_S for v, n in per_day])
+        rows.append(row)
+    return pd.DataFrame(rows).set_index("animal")
 
 
-def two_group(x_wt, x_het, test: str) -> dict:
-    """The paper's two-group tests (WT first, as in its reported statistics)."""
-    x_wt, x_het = np.asarray(x_wt, float), np.asarray(x_het, float)
-    if test == "t":
-        r = stats.ttest_ind(x_wt, x_het)
-        return {"test": "t", "stat": r.statistic, "df": len(x_wt) + len(x_het) - 2, "p": r.pvalue}
-    if test == "welch":
-        r = stats.ttest_ind(x_wt, x_het, equal_var=False)
-        return {"test": "Welch t", "stat": r.statistic, "df": r.df, "p": r.pvalue}
-    if test == "wilcoxon":
-        r = stats.mannwhitneyu(x_wt, x_het, alternative="two-sided")
-        return {"test": "Wilcoxon rank-sum (W)", "stat": r.statistic, "df": np.nan, "p": r.pvalue}
-    raise ValueError(test)
+def hourly_swd(data):
+    """Animals x 24: SWDs that start in each ZT hour, mean of the two days."""
+    edges = np.arange(25) * 3600
+    return np.array([np.mean([np.histogram(e[:, 0], edges)[0] for e in d["swd"]], 0) for d in data])
+
+
+def hourly_minutes(data, code, rule="overlap"):
+    return np.array([(states(d, rule) == code).reshape(2, 24, 720).sum(2).mean(0) * EPOCH_S / 60 for d in data])
+
+
+def swd_context(data):
+    """One row per SWD: the stored state of the epoch before the one that holds its start, whether that epoch is itself an
+    SWD epoch, the state of the last epoch before it that is not, whether any of the six epochs before is NREM, and
+    whether they hold a wake epoch followed directly by a NREM epoch. The days are consecutive, so epochs before ZT 0 of
+    BL2 come from BL1."""
+    rows = []
+    for d in data:
+        s, swd = d["stored"].ravel(), swd_epoch_mask(d).ravel()
+        free = np.flatnonzero(~swd)
+        for day, events in enumerate(d["swd"]):
+            for start in events[:, 0]:
+                i = day * N_EPOCHS + int(start // EPOCH_S)
+                if i == 0:
+                    continue                         # no epoch before it (counted by the notebook)
+                six = s[max(0, i - 6):i]
+                last = free[max(0, np.searchsorted(free, i) - 1)]
+                rows.append((d["animal"], d["het"], day, s[i - 1], swd[i - 1], s[last], (six == NREM).any(),
+                             ((six[:-1] == WAKE) & (six[1:] == NREM)).any()))
+    t = pd.DataFrame(rows, columns=["animal", "het", "day", "before", "after_swd", "before_swds", "nrem_in_six", "transition"])
+    t["before_six"] = np.where(t.nrem_in_six, NREM, t.before)
+    return t
+
+
+# ---- tests ---------------------------------------------------------------------------------------------------------
+
+def rank_sum(wt, het):
+    """Wilcoxon rank-sum test; W is R's (the U of the wild types). Exact without ties and normal with them, as R's
+    wilcox.test does below 50 animals per group."""
+    wt, het = np.asarray(wt, float), np.asarray(het, float)
+    ties = len(np.unique(np.r_[wt, het])) < len(wt) + len(het)
+    r = stats.mannwhitneyu(wt, het, method="asymptotic" if ties else "exact")
+    return r.statistic, r.pvalue
+
+
+def split_plot(y, het):
+    """F and p of a split-plot ANOVA, y animals x levels: genotype between, level within, and their interaction. The
+    groups differ in size, so the test of the level depends on the type of sum of squares; both are given. 'level' is
+    type III (lmerTest's default), 'level_II' type II (car's default). Genotype and interaction do not depend on it."""
+    y, het = np.asarray(y, float), np.asarray(het, bool)
+    n, k = y.shape
+    a, b = y[~het], y[het]
+    ss_g = sum(k * len(g) * (g.mean() - y.mean()) ** 2 for g in (a, b))
+    ms_subject = sum(k * ((g.mean(1) - g.mean()) ** 2).sum() for g in (a, b)) / (n - 2)
+    df_e = (n - 2) * (k - 1)
+    ms_e = sum(((g - g.mean(1, keepdims=True) - g.mean(0) + g.mean()) ** 2).sum() for g in (a, b)) / df_e
+    pa, pb = a.mean(0) - a.mean(), b.mean(0) - b.mean()
+    weight = len(a) * len(b) / n
+    f = dict(genotype=ss_g / ms_subject,
+             level=4 * weight * (((pa + pb) / 2) ** 2).sum() / (k - 1) / ms_e,
+             level_II=n * ((y.mean(0) - y.mean()) ** 2).sum() / (k - 1) / ms_e,
+             interaction=weight * ((pa - pb) ** 2).sum() / (k - 1) / ms_e)
+    out = {name: (v, stats.f.sf(v, *((1, n - 2) if name == "genotype" else (k - 1, df_e)))) for name, v in f.items()}
+    out["ms_subject_over_error"] = ms_subject / ms_e  # above 1: the mixed model has the same F tests
+    return out
+
+
+def two_way(long, value, a, b):
+    """Type II two-way ANOVA with interaction, and the Tukey-Kramer p of the pairs of `a` within each level of `b`, over
+    all a-by-b groups. Written out here, as statsmodels integrates all 45 pairs (the notebook compares the two)."""
+    y = long[value].to_numpy(float)
+    la, lb = (pd.Categorical(long[k].astype(str)) for k in (a, b))
+    da, db = (np.eye(len(c.categories))[c.codes] for c in (la, lb))
+    cells = (da[:, :, None] * db[:, None, :]).reshape(len(y), -1)
+
+    def rss(x):
+        return ((y - x @ np.linalg.lstsq(x, y, rcond=None)[0]) ** 2).sum()
+    full, both, ka, kb = rss(cells), rss(np.c_[da, db]), da.shape[1], db.shape[1]
+    df = len(y) - ka * kb
+    mse, out = full / df, {}
+    for name, ss, k in ((a, rss(db) - both, ka - 1), (b, rss(da) - both, kb - 1), ("interaction", both - full, (ka - 1) * (kb - 1))):
+        out[name] = ss / k / mse, stats.f.sf(ss / k / mse, k, df)
+    n = cells.sum(0).reshape(ka, kb)
+    mean = (cells.T @ y).reshape(ka, kb) / n
+    q = np.abs(mean[0] - mean[1]) / np.sqrt(mse / 2 * (1 / n[0] + 1 / n[1]))
+    return out, {k: float(p) for k, p in zip(lb.categories, stats.studentized_range.sf(q, ka * kb, df).clip(0, 1))}
+
+
+def two_way_statsmodels(long, value, a, b):
+    """The same from statsmodels, for comparison."""
+    import statsmodels.api as sm
+    import statsmodels.formula.api as smf
+    from statsmodels.stats.multicomp import pairwise_tukeyhsd
+    t = pd.DataFrame({"y": long[value], "a": long[a].astype(str), "b": long[b].astype(str)})
+    table = sm.stats.anova_lm(smf.ols("y ~ C(a) * C(b)", t).fit(), typ=2)
+    hsd = pairwise_tukeyhsd(t.y.to_numpy(), (t.a + "|" + t.b).to_numpy())
+    pairs = {}
+    for (i, j), p in zip(zip(*np.triu_indices(len(hsd.groupsunique), 1)), hsd.pvalues):
+        (_, b1), (_, b2) = (str(hsd.groupsunique[q]).split("|") for q in (i, j))
+        if b1 == b2:
+            pairs[b1] = float(p)
+    names = {"C(a)": a, "C(b)": b, "C(a):C(b)": "interaction"}
+    return {names[i]: (table.F[i], table["PR(>F)"][i]) for i in names}, pairs
+
+
+# ---- raw traces ----------------------------------------------------------------------------------------------------
+
+def _bridge(x, lost):
+    if lost.any() and not lost.all():
+        i = np.arange(len(x))
+        x[lost] = np.interp(i[lost], i[~lost], x[~lost])
+    return x
+
+
+def epoch_spectra(task):
+    """Stream the two baseline days of one animal and return, per channel asked for, the Welch spectrum (uV^2/Hz, 0-48
+    Hz) of each 5-s epoch, which epochs are usable, the slope and offset of a line through its power as the first author's
+    code fits them (one 5-s Hann segment, 0-125 Hz), and the 5-20 Hz power in 0.2-s bins of the first channel. Epochs lie
+    on the scoring grid. Chunks are read one at a time and only the channels needed are kept. Lost samples are located on
+    the first channel; 'lost_elsewhere' counts, per channel, the samples lost there and not on the first."""
+    animal, url, windows, channels = task
+    freq = np.fft.rfftfreq(501, 1 / RATE)
+    keep = freq <= 48
+    band = signal.butter(3, [0.2, 100], "bandpass", fs=RATE, output="sos")
+    fast = signal.butter(3, [5, 20], "bandpass", fs=RATE, output="sos")
+    out = dict(animal=animal, freq=freq[keep], psd={c: [] for c in channels}, ok={c: [] for c in channels},
+               lost=[], too_high={c: [] for c in channels}, line={c: [] for c in channels}, power=[],
+               lost_elsewhere={c: 0 for c in channels})
+    f626 = np.arange(626) * RATE / EPOCH_SAMPLES
+    f626_c = f626 - f626.mean()
+    with open_nwb(url) as f:
+        data = f["acquisition/EEGElectricalSeries/data"]
+        scale, step = data.attrs["conversion"] * 1e6, data.chunks[0]
+        out["chunk"] = step
+        for start in windows:
+            first = int(round(start * RATE))
+            last = first + N_EPOCHS * EPOCH_SAMPLES
+            raw = np.empty((last - first, len(channels)), np.int16)
+            for c in range(first // step, (last - 1) // step + 1):
+                lo, hi = max(first, c * step), min(last, (c + 1) * step)
+                raw[lo - first:hi - first] = data[lo:hi][:, channels]
+            lost = raw[:, 0] == LOST
+            lost_epoch = lost.reshape(N_EPOCHS, -1).mean(1)
+            out["lost"].append(lost_epoch)
+            for j, c in enumerate(channels):
+                out["lost_elsewhere"][c] += int(((raw[:, j] == LOST) != lost).sum())
+                x = _bridge(raw[:, j].astype(np.float64), lost) * scale
+                x -= x.mean()
+                if j == 0:
+                    p = signal.sosfiltfilt(fast, x) ** 2
+                    q = np.linspace(0, len(p), DAY_S * 5 + 1).round().astype(int)
+                    out["power"].append((np.add.reduceat(p, q[:-1]) / np.diff(q)).astype(np.float32))
+                    del p
+                x = signal.sosfiltfilt(band, x).reshape(N_EPOCHS, EPOCH_SAMPLES)
+                high = np.abs(x).max(1) > 3000
+                spec, line = np.empty((N_EPOCHS, keep.sum()), np.float32), np.empty((N_EPOCHS, 2), np.float32)
+                for a in range(0, N_EPOCHS, 2880):
+                    spec[a:a + 2880] = signal.welch(x[a:a + 2880], RATE, "hann", 501, 250)[1][:, keep]
+                    whole = signal.welch(x[a:a + 2880], RATE, "hann", EPOCH_SAMPLES)[1][:, :626]
+                    slope = whole @ f626_c / (f626_c @ f626_c)
+                    line[a:a + 2880] = np.c_[slope, whole.mean(1) - slope * f626.mean()]
+                out["line"][c].append(line)
+                out["psd"][c].append(spec)
+                out["too_high"][c].append(high)
+                out["ok"][c].append((lost_epoch == 0) & ~high)
+                del x
+    for k in ("psd", "ok", "too_high", "line"):
+        out[k] = {c: np.stack(v) for c, v in out[k].items()}
+    out["lost"], out["power"] = np.stack(out["lost"]), np.stack(out["power"])
+    return out
+
+
+def all_epoch_spectra(data, workers=3):
+    """epoch_spectra for every animal: channel S1_Tr_R (index 0), the channel the lab's sleep scorer used, and, where that
+    is another one, M2_anterior_R (index 2), the channel of the figures in the first author's code. Each animal gets
+    'scorer', the index of the scorer's channel on each day (375 and 404 were scored on a different one each day)."""
+    tasks = []
+    for d in data:
+        names = d["electrodes"]["channel_name"].tolist()
+        d["scorer"] = [names.index(c) for c in d["epochs"]["sleep_scoring_eeg_channel"]]
+        tasks.append((d["animal"], d["url"], d["windows"],
+                      [names.index(b"S1_Tr_R")] + sorted({*d["scorer"], names.index(b"M2_anterior_R")})))
+    with ProcessPoolExecutor(workers) as pool:
+        return {r["animal"]: r for r in pool.map(epoch_spectra, tasks)}
+
+
+def window_mask(d, zts=(0, 4, 8, 12, 16, 20)):
+    """Epochs of the claims file's raw windows: for each ZT of each day, the epochs wholly inside the first storage
+    chunk that starts at or after it (24 min; the chunk that holds ZT 0 itself starts before the first day)."""
+    m = np.zeros((2, N_EPOCHS), bool)
+    for day, start in enumerate(d["windows"]):
+        zero = int(round(start * RATE))
+        for zt in zts:
+            lo = -(-(zero + int(round(zt * 3600 * RATE))) // d["chunk"]) * d["chunk"] - zero
+            m[day, -(-lo // EPOCH_SAMPLES):(lo + d["chunk"]) // EPOCH_SAMPLES] = True
+    return m
+
+
+def state_spectra(spec, d, channel, where=None, rule="overlap", extra=None):
+    """Spectra of one animal by state (uV^2/Hz), from the usable epochs (inside `where`), as the mean of the two days'
+    means; the mean spectrum over all its wake, NREM and REM epochs; and the number of epochs used. `channel` is one
+    channel, or one per day."""
+    s, pair = states(d, rule), [channel, channel] if np.ndim(channel) == 0 else channel
+    days, total, n, count = {k: [] for k in (*STATES, "SWD")}, 0.0, 0, dict.fromkeys((*STATES, "SWD"), 0)
+    for day, c in enumerate(pair):
+        ok, psd = spec["ok"][c][day], spec["psd"][c][day]
+        for mask in (where, extra):
+            ok = ok if mask is None else ok & mask[day]
+        for name, code in {**STATES, "SWD": SWD}.items():
+            k = ok & (s[day] == code)
+            if k.any():
+                mean = psd[k].mean(0, dtype=np.float64)
+                days[name].append(mean)
+                count[name] += int(k.sum())
+                if name != "SWD":
+                    total, n = total + mean * k.sum(), n + int(k.sum())
+    return {name: np.mean(v, 0) for name, v in days.items() if v}, total / max(n, 1), count
+
+
+def normalize(absolute, pooled, freq, baseline="epochs"):
+    """The spectra of one animal divided by its baseline. The SM normalize "to the average spectral power across REM,
+    NREM, and wake for each animal", which allows several: the mean spectrum over all wake, NREM and REM epochs ('epochs',
+    the claims file's), the mean of the three states' mean spectra ('states'), or that mean averaged over 1-48 Hz to one
+    number ('scalar'). 'none' leaves the power in uV^2/Hz, as the first author's code does."""
+    if baseline == "epochs":
+        base = pooled
+    elif baseline == "none":
+        base = 1.0
+    else:
+        if not all(s in absolute for s in STATES):
+            return {}
+        base = np.mean([absolute[s] for s in STATES], 0)
+        if baseline == "scalar":
+            base = base[(freq >= 1) & (freq < 48)].mean()
+    return {name: v / base for name, v in absolute.items()}
+
+
+def slope_rule(spec, channel, reading):
+    """Epochs kept by the SM's step "Epochs that were outside of the visually selected threshold of -5 log10(mV2)/Hz for
+    the spectral slope and 500 mV for the spectral offset were removed", the slope being "calculated between 1-48 Hz using
+    the NumPy polyfit function". An epoch goes when its slope is below -5 or its offset above 500, as in the first author's
+    code (scripts/power.py). Readings: 'linear', a line through the power (uV^2/Hz) at 1-48 Hz; 'code', the same over 0-125
+    Hz on one 5-s segment, as that code does; 'log-log', log10 power against log10 frequency, the offset being the fitted
+    power at 1 Hz; 'log-log slope', its slope alone."""
+    pair, out = [channel, channel] if np.ndim(channel) == 0 else channel, []
+    f = spec["freq"][(spec["freq"] >= 1) & (spec["freq"] <= 48)]
+    x = np.log10(f) if reading.startswith("log") else f
+    for day, c in enumerate(pair):
+        if reading == "code":
+            slope, offset = spec["line"][c][day].T
+        else:
+            p = spec["psd"][c][day][:, (spec["freq"] >= 1) & (spec["freq"] <= 48)]
+            y = np.log10(p + 1e-12) if reading.startswith("log") else p
+            slope = y @ (x - x.mean()) / ((x - x.mean()) ** 2).sum()
+            offset = y.mean(1) - slope * x.mean()
+            offset = {"linear": offset, "log-log": 10.0 ** offset, "log-log slope": np.zeros_like(offset)}[reading]
+        out.append((slope >= SLOPE_MIN) & (offset <= OFFSET_MAX))
+    return np.stack(out)
+
+
+def stored_spectra(d, state):
+    """The frequencies and {day: spectrum} of the lab's spectra in the file, for 'wake', 'NREM', 'REM' or 'SWD'.
+    They are log10 amplitude relative to each frequency's 5th percentile, not power over the animal's mean."""
+    t, name = d["spectra"], "Wake" if state == "wake" else state
+    days = {}
+    for i, w in enumerate(WINDOWS):
+        rows = t["baseline_window"] == w
+        if name in t and rows.any() and np.nanmax(t[name][rows]) > 0:
+            days[i] = t[name][rows]
+    return t["frequency_hz"][t["baseline_window"] == t["baseline_window"][0]], days
+
+
+def band_means(freq, spectrum, bands=BANDS):
+    return {b: spectrum[(freq >= lo) & (freq < hi)].mean() for b, (lo, hi) in bands.items()}
+
+
+# ---- the lab's SWD detector ----------------------------------------------------------------------------------------
+
+def detect_swds(task):
+    """The lab's detector on the first baseline day of one animal, for each channel asked for: the start and stop (s
+    from ZT 0) of its SWDs. It follows TAINI_autodetect.m, first_spec.m and cepstral_analysis.m of
+    AUTOMATIC-SLEEP-SCORER (commit 95b25fb): outliers beyond 4.5 scaled MAD bridged, high-pass, two samples dropped in
+    1252 to reach 250 Hz, multitaper spectrogram (1-s window, 0.2-s step, 3 tapers), cepstrum of its log, threshold 16,
+    events closer than 2 s joined, events of 0.8 s or less dropped. A zero-phase Butterworth filter at 2 Hz stands in for
+    MATLAB's highpass, so a few events differ."""
+    animal, url, start, channels = task
+    first = int(round(start * RATE))
+    last = first + N_EPOCHS * EPOCH_SAMPLES
+    raw = np.empty((last - first, len(channels)), np.int16)
+    with open_nwb(url) as f:
+        data = f["acquisition/EEGElectricalSeries/data"]
+        step = data.chunks[0]
+        for c in range(first // step, (last - 1) // step + 1):
+            lo, hi = max(first, c * step), min(last, (c + 1) * step)
+            raw[lo - first:hi - first] = data[lo:hi][:, channels]
+    lost, out = raw[:, 0] == LOST, {}
+    tapers = (signal.windows.dpss(250, 2, 3) * np.sqrt(250)).astype(np.float32)
+    for j, c in enumerate(channels):
+        x = _bridge(raw[:, j] * (13 / 4095), lost)
+        away = np.abs(x - np.median(x))
+        x = _bridge(x, away > 4.5 * 1.4826 * np.median(away))
+        x = signal.sosfiltfilt(signal.butter(4, 2, "high", fs=RATE, output="sos"), x - x.mean()) * 1000
+        x = np.delete(x, np.s_[1251::1252])
+        x = np.delete(x, np.s_[1250::1251])
+        windows, score = np.lib.stride_tricks.sliding_window_view(x, 250)[::50], []
+        for a in range(0, len(windows), 20000):
+            w = windows[a:a + 20000].astype(np.float32)
+            power = sum(np.abs(np.fft.rfft(w * t, 512) / 250) ** 2 for t in tapers) / 3
+            cep = 4 * np.fft.ifft(np.log(power[:, :164] + 1e-30), axis=1).real
+            score.append(cep[:, 0] - cep[:, 2:12].sum(1))
+        above = np.diff(np.r_[0, 0, np.concatenate(score) >= 16, 0, 0, 0].astype(int))
+        events = []
+        for a, b in zip(np.flatnonzero(above == 1) * 0.2 + 0.3, np.flatnonzero(above == -1) * 0.2 + 0.1):
+            if events and a - events[-1][1] < 2:
+                events[-1][1] = b
+            else:
+                events.append([a, b])
+        out[c] = np.array([e for e in events if e[1] - e[0] > 0.8]).reshape(-1, 2)
+    return animal, out
+
+
+def overlap(a, b):
+    """Time covered by both sets of events over the time covered by either, on a 0.2-s grid."""
+    grids = []
+    for events in (a, b):
+        m = np.zeros(DAY_S * 5 + 50, bool)
+        for s, e in events:
+            m[int(round(s * 5)):int(round(e * 5)) + 1] = True
+        grids.append(m)
+    return (grids[0] & grids[1]).sum() / max(1, (grids[0] | grids[1]).sum())

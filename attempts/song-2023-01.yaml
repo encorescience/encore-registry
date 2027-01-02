@@ -1,0 +1,1358 @@
+schema_version: 3
+id: song-2023-01
+datasets:
+- archive: openneuro
+  id: ds004562
+  version: 1.0.4
+  doi: 10.18112/openneuro.ds004562.v1.0.4
+  relation: primary
+paper: doi:10.3389/fnhum.2023.1221944
+date: 2027-01-01
+entry: song-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53175904028
+inputs:
+- what: The paper's code, read for the method only (decoding designs, first-level models, outlier rule,
+    screen centres). Nothing of it is run or loaded.
+  source: https://github.com/YJ-0000/Multi-context_Representation_during_VisuomotorAdaptation at commit
+    81be0e3ae13344b284fac5c7fc0de5e78a1069d5
+- what: The atlas of CONN (Harvard-Oxford regions with the AAL cerebellum), its copy of AAL, and the outlier
+    scan rule of its ART toolbox.
+  source: https://github.com/alfnie/conn at commit 3b8513a9d1b9cfe85c4f82eeddf16e60c4bc57d9
+- what: The intracranial mask of SPM12, tpm/mask_ICV.nii.
+  source: https://github.com/spm/spm12 at commit 03ac9473cad402407b6472228377c0167fdc54b8
+- what: The Juelich atlas of FSL, for lateral area 6.
+  source: https://github.com/fsl/data_atlases at commit b3ad6133f723052d8295c48c68bbc8ab05961874
+- what: The MNI152NLin6Asym T1 template and brain mask at 2 mm, for the registration. The object versions
+    are printed by the notebook.
+  source: https://templateflow.s3.amazonaws.com/tpl-MNI152NLin6Asym
+outcomes:
+- claim: fig4a-speed-by-context
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig4a-speed-by-context
+  measured:
+  - 1.721
+  - 2.439
+  notes: On day 2 the mean speed is 1.721 dots/s in the rotation contexts and 2.439 in the mirror context
+    (paper 1.7 and 2.4). Day 1 (1.589 and 2.294) and the mean of both days (1.655 and 2.367) are within
+    tolerance too, so the outcome does not depend on which day the sentence means.
+- claim: fig4a-day2-improvement
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig4a-day2-improvement
+  notes: The mean speed rises in every context, by 0.017 (+90), 0.246 (-90) and 0.146 (mirror) dots/s,
+    and by 0.136 dots/s (7.5%) over the contexts. Both readings agree. The paper reports no test, and
+    none of the differences is significant (Wilcoxon p = 0.783, 0.123, 0.211, and 0.095 for the mean).
+- claim: fig4a-rotations-comparable
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig4a-rotations-comparable
+  notes: Day 1 p = 0.1886 and day 2 p = 0.9870, the paper's values to four digits. These use the normal
+    approximation of the signed-rank test; the exact p are 0.1982 and 1.0000. The median differences (-90
+    minus +90) are -0.232 and +0.090 dots/s.
+- claim: fig4a-mirror-faster
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig4a-mirror-faster
+  notes: All four comparisons are significant with the mirror context faster, and the p-values are the
+    paper's to four digits. Against -90 they are 0.0002 (day 1) and 0.0017 (day 2), against +90 they are
+    0.0010 and 0.0012. The median differences are 0.623 to 0.852 dots/s, and 16 to 20 of the 22 participants
+    are faster in the mirror context.
+- claim: fig4a-performance-above-zero
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig4a-performance-above-zero
+  notes: The lowest lower bound of the six 95% confidence intervals is 1.213 dots/s (-90, day 1). The
+    slowest participant reaches 0.379 dots/s in that context.
+- claim: fig4b-trajectories-follow-direction
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig4b-trajectories-follow-direction
+  notes: On day 2 between 79.8% and 97.3% of the valid trials of each context and direction end nearest
+    the required direction (chance 25%). On day 1 the range is 77.0% to 98.3%. The lowest share of any
+    one participant in a context on day 2 is 48.8%. 701 of 5610 trials per day are left out as outliers.
+    The equal totals are a coincidence, as the counts differ between the days in 21 of the 22 participants.
+- claim: fig5a-erasing-activation
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig5a-erasing-activation
+  notes: All nine regions hold significant voxels in all three contexts (62796 voxels at +90, 62767 at
+    -90 and 73414 in mirror). The smallest count is 605 voxels, in DLPFC at +90. When a region must hold
+    a local maximum, DLPFC has none at -90 in the CONN atlas, which would make the outcome partially reproduced.
+    With AAL all regions are found under both rules. Open for the authors is which atlas was used and
+    when a region was called significant.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The activation models are fitted to unsmoothed images in native space, and their contrast images are
+    then normalized and smoothed at 8 mm. The Methods normalize and smooth the images before the model.
+  - Assumed that a region is found when it holds at least one significant voxel, with regions from the
+    atlas of CONN (readings a and i). The paper names no atlas and no rule. Its figures label coloured
+    areas, it uses CONN, and its region names match that atlas.
+  assumed: true
+- claim: fig5a-contexts-alike
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig5a-contexts-alike
+  notes: None of the nine regions is present in one context and absent in another. The Dice overlap of
+    the maps is 0.923, 0.905 and 0.899. When a region must hold a local maximum, the contexts differ in
+    DLPFC, which would make the outcome partially reproduced. Open for the authors is which atlas was
+    used and when a region was called significant.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The activation models are fitted to unsmoothed images in native space, and their contrast images are
+    then normalized and smoothed at 8 mm. The Methods normalize and smooth the images before the model.
+  - Assumed that a region is found when it holds at least one significant voxel, with regions from the
+    atlas of CONN (readings a and i). The paper names no atlas and no rule. Its figures label coloured
+    areas, it uses CONN, and its region names match that atlas.
+  assumed: true
+- claim: fig5b-preparation-activation
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig5b-preparation-activation
+  notes: All eight regions hold significant voxels (the fewest, 352, in the anterior cingulate), and 68.1%
+    of the 36897 preparation voxels are also active during erasing at +90. By region the share is 100%.
+    The context-switch modulator of the code does not change the outcome (67.9%). With AAL the anterior
+    cingulate rests on 24 voxels. With AAL and the rule that a region must hold a local maximum the anterior
+    cingulate is not found, which would make the outcome partially reproduced. Open for the authors is
+    which atlas was used and when a region was called significant.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The activation models are fitted to unsmoothed images in native space, and their contrast images are
+    then normalized and smoothed at 8 mm. The Methods normalize and smooth the images before the model.
+  - Assumed that a region is found when it holds at least one significant voxel, with regions from the
+    atlas of CONN (readings a and i). The paper names no atlas and no rule. Its figures label coloured
+    areas, it uses CONN, and its region names match that atlas.
+  assumed: true
+- claim: fig5b-preparation-versus-erasing
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig5b-preparation-versus-erasing
+  notes: Against erasing at +90, significant voxels fall from 605 to 320 in DLPFC, from 2045 to 407 in
+    the basal ganglia and from 7405 to 2437 in the cerebellum, and rise from 307 to 2042 in the occipital
+    pole. The largest t moves the same way in each. Both atlases agree. Against erasing at -90 or in the
+    mirror context the numbers of voxels give the same outcome, and so does the largest t in the mirror
+    context. At -90 the largest t of the cerebellum is higher in preparation (11.91 against 11.36), which
+    would be partially reproduced in that variant. The stronger sentence of the Discussion, that these
+    regions were not activated in preparation, does not hold here, as all three hold significant voxels.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The activation models are fitted to unsmoothed images in native space, and their contrast images are
+    then normalized and smoothed at 8 mm. The Methods normalize and smooth the images before the model.
+  - The paper does not say what reduced and more are measured by. The number of voxels and the largest
+    t are both run and agree for the +90 context, the one the criterion judges.
+- claim: fig6-visual-direction-occipital
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig6-visual-direction-occipital
+  notes: 17751 voxels are significant, 69.0% of them in the occipital lobe, with 4354 in the occipital
+    pole and 2333 in the lateral occipital cortex. The largest t is 12.37. Over the five seeds 17681 to
+    17965 voxels are significant and the outcome is the same. The outlier rule of the code gives the same
+    outcome.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+  - The four extra seeds of this test use 2000 permutations in place of 5000, as it lies far from the
+    threshold.
+- claim: fig7-movement-direction-regions
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig7-movement-direction-regions
+  notes: 38698 voxels are significant (largest t 7.93), and all nine regions hold some. The supramarginal
+    gyrus holds only 17 of its 4054 voxels. Over the five seeds 35788 to 40187 voxels are significant
+    and the outcome is the same. At pFWE < 0.01 only M1, premotor area, basal ganglia, temporal area and
+    thalamus remain. When a region must hold a local maximum the outcome is partially reproduced with
+    either atlas. The list is a weak test, as the map touches 18 of the 19 separate regions of the atlas.
+    Of the listed ones it is denser than in the brain as a whole only in the precentral gyrus (M1 and
+    premotor area), DLPFC, basal ganglia and thalamus. Open for the authors is which atlas was used and
+    when a region was called significant.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+  - Assumed that a region is found when it holds at least one significant voxel, with regions from the
+    atlas of CONN (readings a and i). The paper names no atlas and no rule. Its figures label coloured
+    areas, it uses CONN, and its region names match that atlas.
+  assumed: true
+- claim: fig8-rotation-contexts-decoded
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig8-rotation-contexts-decoded
+  notes: 53955 voxels are significant (largest t 7.06), and all eleven regions hold some, the fewest (122)
+    in the hippocampus. Over the five seeds 53955 to 56170 voxels are significant and the outcome is the
+    same. At pFWE < 0.01 only precuneus, SPL, SMG and M1 remain. When a region must hold a local maximum
+    the outcome is partially reproduced with either atlas. The list is a weak test, as the map touches
+    all 19 separate regions of the atlas. It is denser than in the brain as a whole in eight of the eleven
+    listed, and not in the middle temporal gyrus, hippocampus and cerebellum. Open for the authors is
+    which atlas was used and when a region was called significant.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+  - Assumed that a region is found when it holds at least one significant voxel, with regions from the
+    atlas of CONN (readings a and i). The paper names no atlas and no rule. Its figures label coloured
+    areas, it uses CONN, and its region names match that atlas.
+  assumed: true
+- claim: rotation-vs-mirror-no-whole-brain-result
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:rotation-vs-mirror-no-whole-brain-result
+  notes: No voxel is significant, but the result is close to the threshold. The smallest pFWE is 0.0756
+    (largest t 4.78), and 0.0636 to 0.0756 over the five seeds. None of the variants run, each of which
+    changes one choice, gives another outcome. With 5000 permutations each, the smallest pFWE is 0.0564
+    under the outlier rule of the code, 0.1120 with the covariate computed from all trials, 0.0732 with
+    26 neighbours, 0.0658 with the variance smoothed at 5 mm, 0.0862 with E = 1 and 0.0824 with H = 1.
+    Without the three participants with most outlier scans (sub-12, sub-14 and sub-18) it is 0.1758. Without
+    the covariate 78.4% of the voxels are significant, so the absence rests on the model with the performance
+    difference, and it is not evidence that the contexts cannot be told apart.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+- claim: fig9-preparation-rotation-vs-mirror-op
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig9-preparation-rotation-vs-mirror-op
+  notes: 3622 voxels are significant, 2605 of them in the occipital pole, where the map peaks (t = 9.66).
+    The occipital pole holds 2593 to 2617 significant voxels over the five seeds.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+- claim: fig9-preparation-cerebellum-fdr
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig9-preparation-cerebellum-fdr
+  notes: The criterion is met to the letter, and the result does not show a cerebellar effect of its own.
+    7 cerebellar voxels have FDR < 0.05, and 1 to 49 over the five seeds. With the permutations of ten
+    seeds together (50000) there are 18. The 7 belong to the one cluster of 3457 voxels that peaks in
+    the occipital pole, and the 18 to one cluster of 3729 voxels, 3233 of them in the occipital lobe.
+    None of the 7 lies more than 4 mm from the occipital lobe of the atlas. Of the 18, 8 lie more than
+    2 mm from it and 2 more than 4 mm. So they look like the edge of the occipital region in maps smoothed
+    at 8 mm. The number swings with the seed because with 5000 permutations a voxel passes only when at
+    most 2 or 3 of them exceed it. That also explains why FDR gives fewer voxels than pFWE here (3457
+    against 3622). Three cerebellar voxels also have pFWE < 0.05, which the paper does not report. With
+    AAL 26 voxels are in the cerebellum. The outlier rule of the code gives 47.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+  - FDR is Benjamini-Hochberg over the voxelwise permutation p of the TFCE statistic, the standard choice
+    named in the criterion. The paper does not say how it was computed.
+- claim: preparation-rotations-not-decoded
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:preparation-rotations-not-decoded
+  notes: No voxel is significant. The largest t is 2.92 and the smallest pFWE 0.754 (0.751 to 0.766 over
+    the five seeds). The mean accuracy over the brain is 0.6 points below chance.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+  - The four extra seeds of this test use 2000 permutations in place of 5000, as it lies far from the
+    threshold.
+- claim: roi-op-rotation-vs-mirror-erasing
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:roi-op-rotation-vs-mirror-erasing
+  measured: 2.8771
+  notes: In the occipital pole region of the preparation map the constant has t = 2.877 and one-sided
+    p = 0.0047 (paper t = 2.739). The four readings of region and value give t = 2.85 to 2.92, all within
+    tolerance, and over the five seeds t is 2.84 to 2.92.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+  - The paper does not say how the region and its value were formed. Both thresholds and both values named
+    in the criterion are run and agree.
+- claim: roi-cerebellum-rotation-vs-mirror-erasing
+  outcome: partially_reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:roi-cerebellum-rotation-vs-mirror-erasing
+  measured: 2.161
+  notes: The cerebellar region has only 7 voxels, all within 4 mm of the occipital lobe, and is not a
+    stable region of its own (fig9-preparation-cerebellum-fdr), so this test says little about the cerebellum.
+    With the smoothed map the constant is positive and significant, t = 2.161 and one-sided p = 0.0215,
+    but outside the tolerance around the paper's t of 3.978. With the unsmoothed map it is not significant
+    (t = 1.652, p = 0.057), which alone would be not reproduced. Over the five seeds t is 1.90 to 2.17
+    (smoothed) and 1.33 to 1.87 (unsmoothed), and the outcome is the same. The region of 18 voxels from
+    50000 permutations gives t = 2.07 (smoothed, p = 0.026) and 1.49 (unsmoothed, p = 0.0765). Its 8 voxels
+    more than 2 mm from the occipital lobe give 1.95 (p = 0.032) and 0.84 (p = 0.204). Open for the authors
+    is how the region was drawn, its size, and which map its value came from.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+  - Assumed that the value of the region is the mean of the normalized and smoothed map (reading a), as
+    that is the map of every group analysis in the paper. The paper does not say.
+  - FDR is Benjamini-Hochberg over the voxelwise permutation p of the TFCE statistic, a standard choice.
+  assumed: true
+- claim: fig10a-rotation-performance-negative-correlation
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig10a-rotation-performance-negative-correlation
+  notes: 87686 voxels have a significant negative slope (largest t 6.06, smallest pFWE 0.0054), and all
+    nine regions are found under every reading of atlas, rule and premotor area. Over the five seeds 79129
+    to 87686 voxels are significant. These accuracies come from training and test data of the same blocks,
+    as the paper describes, and average 27.1 points above chance over the brain. With held-out blocks,
+    as in Figure 8, they average 2.6 points and no voxel has a significant slope (smallest pFWE 0.230,
+    1000 permutations). A signal that belongs to single blocks raises such accuracies. In a simulation
+    with a pattern for each block and none for the context they are 18 to 50 points above chance, and
+    with held-out blocks within 3 points of it. The correlation is therefore reproduced as the paper computed
+    it, and does not by itself show that the representation of context varies with performance. Without
+    sub-12, sub-14 and sub-18 the slope is significant in 131221 voxels and all nine regions are found.
+    The list of regions is a weak test, as the map covers 37.2% of the brain and touches all 19 separate
+    regions of the atlas.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+- claim: fig10b-mirror-performance-negative-correlation
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig10b-mirror-performance-negative-correlation
+  notes: 188772 voxels, 80.1% of those tested, have a significant negative slope (largest t 9.70), and
+    all thirteen regions hold some. Draper-Stoneman gives 190332 voxels and the same outcome. Over the
+    five seeds 186700 to 192840 voxels are significant. When a region must hold a local maximum of the
+    CONN atlas, SMA, basal ganglia and hippocampus have none, which would make the outcome partially reproduced.
+    The accuracies come from training and test data of the same blocks. With held-out blocks 1216 voxels
+    are significant (smallest pFWE 0.020, 1000 permutations). A signal that belongs to single blocks raises
+    such accuracies. In a simulation with a pattern for each block and none for the context they are 18
+    to 50 points above chance, and with held-out blocks within 3 points of it. The correlation is therefore
+    reproduced as the paper computed it, and does not by itself show that the representation of context
+    varies with performance. Without sub-12, sub-14 and sub-18 the slope is significant in 183165 voxels
+    and all thirteen regions are found. With 80% of the brain significant the list of regions tells little,
+    as the map touches every region of the atlas. Open for the authors is which atlas was used and when
+    a region was called significant.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+  - The paper does not say how permutation treats the covariate. Freedman-Lane is the main reading and
+    Draper-Stoneman the other, which is run under the claim's seed only.
+  - Assumed that a region is found when it holds at least one significant voxel, with regions from the
+    atlas of CONN (readings a and i). The paper names no atlas and no rule. Its figures label coloured
+    areas, it uses CONN, and its region names match that atlas.
+  - The four extra seeds of this test use 2000 permutations in place of 5000, as it lies far from the
+    threshold.
+  assumed: true
+- claim: fig10-no-positive-correlations
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig10-no-positive-correlations
+  notes: No voxel has a significant positive slope. For -90 against +90 the largest positive t is 1.64
+    (pFWE 0.991), for rotation against mirror 1.67 (pFWE 0.993, and 0.994 with Draper-Stoneman). Over
+    the five seeds the smallest pFWE is 0.989 to 0.995. Both tests use accuracies with training and test
+    data from the same blocks, with the limit named under fig10a-rotation-performance-negative-correlation.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+  - The paper does not say how permutation treats the covariate. Freedman-Lane is the main reading and
+    Draper-Stoneman the other, which is run under the claim's seed only.
+  - The four extra seeds of this test use 2000 permutations in place of 5000, as it lies far from the
+    threshold.
+- claim: rotation-structure-regions
+  outcome: not_reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:rotation-structure-regions
+  notes: All four regions hold voxels of the first map, but each also holds 2636 to 5171 voxels with FDR
+    < 0.05 in the second, so none lacks significance there. Compared voxel by voxel, each region holds
+    15 to 55 voxels significant in the first map and not in the second, which would be reproduced, yet
+    only 1.1% of the 87686 voxels of the first map are absent from the second. Both results are the same
+    under five seeds, both atlases and both covariate readings. The outcome is that of whole regions,
+    the reading the paper supports best. Both maps come from accuracies with training and test data from
+    the same blocks, so they may follow signals of single blocks. Open for the authors is whether areas
+    were compared as regions or as voxels, and how many voxels of each met the two conditions.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+  - The paper does not say how permutation treats the covariate. Freedman-Lane is the main reading and
+    Draper-Stoneman the other, which is run under the claim's seed only.
+  - Assumed that areas are compared as whole regions (reading b). The Discussion (paragraph 4 on structural
+    learning with limited shared structure) speaks of areas that lacked significance in the second map
+    and names whole regions. A few voxels beside a large significant part do not make a region lack significance.
+  - FDR is Benjamini-Hochberg over the voxelwise permutation p of the TFCE statistic, a standard choice.
+  - The map of Figure 10B has four extra seeds with 2000 permutations in place of 5000, as it lies far
+    from the threshold.
+  assumed: true
+- claim: ppa-distinguishes-angle-without-correlation
+  outcome: not_reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:ppa-distinguishes-angle-without-correlation
+  notes: Both regions tell the two rotations apart (2310 and 1491 voxels), but both also hold voxels with
+    a significant negative correlation, 904 in SPL and 63 in the precuneus. Over the five seeds these
+    are 831 to 904 and 23 to 63. AAL gives 351 and 159. The precuneus comes close to the paper's pattern,
+    with 1.1% of its 5613 voxels correlated. When a region must hold a local maximum of the CONN atlas,
+    the pattern holds in the precuneus and not in SPL, which would be partially reproduced. The map of
+    Figure 10A comes from accuracies with training and test data from the same blocks, so it may follow
+    signals of single blocks (fig10a-rotation-performance-negative-correlation). Open for the authors
+    is which atlas was used and when a region was called significant.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+  - Assumed that a region is found when it holds at least one significant voxel, with regions from the
+    atlas of CONN (readings a and i). The paper names no atlas and no rule. Its figures label coloured
+    areas, it uses CONN, and its region names match that atlas.
+  assumed: true
+- claim: rotation-decoding-regions-mostly-correlated
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:rotation-decoding-regions-mostly-correlated
+  notes: All 11 regions found in the decoding map are also found in the correlation map, with both atlases
+    and under five seeds. By voxel the share is 41.2% (37.6% to 41.2% over the seeds), below one half
+    and close to the 37.2% of the whole brain that the correlation map covers, which would be not reproduced.
+    The share by region is a weak test, as the correlation map touches all 19 separate regions of the
+    atlas. The map of Figure 10A comes from accuracies with training and test data from the same blocks,
+    so it may follow signals of single blocks (fig10a-rotation-performance-negative-correlation). Open
+    for the authors is how most was judged.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+  - Assumed that the share is counted in regions (reading a), which the criterion calls best supported,
+    as the sentence counts areas.
+  assumed: true
+- claim: four-direction-decoding-not-correlated-rotation
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:four-direction-decoding-not-correlated-rotation
+  notes: The map of Figure 10A is one cluster of 87686 voxels here. Its four-direction accuracy has no
+    positive slope on speed, with one-sided p of 0.687 at -90 and 0.573 at +90 (two-sided 0.626 and 0.853).
+    The smallest one-sided p over contexts and both region values is 0.571, and 0.564 to 0.571 over the
+    five seeds, one of which gives two clusters. The mean four-direction accuracy over the brain is only
+    3.0 and 3.4 points above the chance level of 25%. The paper speaks of all ROIs, and here there is
+    one that covers 37.2% of the brain, over which a local correlation would be averaged out. Cut up by
+    atlas region, the 19 parts give one-sided p of 0.22 or more, so none shows a significant positive
+    slope either. Under the outlier rule of the code the map has six clusters and the smallest one-sided
+    p is 0.226. The map of Figure 10A comes from accuracies with training and test data from the same
+    blocks, so it may follow signals of single blocks (fig10a-rotation-performance-negative-correlation).
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+  - The paper does not say how the value of a region was formed. The smoothed and the unsmoothed map are
+    both run and agree.
+- claim: bold-not-correlated-rotation
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:bold-not-correlated-rotation
+  notes: In the one cluster of Figure 10A the erasing contrast has no significant negative slope on rotation
+    speed, with one-sided p of 0.754 at -90 and 0.265 at +90 (two-sided 0.492 and 0.531). Every cluster
+    and the clusters with frontal voxels are the same one here. Voxels outside a participant's image count
+    as zero in these means, which can dilute them. Within the group mask of the univariate images (77876
+    of the 87686 voxels) the one-sided p is 0.764 at -90 and 0.273 at +90, and the smallest over the five
+    seeds is 0.187 to 0.275. The smallest one-sided p over the five seeds is 0.145 to 0.269. The paper's
+    bound of p > 0.5 at +90 holds for the two-sided p (0.531) and not for the one-sided p (0.265), which
+    the criterion does not judge. The one cluster covers 37.2% of the brain, over which a local correlation
+    would be averaged out. Cut up by atlas region, the 19 parts give one-sided p of 0.48 or more at -90
+    and 0.09 or more at +90 (lowest in the temporal pole; 0.07 within the group mask), not corrected for
+    the number of parts. The map of Figure 10A comes from accuracies with training and test data from
+    the same blocks, so it may follow signals of single blocks (fig10a-rotation-performance-negative-correlation).
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The activation models are fitted to unsmoothed images in native space, and their contrast images are
+    then normalized and smoothed at 8 mm. The Methods normalize and smooth the images before the model.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+  - The sentence says at the frontal area and gives the clusters of Figure 10A as the mask. Every cluster
+    and the clusters with frontal voxels are both run and agree.
+  - The mean is taken over every voxel of the cluster, as the criterion says, with zero where a participant's
+    image does not reach. The result within the group mask of the univariate images is also given and
+    agrees.
+- claim: mirror-alternative-explanations-absent
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:mirror-alternative-explanations-absent
+  notes: Within the 188772 voxels of Figure 10B no cluster is significant. For BOLD the mask is smaller,
+    165092 voxels, as it is limited to the group mask of the univariate images. The smallest cluster pFWE
+    is 1.000 for a positive slope of the four-direction accuracy and 0.893 for a negative slope of BOLD.
+    The other directions give 0.791 and 0.338. The regression of the code, on rotation speed, gives 0.999.
+    The outcome is the same under five seeds and both covariate readings. The map of Figure 10B comes
+    from accuracies with training and test data from the same blocks, so it may follow signals of single
+    blocks (fig10b-mirror-performance-negative-correlation).
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The activation models are fitted to unsmoothed images in native space, and their contrast images are
+    then normalized and smoothed at 8 mm. The Methods normalize and smooth the images before the model.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+  - The paper does not say how permutation treats the covariate. Freedman-Lane is the main reading and
+    Draper-Stoneman the other, which is run under the claim's seed only.
+  - For BOLD the mask is limited to the 165092 voxels that also lie in the group mask of the univariate
+    images.
+  - The map of Figure 10B has four extra seeds with 2000 permutations in place of 5000, as it lies far
+    from the threshold.
+- claim: context-regions-overlap-visual-movement
+  outcome: not_reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:context-regions-overlap-visual-movement
+  notes: 25.7% of the voxels of Figures 8 to 10 also lie in Figure 6 or 7 (24.3% to 26.4% over the five
+    seeds), close to the 23.9% of the brain that Figures 6 and 7 cover and that an unrelated map would
+    give. Per figure the share is 20.8% (8), 100% (9), 27.0% (10A) and 25.4% (10B). Counted in regions
+    the share is 100%, which would be reproduced, but all 19 regions hold a voxel of Figure 6 or 7, so
+    that count could not have come out lower. The outcome is that of shared voxels, the reading the paper
+    supports best. Under the outlier rule of the code, where the movement map has 81121 voxels in place
+    of 38698, the share by voxel is 47.7%, still below one half. Figures 10A and 10B come from accuracies
+    with training and test data from the same blocks, so they may follow signals of single blocks. Open
+    for the authors is how the overlap was judged.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+  - Assumed that overlap means shared voxels (reading a). The Discussion (paragraph 1 on the interplay
+    of representations) speaks of the regions highlighted in the figures overlapping with the areas depicted
+    in others, which is a statement about the coloured areas, and overlap of maps is measured in voxels
+    in standard practice.
+  - Of the maps used here, those of Figure 6 and Figure 10B have four extra seeds with 2000 permutations
+    in place of 5000, as they lie far from the threshold.
+  assumed: true
+- claim: movement-regions-match-activated-regions
+  outcome: reproduced
+  notebook: reproduce_song_2023.ipynb
+  output: claim:movement-regions-match-activated-regions
+  notes: All six regions are found both in the movement map and in the erasing map at +90, under both
+    atlases and five seeds. When a region must hold a local maximum of the CONN atlas the outcome is partially
+    reproduced. The rule of one significant voxel is easy to meet, as the movement map touches 18 of the
+    19 separate regions of the atlas. Region by region the match is loose, as outside the occipital lobe
+    25.6% of the movement voxels are active during erasing against 34.7% of all voxels. Open for the authors
+    is which atlas was used and when a region was called significant.
+  deviations:
+  - The images are preprocessed in Python after the steps of SPM12 (Methods, MR imaging and pre-processing).
+    ANTs registration replaces unified segmentation, cubic interpolation replaces 7th-degree splines,
+    and no unwarping follows the realignment.
+  - The first-level models are fitted with this entry's own least squares and AR(1) estimation in place
+    of SPM12.
+  - The activation models are fitted to unsmoothed images in native space, and their contrast images are
+    then normalized and smoothed at 8 mm. The Methods normalize and smooth the images before the model.
+  - The searchlight runs on this entry's own implementation of the LIBSVM algorithm in place of The Decoding
+    Toolbox. 15 combinations of block and direction without a valid trial, in 5 subjects, are left out
+    of training and test.
+  - TFCE uses E 0.5, H 2 and 6 neighbours with exact integration. The paper names no program or parameters;
+    E and H are the values of the reference it cites (Smith and Nichols 2009), a standard choice.
+  - Assumed that a region is found when it holds at least one significant voxel, with regions from the
+    atlas of CONN (readings a and i). The paper names no atlas and no rule. Its figures label coloured
+    areas, it uses CONN, and its region names match that atlas.
+  assumed: true
+verifications:
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module and the claims file, with the paper's full text. The verifier tested the helper functions
+    on synthetic data and did not run the entry. Cell numbers in brackets are those of the notebook it
+    was given, and voxel counts are those of the first run. Its report is transcripts/song-2023/verifier-1-report.md.
+    Its points that belong to no single claim were answered too. The dead code in designs is removed.
+    The notebook now shows motion traces and each volume's correlation with the first for sub-12 and sub-14,
+    whose large steps are real movements, and the registration of every participant. Region labels could
+    not be compared with the paper's figures, which are not available here.
+  results:
+  - claim: fig4a-speed-by-context
+    agrees: true
+    outcome: reproduced
+    reason: Day 2 gives 1.721 and 2.439 dots/s. Both values are within tolerance under all three readings
+      [15].
+    response: No change.
+  - claim: fig4a-day2-improvement
+    agrees: true
+    outcome: reproduced
+    reason: Day 2 exceeds day 1 in every context (+0.017, +0.246, +0.146) and in the mean (+0.136). None
+      of these is significant (p ≥ 0.095), and the test is not judged [17].
+    response: No change.
+  - claim: fig4a-rotations-comparable
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.1886 and 0.9870, identical to the paper [19].
+    response: No change.
+  - claim: fig4a-mirror-faster
+    agrees: true
+    outcome: reproduced
+    reason: All four p-values equal the paper's, with mirror faster [21].
+    response: No change.
+  - claim: fig4a-performance-above-zero
+    agrees: true
+    outcome: reproduced
+    reason: The lowest 95% CI bound is 1.213 [23].
+    response: No change.
+  - claim: fig4b-trajectories-follow-direction
+    agrees: true
+    outcome: reproduced
+    reason: On day 2, every direction in every context has a share of at least 0.798, against the 0.5
+      cut-off [25].
+    response: The notebook now lists the outlier trials of each participant on both days. The equal totals
+      of 701 are a coincidence, as the counts differ in 21 of 22 participants.
+  - claim: fig5a-erasing-activation
+    agrees: true
+    outcome: reproduced
+    reason: All nine regions are found in all three contexts. Only the local-maximum reading with Harvard-Oxford
+      gives partial, because DLPFC has no peak at -90 [29]. Problem 7, does not affect a conclusion as
+      far as the verifier can tell. Preprocessing differs from the Methods, and the differences must appear
+      in the deviations.
+    response: The deviations now also say that the activation models are fitted to unsmoothed native images
+      whose contrasts are then normalized and smoothed. The other differences in preprocessing were already
+      listed. The notebook also shows motion and registration by participant.
+  - claim: fig5a-contexts-alike
+    agrees: true
+    outcome: reproduced
+    reason: No region differs between contexts. Dice is 0.90 to 0.92 [31].
+    response: The deviations now also say that the activation models are fitted to unsmoothed native images
+      whose contrasts are then normalized and smoothed. The other differences in preprocessing were already
+      listed.
+  - claim: fig5b-preparation-activation
+    agrees: true
+    outcome: reproduced
+    reason: All eight regions are found, and 68% of the preparation voxels are also active in erasing
+      [33]. ACC under AAL rests on 24 voxels.
+    response: The notes now say that the anterior cingulate rests on 24 voxels with AAL. The deviations
+      now also say that the activation models are fitted to unsmoothed native images whose contrasts are
+      then normalized and smoothed. The other differences in preprocessing were already listed.
+  - claim: fig5b-preparation-versus-erasing
+    agrees: true
+    outcome: reproduced
+    reason: Against +90, voxels and largest t both fall in DLPFC, BG and cerebellum and rise in OP [35].
+      All three regions are still significant in preparation, contrary to the Discussion's stronger wording.
+    response: That the three regions are still significant in preparation was and is stated. The deviations
+      now also say that the activation models are fitted to unsmoothed native images whose contrasts are
+      then normalized and smoothed. The other differences in preprocessing were already listed.
+  - claim: fig6-visual-direction-occipital
+    agrees: true
+    outcome: reproduced
+    reason: OP has 4354 voxels and LOC 2329. 69% of the significant voxels are occipital [39].
+    response: No change.
+  - claim: fig7-movement-direction-regions
+    agrees: true
+    outcome: reproduced
+    reason: All nine regions are found, but SMG has only 16 of 4054 voxels. Only five of the nine survive
+      pFWE < 0.01 [41]. Problem 4, affects a conclusion. "At least one voxel in the region" is a weak
+      test when maps are large. The rule comes from the claims file and is applied correctly.
+    response: A table now gives the share of the brain each map covers and the regions it touches, and
+      the conclusion says that the list is a weak test. Outcome unchanged, as the rule is the criterion's.
+  - claim: fig8-rotation-contexts-decoded
+    agrees: true
+    outcome: reproduced
+    reason: All eleven regions are found, stable over seeds. Four survive pFWE < 0.01 [43]. Problem 4,
+      affects a conclusion. "At least one voxel in the region" is a weak test when maps are large. The
+      rule comes from the claims file and is applied correctly.
+    response: The same table covers this map, and the conclusion says that the list is a weak test. Outcome
+      unchanged, as the rule is the criterion's.
+  - claim: rotation-vs-mirror-no-whole-brain-result
+    agrees: true
+    outcome: reproduced
+    reason: No voxel is significant. The smallest pFWE is 0.064 to 0.076 by seed, and 0.057 with the code's
+      outlier rule, so the margin is thin [45]. Problem 3, affects a conclusion. The null result is close
+      to threshold, and two open choices were not varied, the TFCE height and extent parameters with variance
+      smoothing, and the covariate, computed only with outlier trials left out. Either choice could change
+      the outcome.
+    response: Run with 5000 permutations each, with the covariate from all trials, with the variance smoothed,
+      with E = 1, with H = 1, with 26 neighbours, with the outlier rule of the code, and without sub-12,
+      sub-14 and sub-18. The smallest pFWE is 0.056 to 0.176 and no voxel is significant in any, so the
+      outcome stands without an assumption.
+  - claim: fig9-preparation-rotation-vs-mirror-op
+    agrees: true
+    outcome: reproduced
+    reason: 2605 OP voxels at pFWE < 0.05, 1720 at < 0.01 [47].
+    response: No change.
+  - claim: fig9-preparation-cerebellum-fdr
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (to the letter only). 7 cerebellar voxels at FDR < 0.05, and 1 to 49 across seeds
+      [49]. See B1. Problem 1, affects a conclusion. The cerebellar FDR region is not a stable or separate
+      finding. The 7 voxels lie in one cluster with the 3459-voxel occipital region and look like its
+      edge crossing an atlas border. With 5000 permutations the FDR cut admits only voxels exceeded in
+      at most 2 permutations, which explains the swing from 1 to 49 voxels by seed. Problem 5, does not
+      affect a conclusion. The code-rule FDR variant cannot be interpreted. It used 1000 permutations,
+      and the printed "0 voxels" is a resolution limit, not evidence against the cerebellum.
+    response: Run with 50000 permutations, and with the voxels near the occipital lobe removed. 18 cerebellar
+      voxels pass with 50000 permutations, all in the occipital cluster. 8 of them remain when voxels
+      within 2 mm of the occipital lobe are removed, and 2 when those within 4 mm are. The outlier rule
+      of the code now has 5000 permutations and gives 47. The conclusion says that the criterion is met
+      to the letter only and that the voxels look like the edge of the occipital region. The plot now
+      shows that border.
+  - claim: preparation-rotations-not-decoded
+    agrees: true
+    outcome: reproduced
+    reason: The smallest pFWE is 0.754 [51].
+    response: No change.
+  - claim: roi-op-rotation-vs-mirror-erasing
+    agrees: true
+    outcome: reproduced
+    reason: t = 2.85 to 2.92 (p < 0.005) under all four readings, within 2.739 ± 0.27 and stable over
+      seeds [55].
+    response: No change.
+  - claim: roi-cerebellum-rotation-vs-mirror-erasing
+    agrees: true
+    outcome: partially_reproduced
+    reason: t = 2.16, p = 0.022 on smoothed maps, and t = 1.65, p = 0.057 unsmoothed. Both are far from
+      3.98 ± 0.40 [57]. Problem 1, affects a conclusion. The cerebellar FDR region is not a stable or
+      separate finding. The 7 voxels lie in one cluster with the 3459-voxel occipital region and look
+      like its edge crossing an atlas border. With 5000 permutations the FDR cut admits only voxels exceeded
+      in at most 2 permutations, which explains the swing from 1 to 49 voxels by seed.
+    response: The conclusion now says that the region is not stable or separate. The test is also run
+      on the region from 50000 permutations and without the voxels next to the occipital lobe. The smoothed
+      map gives t = 1.92 to 2.16 and the unsmoothed map no significant result, so the outcome is unchanged.
+  - claim: fig10a-rotation-performance-negative-correlation
+    agrees: true
+    outcome: reproduced
+    reason: All nine regions are found, also at pFWE < 0.01 [60]. See B2. Problem 2, affects a conclusion.
+      The Figure 10 accuracies mix block identity with context. This is the paper's own method, correctly
+      followed, so the outcomes stand but their meaning is weak. The conclusions should carry this caveat
+      for both Figure 10 claims and the claims that depend on them. Problem 4, affects a conclusion. "At
+      least one voxel in the region" is a weak test when maps are large. The rule comes from the claims
+      file and is applied correctly.
+    response: The notes and the conclusion now carry the caveat about shared blocks. The notebook adds
+      a simulation with block patterns and no context signal, the correlation without sub-12, sub-14 and
+      sub-18 (still found in all nine regions), and the statement that the list of regions is a weak test.
+  - claim: fig10b-mirror-performance-negative-correlation
+    agrees: true
+    outcome: reproduced
+    reason: All thirteen regions are found under both covariate readings. 80% of the brain is significant,
+      so the region list discriminates little [62]. See B2. Problem 2, affects a conclusion. The Figure
+      10 accuracies mix block identity with context. This is the paper's own method, correctly followed,
+      so the outcomes stand but their meaning is weak. The conclusions should carry this caveat for both
+      Figure 10 claims and the claims that depend on them. Problem 4, affects a conclusion. "At least
+      one voxel in the region" is a weak test when maps are large. The rule comes from the claims file
+      and is applied correctly.
+    response: The notes and the conclusion now carry the caveat about shared blocks. The notebook adds
+      the same simulation, the correlation without the three participants (still found in all thirteen
+      regions), and the statement that the list of regions tells little.
+  - claim: fig10-no-positive-correlations
+    agrees: true
+    outcome: reproduced
+    reason: The smallest pFWE is at least 0.991 for the main rule and 0.964 for the code's rule [64].
+      Problem 2, affects a conclusion. The Figure 10 accuracies mix block identity with context. This
+      is the paper's own method, correctly followed, so the outcomes stand but their meaning is weak.
+      The conclusions should carry this caveat for both Figure 10 claims and the claims that depend on
+      them.
+    response: The notes and the conclusion now carry the caveat about shared blocks.
+  - claim: rotation-structure-regions
+    agrees: false
+    outcome: partially_reproduced
+    reason: The readings split. Voxel by voxel, all four regions count, on only 15 to 55 voxels each.
+      As whole regions, none does, since each has 2636 to 5172 voxels in the second map [68]. Problem
+      2, affects a conclusion. The Figure 10 accuracies mix block identity with context. This is the paper's
+      own method, correctly followed, so the outcomes stand but their meaning is weak. The conclusions
+      should carry this caveat for both Figure 10 claims and the claims that depend on them.
+    response: Outcome kept, and the disagreement recorded. Where readings split, the protocol takes the
+      outcome of the reading the paper supports best, here whole regions, and neither reading gives a
+      partial result. The paper names areas that lacked significance in the second map, and each of these
+      holds 2636 or more significant voxels there. The notes and the conclusion now carry the caveat about
+      shared blocks.
+  - claim: ppa-distinguishes-angle-without-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: Both regions are decoded, but both also hold negative-correlation voxels (SPL 904, precuneus
+      63). This holds for every seed and both atlases [70]. Problem 2, affects a conclusion. The Figure
+      10 accuracies mix block identity with context. This is the paper's own method, correctly followed,
+      so the outcomes stand but their meaning is weak. The conclusions should carry this caveat for both
+      Figure 10 claims and the claims that depend on them.
+    response: The notes and the conclusion now carry the caveat about shared blocks.
+  - claim: rotation-decoding-regions-mostly-correlated
+    agrees: true
+    outcome: reproduced
+    reason: 11 of 11 regions under the best-supported reading. The voxel share is 0.41, which would fail
+      [72]. Problem 2, affects a conclusion. The Figure 10 accuracies mix block identity with context.
+      This is the paper's own method, correctly followed, so the outcomes stand but their meaning is weak.
+      The conclusions should carry this caveat for both Figure 10 claims and the claims that depend on
+      them.
+    response: The notes and the conclusion now carry the caveat about shared blocks. They also say that
+      the share by region is a weak test.
+  - claim: four-direction-decoding-not-correlated-rotation
+    agrees: true
+    outcome: reproduced
+    reason: The smallest one-sided p is 0.571. It is also within the paper's bounds [76]. Problem 2, affects
+      a conclusion. The Figure 10 accuracies mix block identity with context. This is the paper's own
+      method, correctly followed, so the outcomes stand but their meaning is weak. The conclusions should
+      carry this caveat for both Figure 10 claims and the claims that depend on them. Problem 6, does
+      not affect a conclusion. "All ROIs" is a single region here, and averaging over so large an area
+      makes a local correlation hard to detect.
+    response: The conclusion now says that there is one region and what that means. The notebook also
+      cuts it up by atlas region, and no part has a positive slope (one-sided p of 0.22 or more). The
+      notes and the conclusion now carry the caveat about shared blocks.
+  - claim: bold-not-correlated-rotation
+    agrees: true
+    outcome: reproduced
+    reason: The smallest one-sided p is 0.266. At +90 this does not meet the paper's own "p > 0.5", which
+      the criterion does not judge [78]. Problem 2, affects a conclusion. The Figure 10 accuracies mix
+      block identity with context. This is the paper's own method, correctly followed, so the outcomes
+      stand but their meaning is weak. The conclusions should carry this caveat for both Figure 10 claims
+      and the claims that depend on them. Problem 6, does not affect a conclusion. "All ROIs" is a single
+      region here, and averaging over so large an area makes a local correlation hard to detect.
+    response: The notes now say that the paper's bound fails for the one-sided p at +90. The one region
+      is also cut up by atlas region, and no part has p below 0.05 (lowest 0.09). The notes and the conclusion
+      now carry the caveat about shared blocks.
+  - claim: mirror-alternative-explanations-absent
+    agrees: true
+    outcome: reproduced
+    reason: No significant cluster in either test, either direction, either mask or the code variant [80].
+      Problem 2, affects a conclusion. The Figure 10 accuracies mix block identity with context. This
+      is the paper's own method, correctly followed, so the outcomes stand but their meaning is weak.
+      The conclusions should carry this caveat for both Figure 10 claims and the claims that depend on
+      them. Problem 8, does not affect a conclusion. The BOLD test uses a smaller mask than the criterion,
+      165,089 of 188,774 voxels, and this is not stated.
+    response: The conclusion and the summary now state the smaller mask for BOLD, which was only in the
+      deviations. The notes and the conclusion now carry the caveat about shared blocks.
+  - claim: context-regions-overlap-visual-movement
+    agrees: false
+    outcome: partially_reproduced
+    reason: The voxel share is 0.257, which fails and barely exceeds the 0.240 an unrelated map would
+      give. The region share is 19 of 19, which passes [83]. Problem 2, affects a conclusion. The Figure
+      10 accuracies mix block identity with context. This is the paper's own method, correctly followed,
+      so the outcomes stand but their meaning is weak. The conclusions should carry this caveat for both
+      Figure 10 claims and the claims that depend on them. Problem 4, affects a conclusion. "At least
+      one voxel in the region" is a weak test when maps are large. The rule comes from the claims file
+      and is applied correctly.
+    response: Outcome kept, and the disagreement recorded. Where readings split, the protocol takes the
+      outcome of the reading the paper supports best, here shared voxels, and neither reading gives a
+      partial result. The report itself finds that the reading by region could not fail. The notes and
+      the conclusion now carry the caveat about shared blocks.
+  - claim: movement-regions-match-activated-regions
+    agrees: true
+    outcome: reproduced
+    reason: All six regions are found in both maps [85]. Outside the occipital lobe, only 25.5% of movement
+      voxels are active, against 34.7% of all voxels.
+    response: The deviations now also say that the activation models are fitted to unsmoothed native images
+      whose contrasts are then normalized and smoothed. The other differences in preprocessing were already
+      listed.
+- date: '2027-01-02'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook with conclusions and summary, the helper module, the claims
+    file, the attempt record, the README and the round 1 report, with the paper's full text. The verifier
+    opened all 36 plots. It found no misreading in the claims file, and no finding is rated critical.
+    Cell numbers in brackets are those of the notebook it was given. Its report is transcripts/song-2023/verifier-2-report.md.
+    Its main point was that the conclusions were not written from that execution. The differences came
+    from the type of processor, and the arithmetic is now fixed. Its points that belong to no single claim
+    were answered too. The finding on the 168-pixel rule now rests on a table of the 25 claims that leave
+    trials out, under both rules. The finding on the screens explains the y values beyond them. The slice
+    spacing is read for all participants. Plots are added for the last block of sub-16, the cursor range,
+    the long trials and the simulation. The README carries the caution that the held-out maps are noisier.
+    Region labels could not be compared with the paper's figures, which are not available here.
+  results:
+  - claim: fig4a-speed-by-context
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes.
+    response: No change.
+  - claim: fig4a-day2-improvement
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes.
+    response: No change.
+  - claim: fig4a-rotations-comparable
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes.
+    response: No change.
+  - claim: fig4a-mirror-faster
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes.
+    response: No change.
+  - claim: fig4a-performance-above-zero
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. It has no plot of its own but points to the intervals
+      in [19], which is adequate.
+    response: No change.
+  - claim: fig4b-trajectories-follow-direction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The direction shares judged in [34] are only a table.
+      The trajectories drawn there are a third of the valid trials, as labelled.
+    response: A plot of the shares by context and direction is added, with chance and the criterion marked.
+  - claim: fig5a-erasing-activation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The CONN atlas with at least one significant voxel is
+      the claims file's best-supported reading. It is lenient for "found" claims. The conclusion [40]
+      differs slightly from the printed outputs, mirror 73414 written and 73416 printed. No outcome changes.
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written.
+  - claim: fig5a-contexts-alike
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The CONN atlas with at least one significant voxel is
+      the claims file's best-supported reading. It is lenient for "found" claims.
+    response: No change.
+  - claim: fig5b-preparation-activation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The CONN atlas with at least one significant voxel is
+      the claims file's best-supported reading. It is lenient for "found" claims. The conclusion [46]
+      differs slightly from the printed outputs, 36897 written and 36898 printed. No outcome changes.
+      No result under the code's outlier rule is printed for this claim.
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written. The result under the outlier rule of the code is printed and
+      agrees.
+  - claim: fig5b-preparation-versus-erasing
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. No result under the code's outlier rule is printed for
+      this claim.
+    response: The result under the outlier rule of the code is printed and agrees.
+  - claim: fig6-visual-direction-occipital
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The conclusion [56] differs slightly from the printed
+      outputs, 17751 voxels, LOC 2333, t 12.37 and seeds 17681 to 17965 written, and 17743, 2329, 12.38
+      and 17679 to 17967 printed. No outcome changes.
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written.
+  - claim: fig7-movement-direction-regions
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The CONN atlas with at least one significant voxel is
+      the claims file's best-supported reading. It is lenient for "found" claims. The conclusion [59]
+      differs slightly from the printed outputs, 38698, SMG 17 and seeds 35788 to 40187 written, and 38761,
+      16 and 35815 to 40247 printed. No outcome changes.
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written.
+  - claim: fig8-rotation-contexts-decoded
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The CONN atlas with at least one significant voxel is
+      the claims file's best-supported reading. It is lenient for "found" claims. The conclusion [62]
+      differs slightly from the printed outputs, 53955, t 7.06 and seeds 53955 to 56170 written, and 53970,
+      7.07 and 53970 to 56237 printed. No outcome changes.
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written.
+  - claim: rotation-vs-mirror-no-whole-brain-result
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The conclusion [65] differs slightly from the printed
+      outputs, 0.0862 with E = 1 written and 0.0860 printed. No outcome changes. "None of the choices
+      the paper leaves open changes the outcome" is true of the variants run, each changed one at a time.
+      "None of the variants run" would be exact.
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written. The sentence now speaks of the variants run.
+  - claim: fig9-preparation-rotation-vs-mirror-op
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The conclusion [68] differs slightly from the printed
+      outputs, 3622 and OP from 2593 written, and 3620 and from 2595 printed. No outcome changes.
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written.
+  - claim: fig9-preparation-cerebellum-fdr
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The conclusion [71] differs slightly from the printed
+      outputs, 3457 and 3622 written, and 3459 and 3620 printed. No outcome changes. In the round 1 response,
+      18 is the count before removing voxels near the occipital lobe. 8 remain beyond 2 mm and 2 beyond
+      4 mm. The output shows only that their clusters touch occipital voxels [70]. The plot [70] is hard
+      to read. The 7 voxels are tiny, and the pFWE colour covers voxels that also pass FDR.
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written. The round 1 response and the conclusion now give the three counts,
+      and the cell prints the cluster the 18 voxels belong to (3729 voxels, 3233 in the occipital lobe).
+      The plot is redrawn, enlarged, with a colour for voxels that pass both thresholds and a dot on each
+      cerebellar voxel.
+  - claim: preparation-rotations-not-decoded
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The conclusion [74] differs slightly from the printed
+      outputs, t 2.92 and 0.751 written, and 2.93 and 0.752 printed. No outcome changes.
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written.
+  - claim: roi-op-rotation-vs-mirror-erasing
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. No result under the code's outlier rule is printed for
+      this claim.
+    response: The result under the outlier rule of the code is printed and agrees.
+  - claim: roi-cerebellum-rotation-vs-mirror-erasing
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 30 stated outcomes. The assumption of the smoothed map for the cerebellar
+      region is reasonable. The unsmoothed reading alone would be not reproduced, and this is stated.
+      The conclusion [82] differs slightly from the printed outputs, unsmoothed p 0.077 and t 0.84 written,
+      and 0.0764 and 0.8455 printed. No outcome changes. No result under the code's outlier rule is printed
+      for this claim. Only the smoothed reading is plotted [81]. The unsmoothed one, which fails, is not.
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written, with the p now given as 0.0765. Both readings are plotted. The
+      result under the outlier rule of the code is printed and agrees.
+  - claim: fig10a-rotation-performance-negative-correlation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The conclusion [86] differs slightly from the printed
+      outputs, 87686, t 6.06, seeds from 79129 and 131221 written, and 87705, 6.07, from 79154 and 131183
+      printed. No outcome changes. The meaning of Figure 10 and its dependent claims stays limited by
+      the shared blocks. This is now said clearly. The simulation in [95] is only a table.
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written. The simulation is also plotted.
+  - claim: fig10b-mirror-performance-negative-correlation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The CONN atlas with at least one significant voxel is
+      the claims file's best-supported reading. It is lenient for "found" claims. The conclusion [89]
+      differs slightly from the printed outputs, 188772, 190332, seeds 186700 to 192840 and 183165 written,
+      and 188774, 190323, 186698 to 192848 and 183171 printed. No outcome changes. The meaning of Figure
+      10 and its dependent claims stays limited by the shared blocks. This is now said clearly.
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written.
+  - claim: fig10-no-positive-correlations
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The y axis of the plot [91] has no label. The meaning
+      of Figure 10 and its dependent claims stays limited by the shared blocks. This is now said clearly.
+    response: The axis is labelled.
+  - claim: rotation-structure-regions
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 30 stated outcomes. I now agree. The paper says areas "lacked significance"
+      and names whole regions. Here each region has 2636 to 5172 FDR-significant voxels in the second
+      map, for example 5172 of 5511 in SFG. Only 1.1% of the first map is absent from the second [97].
+      The 15 to 55 leftover voxels per region are not a fair basis for "reproduced". The assumption of
+      whole regions is reasonable. I agree on the merits and have not checked the protocol rule. The plot
+      [97] misleads. It does not show voxels in the second map alone, so the outlined regions look largely
+      empty, although most of their voxels are FDR-significant in the second map. The conclusion [98]
+      differs slightly from the printed outputs, 5171 and 87686 written, and 5172 and 87705 printed. No
+      outcome changes.
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written. The sentence on what the verifier would call it is removed from
+      the conclusion, the notes and the summary. The plot is redrawn with voxels of the first map only,
+      of both and of the second only, and with bars that give each region's counts.
+  - claim: ppa-distinguishes-angle-without-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 30 stated outcomes. The CONN atlas with at least one significant voxel is
+      strict for this claim, where 63 of 5613 precuneus voxels count against the paper. The notes say
+      so. The conclusion [101] differs slightly from the printed outputs, 1491, seeds from 831 and 23,
+      and AAL 159 written, and 1492, 832 and 24, and 158 printed. No outcome changes. In the plot [100],
+      "green" is teal, and the 63 precuneus voxels that decide that region are barely visible.
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written. The plot is redrawn, enlarged, in the slices with most of these
+      voxels and with the count of each slice.
+  - claim: rotation-decoding-regions-mostly-correlated
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The share counted in regions is named best supported
+      by the claims file. This count also could not fail, and the notes say it is a weak test. The meaning
+      of Figure 10 and its dependent claims stays limited by the shared blocks. This is now said clearly.
+    response: No change.
+  - claim: four-direction-decoding-not-correlated-rotation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The conclusion [109] differs slightly from the printed
+      outputs, 87686 written and 87705 printed. No outcome changes. No result under the code's outlier
+      rule is printed for this claim. "Largest cluster" in the plot [108] should read "the only cluster".
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written. The four-direction maps are now also made under the outlier
+      rule of the code, where no cluster has a significant positive slope either (smallest one-sided p
+      0.226). The plot titles are corrected.
+  - claim: bold-not-correlated-rotation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The region mean uses all 87,705 voxels and is not limited
+      to the group activation mask, unlike the mirror test [114]. warp sets values outside a subject's
+      image to zero, so incomplete coverage can dilute the mean. This is not stated. I do not expect a
+      change of outcome, but the restricted value should be printed. The conclusion [112] differs slightly
+      from the printed outputs, 0.265 written and 0.266 printed. No outcome changes. No result under the
+      code's outlier rule is printed for this claim. "Largest cluster" in the plot [111] should read "the
+      only cluster".
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written. The test within the group mask is printed, for the cluster,
+      by seed and by atlas region (one-sided p 0.764 at -90 and 0.273 at +90), and the dilution is stated.
+      The plot shows the mean within the mask and its titles are corrected. The result under the outlier
+      rule of the code is printed and agrees.
+  - claim: mirror-alternative-explanations-absent
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The conclusion [115] differs slightly from the printed
+      outputs, 188772, 165092 and 0.791 written, and 188774, 165089 and 0.786 printed. No outcome changes.
+      The record also contradicts itself, with 165092 in the notes and 165089 in the deviations. The right
+      panel of [114] averages BOLD over the full Figure 10B mask, while the test uses the 165,089-voxel
+      mask. The title does not say so. No result under the code's outlier rule is printed for this claim.
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written. The record now gives 165092 in both places. The right panel
+      uses the mask of the test, and each title gives the number of voxels. The result under the outlier
+      rule of the code is printed and agrees.
+  - claim: context-regions-overlap-visual-movement
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 30 stated outcomes. I now agree. The voxel share of 0.257 is close to the
+      0.240 expected of an unrelated map. The region count could not have failed [118]. The assumption
+      that overlap is counted in voxels is reasonable. The conclusion [119] differs slightly from the
+      printed outputs, 20.8% and 23.9% written, and 20.7% and 24.0% printed. No outcome changes. No result
+      under the code's outlier rule is printed for this claim.
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written. The sentence on what the verifier would call it is removed from
+      the conclusion, the notes and the summary. The share under the outlier rule of the code is printed
+      and is also below one half (47.7%).
+  - claim: movement-regions-match-activated-regions
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 30 stated outcomes. The CONN atlas with at least one significant voxel is
+      the claims file's best-supported reading. It is lenient for "found" claims. The caveat on the weak
+      region rule is missing from [122], which calls the match loose instead. The conclusion [122] differs
+      slightly from the printed outputs, 25.6% written and 25.5% printed. No outcome changes. No result
+      under the code's outlier rule is printed for this claim.
+    response: The arithmetic is now fixed to one instruction set on every processor, and the executed
+      copy prints the numbers as written. The caveat is added to the conclusion and the notes. The result
+      under the outlier rule of the code is printed and agrees.
+findings:
+- kind: identifier_missing
+  about: data
+  severity: minor
+  statement: The raw behavioural .mat files carry no subject identifier and no description. They match
+    the events tables when both are taken in name order (23 of 23 files on both days, trial durations
+    identical to 1 ms), so a user can link them but is not told how.
+  notebook: reproduce_song_2023.ipynb
+  output: finding-raw-files-without-subject
+- kind: other
+  about: data
+  severity: minor
+  statement: The last block of sub-16 on day 2 lists 17 erasing trials with 0 dots, in which the raw file
+    holds only the start position of the cursor. The participant did not do this block, which the paper
+    leaves out with the participant, but the events table does not mark it.
+  notebook: reproduce_song_2023.ipynb
+  output: finding-sub16-last-block
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: Cursor coordinates start at (500, 375) in every trial of day 1 and at (400, 300) on day 2.
+    That implies screens of 1000 x 750 and 800 x 600 pixels, where the paper gives 800 x 600 for both
+    days. In the mirror context the cursor stays within these screens to one pixel. In the rotation contexts
+    y goes up to 126 pixels beyond them, which a mouse displacement turned by 90 degrees explains. No
+    file describes the coordinates.
+  notebook: reproduce_song_2023.ipynb
+  output: finding-day1-screen
+- kind: other
+  about: data
+  severity: minor
+  statement: The image metadata of all 23 participants give slices 3 mm thick and 3.6 mm apart, so 41
+    slices cover 147.6 mm. The paper gives 3 x 3 x 3 mm voxels and a field of view of 126 mm in that direction.
+  notebook: reproduce_song_2023.ipynb
+  output: finding-slice-spacing
+- kind: other
+  about: data
+  severity: minor
+  statement: Six erasing trials last longer than 3.6 s, up to 4.22 s, where the paper limits a trial to
+    3.5 s.
+  notebook: reproduce_song_2023.ipynb
+  output: finding-long-trials
+- kind: other
+  about: paper
+  statement: The correlations of Figure 10 use accuracies for which the classifier is trained and tested
+    on data of the same blocks (decoding analysis 4). Over the brain these average 27.1 and 27.0 points
+    above chance, against 2.6 and 4.1 points when blocks are held out as in Figure 8. Simulated data with
+    a pattern for each block and no context signal give 18 to 50 points with shared blocks and no more
+    than 3 with held-out blocks. On the held-out maps the correlation with rotation speed is not significant
+    in any voxel (smallest pFWE 0.230), and the one with mirror speed is significant in 1216 voxels in
+    place of 188772 (1000 permutations). The held-out maps are also noisier, so this does not show that
+    the correlation is absent. Signals of single blocks may still carry much of the correlation that the
+    paper attributes to context representation. Do the authors see the correlation with held-out blocks?
+  notebook: reproduce_song_2023.ipynb
+  output: finding-same-blocks
+- kind: code_mismatch
+  about: paper
+  statement: The Methods leave out trials in which the cursor moved further than 168 pixels. The code
+    takes the square root of the mean of the squared x and y displacements, which is a limit of about
+    238 pixels, and looks at trials 1 to 15 only. On day 2 the two rules leave out 701 and 264 of 5610
+    trials. The 25 claims here that leave trials out have the same outcome under both rules. Which rule
+    was used for the paper?
+  notebook: reproduce_song_2023.ipynb
+  output: code-outlier-rule
+- kind: code_mismatch
+  about: paper
+  statement: Step2_fmri06 regresses the BOLD contrast of the mirror context on rotation performance, where
+    the text says mirror performance. Neither gives a significant cluster here.
+  notebook: reproduce_song_2023.ipynb
+  output: claim:mirror-alternative-explanations-absent
+- kind: methods_unavailable
+  about: paper
+  statement: Which atlas named the regions, and when was a region called significant (any significant
+    voxel, a local maximum, or another rule)? Eight outcomes here assume the atlas of CONN and any significant
+    voxel, and would be partially reproduced under another reading.
+  notebook: reproduce_song_2023.ipynb
+  output: claim:fig7-movement-direction-regions
+- kind: methods_unavailable
+  about: paper
+  statement: Which program computed the TFCE, with which E, H, neighbourhood and variance smoothing, how
+    were the covariates treated in the permutations, and was the performance difference computed with
+    or without outlier trials? The whole-brain result for rotation against mirror lies close to the threshold
+    (smallest pFWE 0.0756 here, and 0.056 to 0.176 over the variants run), though none of these variants
+    makes it significant.
+  notebook: reproduce_song_2023.ipynb
+  output: claim:rotation-vs-mirror-no-whole-brain-result
+- kind: methods_unavailable
+  about: paper
+  statement: How was the FDR of the preparation map computed, how large was the cerebellar region and
+    where in the cerebellum did it lie, and did the value of a region come from the smoothed or the unsmoothed
+    accuracy map? The region holds 7 voxels here, all within 4 mm of the occipital lobe and part of the
+    occipital cluster, and the cerebellar test is significant with the smoothed map only.
+  notebook: reproduce_song_2023.ipynb
+  output: claim:roi-cerebellum-rotation-vs-mirror-erasing
+- kind: methods_unavailable
+  about: paper
+  statement: For the areas said to correlate for the two rotations and not for rotation against mirror
+    (SFG, IFG, TP, MTG), were whole regions or voxels compared? The outcome is not reproduced by region
+    and reproduced by voxel.
+  notebook: reproduce_song_2023.ipynb
+  output: claim:rotation-structure-regions
+- kind: methods_unavailable
+  about: paper
+  statement: How was the overlap of the context regions with the visual and movement regions judged, and
+    how was it judged that most regions that tell the rotations apart also correlate with performance?
+    Both outcomes differ between a count of voxels and a count of regions.
+  notebook: reproduce_song_2023.ipynb
+  output: claim:context-regions-overlap-visual-movement
