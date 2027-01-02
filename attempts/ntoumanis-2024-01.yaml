@@ -1,0 +1,615 @@
+schema_version: 3
+id: ntoumanis-2024-01
+datasets:
+- archive: openneuro
+  id: ds005518
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds005518.v1.0.1
+  relation: primary
+paper: doi:10.1073/pnas.2401317121
+date: '2027-01-02'
+entry: ntoumanis-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53248046566
+inputs:
+- what: 'The paper''s repository: bids, ratings and questionnaires (Behavioral/Dataset.xlsx), corrected
+    dWTP (fMRI analysis/deltas.csv), fMRIPrep confounds of each scan (Behavioral/movements), used for
+    the link claim, comparisons and two denoising variants, and the AAL3v1 atlas and its labels (templates).'
+  source: https://github.com/intoumanis/fMRI_persuasion at commit c7b0b80caa4aa7414710247c009785e3e9ea3bf1
+- what: CSF, edge and outside-brain masks of ICA-AROMA, on the MNI 2 mm grid.
+  source: https://github.com/maartenmennes/ICA-AROMA at commit 302f30db73759725002f1dcc07e8e0194de6c561
+- what: MNI152NLin6Asym T1 template and brain mask at 2 mm, from TemplateFlow.
+  source: https://templateflow.s3.amazonaws.com/tpl-MNI152NLin6Asym/ object versions wP4Tq34fGSO9geHNnPvjHqyakULe6puk
+    (T1w) and EMMiAUjWVfcEJPWZlRP_AUwXIzFEI0NL (brain mask)
+outcomes:
+- claim: repository-participants-link
+  outcome: reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:repository-participants-link
+  notes: Age and sex agree for 50 of 50 participants, and the dataset's group labels equal the median
+    split of the repository's dWTP for 50 of 50. The framewise displacement measured here from each scan
+    matches best the repository's confounds of the same number for 50 of 50 (r of at least 0.58, against
+    at most 0.19 for any other pair). The repository's rows are in numerical order, so pairing them with
+    the files in text order, as cell 9 of the code's notebook sorts them, would give most participants
+    another person's value.
+  deviations:
+  - The link claim was added by the author, as the protocol asks. Its criterion was written after age,
+    sex, group and motion had been compared during development, so it is a check stated afterwards and
+    not a prediction.
+- claim: fig1-condition-effect
+  outcome: reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:fig1-condition-effect
+  measured:
+  - 15.89
+  - 0.145
+  notes: F(2,98) = 15.89 and generalized eta squared 0.145, both within tolerance, with P = 1.1e-06.
+  deviations:
+  - The bids, ratings and questionnaires are not in the dataset and come from the paper's repository (Behavioral/Dataset.xlsx).
+- claim: fig1-sugarfree-above-containing
+  outcome: reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:fig1-sugarfree-above-containing
+  measured:
+  - 4.87
+  - 0.689
+  notes: t(49) = 4.87 and d = 0.689, the paper's values, with corrected P = 3.6e-05.
+  deviations:
+  - The bids, ratings and questionnaires are not in the dataset and come from the paper's repository (Behavioral/Dataset.xlsx).
+- claim: fig1-sugarfree-above-nonedible
+  outcome: reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:fig1-sugarfree-above-nonedible
+  measured:
+  - 4.12
+  - 0.583
+  notes: t(49) = 4.12 and d = 0.583, with corrected P = 0.00022.
+  deviations:
+  - The bids, ratings and questionnaires are not in the dataset and come from the paper's repository (Behavioral/Dataset.xlsx).
+- claim: fig1-containing-nonedible-same
+  outcome: reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:fig1-containing-nonedible-same
+  notes: 'Corrected P = 0.092, so the test does not find a difference. t(49) = -1.72 and d = -0.243: sugar-containing
+    products fell by 2.22 MU more than nonedible ones, and the paper prints the size without the sign.'
+  deviations:
+  - The bids, ratings and questionnaires are not in the dataset and come from the paper's repository (Behavioral/Dataset.xlsx).
+- claim: tables1-effect-survives-rtm
+  outcome: reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:tables1-effect-survives-rtm
+  measured:
+  - 9.18
+  - -0.367
+  notes: 'Reading b (block 1 WTP minus the mean of its condition) gives Table S1 exactly: 9.180 for sugar-free
+    (P = 4.8e-08) and -0.367 for sugar-containing (P = 0.82). Under reading a (minus the mean over all)
+    the two tests hold as well, with 5.608 (P = 0.00059) and -2.172 (P = 0.18), and the sugar-free value
+    is outside the tolerance.'
+  deviations:
+  - The average subtracted from the block 1 WTP is open; both readings the criterion lists were run, and
+    reading b matches.
+  - The bids, ratings and questionnaires are not in the dataset and come from the paper's repository (Behavioral/Dataset.xlsx).
+- claim: table1-sugarfree-tasty-nonsweet
+  outcome: reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:table1-sugarfree-tasty-nonsweet
+  measured:
+  - 1.096
+  - -1.214
+  notes: Tastiness 1.096 (P = 0.006) and sweetness -1.214 (P = 0.005), the values of Table 1. Familiarity
+    is 0.222 (P = 0.50).
+  deviations:
+  - Fitted with statsmodels MixedLM by REML in place of lmer. Its P-values use the normal distribution
+    in place of lmerTest's t with Satterthwaite degrees of freedom, which makes no difference with 1500
+    rows.
+  - The bids, ratings and questionnaires are not in the dataset and come from the paper's repository (Behavioral/Dataset.xlsx).
+- claim: table1-sugarcontaining-no-moderation
+  outcome: reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:table1-sugarcontaining-no-moderation
+  notes: None of the three coefficients has P below 0.05 (0.52, 0.37 and 0.57), and all equal those of
+    Table 1.
+  deviations:
+  - The bids, ratings and questionnaires are not in the dataset and come from the paper's repository (Behavioral/Dataset.xlsx).
+- claim: tables2-no-trait-moderation
+  outcome: reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:tables2-no-trait-moderation
+  notes: No corrected P is below 0.05; the smallest is 0.092, for conscientiousness with the sugar-containing
+    dWTP (r = 0.390). All 18 coefficients equal those of Table S2, as do the P-values for sex and education.
+  deviations:
+  - The bids, ratings and questionnaires are not in the dataset and come from the paper's repository (Behavioral/Dataset.xlsx).
+- claim: median-split-groups
+  outcome: not_reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:median-split-groups
+  measured:
+  - 4.333
+  - 24
+  - 26
+  notes: The median of the corrected sugar-free dWTP is 4.33 MU, outside the tolerance around 3.0. A split
+    at that median gives the paper's 24 and 26 participants, and these are the labels in the dataset.
+    A split at 3.0, as the text words it, would give 30 and 20. The value 3.0 is the median of the sign-reversed
+    sugar-containing dWTP, the quantity whose median cell 20 of the code's notebook prints. The groups
+    are therefore the paper's, and only the printed threshold is off. The claims file expects the printed
+    3.0, so the criterion gives not reproduced although the groups agree.
+  deviations:
+  - The bids, ratings and questionnaires are not in the dataset and come from the paper's repository (Behavioral/Dataset.xlsx).
+- claim: fig2-auditory-isc-highest
+  outcome: not_reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:fig2-auditory-isc-highest
+  measured:
+  - 0.095
+  - 0.06
+  - 0.089
+  - 0.08
+  - 0.034
+  - 0.04
+  - 0.022
+  - 0.006
+  notes: The highest ISC of the 166 ROIs is in the right superior temporal gyrus (0.095, paper 0.111),
+    as the paper says, and seven of the eight ROIs are significant. The left Heschl's gyrus is not (ISC
+    0.006, corrected P = 0.20; paper 0.025), and the criterion asks for all eight. This holds in every
+    window and denoising variant and under all five seeds. Two of eight values are within 10% of the paper.
+    The location of the effect is the paper's; the criterion fails on one small region, where the normalisation
+    used here may matter.
+  deviations:
+  - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
+    hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
+    in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA is a re-implementation.
+    It removes a mean of 43 of 200 components where the paper's run removed 159; the variant with the
+    paper's own components is shown.
+  - The narrative window starts at volume onset/2 plus 5 and has 207 volumes (T1; crop.py). Starting one
+    TR earlier, 208 and 204 volumes are shown as variants.
+  - ROIs of the lower cerebellum that are out of view in a participant have their correlations set to
+    0, as cell 46 of the code does.
+- claim: fig2-higher-order-isc
+  outcome: partially_reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:fig2-higher-order-isc
+  measured:
+  - 0.031
+  - 0.02
+  - 0.032
+  - 0.029
+  - 0.013
+  - 0.028
+  notes: All six ROIs are significant (largest corrected P = 0.047) under all five seeds, but only two
+    of six values are within 10% of the paper. With the paper's own noise components two of the six are
+    significant, and neither ACC ROI is.
+  deviations:
+  - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
+    hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
+    in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA is a re-implementation.
+    It removes a mean of 43 of 200 components where the paper's run removed 159; the variant with the
+    paper's own components is shown.
+  - The narrative window starts at volume onset/2 plus 5 and has 207 volumes (T1; crop.py). Starting one
+    TR earlier, 208 and 204 volumes are shown as variants.
+  - ROIs of the lower cerebellum that are out of view in a participant have their correlations set to
+    0, as cell 46 of the code does.
+- claim: tables3-significant-rois
+  outcome: partially_reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:tables3-significant-rois
+  notes: All 20 ROIs have positive ISC and 17 are significant (17 or 18 over the five seeds). Those that
+    are not are the left Heschl's gyrus, the right orbital inferior frontal gyrus and the left angular
+    gyrus. The values correlate with Table S3 at 0.84. Twelve other ROIs are significant here, one of
+    which (ACC_sup_L) the paper's notebook also printed.
+  deviations:
+  - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
+    hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
+    in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA is a re-implementation.
+    It removes a mean of 43 of 200 components where the paper's run removed 159; the variant with the
+    paper's own components is shown.
+  - The narrative window starts at volume onset/2 plus 5 and has 207 volumes (T1; crop.py). Starting one
+    TR earlier, 208 and 204 volumes are shown as variants.
+  - ROIs of the lower cerebellum that are out of view in a participant have their correlations set to
+    0, as cell 46 of the code does.
+- claim: fig3-unpersuaded-more-synchronized
+  outcome: not_reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:fig3-unpersuaded-more-synchronized
+  measured:
+  - 0.037
+  - 0.012
+  - 0.018
+  - 0.02
+  - 0.021
+  notes: All five regions have higher ISC in the unpersuaded group, as in the paper, by 0.012 to 0.037,
+    but none is significant after correction over 166 ROIs (smallest corrected P among them 0.12). That
+    is so in every window, in every denoising variant and under all five seeds. Without correction the
+    precuneus (P = 0.003), the preACC (0.047) and the rolandic operculum (0.036) pass 0.05. The paper
+    reports an uncorrected P so small that all five share the corrected 0.003. Pairing scans and dWTP
+    by position, as the code does, gives negative differences in all five ROIs, so these data do not suggest
+    that the paper's groups were mixed up in that way.
+  deviations:
+  - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
+    hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
+    in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA is a re-implementation.
+    It removes a mean of 43 of 200 components where the paper's run removed 159; the variant with the
+    paper's own components is shown.
+  - The narrative window starts at volume onset/2 plus 5 and has 207 volumes (T1; crop.py). Starting one
+    TR earlier, 208 and 204 volumes are shown as variants.
+  - The groups are the labels of participants.tsv, equal to the median split of the repository's dWTP.
+- claim: fig3-none-higher-in-persuaded
+  outcome: reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:fig3-none-higher-in-persuaded
+  notes: No ROI is significantly more synchronized in the persuaded group, in any window or variant or
+    under any seed. The largest difference in that direction is 0.012, in the right superior occipital
+    gyrus (corrected P = 0.58). No ROI is significant in the other direction either, so this absence says
+    little about the direction of the effect.
+  deviations:
+  - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
+    hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
+    in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA is a re-implementation.
+    It removes a mean of 43 of 200 components where the paper's run removed 159; the variant with the
+    paper's own components is shown.
+  - The narrative window starts at volume onset/2 plus 5 and has 207 volumes (T1; crop.py). Starting one
+    TR earlier, 208 and 204 volumes are shown as variants.
+  - ROIs of the lower cerebellum that are out of view in a participant have their correlations set to
+    0, as cell 46 of the code does.
+- claim: figs1-isc-negative-correlation
+  outcome: partially_reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:figs1-isc-negative-correlation
+  measured:
+  - -0.444
+  - -0.238
+  - -0.158
+  notes: All three correlations are negative. Only the precuneus is significant (r = -0.444, P = 0.001;
+    paper -0.394), and it lies just outside the tolerance of 0.039. The vmPFC (r = -0.238, P = 0.096)
+    and the supramarginal gyrus (r = -0.158, P = 0.27) are weaker than in the paper. The precuneus is
+    significant in every window and variant. Pairing by position removes the correlation (r = 0.025).
+  deviations:
+  - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
+    hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
+    in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA is a re-implementation.
+    It removes a mean of 43 of 200 components where the paper's run removed 159; the variant with the
+    paper's own components is shown.
+  - The narrative window starts at volume onset/2 plus 5 and has 207 volumes (T1; crop.py). Starting one
+    TR earlier, 208 and 204 volumes are shown as variants.
+  - The bids, ratings and questionnaires are not in the dataset and come from the paper's repository (Behavioral/Dataset.xlsx).
+- claim: figs1-acc-rol-not-significant
+  outcome: reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:figs1-acc-rol-not-significant
+  notes: 'Both are negative and not significant: preACC r = -0.253 (P = 0.076) and rolandic operculum
+    r = -0.230 (P = 0.108). The assumption is that the onsets in the events files are seconds from the
+    first volume, as their sidecar says. If they are volume numbers counted from 1 and doubled, the window
+    starts one TR earlier and the preACC passes 0.05 (P = 0.045). It also does so in the 204-volume window
+    (P = 0.024), with the paper''s noise components (P = 0.014) and without AROMA (P = 0.018). Question
+    for the paper''s authors: are the onsets seconds from the first volume, or volume numbers counted
+    from 1 and doubled?'
+  assumed: true
+  deviations:
+  - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
+    hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
+    in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA is a re-implementation.
+    It removes a mean of 43 of 200 components where the paper's run removed 159; the variant with the
+    paper's own components is shown.
+  - The narrative window starts at volume onset/2 plus 5 and has 207 volumes (T1; crop.py). Starting one
+    TR earlier, 208 and 204 volumes are shown as variants.
+  - Assumption. The onsets of the events files are taken as seconds from the start of the first volume,
+    as task-narrative_events.json describes them, so the first volume of the call is onset/2 counted from
+    0. All onsets are even, as they would be if volume numbers counted from 1 (create_events_in_volumes.R)
+    had been doubled, and crop.py would then start one volume earlier. The outcome changes with this one
+    volume.
+  - The bids, ratings and questionnaires are not in the dataset and come from the paper's repository (Behavioral/Dataset.xlsx).
+- claim: fig4-anna-karenina
+  outcome: partially_reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:fig4-anna-karenina
+  measured:
+  - 0.065
+  - 0.137
+  - 0.011
+  notes: Under the legend's model the three correlations are positive. The precuneus is significant under
+    G1i with both dWTP values (r = 0.137 and 0.167, P of 0.001 or less) and under G1ii with the corrected
+    one (r = 0.076, P = 0.026). The vmPFC (r = 0.063 to 0.071, P = 0.069 to 0.094) and the supramarginal
+    gyrus (r = 0.011 to 0.062, P of 0.050 or more) are not. Under the formula as printed (G2) every correlation
+    is negative, so the paper's positive values fit the legend's model and not the printed formula.
+  deviations:
+  - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
+    hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
+    in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA is a re-implementation.
+    It removes a mean of 43 of 200 components where the paper's run removed 159; the variant with the
+    paper's own components is shown.
+  - The narrative window starts at volume onset/2 plus 5 and has 207 volumes (T1; crop.py). Starting one
+    TR earlier, 208 and 204 volumes are shown as variants.
+  - The direction of the model and the dWTP are open; every form the criterion lists was run. The values
+    under `measured` are those of G1i with the corrected dWTP, the first listed.
+  - The bids, ratings and questionnaires are not in the dataset and come from the paper's repository (Behavioral/Dataset.xlsx).
+- claim: spatial-isc-no-group-difference
+  outcome: not_reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:spatial-isc-no-group-difference
+  notes: 'Under K1 the left precuneus differs between the groups (0.0028 higher in the unpersuaded, corrected
+    P = 0.036; 0.019 to 0.036 over the five seeds). The other four ROIs do not (corrected P of 0.55 or
+    more). The size is inside the paper''s bound of 0.004; the disagreement is about significance. It
+    is the same with a deterministic model, a fit within each group, 208 volumes and K2, and without alignment
+    the ROI that differs is the rolandic operculum. Question for the paper''s authors: which implementation
+    of the shared response model was used, and was it fitted on all participants?'
+  deviations:
+  - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
+    hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
+    in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA is a re-implementation.
+    It removes a mean of 43 of 200 components where the paper's run removed 159; the variant with the
+    paper's own components is shown.
+  - The narrative window starts at volume onset/2 plus 5 and has 207 volumes (T1; crop.py). Starting one
+    TR earlier, 208 and 204 volumes are shown as variants.
+  - The shared response model follows the published algorithm and was written again, as BrainIAK needs
+    MPI and a compiler. It runs 10 iterations, BrainIAK's default. The second half of the 207-volume window
+    has 103 volumes.
+- claim: figs2-dynamic-spatial-isc-isolated
+  outcome: reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:figs2-dynamic-spatial-isc-isolated
+  notes: Under reading c (five ROIs at each TR) 16 of 1035 tests are significant, 11 with higher spatial
+    ISC in the unpersuaded group and 5 in the persuaded, and no two are neighbours in one ROI. The five
+    seeds give the same picture. Under readings a and b nothing is significant, so reading c is the one
+    that fits Figure S2.
+  deviations:
+  - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
+    hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
+    in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA is a re-implementation.
+    It removes a mean of 43 of 200 components where the paper's run removed 159; the variant with the
+    paper's own components is shown.
+  - The narrative window starts at volume onset/2 plus 5 and has 207 volumes (T1; crop.py). Starting one
+    TR earlier, 208 and 204 volumes are shown as variants.
+  - The family of the correction is open; the three readings the criterion lists were run, and only reading
+    c gives significant time points.
+- claim: figs5-alignment-improves-spatial-isc
+  outcome: not_reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:figs5-alignment-improves-spatial-isc
+  notes: 'Fitted on one half of the call and applied to the other, as the Methods say, the alignment lowers
+    the mean spatial ISC over 115 ROIs from 0.0018 to 0.0010, and in the temporal ROIs from 0.0056 to
+    0.0041; 20 of 115 ROIs gain. On made-up data with a strong shared response the same code raises it
+    from 0.001 to 0.975. Applied to the half it was fitted on, which overfits, it gives 0.55. The outcome
+    may reflect the shared response model written again here, or the weak shared signal left by the preprocessing
+    used. Question for the paper''s authors: does Figure S5 apply the alignment to the half of the data
+    it was not fitted on?'
+  deviations:
+  - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
+    hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
+    in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA is a re-implementation.
+    It removes a mean of 43 of 200 components where the paper's run removed 159; the variant with the
+    paper's own components is shown.
+  - The narrative window starts at volume onset/2 plus 5 and has 207 volumes (T1; crop.py). Starting one
+    TR earlier, 208 and 204 volumes are shown as variants.
+  - The shared response model was written again (see spatial-isc-no-group-difference). 51 of 166 ROIs
+    have fewer than 100 voxels in view in all participants and are left out.
+- claim: fig5-unpersuaded-stronger-isfc
+  outcome: reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:fig5-unpersuaded-stronger-isfc
+  notes: All four pairs have stronger connectivity in the unpersuaded group with corrected P below 0.05
+    under F1, F2 and F3, in every window and denoising variant. The weakest is supramarginal gyrus with
+    rolandic operculum (P = 0.025 under F1; 0.168 with Holm's correction, which the code applies). All
+    ten pairs are higher in the unpersuaded group. Pairing by position gives negative t-values for all
+    four.
+  deviations:
+  - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
+    hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
+    in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA is a re-implementation.
+    It removes a mean of 43 of 200 components where the paper's run removed 159; the variant with the
+    paper's own components is shown.
+  - The narrative window starts at volume onset/2 plus 5 and has 207 volumes (T1; crop.py). Starting one
+    TR earlier, 208 and 204 volumes are shown as variants.
+  - How the two directions of a pair enter the test is open (df 98 in the text, 48 in the code); F1, F2
+    and F3 were run and agree.
+- claim: isfc-vmpfc-no-group-difference
+  outcome: not_reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:isfc-vmpfc-no-group-difference
+  notes: Under F1 with the Benjamini-Hochberg correction the text names, the vmPFC differs between the
+    groups in its connectivity with the precuneus (P = 0.011), the supramarginal gyrus (0.013) and the
+    ACC (0.013), and not with the rolandic operculum (0.085). With Holm's correction, which the code applies,
+    none of the four differs (P of 0.071 or more). The paper's own printed t-values, corrected as its
+    text says, also make vmPFC with ACC significant (P = 0.021 and 0.017). The absence depends on the
+    correction used.
+  deviations:
+  - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
+    hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
+    in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA is a re-implementation.
+    It removes a mean of 43 of 200 components where the paper's run removed 159; the variant with the
+    paper's own components is shown.
+  - The narrative window starts at volume onset/2 plus 5 and has 207 volumes (T1; crop.py). Starting one
+    TR earlier, 208 and 204 volumes are shown as variants.
+  - F1 with the Benjamini-Hochberg correction decides, as the criterion says; the code's Holm correction
+    gives the opposite outcome and is shown.
+- claim: table2-groups-matched
+  outcome: reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:table2-groups-matched
+  notes: None of the variables has P below 0.05; the smallest is 0.177, for tSNR under reading a. The
+    P-values for age, sex, education, BMI and the seven scores are those of Table 2. Mean FD gives 0.69
+    measured here and 0.48 from the repository's confounds (paper 0.482).
+  deviations:
+  - Age, sex and the questionnaires come from the repository's table. Mean FD and tSNR are measured here
+    from the scans; preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs
+    a container and hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing
+    is Gaussian in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA
+    is a re-implementation. It removes a mean of 43 of 200 components where the paper's run removed 159;
+    the variant with the paper's own components is shown.
+- claim: bmi-isc-no-correlation
+  outcome: reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:bmi-isc-no-correlation
+  notes: In the five ROIs no Pearson P is below 0.05 (0.22 to 0.98), nor any Spearman P. The paper's statement
+    that all P exceed 0.659 does not hold for the uncorrected values here, and does after correction (all
+    0.98).
+  deviations:
+  - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
+    hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
+    in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA is a re-implementation.
+    It removes a mean of 43 of 200 components where the paper's run removed 159; the variant with the
+    paper's own components is shown.
+  - The narrative window starts at volume onset/2 plus 5 and has 207 volumes (T1; crop.py). Starting one
+    TR earlier, 208 and 204 volumes are shown as variants.
+  - Pearson's coefficient, uncorrected, in five ROIs, as the criterion reads the paper; Spearman's and
+    all ROIs are shown.
+  - The bids, ratings and questionnaires are not in the dataset and come from the paper's repository (Behavioral/Dataset.xlsx).
+- claim: figs4a-head-motion-low
+  outcome: reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:figs4a-head-motion-low
+  measured: 0.1251
+  notes: The average of the mean FD is 0.125 mm (paper 0.12) and the highest is 0.281 mm, so all 50 participants
+    are below 0.5 mm. The fMRIPrep values in the repository average 0.117 mm.
+  deviations:
+  - Motion is estimated from the raw scans by a least squares fit in place of mcflirt. Over the participants
+    the mean FD correlates at 0.967 with the fMRIPrep values in the repository.
+- claim: tsnr-level
+  outcome: not_reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:tsnr-level
+  measured: 108.69
+  notes: The whole-brain tSNR is 108.7 under reading a, 126.3 under b and 26.5 under c; the paper's 95.39
+    has a tolerance of 9.5. Reading a is the closest, 14% above. tSNR depends directly on the smoothing
+    and on how many noise components are removed, which differ here from fMRIPrep's, so the gap says little
+    about the data.
+  deviations:
+  - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
+    hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
+    in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA is a re-implementation.
+    It removes a mean of 43 of 200 components where the paper's run removed 159; the variant with the
+    paper's own components is shown.
+  - Which image the paper used is open; readings a, b and c were run, and none matches. The value under
+    `measured` is reading a.
+  - The mean takes in brain mask voxels outside the field of view, which hold the nearest edge value.
+    Over the atlas voxels in view alone the values are 117.8, 137.0 and 28.3.
+- claim: figs4c-tsnr-dorsal-ventral
+  outcome: reproduced
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:figs4c-tsnr-dorsal-ventral
+  notes: tSNR is higher above z = 10 mm than below it under all three readings (119.3 against 98.8 under
+    a, 137.4 against 115.8 under b, 29.9 against 23.4 under c), in 50 of 50 participants each.
+  deviations:
+  - Preprocessing was written again in Python in place of fMRIPrep 22.0.2, which needs a container and
+    hours per participant. Realignment is a least squares fit in place of mcflirt, smoothing is Gaussian
+    in place of SUSAN, the normalisation is ANTs SyN at a lower resolution, and ICA-AROMA is a re-implementation.
+    It removes a mean of 43 of 200 components where the paper's run removed 159; the variant with the
+    paper's own components is shown.
+- claim: figs3-no-group-effect-food-images
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The events files hold the narrative only, and the onsets of the product trials are not in the
+    dataset, nor in the paper's repository at the commit read (its scripts read them from PsychoPy logs
+    that are not deposited). Trial lengths vary with the response and a fixation of random length, so
+    the onsets cannot be derived from the response times in the repository's table.
+- claim: glm-condition-roi-interaction
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The events files hold the narrative only, and the onsets of the product trials are not in the
+    dataset, nor in the paper's repository at the commit read (its scripts read them from PsychoPy logs
+    that are not deposited). Trial lengths vary with the response and a fixation of random length, so
+    the onsets cannot be derived from the response times in the repository's table. The ROI betas the
+    paper used are not deposited either.
+- claim: glm-sog-habituation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The events files hold the narrative only, and the onsets of the product trials are not in the
+    dataset, nor in the paper's repository at the commit read (its scripts read them from PsychoPy logs
+    that are not deposited). Trial lengths vary with the response and a fixation of random length, so
+    the onsets cannot be derived from the response times in the repository's table. The ROI betas the
+    paper used are not deposited either.
+- claim: glm-wtp-correlates-vmpfc
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The events files hold the narrative only, and the onsets of the product trials are not in the
+    dataset, nor in the paper's repository at the commit read (its scripts read them from PsychoPy logs
+    that are not deposited). Trial lengths vary with the response and a fixation of random length, so
+    the onsets cannot be derived from the response times in the repository's table. The bids are in the
+    repository, so the onsets are the only part missing.
+- claim: glm-wtp-nacc-none
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The events files hold the narrative only, and the onsets of the product trials are not in the
+    dataset, nor in the paper's repository at the commit read (its scripts read them from PsychoPy logs
+    that are not deposited). Trial lengths vary with the response and a fixation of random length, so
+    the onsets cannot be derived from the response times in the repository's table. The bids are in the
+    repository, so the onsets are the only part missing.
+- claim: glm-dwtp-no-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The events files hold the narrative only, and the onsets of the product trials are not in the
+    dataset, nor in the paper's repository at the commit read (its scripts read them from PsychoPy logs
+    that are not deposited). Trial lengths vary with the response and a fixation of random length, so
+    the onsets cannot be derived from the response times in the repository's table. The bids are in the
+    repository, so the onsets are the only part missing.
+findings:
+- kind: data_missing
+  statement: The events files describe only the narrative and its 13 arguments. The onsets, categories
+    and products of the 180 product trials in each run are missing, which leaves 83% of the scan time
+    without events. The paper's analysis of responses to food images (six claims) cannot be repeated.
+  severity: major
+  versions: &id001
+  - 1.0.0
+  - 1.0.1
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: finding-no-trial-events
+- kind: data_missing
+  statement: The bids, the ratings of the products and the questionnaire scores are not in the dataset.
+    participants.tsv has only age, sex and the persuaded or unpersuaded label. The repository of the paper
+    holds them for the same 50 participant numbers.
+  severity: major
+  versions: *id001
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: finding-no-trial-events
+- kind: metadata_insufficient
+  statement: All 50 narrative onsets are even numbers of seconds, as doubled volume numbers would be,
+    and the sidecar does not say whether they were derived from volumes or counted from 0 or 1. One TR
+    (2 s) is open, and one claim's outcome depends on it.
+  severity: minor
+  versions: *id001
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: sanity
+- kind: other
+  statement: The lower cerebellum is outside the field of view. Cerebellum_8_L and Cerebellum_8_R are
+    less than half in view in all 50 participants, and 11 of the 166 atlas regions are out of view in
+    at least one. The dataset does not say so.
+  severity: minor
+  versions: *id001
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: sanity
+  about: data
+- kind: paper_inconsistency
+  statement: The paper gives 3.0 as the median of the corrected sugar-free dWTP that divides the groups.
+    The median in its own data is 4.33. A split there gives the printed 24 and 26 participants, and a
+    split at 3.0 would give 30 and 20. The value 3.0 is the median of the sign-reversed sugar-containing
+    dWTP, which cell 20 of the notebook prints.
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:median-split-groups
+- kind: code_mismatch
+  statement: The analysis notebook sorts the scans by file name as text (sub-1, sub-10, sub-11) and pairs
+    them by position with deltas.csv, whose rows are in numerical order. Run as published on files with
+    these names, it gives most participants another person's dWTP. The results here follow the paper's
+    direction only with the right pairing (ISC in five regions, connectivity in four pairs), so the published
+    numbers probably did not suffer from it; the authors can confirm how their files were named.
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:fig3-unpersuaded-more-synchronized
+- kind: code_mismatch
+  statement: The Methods name the Benjamini-Hochberg correction for the connectivity tests, and the notebook
+    applies Holm's. With the correction the text names, the t-values the notebook prints make vmPFC with
+    ACC significant (P = 0.021 and 0.017), against the paper's statement that the vmPFC shows no group
+    difference.
+  notebook: reproduce_ntoumanis_2024.ipynb
+  output: claim:isfc-vmpfc-no-group-difference
+- kind: methods_unavailable
+  statement: Questions for the paper's authors. Are the narrative onsets in the events files seconds from
+    the first volume, or volume numbers counted from 1 and doubled? Which implementation of the shared
+    response model was used, and was it fitted on all participants together? Does Figure S5 apply the
+    alignment to data it was not fitted on? How was the behavioural similarity of Figure 4 computed, given
+    that the printed formula gives the opposite sign to the legend's model?
