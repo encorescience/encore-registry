@@ -24,7 +24,8 @@
 # The datasets were known by title only. No data file was looked at.
 #
 # DATA THE PAPER USED. 23 healthy adults recruited, 17 analysed (8 female, 9 male, mean age 25.8 SD
-# 4.3). Each did the same task twice in one session, once with each array, in random order. Sparse
+# 4.3). The others were left out for technical errors or poor data, four of them because four or fewer of
+# the 9 blocks of a condition were left after manual rejection (Data Pre-Processing). Each did the same task twice in one session, once with each array, in random order. Sparse
 # array, 52 channels of 30 mm and 8 short ones of 8 mm, 24.4 Hz. HD array, 112 channels of 19 mm, 94
 # of 33 mm and 8 short ones of 8 mm, 17.5 Hz. NIRSport2, 760 and 850 nm. One run per array of about
 # 11 min, with 20 s of rest, then 18 blocks of 18 s (9 congruent, 9 incongruent, random order; 6
@@ -80,7 +81,9 @@
 #    (MCXLAB through AtlasViewer, 1e7 photons per optode) on the Colin27 head, for the brain and scalp
 #    surfaces. The peak minus baseline value of each block (M5), converted back to OD, is
 #    reconstructed with equations 3 to 7, alpha_spatial = 0.001 and alpha_meas = 0.001. The subject's
-#    vertex t-statistic is over blocks, as in M5.
+#    vertex t-statistic is over blocks, as in M5. Equation 3 has a square root over its whole right side,
+#    diag(L) = sqrt(diag(A A^T) + lambda_spatial), which the flattened text drops (read in the JATS XML
+#    of the same PMC article).
 # M11 Image ROIs (Region of interest). Vertices whose sensitivity to the HD ROI channels is above
 #    0.01; of these, per side, the ones above the ROI's mean sensitivity. The same vertices serve both
 #    arrays. The subject's value is the mean over the 25 ROI vertices of highest t for HbO, and of
@@ -107,17 +110,23 @@
 # O5 Cluster permutation test. The cluster-forming threshold, the cluster statistic, the null and the
 #    distance are not stated. Readings, two-tailed p < 0.05 to form clusters and random sign flips of
 #    subjects, with the statistic as (a) cluster size or (b) summed t; neighbours are channels whose
-#    midpoints lie within 33 mm in the 3D probe. Positive and negative clusters apart.
+#    midpoints lie within 33 mm in the 3D probe. Positive and negative clusters apart. The Results and the
+#    Figure 5 legend say that the test sets a critical t (or p) for each map, below which single channels
+#    are gray, so a further reading is (c) a critical t per map, the 95th percentile over sign flips of the
+#    largest |t| among channels; a channel that passes it then counts where a criterion says "in a
+#    significant cluster". How the 33 mm radius enters (c) is not stated.
 # O6 Images. Whether the 8 mm channels enter the reconstruction, how a subject's pruned channels are
 #    treated, and the wavelength of the sensitivity used in M11. Readings (a) long channels only or (b)
 #    all channels; pruned channels dropped from A and y; sensitivity (i) at 760 or 850 nm or (ii)
-#    their mean.
+#    their mean. Equations 3 and 4 print diag(A A^T), which has one entry per measurement, while equation
+#    5 (A L^-1) needs one per vertex; L is therefore read as built from diag(A^T A).
 # O7 Performance. Whether a trial without a response counts as an error, and whether response times
 #    are over all answered trials or correct ones. Readings (a) missed trials are errors or (b) are
 #    left out; times over (i) all answered trials or (ii) correct trials. Which subject is the 17th,
 #    without performance data, is not stated.
 # O8 "Medial" in the activation maps has no stated limits. It is read as the channels outside the ROIs
-#    labelled Anterior PFC or dlPFC (dorsal) in Figure 1, and, in images, the cortex under them.
+#    labelled Anterior PFC or dlPFC (dorsal) in Figure 1, and, in images, the cortex under them. The
+#    Methods (Region of interest) say that the dlPFC (dorsal) channels "fall in the medial area".
 #
 # TOLERANCES. Table S1 and S2 give standard errors, used as they are. Table 1 and Figure 4 give the SD
 # across subjects, which is not the uncertainty of a mean, so the tolerance is that SD over the square
@@ -128,10 +137,15 @@
 # p = 0.001 in the Results and p <= 0.001 in Table S1. (3) The first paragraph of Functional Activation
 # gives medial deactivation in HD for both conditions; the Discussion says that it is absent in channel
 # space for the congruent one, as Figure 5 shows. (4) The Discussion says the difference between
-# conditions is larger on the left (Figure 7), which Table S1 does not bear out for sparse images.
+# conditions is larger on the left (Figure 7), which Table S1 does not bear out for sparse images. (5) The
+# regions listed for the HD ROI channels add up to 49 (42, 4, 2 and 1), not the 50 of Figure 3 and the
+# same paragraph. (6) Table S2 puts an asterisk on p = 0.051 (19 mm against sparse, HbR, left,
+# incongruent), and gives 0.279 where Table S1 gives 0.278.
 #
 # Not made into claims, because no result is shown for them: the reconstruction with spatial basis
-# functions (Discussion) and the anecdotal remarks on hair and skin.
+# functions (Discussion) and the anecdotal remarks on hair and skin. Also left out, because the text draws
+# no finding from them, are the HbR maps (Figures S1 and S2), the tests of HbR between conditions (Table
+# S1, none significant) and the tests of 19 mm channels alone against sparse (Table S2).
 schema_version: 2
 paper: doi:10.1117/1.nph.12.3.035010
 claims:
@@ -256,6 +270,43 @@ claims:
   datasets:
   - openneuro-ds006459
   - openneuro-ds006460
+- id: fig4-33mm-more-pruned-than-19mm
+  statement: Within the HD array, significantly more 33 mm channels (14.8, 15.7%) than 19 mm channels (2.7,
+    2.4%) are pruned.
+  source: Figure 4, columns Ch Pruned, total, and Ch Pruned (%), total, rows HD, 33mm and HD, 19mm
+  inferred: Read from the numbers and asterisks of Figure 4 (an image). No sentence of the paper states it.
+  statistics:
+  - about: number of channels pruned
+    test: two-tailed paired t-test
+    p: 0.001
+    p_relation: "<"
+    n: 17 subjects
+  - about: percentage of channels pruned
+    test: two-tailed paired t-test
+    p: 0.001
+    p_relation: "<"
+    n: 17 subjects
+  expected:
+  - quantity: mean number of channels pruned, HD 33 mm
+    value: 14.8
+    tolerance: 1.77
+  - quantity: mean number of channels pruned, HD 19 mm
+    value: 2.7
+    tolerance: 0.73
+  - quantity: mean percentage of channels pruned, HD 33 mm
+    value: 15.7
+    tolerance: 1.87
+    unit: "%"
+  - quantity: mean percentage of channels pruned, HD 19 mm
+    value: 2.4
+    tolerance: 0.65
+    unit: "%"
+  criterion: Pruning as in M1, over the 94 channels of 33 mm and the 112 of 19 mm; two-tailed paired t-tests
+    over subjects (Figure 4 legend). Reproduced when 33 mm is higher in number and percentage with
+    p <= 0.05 and the means are within tolerance; partially reproduced when the tests hold and a mean is
+    outside.
+  datasets:
+  - openneuro-ds006460
 - id: figs12-hd-pruned-superior
   statement: The channels pruned from the HD array lie mainly in the superior part of the array.
   source: Discussion, Signal Quality and Data Collection, paragraph 1; Figure S12
@@ -344,7 +395,8 @@ claims:
     array and condition (Table 1 legend), paired t-tests between arrays over the subjects with
     performance data. Reproduced when none of the four is significant. The readings of O7 are all shown;
     the one whose group means match Table 1 (table1-accuracy-conditions-similar,
-    table1-rt-slower-incongruent) decides.
+    table1-rt-slower-incongruent) decides. When several or none match, missed trials as errors and times
+    over all answered trials decide, as the legend speaks of trial averages and names no exclusion.
   datasets:
   - openneuro-ds006459
   - openneuro-ds006460
@@ -458,12 +510,6 @@ claims:
   source: Discussion, Capturing Different Cognitive Load, paragraph 2; Figure 5, T-statistic, Incongruent
   quote: In channel space for the incongruent task, both arrays captured the presence of activation as
     seen in the statistical visualization of Fig. 5
-  statistics:
-  - test: cluster-based permutation test, radius 33 mm, 5000 permutations
-    p: 0.05
-    p_relation: "<"
-    corrected: cluster-based permutation
-    n: 17 subjects
   criterion: Group t maps of HbO per channel (M1 to M5, M9) with the cluster permutation test (O5).
     Reproduced when each array has at least one significant positive cluster in the incongruent task;
     partially reproduced when one array has. Figure 5 shows sparse clusters on the right only and HD
@@ -486,15 +532,9 @@ claims:
 - id: fig5-congruent-hd-activates
   statement: During the congruent task the HD array detects significant group-level HbO activation in
     channel space, in lateral prefrontal channels.
-  source: Discussion, Capturing Different Cognitive Load, paragraph 2; Figure 5, T-statistic, HD,
-    Congruent
+  source: Discussion, Capturing Different Cognitive Load, paragraph 2; Results, Functional Activation,
+    paragraph 1 (lateral regions); Figure 5, T-statistic, HD, Congruent
   quote: The HD array still captured robust activation patterns in channel space
-  statistics:
-  - test: cluster-based permutation test, radius 33 mm, 5000 permutations
-    p: 0.05
-    p_relation: "<"
-    corrected: cluster-based permutation
-    n: 17 subjects
   criterion: Group HbO t map (M1 to M5, M9) and cluster permutation test (O5). Reproduced when there is a
     significant positive cluster that includes channels of a dlPFC ROI (M6); partially reproduced when
     there is one and it includes none. Figure 5 shows the cluster on the right.
@@ -510,10 +550,40 @@ claims:
     HD image space for the incongruent task
   criterion: Group HbO means and t map (M1 to M5, M9). Medial channels as in O8, lateral channels are the
     ROIs (M6). In Figure 5 the sparse decrease is in the mean map and is masked in the t map, so the sign
-    of the mean is what the paper's statement rests on for sparse. Reproduced when, in each array, the
+    of the mean is what the paper's statement rests on for sparse. The paper judges the pattern by eye and
+    gives no measure; the one here is this file's reading. Reproduced when, in each array, the
     mean over lateral channels is positive and some medial channels have a negative mean with the lowest
     group mean of the array among them, and HD has a significant negative medial cluster (O5); partially
     reproduced when the signs hold and the HD cluster does not.
+  datasets:
+  - openneuro-ds006459
+  - openneuro-ds006460
+- id: fig5-medial-deactivation-stronger-incongruent
+  statement: In channel space, the medial prefrontal deactivation seen with the HD array seems stronger in
+    the incongruent than in the congruent task.
+  source: Results, Functional Activation, paragraph 1; Figure 5, HbO Mean and T-statistic, HD
+  quote: Functional deactivation was also present in the medial PFC for the HD array, seemingly more strongly
+    during incongruent WCS than during congruent WCS when looking at channel space
+  criterion: HD group HbO means and t maps (M1 to M5, M9). The paper judges this by eye and gives no
+    measure, which is an open detail. Readings over the medial channels of O8, (a) the average of the group
+    mean HbO, or (b) the number of channels in a significant negative cluster (O5). Reproduced when, under
+    both, the incongruent task shows the stronger deactivation (a lower average, more channels); partially
+    reproduced under one.
+  datasets:
+  - openneuro-ds006460
+- id: fig5-hd-better-localized
+  statement: In channel space, too, the HD array captures and localizes the activation better than the sparse
+    array, especially for the incongruent task.
+  source: Discussion, Localization Comparison, paragraph 2; Figure 5, T-statistic
+  quote: especially for the higher-cognitive load incongruent task, it becomes clear that the HD array better
+    captures and localizes the activation in both channel and image space
+  criterion: Group HbO t maps (M1 to M5, M9) with the cluster permutation test (O5). The paper judges this
+    by eye and gives no measure, which is an open detail. Read from Figure 5, where the incongruent task
+    gives significant channels in both dlPFC ROIs with HD and in the right one alone with sparse, as the
+    number of ROIs (M6) that hold a channel in a significant positive cluster. Reproduced when that number is
+    higher for HD than for sparse in the incongruent task and not lower in the congruent one; partially
+    reproduced when it is higher in the congruent task only. Where the clusters lie is reported. The image
+    half of the sentence is in fig6-hd-better-localized.
   datasets:
   - openneuro-ds006459
   - openneuro-ds006460
@@ -535,11 +605,6 @@ claims:
   source: Results, Functional Activation, paragraph 1; Figure 6, T-statistic, HD
   quote: Functional activation was present in the lateral regions for the HD array for both conditions.
     Functional deactivation was also present in the medial PFC for the HD array
-  statistics:
-  - test: group t-statistic per vertex against a critical value of 2.12, two-tailed
-    p: 0.05
-    p_relation: "<"
-    n: 17 subjects
   data: with_inputs
   criterion: Group HbO t maps of the brain surface (M1 to M5, M9 to M11, O6), threshold |t| of 2.12.
     Reproduced when, in each condition, vertices above 2.12 lie in the right dlPFC ROI (M11; the side
@@ -851,6 +916,22 @@ claims:
     value: -14.35
     tolerance: 1.47
     unit: 1e-4 uM mm
+  - quantity: HbR, left, congruent, sparse
+    value: -5.69
+    tolerance: 1.27
+    unit: 1e-4 uM mm
+  - quantity: HbR, left, congruent, HD
+    value: -10.01
+    tolerance: 2.29
+    unit: 1e-4 uM mm
+  - quantity: HbR, left, incongruent, sparse
+    value: -7.46
+    tolerance: 1.75
+    unit: 1e-4 uM mm
+  - quantity: HbR, left, incongruent, HD
+    value: -8.87
+    tolerance: 1.06
+    unit: 1e-4 uM mm
   criterion: As fig7-image-hbo-hd-greater, with the 25 vertices of lowest t (M11). Reproduced when both
     right comparisons are lower with HD at p <= 0.05 and neither left one is significant; partially
     reproduced when at least one right comparison holds. Whether the means are within tolerance is
@@ -897,9 +978,9 @@ claims:
     p: 0.182
     n: 17 subjects
   criterion: Group mean HbO of the channels selected in each condition (M1 to M8; O1, O2). Reproduced when
-    incongruent exceeds congruent for sparse left, sparse right and HD left, and not for HD right;
-    partially reproduced when three of the four directions hold. The paired t-tests between conditions are
-    reported, with whether any reaches 0.05.
+    incongruent exceeds congruent for sparse left, sparse right and HD left, and not for HD right, and none
+    of the four paired t-tests between conditions (M8) reaches 0.05; partially reproduced when three of
+    the four directions hold, or all four with a significant test.
   datasets:
   - openneuro-ds006459
   - openneuro-ds006460
@@ -935,13 +1016,15 @@ claims:
   - openneuro-ds006459
   - openneuro-ds006460
 - id: fig7-congruent-right-lateralized
-  statement: In channel space the incongruent task gives similar HbO in the two ROIs, while the congruent
-    task gives more in the right ROI than in the left.
-  source: Discussion, Localization Comparison, paragraph 1; Figure 7, Channel-space
+  statement: The incongruent task seems to give a more uniformly bilateral HbO response than the congruent
+    task, in which activation is greater in the right ROI than in the left.
+  source: Discussion, Localization Comparison, paragraph 1; Figure 7, Channel-space; Figures 5 and 6
   quote: the incongruent task seemed to elicit a more uniformly bilateral response than the congruent task
     for which there is more activation present in the right ROI than the left
   criterion: Group mean HbO of the selected channels (M1 to M7; O1, O2). The paper compares the values by
-    eye and reports no test between sides. Reproduced when, in each array, right exceeds left in the
+    eye and reports no test between sides. It rests the sentence on the channel maps of both arrays, the HD
+    images and the channel comparison of Figure 7; only the last has numbers, so it is judged there.
+    Reproduced when, in each array, right exceeds left in the
     congruent task and the absolute difference between sides is smaller in the incongruent task; partially
     reproduced when this holds for one array. Paired tests between sides are shown as a variant.
   datasets:
@@ -962,8 +1045,8 @@ claims:
   - openneuro-ds006459
   - openneuro-ds006460
 - id: selected-19mm-share
-  statement: About half of the HD channels selected for the highest HbO t-statistic are 19 mm channels, 8
-    of 17 in the incongruent task, and 8 of 17 (left) and 5 of 17 (right) in the congruent task.
+  statement: Of the HD channels selected for the highest HbO t-statistic, 8 of 17 are 19 mm channels in the
+    incongruent task, and 8 of 17 (left) and 5 of 17 (right) in the congruent task.
   source: Results, Statistical Comparison, paragraph 1
   quote: Of the HD channels selected from each subjects’ ROI for its maximum HbO t -statistic during
     incongruent WCS, 8 out of the 17 were 19 mm. During congruent WCS, 8 of 17 channels selected in the
@@ -1126,8 +1209,8 @@ claims:
   datasets:
   - openneuro-ds006460
 - id: fig1-hd-more-sensitive
-  statement: Monte Carlo modelling shows a better sensitivity profile over the prefrontal cortex for the HD
-    array than for the sparse array.
+  statement: Monte Carlo modelling shows improved sensitivity for the HD array compared with the sparse
+    array.
   source: Discussion, Localization Comparison, paragraph 2; Figure 1, Sensitivity Matrix
   quote: This validates the Monte Carlo simulated photon migration results which showed improved
     sensitivity in the HD array ( Fig. 1 )
@@ -1159,3 +1242,34 @@ claims:
     in medial cortex (O8); partially reproduced when only the correlation part holds.
   datasets:
   - openneuro-ds006459
+checks:
+- date: 2027-01-02
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Read against the full text, the supplement and the images of Figures 1 and 3 to 7. The values the checker does not find are in Tables S1 and S2, which are images; each was confirmed by reading.
+  - Header, data. Added the exclusion rule (four or fewer blocks left in a condition, four subjects), which the Methods give and the file left out.
+  - Header M10. Equation 3 has a square root that the flattened text drops; added from the JATS XML, since it changes the reconstruction.
+  - Header O6. Equations 3 and 4 print diag(A A^T), which does not fit the size that equation 5 needs; the reading diag(A^T A) is now named.
+  - Header O5. Added the reading of a critical t per map that masks single channels, because the Results and the Figure 5 legend describe the test that way.
+  - Header O8. Added the sentence of the Methods that places the dlPFC (dorsal) channels in the medial area.
+  - Header, inconsistencies. Added that the HD ROI regions add up to 49 and not 50, and the two slips in Table S2.
+  - Header, not made into claims. Named the HbR maps, the HbR tests between conditions and the tests of 19 mm alone against sparse.
+  - fig4-33mm-more-pruned-than-19mm, new claim. Figure 4 reports the numbers and the tests and no claim covered them.
+  - fig5-medial-deactivation-stronger-incongruent, new claim. The Results state it and no claim covered it.
+  - fig5-hd-better-localized, new claim. The abstract and the Discussion claim better localization in channel space too, and only images were covered.
+  - table1-performance-arrays-similar. The criterion had no rule for when several or no readings match Table 1; added.
+  - fig5-incongruent-both-arrays-activate, fig5-congruent-hd-activates and fig6-hd-lateral-activation-medial-deactivation. Removed p < 0.05 from the statistics; it is the threshold that masks the maps, not a reported result. The criteria keep it.
+  - fig5-congruent-hd-activates. The source now also names the Results paragraph that says lateral.
+  - fig5-incongruent-medial-deactivation. The criterion now says that its measure is this file's reading, as the paper gives none.
+  - figs8-image-hbr-right-hd-greater. Added the four left ROI means of Table S1, since the statement covers the left ROI.
+  - fig7-channel-incongruent-greater. The statement says that no difference is significant but the criterion did not judge it; now it does.
+  - fig7-congruent-right-lateralized. "Similar" said more than the paper, which says more uniformly bilateral; reworded, and the other figures the sentence rests on are named.
+  - selected-19mm-share. "About half" does not hold for the right ROI in the congruent task (5 of 17); removed.
+  - fig1-hd-more-sensitive. "Over the prefrontal cortex" is not in the sentences cited; removed.
+  - Open. The rejected blocks are not listed (O1); the two claims on available blocks can be tested only if the datasets record them.
+  - Open. How one value per block is obtained from a GLM that gives one response per condition (O2) is not stated, and most amplitudes depend on it.
+  - Open. The settings of the cluster permutation test (O5) and of the image reconstruction (O6), and the units of the sensitivity matrix, are not given.
+  - Open. The maps are judged by eye in the paper, so the measures in fig5-hd-better-localized, fig5-medial-deactivation-stronger-incongruent, fig5-incongruent-medial-deactivation, fig6-sparse-image-pattern-opposite, fig6-hd-better-localized, figs10-sparse-brain-only-crosstalk, figs12-hd-pruned-superior and fig1-hd-more-sensitive are readings and not the paper's.
+  - Open. The channel names of M6 were not fitted again to the array designs; their numbers per side (6, 11 and 14) agree with the Methods. The dots of Figure 3 decide.
