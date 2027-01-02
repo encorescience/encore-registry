@@ -1,5 +1,6 @@
 # Claims for Moerel et al. (2025), "Neural decoding of competitive decision-making in
-# Rock-Paper-Scissors", doi:10.1093/scan/nsaf101. Data: OPENNEURO ds006761.
+# Rock-Paper-Scissors", doi:10.1093/scan/nsaf101. Data: OPENNEURO ds006761,
+# version 1.0.0 (the version the paper cites, Data availability).
 #
 # Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
 # 2027-01-02, protocol as stated in docs/protocol.md. No data of the dataset were looked at.
@@ -30,7 +31,8 @@
 #
 # [WINNER] Overall match winner: the player with more wins over all 480 games (Results, Behavioural
 # strategies and biases, paragraph 2). A game with one missing response is won by the other player
-# (Methods, Stimuli and experiment) and counts here, as in [S3a] and [S3b].
+# (Methods, Stimuli and experiment) and counts here, as in [S3a] and [S3b]. The code only warns of a pair
+# with equal wins and cannot split it; the paper's 31 winners and 31 losers imply there was none.
 #
 # [DECODING] The method shared by all claims of Figures 2 and 3.
 #   1. Pre-processing (Methods, EEG acquisition and pre-processing). Common average reference over the
@@ -46,19 +48,25 @@
 #      (Methods); by [S2a] only the decoded response counts, so a game stays when another one is missing.
 #   4. Per participant and bin: 10 folds balanced over the three responses (cosmo_chunkize, [S2a]); in
 #      each fold and response 20 pseudo-trials, each the mean of 4 trials (Methods; drawn at random by
-#      cosmo_average_samples, [S2a]); LDA with regularisation 0.01 on the 64 channel voltages, trained on
-#      nine folds and tested on the tenth; accuracy averaged over the three responses (Methods).
+#      cosmo_average_samples, [S2a]). A fold holds about 16 trials per response, so the 80 draws use each
+#      trial about five times, as evenly as possible (the toolbox's rule). The folds are not random.
+#      cosmo_chunkize deals the trials of each response to the 10 folds in turn, in trial order.
+#      LDA with regularisation 0.01 on the 64 channel voltages, trained on nine folds and tested on the tenth; accuracy averaged over the three responses (Methods).
 #      Chance is 1/3. Toolbox: CoSMoMVPA 1.1.0.
-#   5. The random draws: [S2a] sets rng(pair index) and seed 1 for the averaging. Outside MATLAB these
-#      cannot be repeated exactly. One fixed seed is the standard choice; other seeds are shown as
-#      variants, as a Bayes factor near a cut may move across it.
+#   5. The random draws: only the averaging is random, and [S2a] gives it seed 1 for every participant
+#      (rng(pair index) is also set, but the seeded averaging does not use it). Seed 1 in CoSMoMVPA gives
+#      the code's draws. An implementation that cannot repeat them uses one fixed seed, a standard
+#      choice. Other seeds are shown as variants, as a Bayes factor near a cut may move across it.
+#   Toolbox behaviour in 4 and 5 was read in the current CoSMoMVPA source on GitHub, not release 1.1.0.
 #
 # [BAYES] Evidence against chance, per bin, over the 62 participants (Figure 2) or the 31 winners and 31
 # losers (Figure 3). Methods, Statistics: directional Bayesian t-tests in the R BayesFactor package with
 # a null interval from d = 0 to d = 0.5. The Methods do not say what the denominator is or give the
 # prior; [S3b] and [BF] settle both: ttestBF(x = accuracy - 1/3, mu = 0, rscale = "medium",
 # nullInterval = c(0.5, Inf)), first value, which is d > 0.5 against the point d = 0. The
-# ratio of d > 0.5 to 0 < d < 0.5, another reading of "null interval", is shown as a variant.
+# ratio of d > 0.5 to 0 < d < 0.5, another reading of "null interval", is shown as a variant. It is not
+# what the paper printed. The means and 95% intervals drawn in Figure 2 give about 61, 742,000 and 87,000
+# by the code's definition where the paper prints 57, 729,735 and 87,847, and 0.3, 17 and 6 by the ratio.
 #
 # [CUT] OPEN: the Bayes factor that counts as information being present. The legend of Figure 2 says
 # only that values above 1 show evidence for above chance decoding, and no numeric cut is stated. The
@@ -70,11 +78,17 @@
 # A claim that information is present, or present in losers only, is run under both. A claim of absence
 # alone is judged on the low cut, the stricter one for it. The customary cut of 3 (in the work the
 # Methods cite, Kass and Raftery 1995) is a variant only: read off Figure 3D, winners reach about 3 to 4.
+# Measured from the dots of Figures 2 and 3, the low cut agrees with every sentence of the Results on
+# presence or absence. Largest values where the text reports no encoding are 3.7 (winners, Figure 3D).
+# Figure 3A also has 3.9 (winners) and 3.0 (losers) in the Decision phase, which the text leaves out.
+# Where the two cuts give different outcomes, the low cut is therefore the reading the paper best
+# supports, and the outcome is marked as resting on that assumption.
 # "Present in a phase" means at least one bin of that phase passes, as the paper reports the maximum.
 #
 # PRINTED BAYES FACTORS are in the criteria and must be shown beside the computed maxima. They are not
 # in `expected`, because a Bayes factor of this kind moves by far more than 10% with the random
-# pseudo-trials. The paper reports no p-value and no numeric interval, so no claim has `statistics`.
+# pseudo-trials. The paper reports no p-value and no numeric interval, and a `statistics` entry needs one
+# of them, so no claim has `statistics`.
 #
 # VALUES READ FROM FIGURE 1 carry an absolute tolerance, given with its reason in the criterion, since
 # 10% of a percentage near chance would be wider than the effects shown.
@@ -217,8 +231,10 @@ claims:
     100 games in steps of 1 (Methods, Behavioural analysis). The Methods give no more, so the rest follows
     [S2b], including its starting counts of 1 per transition and 3 per response, its use of all games so
     far until the window is filled, its prediction of the most frequent follower of the last given
-    response (ties to the first of Rock, Paper, Scissors), its treatment of missing responses, and accuracy over
-    games 3 to 480. Chance is 33.3%. The paper names no test and no window for "most participants". The
+    response (ties to the first of Rock, Paper, Scissors), and accuracy over games 3 to 480. Also by [S2b], a
+    filled window of N games holds N - 1 transitions, windows run across blocks, a transition to a missing
+    response is counted as one to Scissors, and a game with a missing response counts as a wrong
+    prediction. Chance is 33.3%. The paper names no test and no window for "most participants". The
     readings are more than half of the 62 participants above 33.3% (a) at every window; (b) in
     accuracy averaged over windows; (c) at the longest window, 100. Reproduced when one reading holds, the
     lower bound of the 95% confidence interval of the group mean (t-based, [S3a]) is above 33.3% at every
@@ -303,15 +319,18 @@ claims:
     contribution of posterior channels to the above chance decoding
   criterion: Channel searchlight, which repeats [DECODING] for each channel with its neighbours, averaged
     over participants and into 1 s bins (Figure 2 legend). The Methods use the main channel and 4 or 5
-    neighbours; [S2a] asks cosmo_meeg_chan_neighborhood for a count of 4, which is a variant if it
-    gives other clusters. The paper compares the maps by eye, with no measure or list of posterior
+    neighbours and do not say how they are chosen or when there are 5. Main result, the 4 nearest
+    channels in the sensor layout, and a fifth when it is as near as the fourth. Variant, the code's
+    clusters. [S2a] asks cosmo_meeg_chan_neighborhood for a count of 4, and the toolbox counts the main
+    channel among them, so its clusters hold 4 channels in all, or more when distances tie. The paper compares the maps by eye, with no measure or list of posterior
     channels, so the measure here is an assumption. It is the mean accuracy of posterior channels
     minus that of all others. The readings of "posterior" are (a) the P, PO, O and I channels; (b) the
     PO, O and I channels only. Reproduced when in Feedback the difference is above zero for both the own and
     the opponent's current response, and is larger there than in each 1 s bin of the Decision and Response
     phases for the own response, and than in each Decision bin for the own and opponent's previous
-    responses. Partially reproduced when only the first part holds. Both readings are run. The maps are
-    shown on the figure's scale (33.3 to 36%).
+    responses. Partially reproduced when only the first part holds. Not reproduced when the first part fails.
+    Both readings are run; if they differ, both are shown and the outcome rests on an assumption. The
+    maps are shown on the figure's scale (33.3 to 36%).
 - id: fig3a-own-response-both-groups
   statement: The player's own response was encoded during the Response and Feedback phases in both overall
     match winners and losers.
@@ -368,5 +387,27 @@ claims:
     nullInterval = c(-0.5, 0.5), second value, which is an effect beyond 0.5 in either direction
     against d = 0. Reproduced when none of the 80 bins (20 bins, four analyses) passes the low cut in
     [CUT] and more than half are below 1 (evidence for no difference, by the legend's rule); not
-    reproduced otherwise. The number below 1/3 and the largest value are reported; the figure shows nearly
-    all bins below 1. The same test with no null interval, and with independent groups, are variants.
+    reproduced otherwise. The number below 1/3 and the largest value are reported; the figure shows
+    78 of the 80 bins below 1 and the other two at about 1.5 (Figure 3B, 4 to 4.25 s) and 1.1 (Figure 3D,
+    3.25 to 3.5 s). The same test with no null interval, and with independent groups, are variants.
+checks:
+- date: 2027-01-02
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the code and the three figure files on OSF (the sha256 prefixes of the code match the header). Statements, quotes, sources, expected values and printed Bayes factors agree with them and were not changed.
+  - Header, data. Added version 1.0.0 of ds006761, which the Data availability section cites and the author needs for pinning.
+  - Header, WINNER. Added that the code cannot split a pair with equal wins, and that the paper's 31 and 31 imply none.
+  - Header, DECODING 4. Added that trials are reused about five times across the 20 pseudo-trials and that fold assignment is fixed, since 20 times 4 trials exceeds what a fold holds and the file did not say how.
+  - Header, DECODING 5. It said the draws cannot be repeated outside MATLAB and that rng(pair index) matters. The averaging uses seed 1 alone, and the toolbox states that its seeded draws are the same in Octave.
+  - Header, BAYES. Added that values read from Figure 2 give the printed Bayes factors under the code's definition and not under the ratio variant.
+  - Header, CUT. Named the low cut as the reading to adopt when the two differ, because the values measured in Figures 2 and 3 agree with the text under it. The file had not said which outcome to adopt.
+  - Header, printed Bayes factors. Gave the actual reason for leaving out statistics, which is that an entry needs a p-value or an interval.
+  - fig1f-markov-above-chance, criterion. Spelled out how the code treats missing responses, blocks and window length, which was only referred to.
+  - fig2-topographies, criterion. The code's count of 4 includes the main channel, so it differs from the Methods' main channel plus 4 or 5. Stated the main result and the variant, and added the missing rules for not reproduced and for readings that differ.
+  - fig3-no-group-difference, criterion. "Nearly all bins below 1" replaced by the count measured in Figure 3, 78 of 80.
+  - Open. The paper states no Bayes factor cut. Both cuts stand, and the preference for the low one is inferred from the figures.
+  - Open. The Methods do not say how searchlight neighbours are chosen, and the paper gives no measure for the topographies. The measure in fig2-topographies is this file's and tests the posterior contribution in Feedback more than the distributed pattern before it.
+  - Open. The order of re-referencing and channel repair differs between the Methods and the code. The Methods' order is the main result, though the figures come from the code.
+  - Open. The CoSMoMVPA source read is the current one, not release 1.1.0, so its defaults should be confirmed in the release used.
