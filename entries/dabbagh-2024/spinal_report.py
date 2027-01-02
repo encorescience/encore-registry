@@ -1,8 +1,8 @@
 """Masks by segment, group tests, reliability measures, tables and plots shared by the notebooks of this entry.
 
 Everything here follows claims/dabbagh-2024.yaml (MASKS, GROUP TEST, ICC). The C6 mask has two readings: PAM50 slices
-819 to 849 (the claims file, from 02_Masks.sh) and 819 to 848, which gives exactly the mask sizes printed in the Methods
-(502, 719, 5888, 6671). Both are run; the second is the main one.
+819 to 849 (the claims file, from 02_Masks.sh) and 819 to 848, which gives the mask sizes printed in the Methods (502,
+719, 5888, 6671) to within one voxel. Both are run; the second is the main one.
 """
 import multiprocessing
 import zlib
@@ -19,6 +19,9 @@ REPEATS = (0, 1000, 2000, 3000, 4000)                     # the protocol's five 
 # Readings every BOLD claim is judged under: what goes in front of a map's name, and the C6 slices.
 VARIANTS = {"main": ("", MAIN), "C6 as 819-849": ("", "819-849"), "outliers at 2 SD": ("sd2_", MAIN),
             "3 SD without zeros": ("nz_", MAIN), "4th disc as C4/C5": ("c45_", MAIN)}
+# Left out in a check of every BOLD claim: in two slices of C6 on Day 2 the outline found does not follow the cord. The
+# registration takes the outline of such slices from their neighbours (spinal_bold.warp).
+DOUBTFUL, CHECK = "37", "without sub-37"
 MEASURES = ("peak", "top 10%", "average")
 BLUE, ORANGE, GREY, GREEN = "#0072B2", "#D55E00", "#888888", "#009E73"
 
@@ -89,20 +92,58 @@ def days(ax, a, b, title, unit):
     ax.set_title(title, fontsize=9)
 
 
-def group_map(ax, panels, inside, title):
-    """-log10 p of a group test seen from the side: the smallest p over x, for each y and z."""
-    x, y, z = coordinates()[:, inside]
+def _side(values, inside, reduce, empty):
+    """Values of the voxels of a mask seen from the side: `reduce` over x for each y (columns) and z (rows)."""
+    _, y, z = coordinates()[:, inside]
+    image = np.full((z.max() - z.min() + 1, y.max() - y.min() + 1), empty)
+    for row, column in set(zip(z - z.min(), y - y.min())):
+        image[row, column] = reduce(values[(z - z.min() == row) & (y - y.min() == column)])
+    return image, (y.min() - .5, y.max() + .5, z.min() - .5, z.max() + .5)
+
+
+def _border(ax, on, extent, **style):
+    """Lines around the cells of a side view that are True."""
+    from matplotlib.collections import LineCollection
+    full, lines = np.pad(on, 1), []
+    x0, z0 = extent[0], extent[2]
+    for i, k in np.argwhere(on):
+        x, z = x0 + k, z0 + i
+        for (di, dk), line in {(0, -1): ((x, z), (x, z + 1)), (0, 1): ((x + 1, z), (x + 1, z + 1)),
+                               (-1, 0): ((x, z), (x + 1, z)), (1, 0): ((x, z + 1), (x + 1, z + 1))}.items():
+            if not full[i + 1 + di, k + 1 + dk]:
+                lines.append(line)
+    ax.add_collection(LineCollection(lines, **style))
+
+
+def group_map(ax, panels, inside, title, limits=(0.05,)):
+    """-log10 p of a group test seen from the side: the smallest p over x, for each y and z. Lines surround the places with
+    a voxel below each of `limits`."""
     handle = None
     for i, (name, p) in enumerate(panels):
-        image = np.full((y.max() - y.min() + 1, z.max() - z.min() + 1), np.nan)
-        for yy, zz, value in zip(y - y.min(), z - z.min(), -np.log10(p)):
-            image[yy, zz] = np.nanmax([image[yy, zz], value])
-        handle = ax[i].imshow(image.T, origin="lower", extent=(y.min() - .5, y.max() + .5, z.min() - .5, z.max() + .5),
-                              vmin=0, vmax=3.7, cmap="viridis", aspect="auto")
-        ax[i].set_title(f"{name}: {(p < 0.05).sum()} voxels, smallest p {p.min():.4f}", fontsize=8)
+        image, extent = _side(p, inside, np.min, np.nan)
+        handle = ax[i].imshow(-np.log10(image), origin="lower", extent=extent, vmin=0, vmax=3.7, cmap="viridis", aspect="auto")
+        for limit, color in zip(limits, (ORANGE, "w")):
+            with np.errstate(invalid="ignore"):
+                _border(ax[i], image < limit, extent, colors=color, linewidths=2)
+            ax[i].plot([], [], color=color, lw=2, label=f"p < {limit}: {int((p < limit).sum())} voxels")
+        ax[i].set_title(f"{name}: smallest p {p.min():.4f}", fontsize=8)
         ax[i].set(xlabel="PAM50 y (dorsal to the left)", ylabel="PAM50 z (rostral up)")
-    ax[0].figure.colorbar(handle, ax=list(ax), label="-log10 p (0.05 is 1.3)")
+        ax[i].legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, facecolor="#999999")
+    ax[0].figure.colorbar(handle, ax=list(ax), label="-log10 p")
     ax[0].figure.suptitle(title, fontsize=9)
+
+
+def overlap_map(ax, one, two, inside, title):
+    """Active voxels of two days seen from the side. Each place (y and z, all x) says what it holds, so no day hides the other."""
+    from matplotlib.colors import ListedColormap
+    parts = [("no active voxel", "#dddddd"), ("Day 1 only", BLUE), ("Day 2 only", ORANGE), ("both days, in different voxels", "#CC79A7"), ("a voxel active on both days", "k")]
+    each, extent = _side(one * 1 + two * 2, inside, lambda v: 4 if (v == 3).any() else 3 if (v == 1).any() and (v == 2).any() else v.max(), np.nan)
+    ax.imshow(each, origin="lower", extent=extent, vmin=-0.5, vmax=4.5, cmap=ListedColormap([c for _, c in parts]), aspect="auto")
+    for label, color in parts:
+        ax.plot([], [], "s", color=color, label=label)
+    ax.set(xlabel="PAM50 y (dorsal to the left)", ylabel="PAM50 z (rostral up)")
+    ax.set_title(f"{title}\nvoxels: Day 1 {int(one.sum())}, Day 2 {int(two.sum())}, on both days {int((one & two).sum())}", fontsize=8)
+    ax.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=2)
 
 
 def five(claim, maps, inside):

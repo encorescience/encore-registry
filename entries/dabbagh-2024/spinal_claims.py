@@ -294,9 +294,15 @@ def combined_no_gain(after, before, paper):
 
 # ---------------------------------------------------------------- printing
 
-def show(results):
-    """One line per variant: the outcome the criterion gives and the values behind it. `results`: {variant: (outcome, rows)}."""
-    print("the criterion under each reading (the main one decides)")
-    for name, (outcome, rows) in results.items():
+def show(results, check=None):
+    """One line per variant: the outcome the criterion gives and the values behind it. `results`: {variant: (outcome, rows)}.
+    `check`: (outcome, rows) of the main reading without spinal_report.DOUBTFUL."""
+    def line(name, outcome, rows):
         values = "; ".join(f"{q} {v:d}" if isinstance(v, (int, np.integer)) else f"{q} {v:.3f}" for q, v, *_ in rows)
         print(f"  {name:20s} {outcome:21s} {values}")
+    print("the criterion under each reading (the main one decides)")
+    for name, result in results.items():
+        line(name, *result)
+    if check:
+        print("check, the main reading without the participant whose cord is hardly found in two slices of C6")
+        line(sr.CHECK, *check)

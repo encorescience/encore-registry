@@ -851,6 +851,23 @@ def normalization_dice(mean):
     return dice(seg, masks()["cord"][:, :, 763 - Z0:877 - Z0])
 
 
+@functools.lru_cache(maxsize=1)
+def t2s_reference():
+    return template("template/PAM50_t2s.nii.gz")[:, :, Z0:Z1].astype("f4")
+
+
+def normalization_image(mean):
+    """Agreement of the normalized mean EPI with the T2*-weighted image of PAM50 (Pearson's r over the voxels of the dilated
+    cord, slice by slice, averaged over slices 763 to 876). A check of this attempt, not a measure of the paper: unlike
+    normalization_dice it uses no segmentation."""
+    reference, inside, out = t2s_reference(), masks()["dilated"], []
+    for k in range(763 - Z0, 877 - Z0):
+        a, b = mean[:, :, k][inside[:, :, k]], reference[:, :, k][inside[:, :, k]]
+        if (a != 0).all() and a.std() > 0:
+            out.append(np.corrcoef(a, b)[0, 1])
+    return float(np.mean(out))
+
+
 def segment_box(p, mean):
     full = p["mean_full"].copy()
     full[p["box"]] = mean
@@ -976,6 +993,7 @@ def reliability_session(job):
             quality["outliers", limit, zeros] = len(outlier_volumes(metrics["dvars"], metrics["refrms"], limit, zeros))
         quality["outliers_near", limit] = len(outlier_volumes(*near, limit))
     quality["normalization"] = normalization_dice(mean_in_template)
+    quality["normalization_image"] = normalization_image(mean_in_template)
     quality["heartbeat"] = heartbeat_fit(raw, p["cylinder"], physio["Rpeak"], times, shifts=(0, 50, 100, 150, 200, 250))
     z_index = np.round(np.interp(np.arange(16), main[2, 70, 70], np.arange(Z0, Z1))).astype(int)
     sizes = seg.sum((0, 1))
@@ -1043,6 +1061,6 @@ def combined_session(job):
 
 def run_sessions(function, jobs, workers=4):
     """`function` over the jobs in parallel processes, in order. Shared templates are loaded once, before the fork."""
-    masks(), template_outline(), template_discs(), _network_zip(), voxels()
+    masks(), template_outline(), template_discs(), _network_zip(), voxels(), t2s_reference()
     with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("fork")) as pool:
         return list(pool.map(function, jobs))
