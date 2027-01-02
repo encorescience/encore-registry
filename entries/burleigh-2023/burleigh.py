@@ -40,21 +40,12 @@ AGENT = {"User-Agent": "research-client"}
 
 
 # ---------------------------------------------------------------- files
-def snapshot(version=VERSION):
-    """{path: {size, id, urls}} of a snapshot."""
-    q = ('{ snapshot(datasetId: "%s", tag: "%s") { files(recursive: true) { filename size annexed id urls } } }'
-         % (DATASET, version))
-    r = urllib.request.Request("https://openneuro.org/crn/graphql", json.dumps({"query": q}).encode(),
-                               {"Content-Type": "application/json", **AGENT})
-    with urllib.request.urlopen(r, timeout=120) as f:
-        return {x["filename"]: x for x in json.load(f)["data"]["snapshot"]["files"]}
-
-
-def get(url, tries=5):
+def fetch(request, use, timeout=120, tries=5):
+    """use(response) of a request, tried again when the connection fails."""
     for k in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=120) as f:
-                return f.read()
+            with urllib.request.urlopen(request, timeout=timeout) as f:
+                return use(f)
         except urllib.error.HTTPError as e:
             if e.code in (403, 404):
                 raise
@@ -65,11 +56,23 @@ def get(url, tries=5):
     raise err
 
 
+def get(url):
+    return fetch(urllib.request.Request(url, headers=AGENT), lambda f: f.read())
+
+
+def snapshot(version=VERSION):
+    """{path: {size, id, urls}} of a snapshot."""
+    q = ('{ snapshot(datasetId: "%s", tag: "%s") { files(recursive: true) { filename size annexed id urls } } }'
+         % (DATASET, version))
+    r = urllib.request.Request("https://openneuro.org/crn/graphql", json.dumps({"query": q}).encode(),
+                               {"Content-Type": "application/json", **AGENT})
+    return {x["filename"]: x for x in fetch(r, json.load)["data"]["snapshot"]["files"]}
+
+
 def status(url):
     """HTTP status of an address, without reading the file."""
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT, method="HEAD"), timeout=60) as f:
-            return f.status
+        return fetch(urllib.request.Request(url, headers=AGENT, method="HEAD"), lambda f: f.status, timeout=60)
     except urllib.error.HTTPError as e:
         return e.code
 
@@ -77,8 +80,7 @@ def status(url):
 def nifti_shape(url):
     """Shape and voxel size from a compressed NIfTI's header, reading its first bytes only."""
     r = urllib.request.Request(url, headers={**AGENT, "Range": "bytes=0-4095"})
-    with urllib.request.urlopen(r, timeout=60) as f:
-        h = nib.Nifti1Header(zlib.decompressobj(31).decompress(f.read())[:348])
+    h = nib.Nifti1Header(zlib.decompressobj(31).decompress(fetch(r, lambda f: f.read(), timeout=60))[:348])
     return h.get_data_shape(), tuple(float(round(z, 2)) for z in h.get_zooms())
 
 
@@ -186,18 +188,21 @@ TRIGGER_GROUP = {1: 2, 2: 3, 3: 3, 4: 4, 5: 4}
 # 0.01 Hz, respectively ... Finally, the size of the time-series signal was reduced to 100 Hz." It is the assumed
 # filter. It does not say if the filter ran forwards only. The source it cites for the filter does (Bush et al. 2018,
 # doi:10.1038/s41598-018-33621-6, Methods): "a first-order, unidirectional Butterworth band-pass filter (5 Hz low pass and
-# 0.033 Hz high pass) was applied in this analysis", in place of the two-way filter of their earlier work, after
-# "zero-centering". Forwards and backwards (BAND) was the main reading when round 2 verified the outcomes, so it still
-# decides them. Forwards only (FORWARD) is the better supported one, and is proposed for a third round (see the notebook).
-BAND = "band-pass 0.01 to 5 Hz"
-FORWARD = "the same, forwards only"
-# A forwards filter needs a starting level. FORWARD takes off the mean of the first second. Bush et al. (2018) took off
-# that of the first 10 ms in their earlier pipeline (doi:10.3389/fnhum.2018.00262). Both, and none, are compared.
+# 0.033 Hz high pass) was applied in this analysis", in place of the two-way filter of their earlier work. So the main
+# reading runs the filter forwards only (FORWARD). Forwards and backwards (BAND) was the main reading until the third
+# verification round and is shown as a variant. Only the direction is taken from Bush et al. (2018). Their pipeline also
+# has a median filter before the band-pass, the 0.033 Hz high-pass and z-scores, which Burleigh et al. (2022) do not name
+# and which are not run here.
+FORWARD = "band-pass 0.01 to 5 Hz, forwards only"
+BAND = "the same, in both directions"
+# A forwards filter needs a starting level. FORWARD takes off the mean of the first second. Bush et al. (2018) name
+# "zero-centering" before the band-pass, and took off the mean of the first 10 ms in an earlier pipeline
+# (doi:10.3389/fnhum.2018.00262). Both, and none, are compared.
 STARTS = {FORWARD: 1., "forwards only, less the first 10 ms": .01, "forwards only, nothing taken off": 0.}
 # Greening et al. (2022, doi:10.1038/s41598-022-05019-y), from the same group and recorded in a scanner, "detrended and
 # smoothed with a median filter over 50 samples" at 1 kHz, but scored other windows. It is shown: 50 ms here too.
-FILTERS = (BAND, "the same, forwards only", "50 ms median", "none", "10 ms means", "low-pass 5 Hz", "low-pass 1 Hz", "1 s moving mean")
-UPPER = (.5, 1, 2, 3, 5, 10, 20)      # upper cut-offs tried, Hz, with everything else as in BAND or FORWARD
+FILTERS = (FORWARD, BAND, "50 ms median", "none", "10 ms means", "low-pass 5 Hz", "low-pass 1 Hz", "1 s moving mean")
+UPPER = (.5, 1, 2, 3, 5, 10, 20)      # upper cut-offs tried, Hz, with everything else as in FORWARD or BAND
 
 
 def band(upper, forwards=False):

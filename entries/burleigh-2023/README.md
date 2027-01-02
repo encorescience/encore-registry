@@ -4,11 +4,12 @@ Tests the findings of [Burleigh et al. (2023)](https://doi.org/10.1093/scan/nsac
 ds004393](https://openneuro.org/datasets/ds004393/versions/1.0.4), version 1.0.4, which holds fMRI,
 skin conductance and ratings of 31 people conditioned to viewed and to imagined stimuli.
 
-37 claims are reproduced, 5 partially reproduced, 10 not reproduced and 3 blocked. 21 outcomes rest
-on an assumption about a method the paper leaves open. Four skin conductance outcomes have a change
-proposed, marked in the table, which a third verification round has still to review. They depend on
-whether the filter runs in both directions, as in the main reading, or forwards only, as in the source
-that the group's earlier study cites for it.
+40 claims are reproduced, 4 partially reproduced, 8 not reproduced and 3 blocked. 21 outcomes rest on an assumption
+about a method the paper leaves open. Four skin conductance outcomes depend on whether the filter
+runs forwards only, as in the main reading and in the source that the group's earlier study cites
+for it, or in both directions, as in the version before. They are scr-visual-acquisition,
+scr-no-imagery-to-view-generalization, scr-other-pairs-not-different and scr-bayes-generalization.
+A third verification round agreed with running it forwards only.
 
 | Claim | Outcome |
 |---|---|
@@ -37,15 +38,15 @@ that the group's earlier study cites for it.
 | scr-percept-by-phase | reproduced (assumed) |
 | scr-cs-main-effect | reproduced (assumed) |
 | scr-imagery-acquisition | reproduced (assumed) |
-| scr-visual-acquisition | partially reproduced (assumed), proposed: reproduced |
-| scr-no-imagery-to-view-generalization | not reproduced (assumed), proposed: reproduced |
+| scr-visual-acquisition | reproduced (assumed) |
+| scr-no-imagery-to-view-generalization | reproduced (assumed) |
 | scr-no-view-to-imagery-generalization | reproduced (assumed) |
 | scr-conditioned-above-generalized-within-phase | partially reproduced (assumed) |
 | scr-imagined-csplus-between-phases | reproduced (assumed) |
-| scr-other-pairs-not-different | partially reproduced (assumed), proposed: reproduced |
+| scr-other-pairs-not-different | reproduced (assumed) |
 | scr-no-order-effect | reproduced (assumed) |
 | scr-bayes-acquisition | partially reproduced (assumed) |
-| scr-bayes-generalization | not reproduced (assumed), proposed: partially reproduced |
+| scr-bayes-generalization | partially reproduced (assumed) |
 | roi-imagery-acquisition | reproduced |
 | roi-visual-acquisition | reproduced (assumed) |
 | roi-imagery-to-view-generalization | not reproduced (assumed) |
