@@ -21,14 +21,20 @@ so this module repeats their steps with ANTs (antspyx), scipy and numpy:
 Interpolation orders, iteration counts and the realignment's smoothing are standard choices.
 
 The only random draws are the voxels that the linear registrations sample. ants.registration takes no seed argument
-(it ignores an unknown one without a warning), so the seed is set through ants.config, in `seed_registration`. With one
-thread per process a run then repeats exactly. Motion, slice timing and the field map do not depend on the seed and are
-computed once when a participant is processed under several seeds.
+(it ignores an unknown one without a warning), so the seed is set through ants.config, in `seed_registration`. Motion,
+slice timing, the field map and the bias-field corrections do not depend on the seed and are computed once when a
+participant is processed under several seeds.
+
+With one thread per process a run repeats exactly on one machine. Between machines the third digit of the group results
+moved, because OpenBLAS picks its routines by the processor, and a rounding difference changes the path of a registration.
+The routines are therefore fixed here, to those of Haswell, which every recent x86 processor can run.
 """
 import os
 
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS"):
-    os.environ.setdefault(_v, "1")  # one thread per process: four participants run side by side
+    os.environ.setdefault(_v, "1")  # one thread per process: several participants run side by side
+os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")  # the same rounding on every machine; read when numpy is imported
+os.environ.setdefault("OPENBLAS_L2_SIZE", "2048")      # without it that setting can crash on AMD Zen 4 and 5 (OpenBLAS#6021)
 
 import gzip
 import json
@@ -244,18 +250,23 @@ def setup_worker(shared):
     _G.update(shared)
 
 
-def anatomy(t1_bytes):
+def t1_image(t1_bytes):
+    """The T1 at 2 mm, corrected for the bias field."""
     import ants
     im = nifti(t1_bytes); im = nib.as_closest_canonical(im)
     d, A = resample_to(im.get_fdata(dtype="float32"), im.affine, 2.0)
-    t1 = ants.n4_bias_field_correction(to_ants(np.clip(d, 0, None), A), shrink_factor=4, convergence={"iters": [30, 20, 10], "tol": 1e-4})
+    return ants.n4_bias_field_correction(to_ants(np.clip(d, 0, None), A), shrink_factor=4, convergence={"iters": [30, 20, 10], "tol": 1e-4})
+
+
+def anatomy(t1):
+    import ants
     tpl = to_ants(*_G["head"]); tm = to_ants(ndimage.binary_dilation(_G["head_mask"][0] > 0.5, iterations=3).astype("float32"), _G["head_mask"][1])
     pre = tempfile.mkdtemp(dir=_G["tmp"]) + "/"
     reg = ants.registration(tpl, t1, type_of_transform="SyN", mask=tm, mask_all_stages=False, reg_iterations=(40, 20, 10), outprefix=pre, aff_iterations=(500, 250, 50), aff_shrink_factors=(6, 4, 2), aff_smoothing_sigmas=(3, 2, 1), singleprecision=True)
-    pts = _G["points"]; t1pts = map_points(pts, reg["fwdtransforms"])
+    t1pts = map_points(_G["points"], reg["fwdtransforms"]); t1slice = map_points(_G["slice_points"], reg["fwdtransforms"])
     brain = ants.apply_transforms(t1, to_ants(*_G["head_mask"]), reg["invtransforms"], interpolator="linear")
     cc = float(np.corrcoef(reg["warpedmovout"].numpy()[_G["head_mask"][0] > 0.5], _G["head"][0][_G["head_mask"][0] > 0.5])[0, 1])
-    return t1, brain, t1pts, cc
+    return brain, t1pts, t1slice, cc
 
 
 def load_run(rj, fm):
@@ -287,27 +298,33 @@ def coregister(run, t1b, sign=1.0):
     """Rigid registration of the single-band reference to the T1, unwarped by sign * displacement (1 as the field map and the
     phase-encoding direction give it, 0 without the field map, -1 in the opposite direction)."""
     import ants
-    sb = run["sb"]; q = np.indices(sb.shape).reshape(3, -1).astype("float32"); q[1] += sign * run["disp"].ravel()
-    sbu = ndimage.map_coordinates(sb, q, order=1).reshape(sb.shape)
+    sb, key = run["sb"], f"unwarped {sign}"
+    if key not in run:  # the same under every seed
+        q = np.indices(sb.shape).reshape(3, -1).astype("float32"); q[1] += sign * run["disp"].ravel()
+        sbu = ndimage.map_coordinates(sb, q, order=1).reshape(sb.shape)
+        run[key] = ants.n4_bias_field_correction(to_ants(sbu, run["sb_affine"]), shrink_factor=2, convergence={"iters": [20, 10], "tol": 1e-3})
     pre = tempfile.mkdtemp(dir=_G["tmp"]) + "/"
-    reg = ants.registration(t1b, ants.n4_bias_field_correction(to_ants(sbu, run["sb_affine"]), shrink_factor=2, convergence={"iters": [20, 10], "tol": 1e-3}), type_of_transform="Rigid", initial_transform="Identity", outprefix=pre, aff_metric="mattes", aff_random_sampling_rate=0.3, aff_iterations=(200, 100, 15), aff_shrink_factors=(4, 2, 1), aff_smoothing_sigmas=(2, 1, 0))
+    reg = ants.registration(t1b, run[key], type_of_transform="Rigid", initial_transform="Identity", outprefix=pre, aff_metric="mattes", aff_random_sampling_rate=0.3, aff_iterations=(200, 100, 15), aff_shrink_factors=(4, 2, 1), aff_smoothing_sigmas=(2, 1, 0))
     return reg, float(ants.image_mutual_information(t1b, reg["warpedmovout"]))  # ANTs gives it with a minus sign: lower is better
 
 
-def fit_run(run, rj, t1b, t1pts, models):
-    """Register a loaded run, bring it to template space and fit the first-level models named in `models`."""
+def fit_run(run, rj, t1b, t1pts, t1slice, models):
+    """Register a loaded run, bring it to template space and fit the first-level models named in `models`. `mean_slice` is the
+    run's mean image on a whole axial slice of the template grid, inside and outside the brain, for the check of the registration."""
     import ants
     G = _G; nt, tr, P, fd, c, vox, A, sb = (run[k] for k in ("nt", "tr", "P", "fd", "c", "vox", "A", "sb"))
     R = dict(nt=nt, tr=tr, fd_mean=float(fd[1:].mean()), fd=fd.astype("float32"), motion=P.astype("float32"))
     reg, R["epi_t1_mi"] = coregister(run, t1b)
     # mean of the realigned run to the single-band reference
-    w = nib.affines.apply_affine(np.linalg.inv(run["sb_affine"]), map_points(t1pts, reg["fwdtransforms"]))
-    w[:, 1] += ndimage.map_coordinates(run["disp"], w.T, order=1, mode="nearest")
-    mm = nib.affines.apply_affine(run["sb_affine"], w)
+    def reference_mm(points):
+        w = nib.affines.apply_affine(np.linalg.inv(run["sb_affine"]), map_points(points, reg["fwdtransforms"]))
+        w[:, 1] += ndimage.map_coordinates(run["disp"], w.T, order=1, mode="nearest")
+        return nib.affines.apply_affine(run["sb_affine"], w)
     pre = tempfile.mkdtemp(dir=_G["tmp"]) + "/"
     r2 = ants.registration(to_ants(sb, run["sb_affine"]), to_ants(run["ref"], A), type_of_transform="Rigid", initial_transform="Identity", outprefix=pre, aff_metric="mattes", aff_random_sampling_rate=0.5, aff_iterations=(100, 20), aff_shrink_factors=(2, 1), aff_smoothing_sigmas=(1, 0))
-    v = nib.affines.apply_affine(np.linalg.inv(A), map_points(mm, r2["fwdtransforms"]))
-    x0 = v * vox - c
+    def run_voxels(points): return nib.affines.apply_affine(np.linalg.inv(A), map_points(reference_mm(points), r2["fwdtransforms"]))
+    v = run_voxels(t1pts); x0 = v * vox - c
+    R["mean_slice"] = ndimage.map_coordinates(run["ref"], run_voxels(t1slice).T, order=1, mode="constant", cval=0).astype("float32")
     D = np.empty((nt, len(v)), "float32")
     for t in range(nt):
         Rt, tt = rigid(P[t])
@@ -357,14 +374,14 @@ def process_subject(job):
     without the field map and with its sign reversed."""
     import ants, resource
     T0 = time.time(); _G["tmp"] = tempfile.mkdtemp()
-    t1_bytes = fetch(job["t1"]); j = json.loads(fetch(job["phase_json"]))
+    t1 = t1_image(fetch(job["t1"])); j = json.loads(fetch(job["phase_json"]))
     fm = fieldmap_hz(nifti(fetch(job["phase"])), nifti(fetch(job["mag"])), j["EchoTime1"], j["EchoTime2"])
     out = {}
     anat = {}
     for seed in job["seeds"]:
-        seed_registration(seed); t1, brain, t1pts, cc = anatomy(t1_bytes)
+        seed_registration(seed); brain, t1pts, t1slice, cc = anatomy(t1)
         t1b = t1 * ants.from_numpy((ndimage.binary_dilation(brain.numpy() > 0.5, iterations=1)).astype("float32"), origin=t1.origin, spacing=t1.spacing, direction=t1.direction)
-        anat[seed] = t1b, t1pts; out[seed] = dict(sub=job["sub"], seed=seed, runs={}, qc=dict(t1_mni_corr=cc))
+        anat[seed] = t1b, t1pts, t1slice; out[seed] = dict(sub=job["sub"], seed=seed, runs={}, qc=dict(t1_mni_corr=cc))
     for k, (r, rj) in enumerate(job["runs"].items()):
         run = load_run(rj, fm)
         for seed in job["seeds"]:
@@ -378,8 +395,9 @@ def process_subject(job):
     return out
 
 
-def process_all(jobs, shared, workers=4):
-    """Run process_subject on every job, a few participants at a time; yields results as they finish."""
+def process_all(jobs, shared, workers=5):
+    """Run process_subject on every job, a few participants at a time (one more than the four CPUs, as some
+    wait for a download); yields results as they finish."""
     import multiprocessing
     from concurrent.futures import ProcessPoolExecutor, as_completed
     context = multiprocessing.get_context("spawn")

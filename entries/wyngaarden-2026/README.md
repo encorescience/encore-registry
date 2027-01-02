@@ -1,8 +1,8 @@
 # Wyngaarden et al. (2026) from ds004920
 
 Tests the findings of [Wyngaarden et al. (2026)](https://doi.org/10.3758/s13415-025-01396-9) on
-[OPENNEURO:ds004920](https://openneuro.org/datasets/ds004920/versions/1.1.3), snapshot 1.1.3, which holds the raw images, task logs
-and questionnaires of 59 young adults.
+[OPENNEURO:ds004920](https://openneuro.org/datasets/ds004920/versions/1.1.3), snapshot 1.1.3, which holds the raw images and
+questionnaires of 59 young adults, and logs of the task tested here for 57 of them.
 
 | Claim | Outcome |
 |---|---|
@@ -40,15 +40,15 @@ preprocessed and modelled here with ANTs, scipy and numpy. The network maps and 
 
 Checks made on the data: the task logs against the events files (onsets, durations, conditions), the events against the images
 (shifting the task model in time), questionnaire totals against the lab's own totals, head motion and tSNR against the lab's MRIQC
-values, registration by eye for four participants, the direction of the field map correction, the hits and misses against the
+values, registration by eye for four participants, the repetition of the processing for two participants, the direction of the field map correction, the hits and misses against the
 events files, and a search for images stored twice. The imaging claims are repeated under four more registration seeds.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/wyngaarden-2026-01.yaml`](../../attempts/wyngaarden-2026-01.yaml).
 
-- `reproduce_wyngaarden_2026.ipynb`: the analysis. It takes about 25 minutes on four CPUs, nearly all of it preprocessing.
+- `reproduce_wyngaarden_2026.ipynb`: the analysis. It takes about 40 minutes on four CPUs, nearly all of it preprocessing.
 - `registration_seeds_1.ipynb`, `registration_seeds_2.ipynb`: the main reading of the imaging claims under two more registration seeds
-  each. They take about 30 minutes each.
+  each. They take about 50 minutes each.
 - `mid_data.py`: the dataset's files, trials, questionnaire scores and reaction time measures, and the outside inputs.
 - `mid_fmri.py`: preprocessing and first-level models in the ventral striatum.
 - `mid_stats.py`: contrasts, repeated-measures ANOVA with Tukey's test, the reward sensitivity score, simple slopes, and the

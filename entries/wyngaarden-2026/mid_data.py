@@ -195,10 +195,12 @@ def shared_inputs():
     noise = ndimage.binary_erosion(wm > 0.95) | ((csf > 0.9) & (gm < 0.05) & ndimage.binary_erosion(brain, iterations=3))
     at = np.argwhere(union)
     box = tuple(slice(a, b) for a, b in zip(at.min(0) - 4, at.max(0) + 5))
+    z = int(np.median(np.argwhere(masks["lab"])[:, 2]))  # an axial slice through the ventral striatum, for the registration check
     row = np.full(GRID_SHAPE, -1)
     row[brain] = np.arange(brain.sum())
     return dict(head=(head.get_fdata(dtype="float32"), head.affine), head_mask=(mask.get_fdata(dtype="float32"), mask.affine),
                 points=nib.affines.apply_affine(GRID_AFFINE, np.argwhere(brain)), brain=brain, nets=nets[brain],
+                slice_z=z, slice_points=nib.affines.apply_affine(GRID_AFFINE, np.argwhere(np.ones(GRID_SHAPE[:2] + (1,))) + [0, 0, z]),
                 noise=noise[brain], box_mask=brain[box], box_rows=row[box][brain[box]], vs_rows=row[union],
                 vs_in_box=np.flatnonzero(union[box][brain[box]]), masks={k: v[union] for k, v in masks.items()})
 
