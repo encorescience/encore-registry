@@ -38,6 +38,10 @@ aged 16 to 81 during the Balloon Analogue Risk Task (BART) and a delay discounti
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
+Some outcomes lie close to a threshold. The permutation test (p = 0.044) and the age effect on MPFC for the delay
+contrast (2 of 32) hold under the first seed of the registration and not under a second. No age effect in thalamus
+(smallest p 0.051) rests on the analysis mask, on how the two BART runs are joined, and on a rule for the coregistration of one participant.
+
 The main difference is that SPM12, which needs MATLAB, is replaced by a pipeline in Python with the same
 steps. Its activation values correlate 0.46 to 0.88 with the paper's own. The paper's table of participants
 (OSF project fwezy) gives the covariates that the dataset lacks and says which participants the paper
@@ -48,7 +52,9 @@ Checks made on the data: no image or table is deposited twice, trial counts and 
 times, payoffs against the paper's equations, head motion against the paper's limit, the clock of the events
 against activity in the left motor cortex, and the coverage of each region.
 
-- `reproduce_tisdall_2023.ipynb`: the analysis. It takes about 55 minutes on 4 CPUs and 10 GB of memory,
-  most of it preprocessing the images of 178 participants, which are streamed and not stored.
+- `reproduce_tisdall_2023.ipynb`: the analysis, which decides every outcome. It takes about 50 minutes on 4 CPUs and
+  10 GB of memory, most of it preprocessing the images of 178 participants, which are streamed and not stored.
+- `registration_seed.ipynb`: the images and every imaging claim again under a second random seed of the registration. It
+  takes about 50 minutes too. Two outcomes change (see below).
 - `agerisk.py`: reading the files, the preprocessing and first-level models, the regions, the group test and
   the specification curve. Other notebooks on this dataset can import it.

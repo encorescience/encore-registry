@@ -28,7 +28,8 @@ Where parameters come from
   images were skull-stripped with a mask that is fixed in space, whose edge does not move with the head.
 - A coregistration that moves the T1w brain out of the functional brain is rejected and the scanner's
   coordinates are kept (`coregister`). The 3% limit is a choice: the one participant it rejects
-  (sub-013) loses 9 to 19%, and the largest loss among the others checked was 1.7%.
+  (sub-013) loses 9 to 19%, and the largest loss among the others is 1.5%. The rule was added after a
+  first full run. The notebook shows every imaging outcome with the rule turned off.
 - The registration to MNI space uses random sampling. Its seed comes from the paper key and the word
   "normalization", since the result serves every imaging claim (`normalize`).
 """
@@ -38,11 +39,18 @@ import json
 import os
 import struct
 import time
+import warnings
 import zlib
 
 for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
            "ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS", "NUMBA_NUM_THREADS"):
     os.environ.setdefault(_k, "1")
+# The same instructions on every machine. Without this the realignment differs in its last digits from one
+# processor to the next, and counts of specifications near p = 0.05 differ by a few.
+os.environ.setdefault("NUMBA_CPU_NAME", "haswell")
+os.environ.setdefault("NUMBA_CPU_FEATURES", "+avx2,+fma,+bmi,+bmi2,+f16c,+popcnt,+sse4.2")
+os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")
+os.environ.setdefault("OPENBLAS_L2_SIZE", "2048")      # avoids a crash on AMD Zen 4 and 5 (OpenBLAS#6021)
 
 import numba as nb
 import numpy as np
@@ -439,7 +447,7 @@ def joint_hist(v, M, pts, gbin, nbin):
     return H
 
 
-def coregister(mean, A, t1, At, start=None, nbin=32):
+def coregister(mean, A, t1, At, start=None, nbin=32, reject=True):
     """Rigid matrix from T1w world coordinates to the mean image's, maximizing NMI (spm_coreg).
 
     The deposited images are skull-stripped, and the mask of the functional images is looser than that
@@ -448,8 +456,9 @@ def coregister(mean, A, t1, At, start=None, nbin=32):
     intensity gradient is divided out of both images first.
 
     A result that moves more than 3% of those points out of the functional brain, compared with the
-    scanner's own coordinates, is a wrong optimum: the scanner's coordinates are kept. Returns the
-    matrix, the NMI, the parameters and whether that happened.
+    scanner's own coordinates, is a wrong optimum: the scanner's coordinates are kept. reject=False turns
+    this rule off. Returns the matrix, the NMI, the parameters, whether the rule applied, and the change in
+    the share of inner T1w points with functional signal.
     """
     def flat(v, vox, fwhm):
         """Local intensity: v over its 40 mm neighbourhood mean, lightly smoothed, in 0 to nbin - 1."""
@@ -497,9 +506,10 @@ def coregister(mean, A, t1, At, start=None, nbin=32):
         v = v[((v >= 1) & (v <= np.array(mean.shape) - 2)).all(1)]
         return ndi.map_coordinates(signal, v.T, order=0).mean()
     M = C @ rigid(p * unit) @ iC
-    if kept(M) < kept(np.eye(4)) - 0.03:
-        return np.eye(4), -r.fun, np.zeros(6), True
-    return M, -r.fun, p * unit, False
+    gain = float(kept(M) - kept(np.eye(4)))
+    if reject and gain < -0.03:
+        return np.eye(4), -r.fun, np.zeros(6), True, gain
+    return M, -r.fun, p * unit, False, gain
 
 
 # ---------------------------------------------------------------- normalization
@@ -523,14 +533,14 @@ def _ants_image(a, A):
                            direction=L[:3, :3] / sp)
 
 
-def normalize(t1, At, tmpl):
+def normalize(t1, At, tmpl, seed_add=0):
     """SyN from T1w to MNI. Returns, for each voxel of the 2 mm output grid, its T1w world coordinate.
 
     The registration samples the images with a random jitter. The step serves every imaging claim, so its
-    seed is made from the step's name in the way the protocol makes a claim's.
+    seed is made from the step's name in the way the protocol makes a claim's. seed_add is added to it.
     """
     import ants
-    ants.config.set_ants_deterministic(True, seed_value=zlib.crc32(b"tisdall-2023/normalization") % 2 ** 31)
+    ants.config.set_ants_deterministic(True, seed_value=zlib.crc32(b"tisdall-2023/normalization") % 2 ** 31 + seed_add)
     # 2 mm version of the T1w
     sm = ndi.uniform_filter(t1, 2, origin=-1)[::2, ::2, ::2]
     A2 = At @ np.array([[2, 0, 0, .5], [0, 2, 0, .5], [0, 0, 2, .5], [0, 0, 0, 1.0]])
@@ -780,6 +790,9 @@ class Grid:
         # the right hand); an 8 mm sphere at the hand area, a standard choice
         d = np.sqrt(((g - [-38, -24, 56]) ** 2).sum(-1))
         self.hand = np.flatnonzero((d <= 8).transpose(2, 1, 0).ravel()[self.ib])
+        # and early visual cortex on both sides, which answers to the display and not to the button
+        d = np.minimum(*[np.sqrt(((g - [x, -94, -2]) ** 2).sum(-1)) for x in (-12, 12)])
+        self.visual = np.flatnonzero((d <= 8).transpose(2, 1, 0).ravel()[self.ib])
 
     def vector(self, vol_xyz):
         return vol_xyz.transpose(2, 1, 0).ravel()[self.ib]
@@ -811,8 +824,12 @@ def motion_regressors(Ms):
     return p
 
 
-def process_subject(sub, files, ev_bart, ev_dd, slice_times, tmpl, grid, timing=None, qc=False):
-    """Contrast images of one participant for every reading, and quality measures."""
+def process_subject(sub, files, ev_bart, ev_dd, slice_times, tmpl, grid, seeds=(0,), reject=True):
+    """Contrast images of one participant for every reading, and quality measures.
+
+    seeds: what is added to the registration's seed. The results of the first are returned in the
+    dictionary itself and those of any other under out["alt"][seed]. reject: see `coregister`.
+    """
     tick = time.time()
     log = {}
 
@@ -827,13 +844,17 @@ def process_subject(sub, files, ev_bart, ev_dd, slice_times, tmpl, grid, timing=
         raw = list(ex.map(lambda n: fetch(files[n]["urls"][0]), names + t1s[-1:]))
     lap("fetch")
     t1, At = read_nifti(raw.pop())
-    out = {"sub": sub, "t1": t1s[-1]}
-    warp, warped = normalize(t1, At, tmpl)
-    wt = warped.transpose(2, 1, 0).ravel()[grid.ib]; tv = grid_template(tmpl, grid)
-    ok = (wt > 0) & (tv > 0)
-    out["norm_r"] = float(np.corrcoef(wt[ok], tv[ok])[0, 1])
+    out = {"sub": sub, "t1": t1s[-1], "alt": {k: {} for k in seeds[1:]}}
+    res = {seeds[0]: out, **out["alt"]}
+    warps = {}
+    for k, o in res.items():
+        warps[k], warped = normalize(t1, At, tmpl, k)
+        wt = warped.transpose(2, 1, 0).ravel()[grid.ib]; tv = grid_template(tmpl, grid)
+        ok = (wt > 0) & (tv > 0)
+        o["norm_r"] = float(np.corrcoef(wt[ok], tv[ok])[0, 1])
+        o["t1_mni"] = (wt / np.percentile(wt[ok], 99)).astype(np.float16)
+        o["images"] = np.full((len(IMAGES), len(grid.ib)), np.nan, np.float32)
     lap("normalize")
-    images = np.full((len(IMAGES), len(grid.ib)), np.nan, np.float32)
     for task in ("bart", "dd")[: 2 if len(names) == 3 else 1]:
         raws = [raw.pop(0) for _ in range(2 if task == "bart" else 1)]
         runs, As = [], []
@@ -850,69 +871,77 @@ def process_subject(sub, files, ev_bart, ev_dd, slice_times, tmpl, grid, timing=
             start = np.linalg.inv(Ms[1][0])            # the T1w used was taken just before run 2
         if task == "dd" and np.abs(bart_A - As_last).max() > 0.1:
             start = None                               # the same session position as the T1w
-        C, nmi, cp, out[f"coreg_rejected_{task}"] = coregister(mean, A, t1, At, start=start)
+        C, nmi, cp, out[f"coreg_rejected_{task}"], out[f"coreg_gain_{task}"] = coregister(mean, A, t1, At, start=start, reject=reject)
         if task == "bart":
             bart_A, As_last = A, As[1]
         out[f"nmi_{task}"], out[f"coreg_{task}"] = nmi, cp
         lap("coregister")
         mot = [motion_regressors(M) for M in Ms]
         out[f"motion_{task}"] = mot
-        Ys, gs = [], []
         for i in range(len(runs)):
-            r = slice_time(runs[i], np.asarray(slice_times)[zs]); runs[i] = None
-            lap("slice timing")
-            Y, g = to_mni(r, Ms[i], As[i], C, warp, grid)
-            Ys.append(Y); gs.append(g)
-            lap("resample+smooth")
-        low = np.min([(Y / g[:, None]).min(0) for Y, g in zip(Ys, gs)], 0)   # lowest value over scans, in global means
-        keep = low > MASK_THRESHOLD
-        out[f"low_{task}"] = low.astype(np.float16)
-        out[f"epi_{task}"] = (Ys[0].mean(0) / gs[0].mean()).astype(np.float16)
-        out[f"nvox_{task}"] = int(keep.sum())
-        if qc:
-            out[f"qc_{task}"] = grid.volume(Ys[0].mean(0)); out["qc_t1"] = warped
-        Ts = [len(Y) for Y in Ys]
-        out[f"ts_{task}"] = [Y[:, grid.hand].mean(1) / g.mean() * 100 for Y, g in zip(Ys, gs)]
-        Ys = [Y[:, keep] for Y in Ys]
-        lap("mask")
-        if task == "bart":
-            evs = [ev_bart[ev_bart.run == r] for r in (1, 2)]
-            WK = None
-            for b1 in "abc":
-                one, two = bart_designs(evs, Ts, mot, b1)
-                if WK is None:
-                    res = [whitener(Y, np.column_stack([X, np.ones(len(X))]), 7) for Y, X in zip(Ys, two)]
-                    WK, out["ar_bart"] = [r[0] for r in res], [r[1] for r in res]
-                    lap("reml")
-                # one session: shared columns, a constant per run
-                X = np.vstack([np.column_stack([x, np.eye(2)[[i] * len(x)]]) for i, x in enumerate(one)])
-                KX = np.vstack([w @ X[s] for w, s in zip(WK, (slice(0, Ts[0]), slice(Ts[0], None)))])
-                cw = np.hstack([BART_CON, np.zeros((3, X.shape[1] - 6))]) @ np.linalg.pinv(KX)
-                sc = 100 / np.concatenate(gs).mean()
-                im = sc * ((cw[:, :Ts[0]] @ WK[0]).astype(np.float32) @ Ys[0] + (cw[:, Ts[0]:] @ WK[1]).astype(np.float32) @ Ys[1])
-                for k, v in zip(("avg", "par", "lex"), im):
-                    images[IMAGES.index(f"{k}|B1{b1}|B2a"), keep] = v
-                # two sessions, contrasts averaged over them
-                im = 0
-                for x, w, Y, g in zip(two, WK, Ys, gs):
-                    X = np.column_stack([x, np.ones(len(x))])
-                    c = np.hstack([BART_CON, np.zeros((3, X.shape[1] - 6))])
-                    im = im + 0.5 * 100 / g.mean() * contrast_weights(X, c, w).astype(np.float32) @ Y
-                for k, v in zip(("avg", "par", "lex"), im):
-                    images[IMAGES.index(f"{k}|B1{b1}|B2b"), keep] = v
-        else:
-            Y, g, T = Ys[0], gs[0], Ts[0]
-            m = mot[0]
-            WK, out["ar_dd"] = whitener(Y, dd_design(ev_dd, T, m, "c", "b")[0][0], 4)
-            lap("reml")
-            for c1, c2 in DD_MODELS:
-                for k, (X, c) in zip(("imm", "del"), dd_design(ev_dd, T, m, c1, c2)):
-                    w = contrast_weights(X, [c], WK).astype(np.float32)
-                    images[IMAGES.index(f"{k}|C1{c1}|C2{c2}"), keep] = 100 / g.mean() * (w @ Y)[0]
-        del Ys
-        lap("glm")
-    out["images"], out["log"] = images.astype(np.float16), log
+            runs[i] = slice_time(runs[i], np.asarray(slice_times)[zs])
+        lap("slice timing")
+        for k, o in res.items():
+            first_level(o, task, runs, Ms, As, C, warps[k], grid, mot, ev_bart, ev_dd, lap)
+    for o in res.values():
+        o["images"] = o["images"].astype(np.float16)
+    out["log"] = log
     return out
+
+
+def first_level(out, task, runs, Ms, As, C, warp, grid, mot, ev_bart, ev_dd, lap):
+    """Resample one task's runs to MNI space through one warp, fit every model, store the contrasts in out."""
+    images = out["images"]
+    Ys, gs = [], []
+    for i in range(len(runs)):
+        Y, g = to_mni(runs[i], Ms[i], As[i], C, warp, grid)
+        Ys.append(Y); gs.append(g)
+    lap("resample+smooth")
+    low = np.min([(Y / g[:, None]).min(0) for Y, g in zip(Ys, gs)], 0)   # lowest value over scans, in global means
+    keep = low > MASK_THRESHOLD
+    out[f"low_{task}"] = low.astype(np.float16)
+    out[f"epi_{task}"] = (Ys[0].mean(0) / gs[0].mean()).astype(np.float16)
+    out[f"nvox_{task}"] = int(keep.sum())
+    Ts = [len(Y) for Y in Ys]
+    out[f"ts_{task}"] = [Y[:, grid.hand].mean(1) / g.mean() * 100 for Y, g in zip(Ys, gs)]
+    out[f"vis_{task}"] = [Y[:, grid.visual].mean(1) / g.mean() * 100 for Y, g in zip(Ys, gs)]
+    Ys = [Y[:, keep] for Y in Ys]
+    lap("mask")
+    if task == "bart":
+        evs = [ev_bart[ev_bart.run == r] for r in (1, 2)]
+        WK = None
+        for b1 in "abc":
+            one, two = bart_designs(evs, Ts, mot, b1)
+            if WK is None:
+                res = [whitener(Y, np.column_stack([X, np.ones(len(X))]), 7) for Y, X in zip(Ys, two)]
+                WK, out["ar_bart"] = [r[0] for r in res], [r[1] for r in res]
+                lap("reml")
+            # one session: shared columns, a constant per run
+            X = np.vstack([np.column_stack([x, np.eye(2)[[i] * len(x)]]) for i, x in enumerate(one)])
+            KX = np.vstack([w @ X[s] for w, s in zip(WK, (slice(0, Ts[0]), slice(Ts[0], None)))])
+            cw = np.hstack([BART_CON, np.zeros((3, X.shape[1] - 6))]) @ np.linalg.pinv(KX)
+            sc = 100 / np.concatenate(gs).mean()
+            im = sc * ((cw[:, :Ts[0]] @ WK[0]).astype(np.float32) @ Ys[0] + (cw[:, Ts[0]:] @ WK[1]).astype(np.float32) @ Ys[1])
+            for k, v in zip(("avg", "par", "lex"), im):
+                images[IMAGES.index(f"{k}|B1{b1}|B2a"), keep] = v
+            # two sessions, contrasts averaged over them
+            im = 0
+            for x, w, Y, g in zip(two, WK, Ys, gs):
+                X = np.column_stack([x, np.ones(len(x))])
+                c = np.hstack([BART_CON, np.zeros((3, X.shape[1] - 6))])
+                im = im + 0.5 * 100 / g.mean() * contrast_weights(X, c, w).astype(np.float32) @ Y
+            for k, v in zip(("avg", "par", "lex"), im):
+                images[IMAGES.index(f"{k}|B1{b1}|B2b"), keep] = v
+    else:
+        Y, g, T = Ys[0], gs[0], Ts[0]
+        m = mot[0]
+        WK, out["ar_dd"] = whitener(Y, dd_design(ev_dd, T, m, "c", "b")[0][0], 4)
+        lap("reml")
+        for c1, c2 in DD_MODELS:
+            for k, (X, c) in zip(("imm", "del"), dd_design(ev_dd, T, m, c1, c2)):
+                w = contrast_weights(X, [c], WK).astype(np.float32)
+                images[IMAGES.index(f"{k}|C1{c1}|C2{c2}"), keep] = 100 / g.mean() * (w @ Y)[0]
+    lap("glm")
 
 
 _TV = None
@@ -939,23 +968,27 @@ def _init(files, bart, dd, slice_times):
     _W.update(files=files, bart=bart, dd=dd, st=slice_times, tmpl=tm, grid=Grid(tm))
 
 
-def _run(sub):
+def _run(job):
     w = _W
+    sub, seeds, reject = job
     try:
         return process_subject(sub, w["files"], w["bart"][w["bart"]["sub"] == sub], w["dd"][w["dd"]["sub"] == sub],
-                               w["st"], w["tmpl"], w["grid"], qc=sub in w.get("qc", ()))
+                               w["st"], w["tmpl"], w["grid"], seeds, reject)
     except Exception as e:
         import traceback
         return {"sub": sub, "error": traceback.format_exc()}
 
 
-def process_all(subs, files, bart, dd, slice_times, workers=4, callback=None):
-    """process_subject over participants in parallel; yields results in the order given."""
+def process_all(subs, files, bart, dd, slice_times, workers=4, seeds=(0,), more_seeds=None, reject=True):
+    """process_subject over participants in parallel; yields results in the order given.
+
+    more_seeds: participant -> seeds, for those that take others than `seeds`.
+    """
     import multiprocessing as mp
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn"), initializer=_init,
                              initargs=(files, bart, dd, slice_times)) as ex:
-        yield from ex.map(_run, subs)
+        yield from ex.map(_run, [(s, (more_seeds or {}).get(s, seeds), reject) for s in subs])
 
 
 # ---------------------------------------------------------------- statistics over participants
@@ -1059,3 +1092,152 @@ def mni_of(grid, i):
     """MNI coordinates of brain voxel i."""
     z, y, x = np.unravel_index(grid.ib[i], grid.shape)
     return np.array([x, y, z]) * 2 + GRID_LO
+
+
+# ---------------------------------------------------------------- every imaging claim under one variation
+CONTRASTS, VOIS = ("avg", "par", "lex", "imm", "del"), ("nacc", "ains", "mpfc", "thal")
+BEHAVIOUR = ["pumps", "pumps_lin", "pumps_exp", "immediate"]
+OUTCOMES = BEHAVIOUR + [f"{k}_{c}" for c in CONTRASTS for k in VOIS]           # the 24 of the specification curve
+LABELS = {"accumbens": (23, 30), "anterior insula": (102, 103), "anterior cingulate": (100, 101),
+          "medial frontal cortex + gyrus rectus": (140, 141, 124, 125), "posterior cingulate": (166, 167),
+          "precuneus": (168, 169), "angular gyrus": (106, 107), "occipital pole": (156, 157)}
+
+
+def behaviour(bart, dd):
+    """The four task indices of the specification curve under the deciding readings (E1 a, E3 b)."""
+    b = bart.assign(pump=bart.response == "pump").groupby(["sub", "run", "balloon_number"]).agg(
+        type=("balloon_type", "first"), outcome=("balloon_outcome", "first"), pumps=("pump", "sum")).reset_index()
+    b = b[(b.outcome != "explosion") & (b.type != "control")]
+    m = lambda d: d.groupby("sub").pumps.mean()
+    now = dd[dd.delay_sooner == 0]
+    return pd.DataFrame({"pumps": m(b), "pumps_lin": m(b[b.type == "linear"]), "pumps_exp": m(b[b.type == "exponential"]),
+                         "immediate": (now.choice == "SS").groupby(now["sub"]).mean()})
+
+
+def link(osf, bart, dd, people):
+    """Participants of the dataset in the order of the paper's table (claim osf-participant-link)."""
+    b = bart.assign(pump=bart.response == "pump").groupby(["sub", "run", "balloon_number"]).agg(
+        type=("balloon_type", "first"), outcome=("balloon_outcome", "first"), pumps=("pump", "sum")).reset_index()
+    b = b[b.outcome != "explosion"].groupby(["sub", "type", "run"]).pumps.mean().groupby(["sub", "type"]).mean().unstack()
+    p = people.set_index("sub")
+    hit = [[s for s in b.index if (p.gender[s] == "female") == r.gender and abs(p.age[s] - r.age) < .5
+            and abs(b.linear[s] - r.adjmean_pumps_lin) < 1e-3 and abs(b.exponential[s] - r.adjmean_pumps_exp) < 1e-3]
+           for r in osf.itertuples()]
+    assert all(len(h) == 1 for h in hit)
+    return [h[0] for h in hit]
+
+
+def imaging_outcomes(maps, beh, age, cov, grid, rv, av, seed):
+    """Numbers and outcomes of all claims that rest on the images, for one set of contrast images.
+
+    maps: contrast -> participants x brain voxels under one reading, NaN where a voxel is left out. beh, age,
+    cov: rows in the same order. rv: VOI masks. av: atlas labels of the brain voxels. seed: for the 500 ages
+    drawn with replacement. Every rule is the one of the claim's own cell. table1-significant-effects is judged
+    here under the one reading given, where its criterion allows any combination.
+    """
+    num, out = {}, {}
+    reg = {k: np.isin(av, v) for k, v in LABELS.items()}
+    vm = "medial frontal cortex + gyrus rectus"
+    three = lambda n: "reproduced" if n == 4 else "partially_reproduced" if n >= 2 else "not_reproduced"
+    for c in CONTRASTS:
+        r = group_test(maps[c], grid); t, u = r["t"], r["u"]
+        up, down = (lambda k: int(np.nanmax(t[reg[k]], initial=-np.inf) > u)), (lambda k: int(np.nanmin(t[reg[k]], initial=np.inf) < -u))
+        if c == "avg":
+            out["figb5-bart-average-map"] = three(up("accumbens") + up("anterior insula") + up("anterior cingulate") + down(vm))
+        if c == "par":
+            full = up("accumbens") and up("anterior cingulate") and (up(vm) or down(vm))
+            out["figb5-bart-parametric-map"] = "not_reproduced" if not up("anterior insula") else "reproduced" if full else "partially_reproduced"
+        if c == "imm":
+            out["figb5-immediacy-map"] = three(up("posterior cingulate") + up("precuneus") + up("angular gyrus") + down("occipital pole"))
+        if c in ("avg", "par"):
+            a = t[reg["accumbens"]]; num[f"accumbens max t, {c}"] = np.nanmax(a) if np.isfinite(a).any() else np.nan
+        if c in ("lex", "del"):
+            n = int((np.abs(np.nan_to_num(t)) > u).sum())
+            num[f"voxels beyond FWE, {c}"], num[f"largest |t|, {c}"] = n, np.nanmax(np.abs(t))
+            num[f"FWE p, {c}"] = r["p_fwe"](np.nanmax(np.abs(t)))
+            out["figb5-linear-exponential-no-difference" if c == "lex" else "figb5-delay-no-difference"] = "not_reproduced" if n else "reproduced"
+    X = beh[BEHAVIOUR].copy()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")                # a participant can lack every accumbens voxel at mask 0.8
+        for c in CONTRASTS:
+            for k in VOIS:
+                X[f"{k}_{c}"] = np.nanmean(maps[c][:, rv[k]], 1)
+    R = X.assign(age=np.asarray(age)).corr()
+    near = lambda a, b, tol: bool(abs(a - b) <= tol + 1e-9)
+    q = {k: R.loc[f"{k}_avg", f"{k}_par"] for k in VOIS}
+    big = all(max(R.loc[f"{k}_lex", f"{k}_avg"], R.loc[f"{k}_lex", f"{k}_par"]) < q[k] for k in VOIS)
+    printed = dict(zip(VOIS, (.41, .62, .31, .50)))
+    num["smallest avg-par r"] = min(q.values())
+    out["fig5-average-and-parametric-similar"] = ("reproduced" if big and all(near(q[k], v, .1 * v) for k, v in printed.items())
+                                                  else "partially_reproduced" if big and min(q.values()) >= .15 else "not_reproduced")
+    I, D = [f"{k}_imm" for k in VOIS], [f"{k}_del" for k in VOIS]
+    iu = np.triu_indices(4, 1); inside = min(R.loc[I, I].to_numpy()[iu].min(), R.loc[D, D].to_numpy()[iu].min())
+    num["imm-del pairs below 0.15 (of 16)"] = int((R.loc[I, D].abs() < .15).to_numpy().sum())
+    out["fig5-dd-contrasts-separate"] = "not_reproduced" if inside < .15 else "reproduced" if num["imm-del pairs below 0.15 (of 16)"] >= 12 else "partially_reproduced"
+    n1 = int((R.loc[BEHAVIOUR[:3], [f"{k}_{c}" for c in CONTRASTS[:3] for k in VOIS]].abs() >= .15).to_numpy().sum())
+    n2 = int((R.loc["immediate", I + D].abs() >= .15).sum())
+    out["fig5-pumps-sporadic-dd-choice-uncorrelated"] = ("not_reproduced", "partially_reproduced", "reproduced")[(0 < n1 < 36) + (n2 < 4)]
+    a = [-R.age["ains_avg"], R.age["mpfc_avg"], -R.age["ains_par"], R.age["mpfc_par"]]
+    num["smallest of the 4 age-BART |r|"] = min(a); n = sum(x >= .15 for x in a)
+    out["fig5-age-bart-activation"] = "reproduced" if n == 4 else "partially_reproduced" if n >= 2 else "not_reproduced"
+    num["largest |r| of age, behaviour and DD"] = R.age[BEHAVIOUR + I + D].abs().max()
+    out["fig5-age-no-association"] = "reproduced" if num["largest |r| of age, behaviour and DD"] < .15 else "not_reproduced"
+    Y = X[OUTCOMES].to_numpy(float); B, P, A2 = spec_curve(Y, np.asarray(age, float), cov); S = P <= .05
+    pos, neg = int((S & (B > 0)).sum()), int((S & (B < 0)).sum()); seen = pos + neg
+    num.update({"positive": pos, "negative": neg, "null": 768 - seen})
+    out["table1-mostly-null"] = "reproduced" if near(768 - seen, 624, 62.4) else "partially_reproduced" if seen < 384 else "not_reproduced"
+    out["table1-significant-effects"] = ("not_reproduced", "partially_reproduced", "reproduced")[near(pos, 58, 5.8) + near(neg, 86, 8.6)]
+    age = np.asarray(age, float); za = (age - age.mean()) / age.std(ddof=1); rng = np.random.default_rng(seed)
+    sh = np.column_stack([rng.choice(za, len(za)) for _ in range(500)])
+    num["permutation p"] = float(((spec_curve(Y, sh, cov)[1] <= .05).sum((0, 1)) > seen).mean())
+    out["table1-permutation"] = "reproduced" if num["permutation p"] < .05 else "not_reproduced"
+    for claim, k, sign, n, tn, r2, tr in (("insula-average", "ains_avg", -1, 8, .8, .02, .005), ("insula-parametric", "ains_par", -1, 24, 2.4, .07, .007),
+                                          ("mpfc-average", "mpfc_avg", 1, 22, 2.2, .05, .005), ("mpfc-parametric", "mpfc_par", 1, 32, 3.2, .12, .012),
+                                          ("nacc-average", "nacc_avg", -1, 6, .6, .01, .005), ("mpfc-linear-exponential", "mpfc_lex", -1, 16, 1.6, .01, .005),
+                                          ("mpfc-delay", "mpfc_del", -1, 32, 3.2, .03, .005)):
+        j = OUTCOMES.index(k); s = S[:, j]; num[f"{k} (of 32)"] = int(s.sum()); good = s.any() and (np.sign(B[s, j]) == sign).all()
+        ok = good and near(s.sum(), n, tn) and near(np.median(A2[s, j]), r2, tr)
+        out[f"fig6-age-{claim}"] = "reproduced" if ok else "partially_reproduced" if good else "not_reproduced"
+    for claim, ks in (("immediacy", I), ("nacc-dd", ["nacc_imm", "nacc_del"]), ("nacc-parametric", ["nacc_par"]), ("thalamus", [f"thal_{c}" for c in CONTRASTS])):
+        p = P[:, [OUTCOMES.index(k) for k in ks]]; out[f"fig6-no-age-effect-{claim}"] = "not_reproduced" if (p <= .05).any() else "reproduced"
+        if claim == "thalamus":
+            num["thalamus (of 160)"], num["thalamus, smallest p"] = int((p <= .05).sum()), p.min()
+    wide = [B.mean(0).std() > B.mean(1).std(), S.mean(0).std() > S.mean(1).std()]
+    out["fig6-outcome-matters-more-than-covariates"] = "reproduced" if all(wide) else "differs" if any(wide) else "not_reproduced"
+    return num, out
+
+
+def compare_outcomes(rows):
+    """Two tables from variation -> (numbers, outcomes): the numbers, and the outcomes that are not the same in all."""
+    num = pd.DataFrame({k: v[0] for k, v in rows.items()}); out = pd.DataFrame({k: v[1] for k, v in rows.items()})
+    return num, out[out.nunique(axis=1) > 1], int((out.nunique(axis=1) == 1).sum())
+
+
+def reading_table(voi, beh, age, cov, seeds, bart_readings, dd_readings, n=500):
+    """Counts of significant effects and the permutation p-value under every combination of readings.
+
+    voi: mask -> VOI values, columns region_image. beh: name of a reading of the task indices -> the four
+    indices. One row per mask, BART reading, delay discounting reading and reading of the indices. For each
+    seed, the same n ages drawn with replacement serve every row, as a count is a sum over outcomes.
+    """
+    cols, blocks = [], {}
+    for h, d in beh.items():
+        blocks["beh", h] = list(range(len(cols), len(cols) + 4)); cols += [d[k].to_numpy(float) for k in BEHAVIOUR]
+    for m, V in voi.items():
+        for rd, cs in [(r, CONTRASTS[:3]) for r in bart_readings] + [(r, CONTRASTS[3:]) for r in dd_readings]:
+            new = [V[f"{k}_{c}|{rd}"].to_numpy(float) for c in cs for k in VOIS]
+            blocks[m, rd] = list(range(len(cols), len(cols) + len(new))); cols += new
+    Y = np.column_stack(cols); age = np.asarray(age, float); za = (age - age.mean()) / age.std(ddof=1)
+    B, P, _ = spec_curve(Y, age, cov); pos, neg = ((P <= .05) & (B > 0)).sum(0), ((P <= .05) & (B < 0)).sum(0)
+    null = []
+    for sd in seeds:
+        rng = np.random.default_rng(sd)
+        null.append((spec_curve(Y, np.column_stack([rng.choice(za, len(za)) for _ in range(n)]), cov)[1] <= .05).sum(0))
+    rows = []
+    for m in voi:
+        for b in bart_readings:
+            for d in dd_readings:
+                for h in beh:
+                    j = blocks["beh", h] + blocks[m, b] + blocks[m, d]; a, z = int(pos[j].sum()), int(neg[j].sum())
+                    rows.append([m, b, d, h, a, z, 768 - a - z] + [float((q[j].sum(0) > a + z).mean()) for q in null])
+    return pd.DataFrame(rows, columns=["mask", "BART", "DD", "indices", "positive", "negative", "null"] + [f"p, seed {k + 1}" for k in range(len(seeds))])
