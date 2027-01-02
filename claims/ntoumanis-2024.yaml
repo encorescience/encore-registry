@@ -72,8 +72,13 @@
 #  I6 Event labels. Both create_events scripts write the product categories of block 1 for the
 #     trials of block 2 as well. If the order of products differed between blocks, the block 2
 #     labels are wrong in files written by them. See H.
-#  I7 The Wilcoxon statistics of Table 2 are garbled ("0.340" for age and "349" for head motion).
-#     With groups of 24 and 26, W = 340 fits the printed P = 0.596.
+#  I7 Table 2 prints the Wilcoxon statistic of age as "0.340". With groups of 24 and 26, W = 340
+#     fits the printed P = 0.596. The "349" of head motion is a W as it stands and fits P = 0.482.
+#  I8 Table S3 gives the right and left ACC the coordinates (10, 12, -7) and (-8, 13, -8). In the
+#     atlas file of the code repository these are the centers of N_Acc_R and N_Acc_L, while ACC_sup_R
+#     is at (8, 28, 21) and ACC_pre_L at (-5, 44, 7). The ISC values of the two rows are those of
+#     ACC_sup_R and ACC_pre_L in cell 14, which prints no N_Acc region as significant. The names and
+#     values are followed, not the coordinates.
 #
 # SHARED METHODS, cited by letter in the criteria.
 #
@@ -99,7 +104,8 @@
 #    "narrative" (1-based, from create_events_in_volumes.R, the first volume whose middle is after
 #    the onset) plus 5 volumes, and keeps 207 volumes. The length is open. Readings are (T1) 207
 #    volumes (crop.py); (T2) 208 volumes (Methods, Spatial ISC, two halves of 104 TRs); (T3) 204
-#    volumes (7 min is 210 TRs, less 6). T1 is the main reading, as the code settles it. The
+#    volumes (7 min is 210 TRs, less 6). T1 is the main reading, as the code settles it (its event
+#    scripts give the narrative 425 s, 212.5 TRs, which less 6 is about 207). The
 #    author must establish whether the dataset's event onsets are in volumes or seconds, since the
 #    code has a script for each. ROI signal is the mean over the voxels of each of the 166 regions
 #    of AAL3v1. Code names of the five ROIs: Precuneus_L (left precuneus), SupraMarginal_R (right
@@ -138,8 +144,11 @@
 #    pairwise ISC of an ROI with the behavioral similarity. P is the share of 10,000 permutations of
 #    participants (rows and columns of the behavioral matrix together) whose correlation exceeds the
 #    observed one (one-sided). Open: the direction of the model (I3) and the dWTP used. Readings of
-#    the direction are (G1) the legend's, similarity low for persuaded pairs, as the minimum of the
-#    two values of minus dWTP; (G2) the formula as printed, the minimum of the two dWTP. Each is run
+#    the direction are (G1) the legend's, similarity low for persuaded pairs; (G2) the formula as
+#    printed, the minimum of the two dWTP. The paper does not say how G1 is computed, so it has two
+#    forms, (G1i) the minimum of the two values of minus dWTP, and (G1ii) minus the minimum of the two
+#    dWTP, the printed formula with its sign reversed. They differ for pairs of one persuaded and one
+#    unpersuaded participant. The r of G1ii is that of G2 with the opposite sign. Each is run
 #    with (a) the corrected sugar-free dWTP, which defines the groups and the post hoc tests, and
 #    (b) the uncorrected sugar-free dWTP, as the words of this section have it.
 #
@@ -147,7 +156,10 @@
 #    First level on the fMRIPrep preprocessed (not AROMA) image in MNI152NLin6Asym, 6 mm smoothing,
 #    events of 4 s at product onset in six conditions (category by block) and the narrative (425 s),
 #    nilearn defaults (Glover HRF, cosine drift, AR(1) noise), confounds the 6 motion parameters,
-#    CSF, white matter and framewise displacement. Contrast per category: block 2 minus block 1,
+#    CSF, white matter and framewise displacement. The Methods give none of these settings beyond the
+#    events at product onset; they are the code's. Its frame times are np.linspace(0, duration,
+#    volumes), which drift to one TR late by the end of the scan; frame times of 2 s per volume are
+#    the main choice and the code's are a variant. Contrast per category: block 2 minus block 1,
 #    effect size averaged over the voxels of the ROI. The Methods do not give the hemisphere; the
 #    code uses the left ROI of each (Frontal_Med_Orb_L for vmPFC, N_Acc_L for NAcc, Occipital_Sup_L
 #    for SOG) and is followed. Block 2 trials take the category of the product shown. Where the
@@ -157,7 +169,8 @@
 # J. ACTIVITY BY TRIAL. Results, Neural Responses to Food Images, paragraph 3. Correlation over all
 #    participants, conditions and blocks; the printed r and P fit about 9,000 points for WTP (50
 #    participants, 180 trials) and about 4,500 for dWTP (50 participants, 90 products). This
-#    was inferred from r and P; the paper gives no n. Not in the code, so how activity was
+#    was inferred from r and P, and fits only if the printed r are cut, not rounded, to three
+#    decimals; the paper gives no n. Not in the code, so how activity was
 #    estimated per trial is open. Readings are (J1) one GLM per participant with a
 #    regressor for every trial (least squares all); (J2) one GLM per trial with the other trials as
 #    one regressor (least squares separate). All other settings, ROIs included, as in H. The
@@ -166,14 +179,17 @@
 #    activity; (Jb) the block 2 activity.
 #
 # K. SPATIAL ISC. Methods, Spatial ISC; not in the code. Per ROI, a shared response model with 100
-#    features fitted over all 50 participants on one half of the narrative (104 TRs) and applied to
-#    the other half, and the reverse, then the halves joined. At each TR, the correlation between
+#    features fitted on one half of the narrative (104 TRs) and applied to the other half, and the
+#    reverse, then the halves joined. The Methods do not say on whom the model is fitted; all 50
+#    participants together is used, as they speak of one common space per ROI and Figure S5 shows
+#    all participants, and a fit within each group is a variant. At each TR, the correlation between
 #    participants of the spatial pattern, averaged over TRs for the average test. Open: (K1) pairwise
 #    correlations within each group averaged, as for the temporal ISC (D); (K2) each participant
 #    with the mean of the others of the group (the leave-one-out form of ref. 39). The implementation
 #    of the shared response model is open: probabilistic (ref. 40, the standard choice) is used and
 #    deterministic is a variant. With window T1 (207 volumes) the second half has 103. Group test:
-#    two-tailed permutation of participants, 5,000 permutations, BH over the five ROIs.
+#    two-tailed permutation of participants, 5,000 permutations, BH over the five ROIs (the Methods
+#    name BH but not the family; five is the number of ROIs compared).
 #
 # TOLERANCES. 10% of the reported value, except where the paper gives a confidence interval or
 # standard error for the number: then half the interval, or the standard error. Counts of
@@ -542,7 +558,8 @@ claims:
     tolerance: 0.0023
   criterion: As in fig2-auditory-isc-highest. By their values in cell 14 of the notebook the ROIs of
     Table S3 are Precuneus_R, Precuneus_L, Frontal_Med_Orb_R, Frontal_Med_Orb_L, ACC_sup_R (right
-    ACC) and ACC_pre_L (left ACC). Reproduced when all six have BH-corrected P < 0.05 (Table S3
+    ACC) and ACC_pre_L (left ACC); the coordinates printed for the two ACC rows are not theirs (I8).
+    Reproduced when all six have BH-corrected P < 0.05 (Table S3
     gives .009, .013, .019, .003, .027 and .006) and the values are within tolerance. Partially
     reproduced when precuneus, vmPFC and ACC each have at least one significant ROI but the rest
     does not hold.
@@ -729,9 +746,10 @@ claims:
     value: 0.080
     tolerance: 0.008
   criterion: ISRSA G with the pairwise ISC of Frontal_Med_Orb_L, Precuneus_L and SupraMarginal_R (P, T,
-    D), under G1 and G2, each with the corrected (a) and the uncorrected (b) dWTP. Reproduced when,
-    under G1 with (a) or (b), all three correlations are positive with P < 0.05 and within
-    tolerance. Partially reproduced when, under G1, at least one is positive with P < 0.05. A match
+    D), under G1 (forms G1i and G1ii) and G2, each with the corrected (a) and the uncorrected (b)
+    dWTP. Reproduced when, under one form of G1 with (a) or (b), all three correlations are positive
+    with P < 0.05 and within tolerance. Partially reproduced when, under either form of G1, at least
+    one is positive with P < 0.05. A match
     under G2 alone is also at most partially reproduced, since a positive correlation with the
     printed formula means that persuaded pairs are the more alike, the opposite of the statement.
     The ACC and rolandic operculum, for which the paper names no effect, are reported.
@@ -820,7 +838,9 @@ claims:
     all four pairs have stronger ISFC in the unpersuaded group with BH-corrected P < 0.05. Partially
     reproduced when one to three do. The printed t-values are not set as expected values, since in
     the paper's own notebook they belong to other cells than the pairs named (I1). The full matrix
-    of t-values is shown beside both the text's values and those of cell 36. The pairing by position
+    of t-values is shown beside both the text's values and those of cell 36. The paper also says that
+    "overall" the unpersuaded group had stronger ISFC, without a test, so the group means of all ten
+    pairs are reported and do not decide. The pairing by position
     (I5, C) is run as a variant.
 - id: isfc-vmpfc-no-group-difference
   statement: The functional connectivity between the vmPFC and the other four regions does not differ
@@ -1081,3 +1101,39 @@ claims:
     test. Reproduced when the mean tSNR of brain voxels above the median MNI z coordinate of the brain
     mask exceeds that of the voxels below it, under every reading of tsnr-level. The cut at the median
     is a choice made here to put the map into numbers; the profile of tSNR over z is shown.
+checks:
+- date: 2027-01-02
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the main text, the SI Appendix (text, and the images of Figures S1, S2 and S5), the
+    code at the commit named above and nltools 0.4.7 and 0.5.0. No data file was opened. Statements,
+    quotes, sources, statistics, expected values and tolerances are unchanged. The checker, given the
+    main text alone, reports 18 values; 16 are in the text of the SI (Tables S1 to S3), and 0.137 and
+    0.185 are printed in the image of Figure S1.
+  - Opening comment, I7, called the head motion statistic "349" garbled. W = 349 with groups of 24 and
+    26 gives the printed P = 0.482, so only the age statistic is misprinted. Corrected.
+  - Opening comment, I8 added, and cited in fig2-higher-order-isc. The coordinates of the two ACC rows
+    of Table S3 are those of the nucleus accumbens in the atlas file of the code.
+  - Opening comment, G, and fig4-anna-karenina. The legend's model (low similarity for persuaded
+    pairs) was given one formula, which the paper does not state. The printed formula with its sign
+    reversed fits the legend as well and was added as a second form.
+  - Opening comment, K. Fitting the shared response model over all 50 participants, and BH over five
+    ROIs, were stated as the Methods' and are not in them. Now marked as readings, with a fit within
+    each group as a variant.
+  - Opening comment, H. The GLM settings are now said to be the code's, and its stretched frame times
+    are named as a variant.
+  - Opening comment, J. The fit of r and P to 9,000 and 4,500 points holds only if r was cut to three
+    decimals; said so.
+  - Opening comment, T. Added that the 425 s narrative of the event scripts accounts for the 207
+    volumes of crop.py.
+  - fig5-unpersuaded-stronger-isfc. The paper's untested remark that ISFC is stronger overall was not
+    covered; the means of all ten pairs are now reported, without deciding.
+  - Open. The t-values of the ISFC pairs in the text are those of other cells in the notebook, and
+    df 98 does not follow from its test (I1). Only the paper's authors can settle it.
+  - Open. Under F1 with BH, the notebook's own t-values make vmPFC with ACC significant (recomputed,
+    adjusted P 0.021 and 0.017), against isfc-vmpfc-no-group-difference (I2).
+  - Open. The direction of the behavioral similarity model (I3), the estimate of activity per trial
+    (J) and the spatial ISC implementation (K) are settled by neither the paper nor its code.
+  - Open. Whether the code paired each participant with their own dWTP (I5) needs the data.
