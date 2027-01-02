@@ -1,0 +1,1168 @@
+schema_version: 3
+id: yang-2025-differential-01
+datasets:
+- archive: openneuro
+  id: ds005385
+  version: 1.0.3
+  doi: 10.18112/openneuro.ds005385.v1.0.3
+  relation: primary
+paper: doi:10.3390/brainsci15060546
+date: 2027-01-02
+entry: yang-2025-differential
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53246893092
+outcomes:
+- claim: table1-low-alpha-task
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:table1-low-alpha-task
+  notes: Low-alpha power is higher after the task than before it, the reverse of the claim. Task z is
+    frontal 8.50, middle 10.49, occipital 8.14, where Table 1 has -7.69, -8.56 and -8.55; over all readings
+    z is frontal 6.75 to 11.60, middle 8.20 to 13.29, occipital 5.37 to 11.29. All 24 readings of the
+    open details give this outcome, and so does the analysis without removing ICA components. With pre
+    and post exchanged it would be reproduced. See the finding on the direction of the task effects.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The formula of 1/f-corrected power is open. The log spectrum minus the aperiodic fit is used, as Methods
+    2.3, Equation 1, writes the log spectrum as the aperiodic part plus peaks. The ratio in linear units
+    and the fitted peaks alone are also run.
+  - The beta mixed model is fitted in Python (logit link, an intercept per participant, Laplace approximation)
+    where the paper uses glmmTMB in R.
+  - Coding and rescaling for the beta model are open (Methods 2.6). Treatment coding with younger and
+    pre as references, and min-max scaling then (y(n - 1) + 0.5)/n, are used, as readings (a) of the claims
+    file. The other readings are shown.
+- claim: table1-low-alpha-age
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:table1-low-alpha-age
+  notes: Older adults have lower low-alpha power in every region, with age z frontal -1.86, middle -2.49,
+    occipital -1.69 (Table 1 has -2.57, -3.11 and -2.17), significant in the middle region only. Over
+    all readings z is frontal -2.14 to -1.52, middle -2.98 to -2.19, occipital -1.87 to -1.08. All 24
+    readings of the open details give this outcome, and so does the analysis without removing ICA components.
+    With pre and post exchanged it would be partially reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The formula of 1/f-corrected power is open. The log spectrum minus the aperiodic fit is used, as Methods
+    2.3, Equation 1, writes the log spectrum as the aperiodic part plus peaks. The ratio in linear units
+    and the fitted peaks alone are also run.
+  - The beta mixed model is fitted in Python (logit link, an intercept per participant, Laplace approximation)
+    where the paper uses glmmTMB in R.
+  - Coding and rescaling for the beta model are open (Methods 2.6). Treatment coding with younger and
+    pre as references, and min-max scaling then (y(n - 1) + 0.5)/n, are used, as readings (a) of the claims
+    file. The other readings are shown.
+- claim: table1-low-alpha-interaction
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:table1-low-alpha-interaction
+  notes: Interaction z is frontal -0.75, middle -1.93, occipital -0.52, negative where Table 1 has 3.51,
+    4.43 and 3.66. Low alpha rises after the task, and it rises less in older adults. Over all readings
+    z is frontal -1.94 to -0.75, middle -2.76 to -1.93, occipital -1.69 to -0.52. All 12 readings of the
+    open details give this outcome, and so does the analysis without removing ICA components. With pre
+    and post exchanged it would be not reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The formula of 1/f-corrected power is open. The log spectrum minus the aperiodic fit is used, as Methods
+    2.3, Equation 1, writes the log spectrum as the aperiodic part plus peaks. The ratio in linear units
+    and the fitted peaks alone are also run.
+  - The beta mixed model is fitted in Python (logit link, an intercept per participant, Laplace approximation)
+    where the paper uses glmmTMB in R.
+  - Coding and rescaling for the beta model are open (Methods 2.6). Treatment coding with younger and
+    pre as references, and min-max scaling then (y(n - 1) + 0.5)/n, are used, as readings (a) of the claims
+    file. The other readings are shown.
+- claim: table1-high-alpha-age
+  outcome: reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:table1-high-alpha-age
+  notes: Age z is frontal -6.93, middle -6.36, occipital -7.04, close to Table 1 (-6.14, -6.43, -6.17).
+    Over all readings z is frontal -7.91 to -6.86, middle -7.74 to -6.34, occipital -8.06 to -7.03. All
+    24 readings of the open details give this outcome, and so does the analysis without removing ICA components.
+    With pre and post exchanged it would be reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The formula of 1/f-corrected power is open. The log spectrum minus the aperiodic fit is used, as Methods
+    2.3, Equation 1, writes the log spectrum as the aperiodic part plus peaks. The ratio in linear units
+    and the fitted peaks alone are also run.
+  - The beta mixed model is fitted in Python (logit link, an intercept per participant, Laplace approximation)
+    where the paper uses glmmTMB in R.
+  - Coding and rescaling for the beta model are open (Methods 2.6). Treatment coding with younger and
+    pre as references, and min-max scaling then (y(n - 1) + 0.5)/n, are used, as readings (a) of the claims
+    file. The other readings are shown.
+- claim: table1-high-alpha-no-task-effect
+  outcome: reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:table1-high-alpha-no-task-effect
+  notes: Task z is frontal -0.67, middle -0.15, occipital -1.32, none significant (p 0.19 or more). All
+    6 readings of the open details give this outcome, and so does the analysis without removing ICA components.
+    With pre and post exchanged it would be reproduced. Sum-to-zero coding, a variant that does not decide,
+    gives z frontal -0.50, middle -0.12, occipital -2.62 with pre and post averaged over groups.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The formula of 1/f-corrected power is open. The log spectrum minus the aperiodic fit is used, as Methods
+    2.3, Equation 1, writes the log spectrum as the aperiodic part plus peaks. The ratio in linear units
+    and the fitted peaks alone are also run.
+  - The beta mixed model is fitted in Python (logit link, an intercept per participant, Laplace approximation)
+    where the paper uses glmmTMB in R.
+  - Coding and rescaling for the beta model are open (Methods 2.6). Treatment coding with younger and
+    pre as references, and min-max scaling then (y(n - 1) + 0.5)/n, are used, as readings (a) of the claims
+    file. The other readings are shown.
+- claim: table1-high-alpha-interaction-occipital
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:table1-high-alpha-interaction-occipital
+  notes: Interaction z is frontal 0.46, middle 0.09, occipital -0.71; the occipital term is not significant
+    (p = 0.48) and is negative, where Table 1 has 2.34. Over all readings z is frontal -2.52 to 0.46,
+    middle -1.42 to 0.09, occipital -2.77 to -0.70. All 12 readings of the open details give this outcome,
+    and so does the analysis without removing ICA components. With pre and post exchanged it would be
+    not reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The formula of 1/f-corrected power is open. The log spectrum minus the aperiodic fit is used, as Methods
+    2.3, Equation 1, writes the log spectrum as the aperiodic part plus peaks. The ratio in linear units
+    and the fitted peaks alone are also run.
+  - The beta mixed model is fitted in Python (logit link, an intercept per participant, Laplace approximation)
+    where the paper uses glmmTMB in R.
+  - Coding and rescaling for the beta model are open (Methods 2.6). Treatment coding with younger and
+    pre as references, and min-max scaling then (y(n - 1) + 0.5)/n, are used, as readings (a) of the claims
+    file. The other readings are shown.
+- claim: table1-offset-age
+  outcome: reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:table1-offset-age
+  notes: Age z is frontal -11.53, middle -10.91, occipital -12.59 (Table 1 has -7.12, -8.45 and -8.90).
+    All 8 readings of the open details give this outcome, and so does the analysis without removing ICA
+    components. With pre and post exchanged it would be reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The beta mixed model is fitted in Python (logit link, an intercept per participant, Laplace approximation)
+    where the paper uses glmmTMB in R.
+  - Coding and rescaling for the beta model are open (Methods 2.6). Treatment coding with younger and
+    pre as references, and min-max scaling then (y(n - 1) + 0.5)/n, are used, as readings (a) of the claims
+    file. The other readings are shown.
+- claim: table1-offset-task-frontal
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:table1-offset-task-frontal
+  notes: Task z is frontal -3.37, middle -1.53, occipital -1.42. The frontal region alone is significant
+    under the adopted readings, as in Table 1, but the offset falls after the task where Table 1 has a
+    positive sign (2.30, 1.88 and 1.08). Over all readings z is frontal -5.98 to -2.83, middle -3.95 to
+    -1.43, occipital -3.01 to -1.42. All 8 readings of the open details give this outcome, and so does
+    the analysis without removing ICA components. With pre and post exchanged it would be reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The beta mixed model is fitted in Python (logit link, an intercept per participant, Laplace approximation)
+    where the paper uses glmmTMB in R.
+  - Coding and rescaling for the beta model are open (Methods 2.6). Treatment coding with younger and
+    pre as references, and min-max scaling then (y(n - 1) + 0.5)/n, are used, as readings (a) of the claims
+    file. The other readings are shown.
+- claim: table1-offset-no-interaction
+  outcome: reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:table1-offset-no-interaction
+  notes: Interaction z is frontal -1.03, middle -1.70, occipital -0.99, none significant (smallest p 0.09).
+    Both readings of the open details give this outcome, and so does the analysis without removing ICA
+    components. With pre and post exchanged it would be reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The beta mixed model is fitted in Python (logit link, an intercept per participant, Laplace approximation)
+    where the paper uses glmmTMB in R.
+  - Coding and rescaling for the beta model are open (Methods 2.6). Treatment coding with younger and
+    pre as references, and min-max scaling then (y(n - 1) + 0.5)/n, are used, as readings (a) of the claims
+    file. The other readings are shown.
+- claim: table1-exponent-age
+  outcome: reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:table1-exponent-age
+  notes: Age z is frontal -9.86, middle -10.12, occipital -10.06 (Table 1 has -7.12, -8.45 and -8.90).
+    All 8 readings of the open details give this outcome, and so does the analysis without removing ICA
+    components. With pre and post exchanged it would be reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The beta mixed model is fitted in Python (logit link, an intercept per participant, Laplace approximation)
+    where the paper uses glmmTMB in R.
+  - Coding and rescaling for the beta model are open (Methods 2.6). Treatment coding with younger and
+    pre as references, and min-max scaling then (y(n - 1) + 0.5)/n, are used, as readings (a) of the claims
+    file. The other readings are shown.
+- claim: table1-exponent-task
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:table1-exponent-task
+  notes: The exponent is lower after the task, the reverse of the claim. Task z is frontal -4.16, middle
+    -2.32, occipital -1.89, where Table 1 has 4.38, 4.89 and 4.03; over all readings z is frontal -8.70
+    to -4.14, middle -7.73 to -2.32, occipital -6.00 to -1.88. All 8 readings of the open details give
+    this outcome, and so does the analysis without removing ICA components. With pre and post exchanged
+    it would be partially reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The beta mixed model is fitted in Python (logit link, an intercept per participant, Laplace approximation)
+    where the paper uses glmmTMB in R.
+  - Coding and rescaling for the beta model are open (Methods 2.6). Treatment coding with younger and
+    pre as references, and min-max scaling then (y(n - 1) + 0.5)/n, are used, as readings (a) of the claims
+    file. The other readings are shown.
+- claim: table1-exponent-interaction
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:table1-exponent-interaction
+  notes: Interaction z is frontal -2.49, middle -3.48, occipital -3.18, negative where Table 1 has 2.31,
+    3.88 and 2.27. The exponent falls more after the task in older adults. Over all readings z is frontal
+    -2.49 to -2.26, middle -3.50 to -3.25, occipital -3.19 to -2.88. All 4 readings of the open details
+    give this outcome, and so does the analysis without removing ICA components. With pre and post exchanged
+    it would be reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The beta mixed model is fitted in Python (logit link, an intercept per participant, Laplace approximation)
+    where the paper uses glmmTMB in R.
+  - Coding and rescaling for the beta model are open (Methods 2.6). Treatment coding with younger and
+    pre as references, and min-max scaling then (y(n - 1) + 0.5)/n, are used, as readings (a) of the claims
+    file. The other readings are shown.
+- claim: discussion-exponent-older-steepen-less
+  outcome: reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:discussion-exponent-older-steepen-less
+  notes: 'The criterion is met, as the post minus pre change is smaller (more negative) in older adults
+    in every region: frontal -0.050 younger and -0.101 older (p = 0.013), middle -0.025 younger and -0.098
+    older (p = 5.0e-04), occipital -0.019 younger and -0.064 older (p = 0.001). This is not the picture
+    the sentence draws, since the exponent does not steepen after the task in either group here; it flattens,
+    and more so in older adults. All 4 readings of the open details give this outcome, and so does the
+    analysis without removing ICA components. With pre and post exchanged it would be not reproduced.'
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The beta mixed model is fitted in Python (logit link, an intercept per participant, Laplace approximation)
+    where the paper uses glmmTMB in R.
+  - Coding and rescaling for the beta model are open (Methods 2.6). Treatment coding with younger and
+    pre as references, and min-max scaling then (y(n - 1) + 0.5)/n, are used, as readings (a) of the claims
+    file. The other readings are shown.
+- claim: fig3a-low-alpha-no-age-difference
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig3a-low-alpha-no-age-difference
+  notes: Older minus younger, before the task, frontal -0.068 (p = 0.35), middle -0.079 (p = 0.14), occipital
+    -0.072 (p = 0.47); after the task, frontal -0.083 (p = 0.15), middle -0.109 (p = 0.014), occipital
+    -0.085 (p = 0.27). 1 of the six comparisons is significant, so the absence does not hold. All 6 readings
+    of the open details give this outcome, and so does the analysis without removing ICA components. With
+    pre and post exchanged it would be not reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The formula of 1/f-corrected power is open. The log spectrum minus the aperiodic fit is used, as Methods
+    2.3, Equation 1, writes the log spectrum as the aperiodic part plus peaks. The ratio in linear units
+    and the fitted peaks alone are also run.
+  - The Bonferroni family is open. The 4 comparisons of a panel are used, and the larger family is shown.
+- claim: fig3a-low-alpha-younger-decrease
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig3a-low-alpha-younger-decrease
+  notes: 'Low alpha rises in younger adults: frontal +0.102 (p = 0.057), middle +0.110 (p = 0.014), occipital
+    +0.105 (p = 0.074) by the rank-sum test, and by the paired test frontal p = 3.7e-14, middle p = 5.4e-18,
+    occipital p = 1.4e-13, all increases. All 24 readings of the open details give this outcome, and so
+    does the analysis without removing ICA components. With pre and post exchanged it would be partially
+    reproduced.'
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The formula of 1/f-corrected power is open. The log spectrum minus the aperiodic fit is used, as Methods
+    2.3, Equation 1, writes the log spectrum as the aperiodic part plus peaks. The ratio in linear units
+    and the fitted peaks alone are also run.
+  - The Bonferroni family is open. The 4 comparisons of a panel are used, and the larger family is shown.
+  - Pre against post is tested by the rank-sum test as Methods 2.6 is written, which ignores the pairing.
+    The paired signed-rank test is shown.
+- claim: fig3a-low-alpha-older-occipital-decrease
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig3a-low-alpha-older-occipital-decrease
+  notes: 'Low alpha rises in older adults: frontal +0.087 (p = 0.089), middle +0.080 (p = 0.100), occipital
+    +0.092 (p = 0.19) by the rank-sum test, and by the paired test frontal p = 4.1e-13, middle p = 1.2e-15,
+    occipital p = 2.0e-14, all increases. All 24 readings of the open details give this outcome, and so
+    does the analysis without removing ICA components. With pre and post exchanged it would be not reproduced.'
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The formula of 1/f-corrected power is open. The log spectrum minus the aperiodic fit is used, as Methods
+    2.3, Equation 1, writes the log spectrum as the aperiodic part plus peaks. The ratio in linear units
+    and the fitted peaks alone are also run.
+  - The Bonferroni family is open. The 4 comparisons of a panel are used, and the larger family is shown.
+  - Pre against post is tested by the rank-sum test as Methods 2.6 is written, which ignores the pairing.
+    The paired signed-rank test is shown.
+- claim: fig3b-high-alpha-age
+  outcome: reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig3b-high-alpha-age
+  notes: 'Older adults are lower in all six comparisons: before the task frontal -0.171 (p = 4.8e-10),
+    middle -0.148 (p = 1.0e-07), occipital -0.211 (p = 1.3e-10); after it frontal -0.164 (p = 1.7e-09),
+    middle -0.147 (p = 3.3e-08), occipital -0.219 (p = 6.8e-12). All 12 readings of the open details give
+    this outcome, and so does the analysis without removing ICA components. With pre and post exchanged
+    it would be reproduced.'
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The formula of 1/f-corrected power is open. The log spectrum minus the aperiodic fit is used, as Methods
+    2.3, Equation 1, writes the log spectrum as the aperiodic part plus peaks. The ratio in linear units
+    and the fitted peaks alone are also run.
+  - The Bonferroni family is open. The 4 comparisons of a panel are used, and the larger family is shown.
+- claim: fig3b-high-alpha-younger-no-change
+  outcome: reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig3b-high-alpha-younger-no-change
+  notes: Post minus pre is frontal -0.007 (p = 1), middle -0.001 (p = 1), occipital -0.014 (p = 1); the
+    paired test, a variant, gives frontal p = 1, middle p = 1, occipital p = 0.42. All 6 readings of the
+    open details give this outcome, and so does the analysis without removing ICA components. With pre
+    and post exchanged it would be reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The formula of 1/f-corrected power is open. The log spectrum minus the aperiodic fit is used, as Methods
+    2.3, Equation 1, writes the log spectrum as the aperiodic part plus peaks. The ratio in linear units
+    and the fitted peaks alone are also run.
+  - The Bonferroni family is open. The 4 comparisons of a panel are used, and the larger family is shown.
+  - Pre against post is tested by the rank-sum test as Methods 2.6 is written, which ignores the pairing.
+    The paired signed-rank test is shown.
+- claim: fig3b-high-alpha-older-middle-change
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig3b-high-alpha-older-middle-change
+  notes: 'The middle region does not change in either direction: middle -0.000 (p = 1), paired p = 1.
+    Frontal and occipital are frontal -0.000 (p = 1), occipital -0.021 (p = 1), paired p = 1 and p = 0.034.
+    All 24 readings of the open details give this outcome, and so does the analysis without removing ICA
+    components. With pre and post exchanged it would be not reproduced.'
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The formula of 1/f-corrected power is open. The log spectrum minus the aperiodic fit is used, as Methods
+    2.3, Equation 1, writes the log spectrum as the aperiodic part plus peaks. The ratio in linear units
+    and the fitted peaks alone are also run.
+  - The Bonferroni family is open. The 4 comparisons of a panel are used, and the larger family is shown.
+  - Pre against post is tested by the rank-sum test as Methods 2.6 is written, which ignores the pairing.
+    The paired signed-rank test is shown.
+- claim: fig3c-offset-age
+  outcome: reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig3c-offset-age
+  notes: 'Older adults are lower in all six comparisons: before the task frontal -0.312 (p = 6.5e-26),
+    middle -0.307 (p = 8.1e-27), occipital -0.375 (p = 1.2e-31); after it frontal -0.333 (p = 3.7e-31),
+    middle -0.340 (p = 1.4e-28), occipital -0.386 (p = 1.8e-30). All 4 readings of the open details give
+    this outcome, and so does the analysis without removing ICA components. With pre and post exchanged
+    it would be reproduced.'
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The Bonferroni family is open. The 4 comparisons of a panel are used, and the larger family is shown.
+- claim: fig3c-offset-younger-no-change
+  outcome: reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig3c-offset-younger-no-change
+  notes: Post minus pre is frontal -0.051 (p = 0.11), middle -0.018 (p = 0.91), occipital -0.016 (p =
+    1). The paired test, a variant, gives frontal p = 0.002, middle p = 0.41, occipital p = 0.53. Both
+    readings of the open details give this outcome, and so does the analysis without removing ICA components.
+    With pre and post exchanged it would be reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The Bonferroni family is open. The 4 comparisons of a panel are used, and the larger family is shown.
+  - Pre against post is tested by the rank-sum test as Methods 2.6 is written, which ignores the pairing.
+    The paired signed-rank test is shown.
+- claim: fig3c-offset-older-change
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig3c-offset-older-change
+  notes: 'By the test as written, post minus pre is frontal -0.072 (p = 0.008), middle -0.050 (p = 0.084),
+    occipital -0.027 (p = 0.78), so of the two regions the frontal one alone changes. The direction is
+    a decrease, as the text says and against Figure 3c. The paired test gives frontal p = 9.9e-07, middle
+    p = 1.4e-05, occipital p = 0.002. The outcome depends on the reading: partially reproduced under 7,
+    reproduced under 1 of 8. Without removing ICA components it is partially reproduced. With pre and
+    post exchanged it would be partially reproduced. Question for the authors, which the paper does not
+    settle: was the pre against post test paired, and over which comparisons was it corrected? See the
+    methods_unavailable findings.'
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The Bonferroni family is open. The 4 comparisons of a panel are used, and the larger family is shown.
+  - Pre against post is tested by the rank-sum test as Methods 2.6 is written, which ignores the pairing.
+    The paired signed-rank test is shown.
+  - Assumed, because the readings differ. Discarding whole 6 s windows, the 4 comparisons of a panel and
+    the rank-sum test are taken together, each for the reason given above.
+  assumed: true
+- claim: fig3d-exponent-age
+  outcome: reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig3d-exponent-age
+  notes: 'Older adults are lower in all six comparisons: before the task frontal -0.218 (p = 6.0e-19),
+    middle -0.240 (p = 3.4e-21), occipital -0.225 (p = 7.8e-22); after it frontal -0.270 (p = 5.7e-30),
+    middle -0.313 (p = 2.1e-30), occipital -0.271 (p = 9.0e-30). All 4 readings of the open details give
+    this outcome, and so does the analysis without removing ICA components. With pre and post exchanged
+    it would be reproduced.'
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The Bonferroni family is open. The 4 comparisons of a panel are used, and the larger family is shown.
+- claim: fig3d-exponent-task
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig3d-exponent-task
+  notes: The exponent falls in both groups, the reverse of the claim. Younger frontal -0.050 (p = 0.019),
+    middle -0.025 (p = 0.47), occipital -0.019 (p = 1); older frontal -0.101 (p = 2.7e-05), middle -0.098
+    (p = 1.2e-04), occipital -0.064 (p = 0.006). All 8 readings of the open details give this outcome,
+    and so does the analysis without removing ICA components. With pre and post exchanged it would be
+    partially reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - The files lack Fpz, AFz, P9, P10 and Iz of Figure 1a, so the frontal region has 15 of 17 electrodes
+    and the occipital one 17 of 20.
+  - The Bonferroni family is open. The 4 comparisons of a panel are used, and the larger family is shown.
+  - Pre against post is tested by the rank-sum test as Methods 2.6 is written, which ignores the pairing.
+    The paired signed-rank test is shown.
+- claim: fig4b-low-alpha-wpli-younger-decrease
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig4b-low-alpha-wpli-younger-decrease
+  notes: Post against pre in younger adults, 0 of 2016 pairs are significantly lower and 1 higher; with
+    the paired test 0 are lower and 10 higher. Over all readings 0 lower and 0 to 20 higher. What changes
+    there is goes up, not down. All 16 readings of the open details give this outcome, and so does the
+    analysis without removing ICA components. With pre and post exchanged it would be reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - wPLI is averaged over 6 s segments, the only window length the paper states. Each uninterrupted piece
+    is the other reading (Methods 2.4 says only that it is averaged over segments), and is run.
+  - The 64 recorded electrodes are used, for the 2016 pairs of the Figure 4 legend. The restored reference
+    FCz would make 65.
+  - Bonferroni correction is over 2016 pairs. The family of 2016 pairs times 4 comparisons is shown.
+  - Pre against post is tested by the rank-sum test as Methods 2.6 is written, which ignores the pairing.
+    The paired signed-rank test is shown.
+- claim: fig4c-low-alpha-wpli-older-mixed
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig4c-low-alpha-wpli-older-mixed
+  notes: 'Post against pre in older adults, 0 of 2016 pairs are significantly lower and 3 higher; with
+    the paired test 0 are lower and 256 higher. Over all readings 0 lower and 0 to 256 higher, so no reading
+    finds changes in both directions. The outcome depends on the reading: partially reproduced under 12,
+    not reproduced under 4 of 16. Without removing ICA components it is not reproduced. With pre and post
+    exchanged it would be partially reproduced. Question for the authors, which the paper does not settle:
+    which segments was wPLI averaged over, and was the edge test paired? See the methods_unavailable findings.'
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - wPLI is averaged over 6 s segments, the only window length the paper states. Each uninterrupted piece
+    is the other reading (Methods 2.4 says only that it is averaged over segments), and is run.
+  - The 64 recorded electrodes are used, for the 2016 pairs of the Figure 4 legend. The restored reference
+    FCz would make 65.
+  - Bonferroni correction is over 2016 pairs. The family of 2016 pairs times 4 comparisons is shown.
+  - Pre against post is tested by the rank-sum test as Methods 2.6 is written, which ignores the pairing.
+    The paired signed-rank test is shown.
+  - Assumed, because the readings differ. Discarding whole 6 s windows, 6 s segments, 2016 pairs and the
+    rank-sum test are taken together, each for the reason given above. The outcome also depends on the
+    removal of ICA components.
+  assumed: true
+- claim: fig4e-high-alpha-wpli-younger-decrease
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig4e-high-alpha-wpli-younger-decrease
+  notes: Post against pre in younger adults, 0 of 2016 pairs are significantly lower and 0 higher; with
+    the paired test 0 are lower and 2 higher. Over all readings 0 lower and 0 to 2 higher. All 16 readings
+    of the open details give this outcome, and so does the analysis without removing ICA components. With
+    pre and post exchanged it would be not reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - wPLI is averaged over 6 s segments, the only window length the paper states. Each uninterrupted piece
+    is the other reading (Methods 2.4 says only that it is averaged over segments), and is run.
+  - The 64 recorded electrodes are used, for the 2016 pairs of the Figure 4 legend. The restored reference
+    FCz would make 65.
+  - Bonferroni correction is over 2016 pairs. The family of 2016 pairs times 4 comparisons is shown.
+  - Pre against post is tested by the rank-sum test as Methods 2.6 is written, which ignores the pairing.
+    The paired signed-rank test is shown.
+- claim: fig4f-high-alpha-wpli-older-decrease
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig4f-high-alpha-wpli-older-decrease
+  notes: Post against pre in older adults, 0 of 2016 pairs are significantly lower and 0 higher; with
+    the paired test 1 are lower and 12 higher. Over all readings 0 to 1 lower and 0 to 12 higher. All
+    16 readings of the open details give this outcome, and so does the analysis without removing ICA components.
+    With pre and post exchanged it would be not reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - wPLI is averaged over 6 s segments, the only window length the paper states. Each uninterrupted piece
+    is the other reading (Methods 2.4 says only that it is averaged over segments), and is run.
+  - The 64 recorded electrodes are used, for the 2016 pairs of the Figure 4 legend. The restored reference
+    FCz would make 65.
+  - Bonferroni correction is over 2016 pairs. The family of 2016 pairs times 4 comparisons is shown.
+  - Pre against post is tested by the rank-sum test as Methods 2.6 is written, which ignores the pairing.
+    The paired signed-rank test is shown.
+- claim: fig4g-high-alpha-wpli-age-pre
+  outcome: reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig4g-high-alpha-wpli-age-pre
+  notes: Older against younger adults before the task, 965 of 2016 pairs are significantly lower and 0
+    higher in older adults. Over all readings 293 to 1101 lower and 0 higher. All 8 readings of the open
+    details give this outcome, and so does the analysis without removing ICA components. With pre and
+    post exchanged it would be reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - wPLI is averaged over 6 s segments, the only window length the paper states. Each uninterrupted piece
+    is the other reading (Methods 2.4 says only that it is averaged over segments), and is run.
+  - The 64 recorded electrodes are used, for the 2016 pairs of the Figure 4 legend. The restored reference
+    FCz would make 65.
+  - Bonferroni correction is over 2016 pairs. The family of 2016 pairs times 4 comparisons is shown.
+- claim: fig4-high-alpha-wpli-no-age-post
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig4-high-alpha-wpli-no-age-post
+  notes: 'The age difference is there after the task too, and on more pairs than before it under the adopted
+    readings: 1571 of 2016 pairs are significantly lower and 0 higher in older adults. Over all readings
+    236 to 1571 lower and 0 higher. In low alpha no pair differs. All 4 readings of the open details give
+    this outcome, and so does the analysis without removing ICA components. With pre and post exchanged
+    it would be not reproduced.'
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - wPLI is averaged over 6 s segments, the only window length the paper states. Each uninterrupted piece
+    is the other reading (Methods 2.4 says only that it is averaged over segments), and is run.
+  - The 64 recorded electrodes are used, for the 2016 pairs of the Figure 4 legend. The restored reference
+    FCz would make 65.
+  - Bonferroni correction is over 2016 pairs. The family of 2016 pairs times 4 comparisons is shown.
+- claim: table2-low-alpha-efficiency
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:table2-low-alpha-efficiency
+  notes: For Eglob and Eloc, task z is 1.59 and 2.55 (Table 2 has -4.74 and -4.59), age z -0.12 and -0.15
+    (-2.17 and -2.22) and interaction z 1.37 and 0.90 (2.78 and 2.85). None of the six terms is significant
+    with the sign of Table 2; Eloc rises significantly after the task. All 32 readings of the open details
+    give this outcome, and so does the analysis without removing ICA components. With pre and post exchanged
+    it would be not reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - wPLI is averaged over 6 s segments, the only window length the paper states. Each uninterrupted piece
+    is the other reading (Methods 2.4 says only that it is averaged over segments), and is run.
+  - The 64 recorded electrodes are used, for the 2016 pairs of the Figure 4 legend. The restored reference
+    FCz would make 65.
+  - The network threshold is read as the share of strongest edges kept, and local efficiency as Equation
+    8 of Methods 2.5. An absolute wPLI threshold and the toolbox's weighted local efficiency are also
+    run.
+  - The beta mixed model is fitted in Python (logit link, an intercept per participant, Laplace approximation)
+    where the paper uses glmmTMB in R.
+  - Coding is open (Methods 2.6). Treatment coding with younger and pre as references is used. Sum-to-zero
+    coding is also run. Efficiencies of exactly 0 or 1 cannot enter a beta model, so values are kept between
+    0.001 and 0.999.
+- claim: table2-high-alpha-efficiency
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:table2-high-alpha-efficiency
+  notes: For Eglob and Eloc, task z is 0.53 and 1.24 (Table 2 has -6.91 and -6.43), age z -6.00 and -6.18
+    (-6.05 and -5.79) and interaction z -1.41 and -1.23 (3.16 and 2.89). The two age terms match Table
+    2; the task and interaction terms do not, so two of six hold. All 32 readings of the open details
+    give this outcome, and so does the analysis without removing ICA components. With pre and post exchanged
+    it would be not reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - wPLI is averaged over 6 s segments, the only window length the paper states. Each uninterrupted piece
+    is the other reading (Methods 2.4 says only that it is averaged over segments), and is run.
+  - The 64 recorded electrodes are used, for the 2016 pairs of the Figure 4 legend. The restored reference
+    FCz would make 65.
+  - The network threshold is read as the share of strongest edges kept, and local efficiency as Equation
+    8 of Methods 2.5. An absolute wPLI threshold and the toolbox's weighted local efficiency are also
+    run.
+  - The beta mixed model is fitted in Python (logit link, an intercept per participant, Laplace approximation)
+    where the paper uses glmmTMB in R.
+  - Coding is open (Methods 2.6). Treatment coding with younger and pre as references is used. Sum-to-zero
+    coding is also run. Efficiencies of exactly 0 or 1 cannot enter a beta model, so values are kept between
+    0.001 and 0.999.
+- claim: fig5a-low-alpha-efficiency-no-age-difference
+  outcome: reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig5a-low-alpha-efficiency-no-age-difference
+  notes: Older minus younger, before the task, Eglob -0.000 (p = 1), Eloc -0.001 (p = 1); after it Eglob
+    +0.004 (p = 1), Eloc +0.003 (p = 1). All 16 readings of the open details give this outcome, and so
+    does the analysis without removing ICA components. With pre and post exchanged it would be reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - wPLI is averaged over 6 s segments, the only window length the paper states. Each uninterrupted piece
+    is the other reading (Methods 2.4 says only that it is averaged over segments), and is run.
+  - The 64 recorded electrodes are used, for the 2016 pairs of the Figure 4 legend. The restored reference
+    FCz would make 65.
+  - The network threshold is read as the share of strongest edges kept, and local efficiency as Equation
+    8 of Methods 2.5. An absolute wPLI threshold and the toolbox's weighted local efficiency are also
+    run.
+  - The Bonferroni family is open. The 4 comparisons of a panel are used, and the larger family is shown.
+- claim: fig5a-low-alpha-efficiency-younger-decline
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig5a-low-alpha-efficiency-younger-decline
+  notes: Post minus pre in younger adults is Eglob +0.004 (p = 1), Eloc +0.009 (p = 0.64); the paired
+    test gives Eglob p = 0.18, Eloc p = 0.015. The means rise. All 64 readings of the open details give
+    this outcome, and so does the analysis without removing ICA components. With pre and post exchanged
+    it would be not reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - wPLI is averaged over 6 s segments, the only window length the paper states. Each uninterrupted piece
+    is the other reading (Methods 2.4 says only that it is averaged over segments), and is run.
+  - The 64 recorded electrodes are used, for the 2016 pairs of the Figure 4 legend. The restored reference
+    FCz would make 65.
+  - The network threshold is read as the share of strongest edges kept, and local efficiency as Equation
+    8 of Methods 2.5. An absolute wPLI threshold and the toolbox's weighted local efficiency are also
+    run.
+  - The Bonferroni family is open. The 4 comparisons of a panel are used, and the larger family is shown.
+  - Pre against post is tested by the rank-sum test as Methods 2.6 is written, which ignores the pairing.
+    The paired signed-rank test is shown.
+- claim: fig5a-low-alpha-efficiency-older-no-change
+  outcome: reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig5a-low-alpha-efficiency-older-no-change
+  notes: 'Post minus pre in older adults is Eglob +0.009 (p = 0.13), Eloc +0.013 (p = 0.17) by the test
+    as written. The paired test, a variant, gives Eglob p = 2.0e-04, Eloc p = 8.8e-05, both increases,
+    so the absence holds only for the test that ignores the pairing. The outcome depends on the reading:
+    reproduced under 10, not reproduced under 6 of 16. Without removing ICA components it is reproduced.
+    With pre and post exchanged it would be reproduced. Question for the authors, which the paper does
+    not settle: which segments was wPLI averaged over, and is the range 0.20 to 0.45 a share of edges
+    or a wPLI value? See the methods_unavailable findings.'
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - wPLI is averaged over 6 s segments, the only window length the paper states. Each uninterrupted piece
+    is the other reading (Methods 2.4 says only that it is averaged over segments), and is run.
+  - The 64 recorded electrodes are used, for the 2016 pairs of the Figure 4 legend. The restored reference
+    FCz would make 65.
+  - The network threshold is read as the share of strongest edges kept, and local efficiency as Equation
+    8 of Methods 2.5. An absolute wPLI threshold and the toolbox's weighted local efficiency are also
+    run.
+  - The Bonferroni family is open. The 4 comparisons of a panel are used, and the larger family is shown.
+  - Pre against post is tested by the rank-sum test as Methods 2.6 is written, which ignores the pairing.
+    The paired signed-rank test is shown.
+  - Assumed, because the readings of the measure differ. Discarding whole 6 s windows, 6 s segments, a
+    proportional threshold and Equation 8 are taken together, each for the reason given above.
+  assumed: true
+- claim: fig5b-high-alpha-efficiency-age-baseline
+  outcome: reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig5b-high-alpha-efficiency-age-baseline
+  notes: Older minus younger before the task is Eglob -0.033 (p = 2.4e-10), Eloc -0.044 (p = 8.0e-11);
+    after it Eglob -0.038 (p = 3.9e-13), Eloc -0.049 (p = 8.5e-12). All 32 readings of the open details
+    give this outcome, and so does the analysis without removing ICA components. With pre and post exchanged
+    it would be reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - wPLI is averaged over 6 s segments, the only window length the paper states. Each uninterrupted piece
+    is the other reading (Methods 2.4 says only that it is averaged over segments), and is run.
+  - The 64 recorded electrodes are used, for the 2016 pairs of the Figure 4 legend. The restored reference
+    FCz would make 65.
+  - The network threshold is read as the share of strongest edges kept, and local efficiency as Equation
+    8 of Methods 2.5. An absolute wPLI threshold and the toolbox's weighted local efficiency are also
+    run.
+  - The Bonferroni family is open. The 4 comparisons of a panel are used, and the larger family is shown.
+- claim: fig5b-high-alpha-efficiency-younger-decline
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig5b-high-alpha-efficiency-younger-decline
+  notes: Post minus pre in younger adults is Eglob +0.001 (p = 1), Eloc +0.004 (p = 1); the paired test
+    gives Eglob p = 1, Eloc p = 1. All 64 readings of the open details give this outcome, and so does
+    the analysis without removing ICA components. With pre and post exchanged it would be not reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - wPLI is averaged over 6 s segments, the only window length the paper states. Each uninterrupted piece
+    is the other reading (Methods 2.4 says only that it is averaged over segments), and is run.
+  - The 64 recorded electrodes are used, for the 2016 pairs of the Figure 4 legend. The restored reference
+    FCz would make 65.
+  - The network threshold is read as the share of strongest edges kept, and local efficiency as Equation
+    8 of Methods 2.5. An absolute wPLI threshold and the toolbox's weighted local efficiency are also
+    run.
+  - The Bonferroni family is open. The 4 comparisons of a panel are used, and the larger family is shown.
+  - Pre against post is tested by the rank-sum test as Methods 2.6 is written, which ignores the pairing.
+    The paired signed-rank test is shown.
+- claim: fig5b-high-alpha-efficiency-older-change
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: claim:fig5b-high-alpha-efficiency-older-change
+  notes: Post minus pre in older adults is Eglob -0.003 (p = 1), Eloc -0.001 (p = 1); the paired test
+    gives Eglob p = 1, Eloc p = 1. The figure, which marks both as not significant, agrees with this.
+    All 64 readings of the open details give this outcome, and so does the analysis without removing ICA
+    components. With pre and post exchanged it would be not reproduced.
+  deviations:
+  - Artifacts are rejected by rule where the paper does it by eye (Methods 2.2, step 3). Before the ICA,
+    1 s windows in which a tenth of the channels pass 500 uV are left out. This is an assumption.
+  - ICA components are removed by rule where the paper picks them by hand (Methods 2.2, step 4). Components
+    ICLabel calls eye or muscle with probability 0.9 or more, EEGLAB's default, are removed. This is an
+    assumption, and the claim is also tested with no component removed.
+  - The 11 excluded participants are not named. Participants with under 60 s of clean 6 s windows in either
+    recording are left out, which keeps 196 younger and 222 older adults (paper 198 and 227). The 60 s
+    is an assumption.
+  - Discarded pieces beyond 100 uV (Methods 2.2) are whole 6 s windows, the only window length the paper
+    gives (Methods 2.3). Discarding the samples alone is the other reading, and is run.
+  - wPLI is averaged over 6 s segments, the only window length the paper states. Each uninterrupted piece
+    is the other reading (Methods 2.4 says only that it is averaged over segments), and is run.
+  - The 64 recorded electrodes are used, for the 2016 pairs of the Figure 4 legend. The restored reference
+    FCz would make 65.
+  - The network threshold is read as the share of strongest edges kept, and local efficiency as Equation
+    8 of Methods 2.5. An absolute wPLI threshold and the toolbox's weighted local efficiency are also
+    run.
+  - The Bonferroni family is open. The 4 comparisons of a panel are used, and the larger family is shown.
+  - Pre against post is tested by the rank-sum test as Methods 2.6 is written, which ignores the pairing.
+    The paired signed-rank test is shown.
+findings:
+- kind: other
+  about: paper
+  statement: 'The task effects of the paper run opposite to those in the files. With the files'' labels,
+    low-alpha power rises after the task and the aperiodic exponent and offset fall. Over the 12 task
+    z values of Table 1 the correlation with those found here is -0.96, and it is 0.96 when pre and post
+    are exchanged. The age effects match either way. The size of the electrode offsets, which grow from
+    the recording labelled pre, eyes closed (median 269 uV), to those labelled post (1111 and 1129 uV),
+    supports the files'' labels without proving them. Question for the authors: were pre and post exchanged
+    at some step of the analysis? The exchange does not recover the efficiency results of Table 2.'
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: finding-task-direction
+- kind: metadata_error
+  statement: The README says the physical minimum and maximum in the EDF headers may be invalid and should
+    be ignored. They are the only scale the files carry, and it differs between files from 0.023 to 0.5
+    uV per bit. Where it could be checked (760 of 866 files, and the 11 stored in steps of 0.5 uV), the
+    header's scale puts the samples on the 0.5 uV grid of the original recordings, so it is right. A user
+    who ignores it mixes recordings of different scale.
+  severity: minor
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: finding-edf-scale
+  versions:
+  - 1.0.0
+  - 1.0.1
+  - 1.0.2
+  - 1.0.3
+- kind: format_error
+  statement: In 830 of the 866 EDF files read, the last 40 to 960 ms are padding at the digital minimum
+    on every channel. It reads as -749 to -16384 uV, depending on the file's scale, and a filter spreads
+    the step into the data before it. Nothing in the metadata says so.
+  severity: minor
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: finding-edf-padding
+  versions:
+  - 1.0.0
+  - 1.0.1
+  - 1.0.2
+  - 1.0.3
+- kind: metadata_insufficient
+  statement: In the events.tsv files read, onsets are in ms where BIDS asks for seconds, 47 recordings
+    hold numbered S codes about every 200 ms that nothing describes, and there are no markers for the
+    start and end of the eyes-closed period, which the paper says it segments by (Methods 2.2).
+  severity: minor
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: finding-events
+  versions:
+  - 1.0.0
+  - 1.0.1
+  - 1.0.2
+  - 1.0.3
+- kind: metadata_insufficient
+  statement: The dataset has no scans.tsv files and gives no acquisition time, so the order of the recordings
+    labelled pre and post cannot be checked from the files.
+  severity: minor
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: finding-events
+  versions:
+  - 1.0.0
+  - 1.0.1
+  - 1.0.2
+  - 1.0.3
+- kind: other
+  about: data
+  statement: The electrodes of the files differ from those the paper draws in Figure 1a. Fpz, AFz, P9,
+    P10 and Iz are not recorded (AFz is the ground), and FT9, FT10, TP9, TP10, PO9 and PO10 are recorded
+    and not drawn.
+  severity: minor
+  notebook: reproduce_yang_2025_differential.ipynb
+  output: finding-montage
+  versions:
+  - 1.0.0
+  - 1.0.1
+  - 1.0.2
+  - 1.0.3
+- kind: paper_inconsistency
+  statement: The paper keeps 198 younger and 227 older participants after excluding 11, which needs 436.
+    The files hold 433 in the two age groups (203 and 230).
+- kind: paper_inconsistency
+  statement: The paper disagrees with itself in several places. Table 1 prints the same age z values for
+    offset and exponent. The text calls the post-task changes of older adults in offset and middle high-alpha
+    power decreases, where Figures 3b and 3c draw increases. The Discussion says the exponent steepens
+    less in older adults, against the positive interaction in Table 1. Results 3.3 gives significant high-alpha
+    efficiency changes in older adults that Figure 5b marks as not significant.
+- kind: methods_unavailable
+  statement: Questions for the authors on preprocessing (Methods 2.2). Which 11 participants were excluded?
+    By what rule were artifacts and ICA components removed by hand? Is a piece beyond 100 uV the samples
+    themselves or a longer stretch? Which markers were used to segment the data, as the files have none
+    for start and end? Fixed rules stand in for these here.
+- kind: methods_unavailable
+  statement: Questions for the authors on the measures (Methods 2.3 to 2.5). By what formula was alpha
+    power corrected for the 1/f component? Over which segments was wPLI averaged? Is the network threshold
+    of 0.20 to 0.45 a share of edges or a wPLI value, and which weighted local efficiency of the toolbox
+    was used? The passages do not settle these, and the outcomes of fig4c-low-alpha-wpli-older-mixed and
+    fig5a-low-alpha-efficiency-older-no-change depend on them.
+- kind: methods_unavailable
+  statement: Questions for the authors on the statistics (Methods 2.6). How were the spectral metrics
+    rescaled for a beta model, and how were the factors coded? Over which comparisons was the Bonferroni
+    correction made? Were pre and post compared with a paired test, as the rank-sum test named does not
+    pair participants? The outcome of fig3c-offset-older-change depends on these.
