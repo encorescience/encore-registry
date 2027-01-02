@@ -53,7 +53,7 @@ EEG_ROWS = np.r_[0:156, 159]                     # rows N29 to N31 are spare inp
 LEGEND = {"rsc": (8, -42, 18), "parietal": (44, -63, 23), "occipital": (9, -81, 20), "eye": (4, 46, -28),
           "neck": (54, -85, -10)}                # cluster centroids, legend of Figure 1E (Talairach)
 ROI = np.array([0, -45, 10.0])                   # Methods, Repetitive clustering approach
-_FILES = None
+_FILES = {}
 
 
 def seed(claim, k=0):
@@ -62,21 +62,20 @@ def seed(claim, k=0):
 
 # ---------------------------------------------------------------- files
 
-def files():
-    """{path: dict(url, size, id)} of the pinned snapshot, from OpenNeuro's GraphQL API."""
-    global _FILES
-    if _FILES is None:
+def files(tag=TAG):
+    """{path: dict(url, size, id)} of a snapshot, the pinned one by default, from OpenNeuro's GraphQL API."""
+    if tag not in _FILES:
         q = ('{ snapshot(datasetId: "%s", tag: "%s") { files(recursive: true) { filename size annexed id urls } } }'
-             % (DATASET, TAG))
+             % (DATASET, tag))
         for k in range(6):
             try:
                 r = requests.post("https://openneuro.org/crn/graphql", json={"query": q}, timeout=60).json()
-                _FILES = {f["filename"]: dict(url=f["urls"][0], size=f["size"], id=f["id"])
-                          for f in r["data"]["snapshot"]["files"] if f["urls"]}
+                _FILES[tag] = {f["filename"]: dict(url=f["urls"][0], size=f["size"], id=f["id"])
+                               for f in r["data"]["snapshot"]["files"] if f["urls"]}
                 break
             except (requests.RequestException, KeyError, TypeError, ValueError):
                 time.sleep(3 * (k + 1))
-    return _FILES
+    return _FILES[tag]
 
 
 def fetch(path_or_url, start=None, stop=None):
@@ -977,6 +976,27 @@ def perm_p(D, rng, n=2000, boot=False):
     return (cnt / (n + 1)).reshape(D.shape[1:])
 
 
+def flip_tests(D, rng, draws=200, n=2000, q=0.01):
+    """The test of perm_p without and with its chance part. Exact: every one of the 2^N sign patterns of the N
+    participants once. Draws: the same test with n random sign patterns, repeated. With the sum of squares fixed,
+    |t| rises with |mean|, so the means are compared; a pattern and its mirror image give the same |mean|, so half of
+    the patterns is enough, and a random flip picks each with equal chance. Returns the exact p, and for each draw
+    the FDR mask and the smallest p."""
+    N, M = len(D), 2 ** (len(D) - 1)
+    X = D.reshape(N, -1).astype("f8")
+    obs = np.abs(X.mean(0)) * (1 - 1e-10)
+    C = np.stack([np.bincount(rng.integers(0, M, n), minlength=M) for _ in range(draws)]).astype("f4")
+    exact, cnt = np.zeros(X.shape[1]), np.ones((draws, X.shape[1]))
+    for i in range(0, M, 512):
+        k = np.arange(i, min(i + 512, M))
+        w = 1.0 - 2.0 * ((k[:, None] >> np.arange(N)) & 1)          # the last participant keeps the sign
+        h = (np.abs(w @ X) / N >= obs).astype("f4")
+        exact += h.sum(0)
+        cnt += C[:, i:i + 512] @ h
+    p = cnt / (n + 1)
+    return (exact / M).reshape(D.shape[1:]), np.array([fdr_mask(x, q) for x in p]).reshape(draws, *D.shape[1:]), p.min(1)
+
+
 def cluster_mask(D, rng, alpha=0.01, n=2000):
     """Not the paper's test; shown beside it because FDR needs many bins at the smallest p when participants are
     few. Cluster-based permutation test (Maris and Oostenveld 2007): neighbouring bins with an uncorrected
@@ -1250,6 +1270,11 @@ def _group_job(a):
 def _ersp_job(a):
     key, P, claim, k, kw = a
     return key, ersp_maps(P, claim, k, **kw)
+
+
+def _flip_job(a):
+    key, D, claim, k = a
+    return key, flip_tests(D, np.random.default_rng(seed(claim, k)))
 
 
 def _rsa_job(a):

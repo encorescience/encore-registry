@@ -24,14 +24,17 @@ The behavioural results match the paper closely. The EEG claims rest on a source
 segments and channels rejected by hand, none of which are in the dataset. The attempt makes its own
 decomposition from the raw EEG, by automatic steps, and its clusters change with the random seed and with
 rounding, so the helper fixes the processor instructions used. Ten of the EEG outcomes differ between seeds.
-In the main seed the parietal and occipital clusters lie 25 and 36 units from the paper's. Most spectral changes
-have the paper's direction and do not pass its threshold, for which the test has little power here. The attempt
-record, with the reasons and the differences from the paper's method, is [`attempts/gramann-2021-01.yaml`](../../attempts/gramann-2021-01.yaml).
+The parietal and occipital clusters that the `fig2-`, `supp-rsa-` and `fig3-` claims are tested on lie 25 and 36
+units from the paper's in the main seed, beyond the limit of 17.2, so these claims say little about the paper's own
+sources. (The clusters that `fig1e-parietal-occipital-clusters` is judged on, by the plain rule of 14 participants,
+are 43 and 25 units away.) Most spectral changes have the paper's direction and do not pass its threshold, for which
+the test has little power here. `fig3-parietal-joyr` sits on that threshold: its partial outcome changes with the
+random draw of permutations, and the second verifier judged it not reproduced. The attempt record, with the reasons and the differences from the paper's method, is [`attempts/gramann-2021-01.yaml`](../../attempts/gramann-2021-01.yaml).
 
 - `behaviour.ipynb`: checks of the dataset, its problems, heading errors, reaction times and movement
   velocity. It takes about a minute.
 - `eeg.ipynb`: decomposition of the EEG, clustering, velocity-related amplitudes with RSA, and event-related
-  spectral perturbations. It takes about 40 minutes, most of it streaming and decomposing the EEG.
+  spectral perturbations. It takes about 45 to 50 minutes, most of it streaming and decomposing the EEG.
 - `spotrot.py`: loading of trials, motion and EEG, and the measures. Its docstrings say where each
   parameter comes from. Other notebooks on this dataset can import it.
 
@@ -39,4 +42,4 @@ Checks made: counts of participants, trials, angles and channels; that no EEG re
 the motion files share the clock of the events, by the yaw logged at the markers (not possible in sub-01 and
 sub-02); the rates and gaps of the motion files; the units of the motion files; electrodes against channels; that
 yaw rises in clockwise trials; that simulated dipoles are found again by the dipole fit; how often shuffled
-velocities meet the criteria of Figure 2.
+velocities meet the criteria of Figure 2; how often another draw of permutations changes an outcome of Figure 3.
