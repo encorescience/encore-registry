@@ -56,9 +56,9 @@ outcomes:
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:cpz-no-correlation
   assumed: true
-  notes: Dose does not correlate with duration MMN in A1 in either group or hemisphere (every p above
-    0.78), nor under any reading. Over both deviants and all four parcels no correlation has p below 0.05
-    (smallest 0.129), but not all exceed the paper's 0.4 (28 of 32).
+  notes: Dose does not correlate with duration MMN in A1 in either group or hemisphere (smallest p 0.686),
+    nor under any reading (smallest p 0.571). Over both deviants and all four parcels no correlation has
+    p below 0.05 (smallest 0.165), but not all exceed the paper's 0.4 (29 of 32).
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -68,22 +68,27 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
   - The dataset has 26 C, 26 FEsz and 8 FEAff. The paper's 32 C and 27 FEsz include seven participants
     that are not in it.
 - claim: fig2-mmn-in-both-groups
@@ -92,16 +97,20 @@ outcomes:
   output: claim:fig2-mmn-in-both-groups
   assumed: true
   notes: The mean RMS over the magnetometers in the MMN window exceeds the largest value before the tone
-    in all four averages, by a factor of 5.9 to 10.3. The measure is an assumption of the claims file,
+    in all four averages, by a factor of 5.9 to 10.4. The measure is an assumption of the claims file,
     as the paper judges by eye.
   deviations:
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The measure of a sizable MMN is the assumption written in the claims file.
 - claim: fig2-mmn-peak-latencies
   outcome: reproduced
@@ -117,11 +126,15 @@ outcomes:
   deviations:
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - How the peak is read is open in the paper. The first reading of the criterion (maximum of the RMS)
     is recorded, and the largest sensor also matches for the grand average.
 - claim: fig3-sources-in-auditory-cortex
@@ -130,13 +143,14 @@ outcomes:
   output: claim:fig3-sources-in-auditory-cortex
   assumed: true
   notes: The largest vertex lies in one of the four parcels in 5 of 8 maps, and the parcel with the largest
-    mean is one of the four in 4 of 8. The exceptions are neighbours of the four on the upper bank of
+    mean is one of the four in 5 of 8. The exceptions are neighbours of the four on the upper bank of
     the Sylvian fissure and behind A1 (OP1, OP4, RI). With magnetometers alone the counts are 7 and 4.
     The other readings give 3 to 7 of 8, except the normal component with magnetometers, which gives 7
     and 8. The maps do centre on auditory cortex in both groups, but the template-based surface and the
-    spread of the solution do not resolve it from the operculum across the fissure. The same counts are
-    found under all five seeds. OP1 and RI are centred 8 to 12 mm from A1, and head points fit the scalp
-    to a median of 1.5 to 5.1 mm, so the shortfall cannot be held against the paper.
+    spread of the solution do not resolve it from the operculum across the fissure. By the largest mean
+    the count is 5 under the claim's seed and 4 under the other four; by the largest vertex it is 5 under
+    all five, so the outcome is the same. OP1 and RI are centred 8 to 12 mm from A1, and head points fit
+    the scalp to a median of 1.5 to 5.1 mm, so the shortfall cannot be held against the paper.
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -146,22 +160,27 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
   - The maps are drawn on the template surface the sources were computed on, so no morphing is needed.
     Smoothing of 10 mm is done by repeated averaging over neighbouring vertices (standard choice).
 - claim: sources-same-location
@@ -176,8 +195,8 @@ outcomes:
     by the largest parcel). The rule is stricter than the paper''s sentence, as it fails any peak outside
     the four parcels even where groups and deviants agree: the two right peaks of C are the same vertex.
     The right peaks of the groups are 14.5 mm (pitch) and 10.7 mm (duration) apart. OP1 is centred 8 to
-    9 mm from A1, which a template-based cortex may not resolve, so the failure cannot be held against
-    the paper.'
+    9 mm from A1, above it, which a template-based cortex may not resolve, so the failure cannot be held
+    against the paper.'
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -187,22 +206,27 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
   - The maps are drawn on the template surface the sources were computed on, so no morphing is needed.
     Smoothing of 10 mm is done by repeated averaging over neighbouring vertices (standard choice).
 - claim: no-frontal-sources
@@ -211,7 +235,7 @@ outcomes:
   output: claim:no-frontal-sources
   assumed: true
   notes: In all eight maps the inferior frontal parcels are below each of the four auditory parcels, with
-    areas 44 and 45 alone (0.21 to 0.31 against 0.32 to 0.59 for the lowest auditory parcel) and with
+    areas 44 and 45 alone (0.21 to 0.31 against 0.31 to 0.58 for the lowest auditory parcel) and with
     their neighbours.
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
@@ -222,22 +246,27 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
   - The maps are drawn on the template surface the sources were computed on, so no morphing is needed.
     Smoothing of 10 mm is done by repeated averaging over neighbouring vertices (standard choice).
 - claim: a1-largest-source-activity
@@ -248,7 +277,7 @@ outcomes:
   notes: Averaged over deviants, hemispheres and groups, A1 has the largest value (0.56, then LBelt 0.52,
     PBelt 0.49 and MBelt 0.42), the order of the paper's first two parcels, and it does so under every
     reading. A1 is first in 7 of the 8 combinations of hemisphere, deviant and group, and is the largest
-    in 34 of 52 participants.
+    in 33 of 52 participants.
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -258,28 +287,33 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
 - claim: fig4a-a1-source-peaks
   outcome: reproduced
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:fig4a-a1-source-peaks
   assumed: true
-  notes: All eight A1 waveforms have a peak inside the shaded window of the paper's figure, at least 5.6
+  notes: All eight A1 waveforms have a peak inside the shaded window of the paper's figure, at least 5.9
     times the largest value before the tone. Seven of eight are also within 10% of 110 or 160 ms; the
     left pitch peak of controls is at 128 ms.
   deviations:
@@ -291,42 +325,47 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
 - claim: table3-a1-means
   outcome: not_reproduced
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:table3-a1-means
   assumed: true
   measured:
-  - 0.439
-  - 0.457
-  - 0.509
-  - 0.647
   - 0.44
-  - 0.662
-  - 0.531
-  - 0.798
+  - 0.456
+  - 0.507
+  - 0.646
+  - 0.437
+  - 0.659
+  - 0.528
+  - 0.796
   notes: None of the eight means is within tolerance. They are 1.4 to 1.6 times the paper's (0.44 to 0.80
     against 0.27 to 0.51) and largely keep its order between conditions. The size of a dSPM value depends
-    on the noise covariance, its regularisation and the filters, which the paper does not give. Every
-    reading that allows a log10 gives 0 of 8. Readings that cannot be the paper's, because they give values
-    at or below zero, bring 1 to 5 of 8 within tolerance; the normal component gives 4 (all sensors) and
-    5 (magnetometers), which would be partial.
+    on the noise covariance, its regularisation and the filters, which the paper does not give. The readings
+    that allow a log10 give 0 of 8 with all sensors and 1 of 8 with magnetometers. Readings that cannot
+    be the paper's, because they give values at or below zero, bring 1 to 5 of 8 within tolerance; only
+    the normal component with magnetometers (5 of 8) would be partial. With all sensors it gives 3.
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -336,54 +375,59 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
 - claim: table3-belt-means
   outcome: not_reproduced
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:table3-belt-means
   assumed: true
   measured:
-  - 0.307
-  - 0.333
-  - 0.398
-  - 0.43
-  - 0.425
-  - 0.471
-  - 0.42
-  - 0.584
-  - 0.39
-  - 0.408
+  - 0.303
+  - 0.33
+  - 0.399
+  - 0.431
+  - 0.424
+  - 0.472
+  - 0.416
+  - 0.58
+  - 0.388
+  - 0.409
   - 0.433
   - 0.549
   - 0.424
-  - 0.67
-  - 0.509
-  - 0.772
-  - 0.414
-  - 0.438
+  - 0.669
+  - 0.506
+  - 0.769
+  - 0.411
+  - 0.439
   - 0.454
-  - 0.596
-  - 0.404
-  - 0.45
+  - 0.597
+  - 0.403
+  - 0.449
   notes: 'None of the 22 means is within tolerance under the adopted reading; they are 1.2 to 1.6 times
-    the paper''s. The outcome depends on the sensors, as with the magnetometers alone 12 of 22 are, which
-    would be partial, and that reading allows a log10 too. The order of the groups does hold: FEsz is
-    below C in 11 of 12 combinations and 0.005 higher in the other (right MBelt, pitch).'
+    the paper''s. The outcome depends on the sensors, as with the magnetometers alone 11 of 22 are, exactly
+    the number that counts as partial, and that reading allows a log10 too. The order of the groups does
+    hold: FEsz is below C in 11 of 12 combinations and 0.008 higher in the other (right MBelt, pitch).'
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -393,32 +437,37 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
 - claim: a1-pmmn-group-trend
   outcome: reproduced
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:a1-pmmn-group-trend
   assumed: true
-  notes: 'The groups do not differ significantly (F(1,50) = 1.93, p = 0.171, partial eta squared 0.04,
+  notes: 'The groups do not differ significantly (F(1,50) = 1.89, p = 0.175, partial eta squared 0.04,
     lower in FEsz). The p value is not below 0.1, so the trend the paper speaks of is not seen. The outcome
     depends on the choice of sensors, which the paper does not settle: with magnetometers alone the reduction
-    is significant (p = 0.031 and 0.024) and the claim would be not reproduced. Over the five seeds p
-    is 0.156 to 0.176. Question for the paper''s authors - which sensors entered the inverse, was the
+    is significant (p = 0.032 and 0.024) and the claim would be not reproduced. Over the five seeds p
+    is 0.159 to 0.181. Question for the paper''s authors - which sensors entered the inverse, was the
     subtraction made before or after it, which value of a vertex was averaged under the loose constraint,
     and was the log10 taken of the window mean?'
   deviations:
@@ -430,28 +479,33 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
 - claim: fig4b-a1-pmmn-per-hemisphere
   outcome: reproduced
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:fig4b-a1-pmmn-per-hemisphere
   assumed: true
-  notes: Neither hemisphere differs (left p = 0.256, d = 0.32; right p = 0.295, d = 0.29; paper d 0.33
+  notes: Neither hemisphere differs (left p = 0.262, d = 0.31; right p = 0.301, d = 0.29; paper d 0.33
     and 0.43), and no reading gives p below 0.05.
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
@@ -462,31 +516,37 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
 - claim: a1-dmmn-reduced
   outcome: reproduced
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:a1-dmmn-reduced
   assumed: true
-  notes: Duration MMN in A1 is lower in FEsz (F(1,50) = 5.48, p = 0.023, partial eta squared 0.10; paper
-    4.11, .04, .07). All four readings agree (p 0.014 to 0.025). Without the log10 the same values give
-    p = 0.064. Over the five seeds p is 0.019 to 0.023. Without the ten participants in whom an electrode
-    had no matching component (eight of them FEsz) p is 0.085.
+  notes: Duration MMN in A1 is lower in FEsz (F(1,50) = 5.56, p = 0.022, partial eta squared 0.10; paper
+    4.11, .04, .07). All four readings agree (p 0.016 to 0.025). Without the log10 the same values give
+    p = 0.063. Over the five seeds p is 0.019 to 0.022. Without the ten participants in whom an electrode
+    had no matching component (seven of them FEsz) p is 0.157 and the claim would be not reproduced. That
+    selection was made after the results were known and decides nothing.
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -496,29 +556,34 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
 - claim: a1-dmmn-no-interaction
   outcome: reproduced
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:a1-dmmn-no-interaction
   assumed: true
-  notes: There is no hemisphere by group interaction (F(1,50) below 0.01, p = 0.981; paper .82, .36),
-    and none under any reading (smallest p 0.460).
+  notes: There is no hemisphere by group interaction (F(1,50) below 0.01, p = 0.972; paper .82, .36),
+    and none under any reading (smallest p 0.453).
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -528,38 +593,44 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
 - claim: fig4b-a1-dmmn-left-reduced
   outcome: reproduced
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:fig4b-a1-dmmn-left-reduced
   assumed: true
   measured:
-  - 0.565
-  notes: 'Left A1 is lower in FEsz with t(50) = 2.04, p = 0.047 and d = 0.565, inside 0.61 +- 0.061. The
+  - 0.577
+  notes: 'Left A1 is lower in FEsz with t(50) = 2.08, p = 0.043 and d = 0.577, inside 0.61 +- 0.061. The
     outcome is fragile. Only the adopted reading, one of four, meets the whole criterion: the log10 of
-    the time course gives p = 0.059 and d = 0.54 (not reproduced), and magnetometers alone give a larger
-    effect (d = 0.71 and 0.69, p = 0.013 and 0.017) outside the tolerance (partially reproduced). Question
+    the time course gives p = 0.055 and d = 0.54 (not reproduced), and magnetometers alone give a larger
+    effect (d = 0.70 and 0.68, p = 0.015 and 0.019) outside the tolerance (partially reproduced). Question
     for the paper''s authors - which sensors entered the inverse, was the subtraction made before or after
     it, which value of a vertex was averaged under the loose constraint, and was the log10 taken of the
-    window mean? Under the five seeds p is 0.047, 0.045, 0.043, 0.041 and 0.042 and d is 0.565, 0.569,
-    0.575, 0.582 and 0.579, so the outcome does not depend on the seed. Without the ten participants in
-    whom an electrode had no matching component (eight of them FEsz) p is 0.107 and d 0.51.'
+    window mean? Under the five seeds p is 0.043, 0.041, 0.039, 0.037 and 0.039 and d is 0.577, 0.581,
+    0.587, 0.594 and 0.589, so the outcome does not depend on the seed. Without the ten participants in
+    whom an electrode had no matching component (seven of them FEsz) p is 0.203 and d 0.40, and the claim
+    would be not reproduced.'
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -569,31 +640,36 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
 - claim: fig4b-a1-dmmn-right-not-reduced
   outcome: reproduced
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:fig4b-a1-dmmn-right-not-reduced
   assumed: true
-  notes: Right A1 does not differ significantly (p = 0.069; 0.057 to 0.092 over the readings). The effect
-    is nearly as large as on the left (d = 0.515 against 0.565; paper 0.28 against 0.61), so these data
-    do not support a reduction that is confined to the left hemisphere. Under the five seeds p is 0.069,
-    0.069, 0.063, 0.062 and 0.073.
+  notes: Right A1 does not differ significantly (p = 0.070; 0.061 to 0.099 over the readings). The effect
+    is nearly as large as on the left (d = 0.513 against 0.577; paper 0.28 against 0.61), so these data
+    do not support a reduction that is confined to the left hemisphere. Under the five seeds p is 0.070,
+    0.071, 0.064, 0.064 and 0.075.
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -603,29 +679,34 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
 - claim: belt-pmmn-no-difference
   outcome: reproduced
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:belt-pmmn-no-difference
   assumed: true
-  notes: Pitch MMN does not differ in MBelt, LBelt or PBelt (p = 0.349, 0.331 and 0.440), nor under any
-    reading or without the log10 (smallest p 0.060).
+  notes: Pitch MMN does not differ in MBelt, LBelt or PBelt (p = 0.358, 0.331 and 0.422), nor under any
+    reading or without the log10 (smallest p 0.057).
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -635,37 +716,43 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
 - claim: belt-dmmn-no-difference
   outcome: not_reproduced
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:belt-dmmn-no-difference
   assumed: true
-  notes: Duration MMN is significantly lower in FEsz in MBelt (p = 0.044) and PBelt (p = 0.042) and just
-    misses significance in LBelt (p = 0.052; paper .07, .06 and .07). One significant parcel is enough
+  notes: Duration MMN is significantly lower in FEsz in MBelt (p = 0.044) and PBelt (p = 0.044) and just
+    misses significance in LBelt (p = 0.055; paper .07, .06 and .07). One significant parcel is enough
     to fail the criterion, and at least two are significant under every reading (all three with magnetometers
     alone). Partial eta squared is 0.07 to 0.08 against 0.06. The effects differ little in size from the
-    paper's and fall on the other side of 0.05. Without the log10 they do not reach it (p 0.058 to 0.137).
-    Under the five seeds p is 0.044, 0.046, 0.033, 0.039 and 0.044 in MBelt, 0.052, 0.051, 0.045, 0.043
-    and 0.051 in LBelt, and 0.042, 0.040, 0.034, 0.033 and 0.038 in PBelt, so the outcome does not depend
-    on the seed. Without the ten participants in whom an electrode had no matching component (eight of
-    them FEsz) no parcel is below 0.05 (p 0.129 to 0.195). The template-based cortex could account for
-    differences this close to the limit.
+    paper's and fall on the other side of 0.05. Without the log10 the adopted values do not reach it (p
+    0.057 to 0.142), though MBelt does with magnetometers (0.040) and with the normal component (0.047
+    and 0.021). Under the five seeds p is 0.044, 0.046, 0.032, 0.038 and 0.044 in MBelt, 0.055, 0.054,
+    0.047, 0.046 and 0.055 in LBelt, and 0.044, 0.043, 0.036, 0.035 and 0.041 in PBelt, so the outcome
+    does not depend on the seed. Without the ten participants in whom an electrode had no matching component
+    (seven of them FEsz) no parcel is below 0.05 (p 0.215 to 0.255) and the claim would be reproduced.
+    The template-based cortex could account for differences this close to the limit.
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -675,36 +762,41 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
 - claim: fig5-affective-like-controls
   outcome: partially_reproduced
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:fig5-affective-like-controls
   assumed: true
   measured:
-  - 0.119
+  - 0.131
   - 0.464
-  - 0.221
-  - 0.034
-  notes: 'Of the four effect sizes only left pitch is within tolerance (absolute d 0.12, 0.46, 0.22 and
-    0.03 against 0.13, 0.29, 0.01 and 0.11). The pattern holds: in each hemisphere and deviant the FEAff
-    mean is closer to C than to FEsz, under every reading. The FEAff means are at or above those of C.
-    With eight patients each d is uncertain by about 0.8 either way.'
+  - 0.258
+  - 0.063
+  notes: 'Two of the four effect sizes are within tolerance, left pitch and right duration (absolute d
+    0.13, 0.46, 0.26 and 0.06 against 0.13, 0.29, 0.01 and 0.11). The pattern holds: in each hemisphere
+    and deviant the FEAff mean is closer to C than to FEsz, under every reading. The FEAff means are at
+    or above those of C. With eight patients each d is uncertain by about 0.8 either way.'
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -714,22 +806,27 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
   - The dataset has 26 C, 26 FEsz and 8 FEAff. The paper's 32 C and 27 FEsz include seven participants
     that are not in it.
 - claim: fig5-fesz-below-affective
@@ -738,13 +835,13 @@ outcomes:
   output: claim:fig5-fesz-below-affective
   assumed: true
   measured:
-  - 0.444
-  - 0.819
-  - 0.845
-  - 0.495
+  - 0.45
+  - 0.824
+  - 0.898
+  - 0.516
   notes: FEsz has the lowest mean of the three groups in all four comparisons under every reading. The
-    effect sizes against FEAff are 0.44, 0.82, 0.85 and 0.50 (paper 0.57, 0.84, 0.76 and 0.27), of which
-    one is within tolerance.
+    effect sizes against FEAff are 0.45, 0.82, 0.90 and 0.52 (paper 0.57, 0.84, 0.76 and 0.27), of which
+    one, right pitch, is within tolerance.
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -754,22 +851,27 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
   - The dataset has 26 C, 26 FEsz and 8 FEAff. The paper's 32 C and 27 FEsz include seven participants
     that are not in it.
 - claim: fep-a1-pmmn-trend
@@ -777,8 +879,8 @@ outcomes:
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:fep-a1-pmmn-trend
   assumed: true
-  notes: Pitch MMN does not differ between all patients and controls, overall (F(1,58) = 0.70, p = 0.405)
-    or in either hemisphere (p = 0.390 and 0.641), nor under any reading. The overall reduction does not
+  notes: Pitch MMN does not differ between all patients and controls, overall (F(1,58) = 0.67, p = 0.416)
+    or in either hemisphere (p = 0.401 and 0.653), nor under any reading. The overall reduction does not
     approach significance here. The sample lacks seven of the paper's 67 participants.
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
@@ -789,22 +891,27 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
   - The dataset has 26 C, 26 FEsz and 8 FEAff. The paper's 32 C and 27 FEsz include seven participants
     that are not in it.
 - claim: fep-a1-dmmn-reduced
@@ -812,11 +919,11 @@ outcomes:
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:fep-a1-dmmn-reduced
   assumed: true
-  notes: Duration MMN is lower in patients but not significantly (F(1,58) = 3.12, p = 0.082, partial eta
+  notes: Duration MMN is lower in patients but not significantly (F(1,58) = 3.04, p = 0.086, partial eta
     squared 0.05; paper 4.87, .03, .07), and p is above 0.05 under all four readings. Six controls and
-    one patient of the paper's sample are not in the dataset. The effect found here would give p = 0.064
+    one patient of the paper's sample are not in the dataset. The effect found here would give p = 0.068
     with the paper's numbers, so the smaller sample alone does not explain the difference, but the absent
-    participants may. Over the five seeds p is 0.071 to 0.086.
+    participants may. Over the five seeds p is 0.075 to 0.090.
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -826,22 +933,27 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
   - The dataset has 26 C, 26 FEsz and 8 FEAff. The paper's 32 C and 27 FEsz include seven participants
     that are not in it.
 - claim: fep-a1-dmmn-left-reduced
@@ -852,8 +964,8 @@ outcomes:
   measured:
   - 0.363
   notes: Left A1 is lower in patients but not significantly (t(58) = 1.39, p = 0.169, d = 0.36; paper
-    2.19, .03, .53). No reading with a log10 reaches 0.05 (smallest p 0.055). The sample lacks seven of
-    the paper's participants. Over the five seeds p is 0.152 to 0.173 and d 0.360 to 0.378. The failure
+    2.19, .03, .53). No reading with a log10 reaches 0.05 (smallest p 0.062). The sample lacks seven of
+    the paper's participants. Over the five seeds p is 0.152 to 0.173 and d 0.359 to 0.378. The failure
     is partly a matter of power and of who is absent.
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
@@ -864,22 +976,27 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
   - The dataset has 26 C, 26 FEsz and 8 FEAff. The paper's 32 C and 27 FEsz include seven participants
     that are not in it.
 - claim: fep-a1-dmmn-right-not-reduced
@@ -887,7 +1004,7 @@ outcomes:
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:fep-a1-dmmn-right-not-reduced
   assumed: true
-  notes: Right A1 does not differ significantly (p = 0.132, d = 0.40; paper .18, .32), under any reading.
+  notes: Right A1 does not differ significantly (p = 0.139, d = 0.39; paper .18, .32), under any reading.
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -897,22 +1014,27 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
   - The dataset has 26 C, 26 FEsz and 8 FEAff. The paper's 32 C and 27 FEsz include seven participants
     that are not in it.
 - claim: dmmn-effect-above-scalp-meta-analysis
@@ -920,9 +1042,11 @@ outcomes:
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:dmmn-effect-above-scalp-meta-analysis
   assumed: true
-  notes: The effect in left A1 (d = 0.565) is above 0.47, and is so under every reading (0.54 to 0.71).
-    Its 95% interval, 0.01 to 1.12, contains 0.47, so the data do not show that the two differ. Over the
-    five seeds d is 0.565 to 0.582.
+  notes: The effect in left A1 (d = 0.577) is above 0.47, and is so under every reading (0.54 to 0.70).
+    Its 95% interval, 0.02 to 1.13, contains 0.47, so the data do not show that the two differ. Over the
+    five seeds d is 0.577 to 0.594. Without the ten participants in whom an electrode had no matching
+    component (seven of them FEsz) d is 0.40, below 0.47, and the claim would be not reproduced. That
+    selection was made after the results were known and decides nothing.
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -932,29 +1056,34 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
 - claim: dmmn-overlap-with-controls
   outcome: reproduced
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:dmmn-overlap-with-controls
   assumed: true
   notes: 88% of FEsz patients lie inside the range of the controls, and the overlapping coefficient is
-    0.78; both are above one half under every reading.
+    0.77; both are above one half under every reading.
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -964,22 +1093,27 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
 - claim: volumes-no-difference-fesz
   outcome: blocked
   blocked_by: data_missing
@@ -1013,17 +1147,19 @@ outcomes:
   output: claim:table4-right-a1-duration-of-illness
   assumed: true
   measured:
-  - -0.441
-  - -0.531
+  - -0.431
+  - -0.529
   notes: In right A1 the correlation with the duration of illness is negative and significant in both
-    groups (FEP rho = -0.44, p = 0.009; FEsz rho = -0.53, p = 0.005). That of FEP is within tolerance
+    groups (FEP rho = -0.43, p = 0.011; FEsz rho = -0.53, p = 0.005). That of FEP is within tolerance
     of the paper's -0.408, that of FEsz is stronger than -0.447 by more than 10%. With magnetometers alone
-    FEP is weaker (-0.31 and -0.30, p above 0.05), which is also partial. Over the five seeds rho is -0.432
-    to -0.446 in FEP and -0.515 to -0.545 in FEsz. The MEG dates of 9 patients in participants.csv precede
+    FEP is weaker (-0.31 and -0.29, p above 0.05), which is also partial. Over the five seeds rho is -0.431
+    to -0.436 in FEP and -0.527 to -0.537 in FEsz. The MEG dates of 9 patients in participants.csv precede
     the recordings by 1 to 44 days. With the days counted to the recordings' dates both correlations are
-    within tolerance (-0.411, p = 0.016; -0.465, p = 0.017) and the claim would be reproduced. The stored
+    within tolerance (-0.399, p = 0.019; -0.462, p = 0.017) and the claim would be reproduced. The stored
     durations are kept, as their mean in FEsz (68.46) is that of Table 2 (68.4) and the corrected one
-    (70.85) is not.
+    (70.85) is not. Without the ten participants in whom an electrode had no matching component (seven
+    of them FEsz) rho is -0.242 in FEP and -0.364 in FEsz and the claim would be not reproduced. That
+    selection was made after the results were known and decides nothing.
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -1033,22 +1169,27 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
   - The dataset has 26 C, 26 FEsz and 8 FEAff. The paper's 32 C and 27 FEsz include seven participants
     that are not in it.
   - The durations of illness are used as stored. They may have been counted to an earlier date than that
@@ -1058,12 +1199,13 @@ outcomes:
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:table4-duration-correlation-not-fdr
   assumed: true
-  notes: Over the whole table neither correlation survives (adjusted p 0.108 for both over the 24 tests
-    that can be computed, 0.144 with the eight volume tests added at p = 1). With the family of one column
-    the FEsz correlation would survive (adjusted p 0.031 and 0.042), so the result rests on the family.
-    With the log10 of the time course it is at the limit over the 24 tests (0.049) and does not survive
-    over 32 (0.066). With the days counted to the recordings' dates neither survives in any reading. Over
-    the five seeds the adjusted p over 32 tests is 0.128 to 0.172.
+  notes: Over the whole table neither correlation survives (adjusted p 0.130 for both over the 24 tests
+    that can be computed, 0.174 with the eight volume tests added at p = 1). With the family of one column
+    the FEsz correlation would survive (adjusted p 0.033 and 0.044), so the result rests on the family.
+    With the log10 of the time course the FEsz correlation survives over the 24 tests (0.044) and not
+    over the 32 of the whole table (0.059), on which the claim is judged. With the days counted to the
+    recordings' dates neither survives in any reading. Over the five seeds the adjusted p over 32 tests
+    is 0.150 to 0.176.
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -1073,22 +1215,27 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
   - The dataset has 26 C, 26 FEsz and 8 FEAff. The paper's 32 C and 27 FEsz include seven participants
     that are not in it.
   - The two rows of volumes of Table 4 cannot be computed, so the family has 24 tests; adding the eight
@@ -1098,12 +1245,12 @@ outcomes:
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: claim:table4-other-clinical-no-correlation
   assumed: true
-  notes: 17 of 20 correlations are not significant. Two of the three that are join right A1 with the time
-    from medication to scan, in FEP (rho = -0.35, p = 0.047) and FEsz (rho = -0.44, p = 0.031). The third
-    is the paper's own exception, PANSS total with right A1 in FEsz (rho = 0.39, p = 0.049). The other
-    readings leave 17 to 20 of 20 not significant. The positive and negative PANSS scores equal the sums
-    of the items of the original scales in all 34 patients, so they are the scales the paper cites. Over
-    the five seeds 17 or 18 of 20 are not significant.
+  notes: 18 of 20 correlations are not significant. Both that are concern right A1 in FEsz. One is with
+    the time from medication to scan (rho = -0.45, p = 0.029), which just misses significance in FEP (rho
+    = -0.35, p = 0.052). The other is the paper's own exception, PANSS total (rho = 0.39, p = 0.047).
+    The other readings leave 17 to 20 of 20 not significant. The positive and negative PANSS scores equal
+    the sums of the items of the original scales in all 34 patients, so they are the scales the paper
+    cites. Over the five seeds 18 or 19 of 20 are not significant.
   deviations:
   - The paper used each participant's FreeSurfer surface (15,000 vertices per hemisphere) and individual
     HCP-MMP parcels (Method, MRI acquisition and processing, paragraph 2). The dataset has only T1w images.
@@ -1113,22 +1260,27 @@ outcomes:
     of the source of the deviant minus standard average, and the log10 of the window mean. Support - Method,
     MEG source localization, 'one per sensor'; Method, MEG acquisition and processing, last paragraph,
     where the subtraction is stated before the source step; and the log10 of the Results, which needs
-    positive values, as only this vertex value has. The need for positive values settles the vertex value
-    only, not the sensors or the order of the log10. The choice was not blind, as group results of an
-    earlier version on 56 participants had been seen. The notebook shows every reading.
+    positive values, as only this vertex value has. The support for 306 sensors is weak, as 'one per sensor'
+    describes the forward model. The need for positive values settles the vertex value only, not the sensors
+    or the order of the log10. The choice was not blind, as group results of an earlier version on 56
+    participants had been seen. The notebook shows every reading.
   - Regularisation (noise covariance 0.1, SNR 3), depth weighting (exponent 0.5, limit 10) and dSPM values
     not scaled by the number of averages are taken as Brainstorm's defaults, as the paper gives none.
     Scaling the values changes no outcome of a group test.
   - MNE's Maxwell filter with MaxFilter's default origin replaces MaxFilter; the scanner's calibration
     files are not in the dataset. An earlier run with a fitted origin failed in four participants, and
-    its group results on the other 56 had been seen when the origin was changed for all.
+    its group results on the other 56 had been seen when the origin was changed for all. The linear algebra
+    routines are fixed to one processor type, because others round differently and move the fitted head
+    positions by up to 0.1 mm in the four participants tested, which changes the values slightly (section
+    on rounding). An earlier execution without this gave slightly different values and the same outcomes.
   - Bad sensors are those marked in the recordings and those found by an automatic test; no segments were
     removed by eye. Picard replaces AMICA, and the component for each artefact is the one most correlated
-    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (eight
-    FEsz) have an electrode that no component matches, so some artefact may remain.
+    with the electrodes numbered 061, 062 (eyes) and 063 (heart), if above 0.25. Ten participants (two
+    C, seven FEsz, one FEAff) have an electrode that no component matches, so some artefact may remain.
+    Correlations of 0.24 and 0.25 in 2496A and 2242A lie at that limit.
   - The image registration samples voxels at random under the seed of fig3-sources-in-auditory-cortex.
-    All 60 participants were also registered under that seed plus 1000 (main notebook), 2000, 3000 and
-    4000 (registration_seeds.ipynb). The outcome is the same under all five.
+    All 60 participants were also registered under that seed plus 1000 and 2000 (registration_seeds_1.ipynb),
+    3000 and 4000 (registration_seeds_2.ipynb). The outcome is the same under all five.
   - The dataset has 26 C, 26 FEsz and 8 FEAff. The paper's 32 C and 27 FEsz include seven participants
     that are not in it.
 findings:
@@ -1176,7 +1328,7 @@ findings:
     than the date in scans.tsv and in the recording's header. If the durations of illness and of medication,
     which count days to the scan, were computed from the earlier dates, they are too short for the 9 patients
     among them. No file says whether they count to the MEG or to the MRI session. The correlation of right
-    A1 duration MMN with the duration of illness in FEsz is -0.53 as stored and -0.47 with the days corrected.
+    A1 duration MMN with the duration of illness in FEsz is -0.53 as stored and -0.46 with the days corrected.
   notebook: reproduce_lopezcaballero_2023.ipynb
   output: finding-meg-dates
 - kind: metadata_insufficient
@@ -1226,13 +1378,13 @@ verifications:
     the adopted reading was not chosen blind and what supports each part of it (problems 1, 2 and 4).
     A table of the means beside Table 2 and the sums of the PANSS items were added (problem 7), and the
     correlations with corrected scan dates (problem 8). A variant with MNE''s accurate coil integration
-    leaves left A1 duration MMN at p = 0.047 and d = 0.564 (problem 11). Of the outputs it could not check,
-    the notebook now prints the component and its correlation for every electrode, with the correlation
-    of the sensors with the electrodes before and after removal; overlays and residuals by group; and
-    the group tests under a second seed, with three more in registration_seeds.ipynb. Agreement with Brainstorm
-    itself could not be tested, as Brainstorm needs MATLAB or its compiled runtime and is not in the locked
-    environment. Cell numbers in the reasons are those of the notebook handed over in this round and do
-    not match the present one.'
+    leaves left A1 duration MMN as it is (p = 0.043 and d = 0.576) (problem 11). Of the outputs it could
+    not check, the notebook now prints the component and its correlation for every electrode, with the
+    correlation of the sensors with the electrodes before and after removal; overlays and residuals by
+    group; and the group tests under four further seeds are in registration_seeds_1.ipynb and registration_seeds_2.ipynb.
+    Agreement with Brainstorm itself could not be tested, as Brainstorm needs MATLAB or its compiled runtime
+    and is not in the locked environment. Cell numbers in the reasons are those of the notebook handed
+    over in this round and do not match the present one.'
   results:
   - claim: table2-groups-matched
     agrees: true
@@ -1337,8 +1489,8 @@ verifications:
     outcome: reproduced
     reason: 'Cell 45: F = 5.48, p = .023, FEsz lower. This holds in all four log readings.'
     response: No change of outcome. The artefact check the verifier asked for showed ten participants,
-      eight of them FEsz, with an electrode that no component matches. The conclusion now adds that without
-      them p is 0.085.
+      seven of them FEsz, with an electrode that no component matches. The conclusion now adds that without
+      them p is 0.157.
   - claim: a1-dmmn-no-interaction
     agrees: true
     outcome: reproduced
@@ -1359,7 +1511,7 @@ verifications:
     outcome: reproduced
     reason: 'Cell 51: p = .069. However, d = .515 against the paper''s .28, almost as large as on the
       left.'
-    response: No change of outcome. The conclusion already says so. Five seeds give p = 0.062 to 0.073.
+    response: No change of outcome. The conclusion already says so. Five seeds give p = 0.064 to 0.075.
   - claim: belt-pmmn-no-difference
     agrees: true
     outcome: reproduced
@@ -1423,31 +1575,31 @@ verifications:
   - claim: volumes-no-difference-fesz
     agrees: true
     outcome: blocked
-    reason: Snapshot 1.0.2 has 340 files, with no T2w, BOLD, surface, annotation or volume files. Neither
-      the participants.csv header nor VariableKey.csv has a volume column. "Data missing" is therefore
-      right for the paper's method. All 60 T1w images are present, so a T1-only FreeSurfer approximation
-      is possible elsewhere. It would not be the paper's method, as the paper excluded its T1-only patient
-      from the volumes.
+    reason: The reason given for blocking is partly about the environment (cell 84). Snapshot 1.0.2 has
+      340 files, with no T2w, BOLD, surface, annotation or volume files. Neither the participants.csv
+      header nor VariableKey.csv has a volume column. "Data missing" is therefore right for the paper's
+      method. All 60 T1w images are present, so a T1-only FreeSurfer approximation is possible elsewhere.
+      It would not be the paper's method, as the paper excluded its T1-only patient from the volumes.
     response: No change of outcome. The missing data are now given as the reason, and the software only
       as the reason why the approximation was not made here.
   - claim: volumes-no-difference-fep
     agrees: true
     outcome: blocked
-    reason: Snapshot 1.0.2 has 340 files, with no T2w, BOLD, surface, annotation or volume files. Neither
-      the participants.csv header nor VariableKey.csv has a volume column. "Data missing" is therefore
-      right for the paper's method. All 60 T1w images are present, so a T1-only FreeSurfer approximation
-      is possible elsewhere. It would not be the paper's method, as the paper excluded its T1-only patient
-      from the volumes.
+    reason: The reason given for blocking is partly about the environment (cell 84). Snapshot 1.0.2 has
+      340 files, with no T2w, BOLD, surface, annotation or volume files. Neither the participants.csv
+      header nor VariableKey.csv has a volume column. "Data missing" is therefore right for the paper's
+      method. All 60 T1w images are present, so a T1-only FreeSurfer approximation is possible elsewhere.
+      It would not be the paper's method, as the paper excluded its T1-only patient from the volumes.
     response: No change of outcome. The missing data are now given as the reason, and the software only
       as the reason why the approximation was not made here.
   - claim: table4-dmmn-volume-no-correlation
     agrees: true
     outcome: blocked
-    reason: Snapshot 1.0.2 has 340 files, with no T2w, BOLD, surface, annotation or volume files. Neither
-      the participants.csv header nor VariableKey.csv has a volume column. "Data missing" is therefore
-      right for the paper's method. All 60 T1w images are present, so a T1-only FreeSurfer approximation
-      is possible elsewhere. It would not be the paper's method, as the paper excluded its T1-only patient
-      from the volumes.
+    reason: The reason given for blocking is partly about the environment (cell 84). Snapshot 1.0.2 has
+      340 files, with no T2w, BOLD, surface, annotation or volume files. Neither the participants.csv
+      header nor VariableKey.csv has a volume column. "Data missing" is therefore right for the paper's
+      method. All 60 T1w images are present, so a T1-only FreeSurfer approximation is possible elsewhere.
+      It would not be the paper's method, as the paper excluded its T1-only patient from the volumes.
     response: No change of outcome. The missing data are now given as the reason, and the software only
       as the reason why the approximation was not made here.
   - claim: table4-right-a1-duration-of-illness
@@ -1457,7 +1609,7 @@ verifications:
       -.447 +- .045). MEG dates differ by 1 to 44 days for 9 patients, yet PSYCH2SCAN is used as stored
       with no sensitivity check. It could shift rho, and so the 10% tolerance.'
     response: No change of outcome. The correlations were repeated with the days counted to the recordings'
-      dates. Both then fall within tolerance (-0.411 and -0.465) and the claim would be reproduced. The
+      dates. Both then fall within tolerance (-0.399 and -0.462) and the claim would be reproduced. The
       stored durations are kept because their mean is that of Table 2 and the corrected one is not, so
       the paper used them as stored. The conclusion shows both.
   - claim: table4-duration-correlation-not-fdr
@@ -1477,3 +1629,231 @@ verifications:
     response: No change of outcome. The stored scores equal the sums of P1 to P7 and N1 to N7 in all 34
       patients, and their means in FEsz are those of Table 2, so they are the paper's scales. The label
       in the key is recorded as a new finding.
+- date: '2027-01-02'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebooks with the conclusions, the helper modules, the claims
+    file, this record, the README and the paper. The verifier agreed with all 34 outcomes, found the assumptions
+    stated and reasonable, and found no misreading of the paper in the claims file. It found no finding
+    rated critical and would raise none to it, so this round has no list of findings. Its main point was
+    that much of the prose quoted an earlier execution. Every number in the conclusions, the summary,
+    this record and the README was brought to the present execution, and the statements it listed as contradicted
+    were corrected. Its second point was that results vary between executions under the same seed. The
+    cause is the rounding of the linear algebra routines, which OpenBLAS chooses by processor type. It
+    enters through the iterative fit of the head positions. The routines are now fixed in every notebook,
+    and a new section of the main notebook repeats four participants with other routines. Its third point
+    was that five outcomes depend on ten participants in whom artefacts may remain. The conclusions, the
+    notes and the README now say so. On single points, the notebook now prints how the files type the
+    electrodes (finding 7), the plots it named were changed, and the seeds of the registration are in
+    two notebooks in place of one, so that each notebook is shorter. Agreement with Brainstorm remains
+    untested. Cell numbers in the reasons are those of the notebook reviewed in this round.
+  results:
+  - claim: table2-groups-matched
+    agrees: true
+    outcome: reproduced
+    reason: 0 of 8 significant, smallest p .078 (cell 21).
+    response: No change.
+  - claim: table2-patients-lower-ses-cognition
+    agrees: true
+    outcome: reproduced
+    reason: All three lower, p < .001 (cell 24).
+    response: No change.
+  - claim: cpz-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: Smallest p .686; .571 over readings (cell 119). "every p above 0.78" is contradicted by the
+      output.
+    response: No change of outcome. The conclusion and the notes now give the numbers of the present execution,
+      with the smallest p 0.686.
+  - claim: fig2-mmn-in-both-groups
+    agrees: true
+    outcome: reproduced
+    reason: Ratios 5.86 to 10.39 (cell 28). The text says up to 10.3.
+    response: No change of outcome. The conclusion and the notes now give the numbers of the present execution.
+  - claim: fig2-mmn-peak-latencies
+    agrees: true
+    outcome: reproduced
+    reason: 116 and 172 ms (cell 31).
+    response: No change.
+  - claim: fig3-sources-in-auditory-cortex
+    agrees: true
+    outcome: partially_reproduced
+    reason: 5 and 5 of 8 (cell 35). The text says 4 of 8 for the parcel with the largest mean, and the
+      same counts under all five seeds, where the outputs give 5 and 5 under the claim's seed and 5 and
+      4 under the others.
+    response: No change of outcome. Both statements were corrected.
+  - claim: sources-same-location
+    agrees: true
+    outcome: not_reproduced
+    reason: Right peaks in OP1, OP1, OP4, LBelt (cell 38). The plot misleads. Seen from above, the right
+      peaks in OP1 and OP4 fall among the A1, LBelt and MBelt points, so they look inside the four parcels.
+      Height is not shown, and two markers are hidden.
+    response: No change of outcome. The plot now has a view from the side as well, shows the vertices
+      of OP1 and OP4, and draws the four markers in different sizes so that peaks at one vertex are all
+      seen.
+  - claim: no-frontal-sources
+    agrees: true
+    outcome: reproduced
+    reason: 8 of 8, both definitions (cell 41).
+    response: No change of outcome. The conclusion and the notes now give the numbers of the present execution.
+  - claim: a1-largest-source-activity
+    agrees: true
+    outcome: reproduced
+    reason: A1 .559, LBelt .518 (cell 44).
+    response: No change of outcome. The conclusion and the notes now give the numbers of the present execution.
+  - claim: fig4a-a1-source-peaks
+    agrees: true
+    outcome: reproduced
+    reason: 8 of 8 in the window (cell 47).
+    response: No change of outcome. The conclusion and the notes now give the numbers of the present execution.
+  - claim: table3-a1-means
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 of 8 (cell 50). Magnetometers give 1 of 8 in dSPM, not 0. The normal component with all
+      sensors gives 3 of 8, not 4, which is not partial.
+    response: No change of outcome. Both counts were corrected.
+  - claim: table3-belt-means
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 of 22; magnetometers 11 of 22 (cell 53), exactly the threshold for partial. The text says
+      12. The plot does not say that the two right PBelt duration means are left out.
+    response: No change of outcome. The count was corrected and said to be at the threshold. The plot
+      shows the two means as grey crosses, labelled as not judged.
+  - claim: a1-pmmn-group-trend
+    agrees: true
+    outcome: reproduced
+    reason: p .175; magnetometers .032 and .024 (cell 58).
+    response: No change of outcome. The conclusion and the notes now give the numbers of the present execution.
+  - claim: fig4b-a1-pmmn-per-hemisphere
+    agrees: true
+    outcome: reproduced
+    reason: p .262, .301 (cell 61).
+    response: No change of outcome. The conclusion and the notes now give the numbers of the present execution.
+  - claim: a1-dmmn-reduced
+    agrees: true
+    outcome: reproduced
+    reason: F 5.56, p .022 (cell 64). The dMMN results depend on incomplete artefact removal (cell 126),
+      and this claim is among the five outcomes that flip. The selection is post hoc and loses power,
+      so it does not change the outcomes.
+    response: No change of outcome. The p without the ten participants was corrected from 0.085 to 0.157,
+      and the notes say that the outcome would change. The README says so too.
+  - claim: a1-dmmn-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: p .972 (cell 67).
+    response: No change of outcome. The conclusion and the notes now give the numbers of the present execution.
+  - claim: fig4b-a1-dmmn-left-reduced
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, fragile. p .043, d .577 (cell 70). This claim is among the five outcomes that
+      flip without the incompletely cleaned participants. Left A1 moved from p .047 to .043 between executions
+      under the same seed, and this is not disclosed.
+    response: 'No change of outcome. The values were corrected, and the conclusion gives the result without
+      the ten participants (p = 0.203, d = 0.40). The cause of the variation between executions was found:
+      OpenBLAS chooses its routines by processor type, they round differently, and the fit of the head
+      positions ends elsewhere. The routines are now fixed, and a new section shows the effect in four
+      participants.'
+  - claim: fig4b-a1-dmmn-right-not-reduced
+    agrees: true
+    outcome: reproduced
+    reason: p .070, d .513 (cell 73).
+    response: No change of outcome. The conclusion and the notes now give the numbers of the present execution.
+  - claim: belt-pmmn-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: p .358, .331, .422 (cell 76).
+    response: No change of outcome. The conclusion and the notes now give the numbers of the present execution.
+  - claim: belt-dmmn-no-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: p .044, .055, .044 (cell 79). "Without the log10 they do not reach it" holds for the adopted
+      value only; with magnetometers MBelt gives .040, and the normal component .047 and .021. This claim
+      is among the five outcomes that flip without the incompletely cleaned participants.
+    response: No change of outcome. The sentence on the log10 was corrected, and the conclusion gives
+      the p without the ten participants (0.215 to 0.255).
+  - claim: fig5-affective-like-controls
+    agrees: true
+    outcome: partially_reproduced
+    reason: 2 of 4 within; pattern 4 of 4 (cell 83). The text says that only left pitch is within tolerance,
+      where left pitch and right duration are. In the pitch plot the legend touches the lowest control
+      point.
+    response: No change of outcome. The statement was corrected and the legend moved outside the axes.
+  - claim: fig5-fesz-below-affective
+    agrees: true
+    outcome: partially_reproduced
+    reason: 1 of 4 within; lowest in 4 of 4 (cell 86).
+    response: No change of outcome. The conclusion and the notes now give the numbers of the present execution.
+  - claim: fep-a1-pmmn-trend
+    agrees: true
+    outcome: reproduced
+    reason: p .416, .401, .653 (cell 90).
+    response: No change of outcome. The conclusion and the notes now give the numbers of the present execution.
+  - claim: fep-a1-dmmn-reduced
+    agrees: true
+    outcome: not_reproduced
+    reason: p .086 (cell 93).
+    response: No change of outcome. The conclusion and the notes now give the numbers of the present execution.
+  - claim: fep-a1-dmmn-left-reduced
+    agrees: true
+    outcome: not_reproduced
+    reason: p .169, d .363 (cell 96).
+    response: No change of outcome. The conclusion and the notes now give the numbers of the present execution.
+  - claim: fep-a1-dmmn-right-not-reduced
+    agrees: true
+    outcome: reproduced
+    reason: p .139 (cell 99).
+    response: No change of outcome. The conclusion and the notes now give the numbers of the present execution.
+  - claim: dmmn-effect-above-scalp-meta-analysis
+    agrees: true
+    outcome: reproduced
+    reason: d .577 (cell 103). This claim is among the five outcomes that flip without the incompletely
+      cleaned participants, and its notes do not say so. The legend of the plot covers the upper end of
+      the top interval.
+    response: No change of outcome. The conclusion and the notes now say so (d = 0.40 without them), and
+      the legend was moved outside the axes.
+  - claim: dmmn-overlap-with-controls
+    agrees: true
+    outcome: reproduced
+    reason: .885 and .773 (cell 106).
+    response: No change of outcome. The conclusion and the notes now give the numbers of the present execution.
+  - claim: volumes-no-difference-fesz
+    agrees: true
+    outcome: blocked
+    reason: No volumes, T2w or BOLD (cell 13). The record's round-1 reasons for the blocked claims leave
+      out my remark that the reason given was partly about the environment, though the response answers
+      it.
+    response: No change of outcome. The remark was added to the reason of round 1.
+  - claim: volumes-no-difference-fep
+    agrees: true
+    outcome: blocked
+    reason: No volumes, T2w or BOLD (cell 13). The record's round-1 reasons for the blocked claims leave
+      out my remark that the reason given was partly about the environment, though the response answers
+      it.
+    response: No change of outcome. The remark was added to the reason of round 1.
+  - claim: table4-dmmn-volume-no-correlation
+    agrees: true
+    outcome: blocked
+    reason: No volumes, T2w or BOLD (cell 13). The record's round-1 reasons for the blocked claims leave
+      out my remark that the reason given was partly about the environment, though the response answers
+      it.
+    response: No change of outcome. The remark was added to the reason of round 1.
+  - claim: table4-right-a1-duration-of-illness
+    agrees: true
+    outcome: partially_reproduced
+    reason: rho -.431 (within), -.529 (outside) (cell 110). This claim is among the five outcomes that
+      flip without the incompletely cleaned participants, and its notes do not say so.
+    response: No change of outcome. The conclusion and the notes now say so (rho = -0.242 and -0.364 without
+      them).
+  - claim: table4-duration-correlation-not-fdr
+    agrees: true
+    outcome: reproduced
+    reason: Adjusted p .130 over 24 tests, .174 over 32 (cell 113). With the log of the time course it
+      is .044, so FEsz survives over 24 tests; .059 over 32. The text says it is at the limit (0.049).
+    response: No change of outcome. The statement was corrected. The claim is judged on the 32 tests of
+      the whole table.
+  - claim: table4-other-clinical-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 18 of 20 not significant (cell 116). The text says 17 of 20 and that FEP is significant, where
+      FEP p = .052. Over the five seeds it is 18 or 19, not 17 or 18.
+    response: No change of outcome. Both statements were corrected.

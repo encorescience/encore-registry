@@ -53,6 +53,16 @@ duration MMN reduction (reproduced under one reading of four) and the belt means
 reproduced with magnetometers alone). The choice was not blind, as group results of an earlier version
 had been seen. No outcome changes under five random seeds of the image registration.
 
+The results on duration MMN also depend on ten participants, seven of them FEsz, in whom an eye or heart
+artefact may be incompletely removed. Without them five outcomes would change: the A1 reduction, the left
+A1 reduction, its comparison with the scalp meta-analysis and the correlation with duration of illness
+would be not reproduced, and the absence of a difference in the belt parcels would be reproduced. That
+selection was made after the results were known, so it decides no outcome.
+
+The source values depend slightly on the processor, as its linear algebra routines round differently and the
+fit of the head positions then ends at slightly different places. The notebooks fix these routines
+(`OPENBLAS_CORETYPE`), and the main one shows the size of the effect in four participants.
+
 Checks made on the data: participants and group means against Table 2, tone counts, trigger codes and
 intervals, sampling rates, the join between split recordings, MEG dates against the recordings, the
 range of every clinical score used, clinical means against Table 2, PANSS scores against their items,
@@ -61,10 +71,12 @@ overlays on three T1 images. The attempt record, with
 the reasons and the differences from the paper's method, is
 [`attempts/lopezcaballero-2023-01.yaml`](../../attempts/lopezcaballero-2023-01.yaml).
 
-- `reproduce_lopezcaballero_2023.ipynb`: the analysis. It takes about 47 minutes on four cores, nearly
+- `reproduce_lopezcaballero_2023.ipynb`: the analysis. It took 59 minutes on four cores, nearly
   all of it streaming and processing 128 GB of recordings.
-- `registration_seeds.ipynb`: every claim on source values under three more random seeds of the image
-  registration. It takes about 55 minutes, as it reads the recordings again.
+- `registration_seeds_1.ipynb` and `registration_seeds_2.ipynb`: every claim on source values under four more
+  random seeds of the image registration, two in each. Each took 65 minutes, as it reads the
+  recordings again. That is over the hour the protocol aims for and within the eighty minutes it allows a
+  re-run. All three take longer when the archive or the machine is slow.
 - `mmn_io.py`: reads the recordings and images as streams. `mmn_anat.py`: head and cortex models.
   `mmn_meg.py`: averages, forward model and dSPM. `mmn_run.py`: one participant from start to end.
   `mmn_stats.py`: the paper's tests. `mmn_judge.py`: the criteria of the claims file, applied to any

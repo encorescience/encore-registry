@@ -1,4 +1,5 @@
 """One participant from the archive to the numbers the claims use, and all of them in parallel."""
+import os
 import queue
 import threading
 import time
@@ -40,6 +41,9 @@ def process(files, tpl, sub, own=True):
         meta = {k: rec[k] for k in ("sfreq_raw", "n_raw", "stim_values", "event_times")}
         meta["codes"] = rec["events"][:, 1]
         meta["meas_date"] = str(info_raw["meas_date"])[:10]
+        # how the file types the electrodes near the eyes (061, 062) and for the heart (063)
+        meta["electrode_types"] = tuple(t for n, t in zip(info_raw["ch_names"], info_raw.get_channel_types())
+                                        if not n.startswith("MEG") and n[-3:] in ("061", "062", "063"))
         out = {"sub": sub, **meta}
         if own:
             # the image registration samples voxels at random: its seed is that of the claim on the maps
@@ -52,12 +56,12 @@ def process(files, tpl, sub, own=True):
             src = mmn_meg.sources(av, anat, tpl, LABELS)
             fine = mmn_meg.sources(av, anat, tpl, LABELS, "accurate", adopted_only=True)["tc"]
             out.update({"tc": src["tc"], "map": src["map"], "tc_accurate": fine, "centers": src["centers"].mean(0), "cc": anat["cc"],
-                        "coreg_mm": anat["coreg_mm"], "rr_mri": anat["rr_mri"].astype(np.float32), "dig_mri": anat["dig_mri"]})
+                        "coreg_mm": anat["coreg_mm"], "rr_mri": anat["rr_mri"].astype(np.float32), "rr_head": anat["rr"], "dig_mri": anat["dig_mri"]})
         out["mag"] = av["evoked"][:, mags].astype(np.float32)
         out["av"] = {k: av[k] for k in ("info", "evoked", "cov", "rank")}
         out["info_raw"] = info_raw
         out["seconds"] = [round(x) for x in (t1 - t0, t2 - t1, t3 - t2, time.time() - t3)]
-        out.update({k: av[k] for k in ("nave", "n_events", "rank", "ica", "drop", "dropped", "coupling", "heart", "bads", "move_mm", "n_pos")})
+        out.update({k: av[k] for k in ("nave", "n_events", "rank", "ica", "drop", "dropped", "coupling", "heart", "bads", "move_mm", "n_pos", "pos")})
         return out
     except Exception:
         return {"sub": sub, "error": traceback.format_exc()}
@@ -73,6 +77,27 @@ def reseeded(files, tpl, sub, info_raw, av, k):
         return {"sub": sub, "tc": src["tc"], "map": src["map"], "rr_mri": anat["rr_mri"].astype(np.float32)}
     except Exception:
         return {"sub": sub, "error": traceback.format_exc()}
+
+
+def _again(files, tpl, sub, rr):
+    mne.set_log_level("ERROR")
+    warnings.filterwarnings("ignore")
+    from threadpoolctl import threadpool_info
+    av = mmn_meg.evoked(mmn_io.stream(files, sub), check=False)
+    src = mmn_meg.sources(av, {"rr": rr}, tpl, LABELS, adopted_only=True)
+    return {"tc": src["tc"], "mag": av["evoked"][:, mne.pick_types(av["info"], meg="mag")], "ica": av["ica"], "pos": av["pos"],
+            "kernel": sorted({i["architecture"] for i in threadpool_info() if i["internal_api"] == "openblas"})}
+
+
+def other_kernel(files, tpl, res, subs, kernel="Sandybridge"):
+    """The participants again, on the same cortex, with the linear algebra of another processor type."""
+    own = os.environ["OPENBLAS_CORETYPE"]
+    os.environ["OPENBLAS_CORETYPE"] = kernel  # new processes read it when they load OpenBLAS
+    try:
+        with ProcessPoolExecutor(4, mp_context=get_context("spawn")) as ex:
+            return dict(zip(subs, ex.map(_again, [files] * len(subs), [tpl] * len(subs), subs, [res[s]["rr_head"] for s in subs])))
+    finally:
+        os.environ["OPENBLAS_CORETYPE"] = own
 
 
 def process_all(files, tpl, subs, seeds=(), own=True):

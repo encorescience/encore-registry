@@ -57,7 +57,7 @@ def maxwell(rec):
         pos[:, 0] = np.clip(pos[:, 0], raw.first_time, raw.times[-1])
         move = float(np.percentile(np.linalg.norm(pos[:, 4:7] - np.median(pos[:, 4:7], 0), axis=1), 95) * 1000)
     sss = mne.preprocessing.maxwell_filter(raw, st_duration=10.0, head_pos=pos, origin=ORIGIN, bad_condition="warning", verbose="error")
-    return sss, {"bads": bads, "move_mm": move, "n_pos": 0 if pos is None else len(pos)}
+    return sss, {"bads": bads, "move_mm": move, "n_pos": 0 if pos is None else len(pos), "pos": pos}
 
 
 def zero_phase(x, cutoff, kind, order):
