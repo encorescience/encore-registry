@@ -1,0 +1,740 @@
+schema_version: 3
+id: wyngaarden-2026-01
+datasets:
+- archive: openneuro
+  id: ds004920
+  version: 1.1.3
+  doi: 10.18112/openneuro.ds004920.v1.1.3
+  relation: primary
+paper: doi:10.3758/s13415-025-01396-9
+date: '2027-01-02'
+entry: wyngaarden-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53222608828
+inputs:
+- what: Ten network maps of Smith et al. (2009), the list of participants with one or two runs (gen_zstats.sh),
+    the 49 participants scored together (composite_scores.m), the MRIQC table (OutlierRuns.tsv), and,
+    for the sample and for comparison, the group table (total_df_n46.xlsx) and the lab's questionnaire
+    totals (ISTART-ALL-Combined-042122.xlsx).
+  source: https://github.com/DVS-Lab/istart-mid-clean at commit e546e42c7f30e50c6e9a97d669fb35f4d2de2f18
+- what: Ventral striatum mask seed-VS.nii.gz, the main mask.
+  source: https://github.com/DVS-Lab/istart-mid at commit b401995a113d51e9f092a32f6840baa124b81408
+- what: Ventral striatum mask seed-VS_thr5.nii.gz, a reading.
+  source: https://github.com/DVS-Lab/istart-sharedreward at commit cfea792cea2e2270376141d30212e55ef59dac45
+- what: Oxford-GSK-Imanova striatal atlases, structural and connectivity (thresholds 25 and 50), as FSL
+    distributes them, for three more readings of the mask.
+  source: https://git.fmrib.ox.ac.uk/fsl/data_atlases at commit b3ad6133f723052d8295c48c68bbc8ab05961874
+- what: Template MNI152NLin2009cAsym at 2 mm, its brain mask and tissue maps, the space of the paper's
+    images.
+  source: https://templateflow.s3.amazonaws.com/tpl-MNI152NLin2009cAsym/ (TemplateFlow, files tpl-MNI152NLin2009cAsym_res-02_*)
+outcomes:
+- claim: rt-condition-effect
+  outcome: reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:rt-condition-effect
+  notes: F(4, 180) = 5.022, p = 0.0007 (paper 5.022, p < 0.001). F is 4.14 to 5.31 and p below 0.004 over
+    twelve readings of sample, runs and RT floor.
+  deviations:
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - RT above 0.001 s counts as a response, as in generate_RTs.ipynb; the medians in the paper's table
+    equal these values. Behave_pub.ipynb uses 0.01 s, which is shown as a reading.
+- claim: rt-large-gain-faster
+  outcome: reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:rt-large-gain-faster
+  assumed: true
+  notes: 'Large Gain minus Neutral -0.02104 s, t = -3.525, p = 0.0048; Large Gain minus Small Loss -0.01652
+    s, t = -2.768, p = 0.0484. Both equal the paper''s. The first has p below 0.011 in every reading.
+    The second has p = 0.079 with RT above 0.01 s, and 0.094 and 0.138 without the low-quality runs (S2),
+    so the claim would be partially reproduced under those readings. Question for the authors: which participants,
+    runs and RT floor are intended for this test?'
+  deviations:
+  - 'Assumed: the paper''s own choices, which its table shows, are S2, all runs (R1) and RT above 0.001
+    s. The RT tests give the printed values when the sample is S2, all runs are used and RT above 0.001
+    s counts.'
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - RT above 0.001 s counts as a response, as in generate_RTs.ipynb; the medians in the paper's table
+    equal these values. Behave_pub.ipynb uses 0.01 s, which is shown as a reading.
+- claim: rt-large-loss-faster
+  outcome: reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:rt-large-loss-faster
+  notes: Neutral minus Large Loss 0.02062 s, t = 3.454, p = 0.0061, equal to the paper's. p is below 0.022
+    in every reading. Positive in 33 of 46 participants.
+  deviations:
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - RT above 0.001 s counts as a response, as in generate_RTs.ipynb; the medians in the paper's table
+    equal these values. Behave_pub.ipynb uses 0.01 s, which is shown as a reading.
+- claim: rt-other-pairs-null
+  outcome: reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:rt-other-pairs-null
+  assumed: true
+  notes: 'All seven p are 0.058 or more, and the t values equal Supplementary Table 1. Small Loss minus
+    Large Loss is 0.0161 s, p = 0.058; it is 0.041 in S1 and 0.033 in S1b (all runs, RT above 0.001 s),
+    where the claim would not be reproduced. The other six pairs differ by 0.0004 to 0.0134 s. Question
+    for the authors: is the sample the 46 of the table, and why are 48 given in the Methods?'
+  deviations:
+  - 'Assumed: the sample is the 46 participants of the paper''s table, as the 180 error degrees of freedom
+    imply. The RT tests give the printed values when the sample is S2, all runs are used and RT above
+    0.001 s counts.'
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - RT above 0.001 s counts as a response, as in generate_RTs.ipynb; the medians in the paper's table
+    equal these values. Behave_pub.ipynb uses 0.01 s, which is shown as a reading.
+- claim: teps-subscales-correlated
+  outcome: partially_reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:teps-subscales-correlated
+  measured: 0.472
+  assumed: true
+  notes: 'r = 0.472 (p = 0.0009, n = 46) in the final sample and 0.438 (p = 0.0007, n = 56) in everyone
+    with TEPS scores, below the tolerance of 0.495 to 0.605. With the nine-item consummatory score of
+    the paper''s table r is 0.553 and 0.527, within it. Item 6 is then in both scores, which raises the
+    correlation. Question for the authors: was item 6 meant to count in both subscales?'
+  deviations:
+  - 'Assumed: the consummatory subscale is the published one. TEPSc is the sum of the scale''s eight consummatory
+    items (Gard et al. 2006, cited in Methods, Individual difference measures). The paper''s table has
+    a nine-item sum with item 6, an anticipatory item, which is shown as a variant.'
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+- claim: fig2c-motivation-not-correlated-with-traits
+  outcome: reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:fig2c-motivation-not-correlated-with-traits
+  notes: HS>LS against TEPSa r = 0.120, p = 0.425; against reward sensitivity r = 0.052, p = 0.729, as
+    printed. p is above 0.38 in every reading, with reward sensitivity as the decile score or the plain
+    sum.
+  deviations:
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - HS>LS comes from RT above 0.01 s (Behave_pub.ipynb), because the V_beta column that the paper's behavioral
+    models read equals it in all 46 participants. 0.001 s is shown as a reading.
+- claim: fig2c-lg-n-correlates-with-rs
+  outcome: not_reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:fig2c-lg-n-correlates-with-rs
+  notes: r = 0.017, p = 0.911, 95% interval -0.275 to 0.306 (the paper's heatmap has -0.37). r is 0.00
+    to 0.04 over all readings. The published table as it is gives r = -0.367, p = 0.012; its LG>N values
+    belong to other participants than the reward sensitivity of the same row, and re-paired they give
+    0.017.
+  deviations:
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - RT above 0.001 s counts as a response, as in generate_RTs.ipynb; the medians in the paper's table
+    equal these values. Behave_pub.ipynb uses 0.01 s, which is shown as a reading.
+- claim: fig2d-rs-by-tepsa-predicts-motivation
+  outcome: reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:fig2d-rs-by-tepsa-predicts-motivation
+  notes: t = 2.831, p = 0.0072 (paper 2.799, 0.00778). With the nine-item consummatory score as covariate
+    t = 2.799, p = 0.00778. p is below 0.011 in every reading.
+  deviations:
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - HS>LS comes from RT above 0.01 s (Behave_pub.ipynb), because the V_beta column that the paper's behavioral
+    models read equals it in all 46 participants. 0.001 s is shown as a reading.
+  - TEPSc is the sum of the scale's eight consummatory items (Gard et al. 2006, cited in Methods, Individual
+    difference measures). The paper's table has a nine-item sum with item 6, an anticipatory item, which
+    is shown as a variant.
+- claim: fig2d-simple-slopes
+  outcome: reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:fig2d-simple-slopes
+  notes: Slope -0.0054 (p = 0.006) at TEPSa 20 and 0.0017 (p = 0.025) at 56, not significant from 41.5
+    to 53.5. All 24 combinations of reading and score have the same three regions.
+  deviations:
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - HS>LS comes from RT above 0.01 s (Behave_pub.ipynb), because the V_beta column that the paper's behavioral
+    models read equals it in all 46 participants. 0.001 s is shown as a reading.
+  - TEPSc is the sum of the scale's eight consummatory items (Gard et al. 2006, cited in Methods, Individual
+    difference measures). The paper's table has a nine-item sum with item 6, an anticipatory item, which
+    is shown as a variant.
+- claim: consummatory-pleasure-main-effect
+  outcome: not_reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:consummatory-pleasure-main-effect
+  assumed: true
+  notes: 't = 1.891, p = 0.066 with the scale''s eight items. With the nine-item score of the paper''s
+    table t = 2.100, p = 0.042, equal to the printed values. Without the low-quality runs the eight-item
+    score gives t = 2.108, p = 0.041. The result is near the threshold and depends on these choices. Question
+    for the authors: was item 6 meant to count in both subscales?'
+  deviations:
+  - 'Assumed: the consummatory subscale is the published one, as the Methods name it and the Methods come
+    before the code, and all runs are used, as in the paper''s notebooks. TEPSc is the sum of the scale''s
+    eight consummatory items (Gard et al. 2006, cited in Methods, Individual difference measures). The
+    paper''s table has a nine-item sum with item 6, an anticipatory item, which is shown as a variant.'
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - HS>LS comes from RT above 0.01 s (Behave_pub.ipynb), because the V_beta column that the paper's behavioral
+    models read equals it in all 46 participants. 0.001 s is shown as a reading.
+- claim: consummatory-pleasure-no-moderation
+  outcome: reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:consummatory-pleasure-no-moderation
+  notes: RS x TEPSc p = 0.137 (a), 0.135 (b) and 0.506 (c); b = 0.00015 in (a). p is above 0.09 in all
+    readings and with the nine-item score.
+  deviations:
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - HS>LS comes from RT above 0.01 s (Behave_pub.ipynb), because the V_beta column that the paper's behavioral
+    models read equals it in all 46 participants. 0.001 s is shown as a reading.
+  - TEPSc is the sum of the scale's eight consummatory items (Gard et al. 2006, cited in Methods, Individual
+    difference measures). The paper's table has a nine-item sum with item 6, an anticipatory item, which
+    is shown as a variant.
+  - The paper does not give the model; the three of the criterion are run and agree.
+- claim: fig3-vs-condition-effect
+  outcome: reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:fig3-vs-condition-effect
+  notes: F(4, 180) = 24.1, p = 5e-16 (paper 30.84). F is 23.3 to 28.6 over 30 readings. With Small Gain
+    and Small Loss derived as in the paper's table F is 27.6, so the derivation does not alone give the
+    effect. With the double gamma for Neutral too F is 23.5.
+  deviations:
+  - 'The dataset has no processed images, and fMRIPrep 20.2.3 and FSL cannot be locked as Python packages.
+    Preprocessing and first-level models are a Python pipeline (ANTs, scipy, numpy) that follows Methods,
+    FMRI analyses, and SM3: rigid motion correction, slice timing, fieldmap unwarping, nonlinear registration
+    to MNI152NLin2009cAsym, aCompCor, a 128 s cosine high-pass and prewhitening.'
+  - The paper gives no threshold for the ventral striatum mask and its repository lacks the file. The
+    main mask is seed-VS.nii.gz, the name its scripts use, from the lab's earlier repository for this
+    project. Four others are shown.
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - Runs per participant as listed in gen_zstats.sh (F2); all runs that pass the quality rule (F1) are
+    shown.
+  - Registration samples voxels at random. Five seeds were run for two participants only, as five runs
+    of all participants exceed the time limit. A condition's mean z changed by 0.13 at most in the activation
+    model and 0.32 in the connectivity model; the effect on group results was not measured. Registration
+    does not repeat to the last digit under one seed either; a complete run made while preparing gave
+    the same outcomes (F = 23.8 for 24.1).
+- claim: fig3-vs-large-gain-highest
+  outcome: partially_reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:fig3-vs-large-gain-highest
+  assumed: true
+  notes: 'Large Gain minus Neutral 1.129 (p < 0.0001), minus Small Loss 0.356 (p = 0.043), minus Large
+    Loss 0.259 (p = 0.249); paper 1.121, 0.356 and 0.308. 28 of 30 readings give two of the three pairs;
+    two (S1 and S1b with F1 and lab_thr5) give all three, with p = 0.049 and 0.047 for Large Loss. With
+    the derived Small Loss values Large Gain minus Small Loss has p = 0.077, so the derivation does not
+    alone give the printed effect. Question for the authors: which mask file and threshold were used?'
+  deviations:
+  - 'Assumed: sample S2, runs F2 and the mask lab, the closest to the paper''s choices that its code shows.'
+  - 'The dataset has no processed images, and fMRIPrep 20.2.3 and FSL cannot be locked as Python packages.
+    Preprocessing and first-level models are a Python pipeline (ANTs, scipy, numpy) that follows Methods,
+    FMRI analyses, and SM3: rigid motion correction, slice timing, fieldmap unwarping, nonlinear registration
+    to MNI152NLin2009cAsym, aCompCor, a 128 s cosine high-pass and prewhitening.'
+  - The paper gives no threshold for the ventral striatum mask and its repository lacks the file. The
+    main mask is seed-VS.nii.gz, the name its scripts use, from the lab's earlier repository for this
+    project. Four others are shown.
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - Runs per participant as listed in gen_zstats.sh (F2); all runs that pass the quality rule (F1) are
+    shown.
+  - Registration samples voxels at random. Five seeds were run for two participants only, as five runs
+    of all participants exceed the time limit. A condition's mean z changed by 0.13 at most in the activation
+    model and 0.32 in the connectivity model; the effect on group results was not measured. Registration
+    does not repeat to the last digit under one seed either; a complete run made while preparing gave
+    the same outcomes (F = 23.8 for 24.1).
+- claim: fig3-vs-neutral-lowest
+  outcome: reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:fig3-vs-neutral-lowest
+  notes: Small Gain minus Neutral 0.976, Neutral minus Small Loss -0.773, Neutral minus Large Loss -0.871,
+    all p < 0.0001 (paper 0.905, -0.765 and -0.813). Significant in every reading and variant.
+  deviations:
+  - 'The dataset has no processed images, and fMRIPrep 20.2.3 and FSL cannot be locked as Python packages.
+    Preprocessing and first-level models are a Python pipeline (ANTs, scipy, numpy) that follows Methods,
+    FMRI analyses, and SM3: rigid motion correction, slice timing, fieldmap unwarping, nonlinear registration
+    to MNI152NLin2009cAsym, aCompCor, a 128 s cosine high-pass and prewhitening.'
+  - The paper gives no threshold for the ventral striatum mask and its repository lacks the file. The
+    main mask is seed-VS.nii.gz, the name its scripts use, from the lab's earlier repository for this
+    project. Four others are shown.
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - Runs per participant as listed in gen_zstats.sh (F2); all runs that pass the quality rule (F1) are
+    shown.
+  - Registration samples voxels at random. Five seeds were run for two participants only, as five runs
+    of all participants exceed the time limit. A condition's mean z changed by 0.13 at most in the activation
+    model and 0.32 in the connectivity model; the effect on group results was not measured. Registration
+    does not repeat to the last digit under one seed either; a complete run made while preparing gave
+    the same outcomes (F = 23.8 for 24.1).
+- claim: fig3-vs-other-incentives-similar
+  outcome: reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:fig3-vs-other-incentives-similar
+  notes: Small Gain minus Small Loss 0.202 (p = 0.500), Small Gain minus Large Loss 0.105 (p = 0.921),
+    Small Loss minus Large Loss -0.097 (p = 0.939). Large Gain minus Small Gain 0.154 (p = 0.743). The
+    three pairs have p above 0.25 in every reading and variant.
+  deviations:
+  - 'The dataset has no processed images, and fMRIPrep 20.2.3 and FSL cannot be locked as Python packages.
+    Preprocessing and first-level models are a Python pipeline (ANTs, scipy, numpy) that follows Methods,
+    FMRI analyses, and SM3: rigid motion correction, slice timing, fieldmap unwarping, nonlinear registration
+    to MNI152NLin2009cAsym, aCompCor, a 128 s cosine high-pass and prewhitening.'
+  - The paper gives no threshold for the ventral striatum mask and its repository lacks the file. The
+    main mask is seed-VS.nii.gz, the name its scripts use, from the lab's earlier repository for this
+    project. Four others are shown.
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - Runs per participant as listed in gen_zstats.sh (F2); all runs that pass the quality rule (F1) are
+    shown.
+  - Registration samples voxels at random. Five seeds were run for two participants only, as five runs
+    of all participants exceed the time limit. A condition's mean z changed by 0.13 at most in the activation
+    model and 0.32 in the connectivity model; the effect on group results was not measured. Registration
+    does not repeat to the last digit under one seed either; a complete run made while preparing gave
+    the same outcomes (F = 23.8 for 24.1).
+- claim: vs-activation-no-rs-by-tepsa
+  outcome: reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:vs-activation-no-rs-by-tepsa
+  notes: RS x TEPSa t = 0.184 (HS>LS), 0.616 (LG>N) and -0.515 (LL>N); b = 0.0010, 0.0049 and -0.0033.
+    Smallest p over 30 readings 0.466.
+  deviations:
+  - 'The dataset has no processed images, and fMRIPrep 20.2.3 and FSL cannot be locked as Python packages.
+    Preprocessing and first-level models are a Python pipeline (ANTs, scipy, numpy) that follows Methods,
+    FMRI analyses, and SM3: rigid motion correction, slice timing, fieldmap unwarping, nonlinear registration
+    to MNI152NLin2009cAsym, aCompCor, a 128 s cosine high-pass and prewhitening.'
+  - The paper gives no threshold for the ventral striatum mask and its repository lacks the file. The
+    main mask is seed-VS.nii.gz, the name its scripts use, from the lab's earlier repository for this
+    project. Four others are shown.
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - Runs per participant as listed in gen_zstats.sh (F2); all runs that pass the quality rule (F1) are
+    shown.
+  - Registration samples voxels at random. Five seeds were run for two participants only, as five runs
+    of all participants exceed the time limit. A condition's mean z changed by 0.13 at most in the activation
+    model and 0.32 in the connectivity model; the effect on group results was not measured. Registration
+    does not repeat to the last digit under one seed either; a complete run made while preparing gave
+    the same outcomes (F = 23.8 for 24.1).
+- claim: vs-activation-aberrant-rs
+  outcome: not_reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:vs-activation-aberrant-rs
+  notes: 'Squared RS t = -1.498, p = 0.142 with tSNR and FD averaged over runs (a); t = -1.663, p = 0.104
+    with the first run (b); paper -2.368, p = 0.023. The sign agrees. Smallest p over samples, runs and
+    masks is 0.077 (a) and 0.069 (b). Variants in the main sample: RS terms alone t = -1.976, p = 0.055
+    (below 0.05 for some samples and masks, lowest 0.027); z-stat outcome p = 0.322.'
+  deviations:
+  - 'The dataset has no processed images, and fMRIPrep 20.2.3 and FSL cannot be locked as Python packages.
+    Preprocessing and first-level models are a Python pipeline (ANTs, scipy, numpy) that follows Methods,
+    FMRI analyses, and SM3: rigid motion correction, slice timing, fieldmap unwarping, nonlinear registration
+    to MNI152NLin2009cAsym, aCompCor, a 128 s cosine high-pass and prewhitening.'
+  - The paper gives no threshold for the ventral striatum mask and its repository lacks the file. The
+    main mask is seed-VS.nii.gz, the name its scripts use, from the lab's earlier repository for this
+    project. Four others are shown.
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - Runs per participant as listed in gen_zstats.sh (F2); all runs that pass the quality rule (F1) are
+    shown.
+  - Registration samples voxels at random. Five seeds were run for two participants only, as five runs
+    of all participants exceed the time limit. A condition's mean z changed by 0.13 at most in the activation
+    model and 0.32 in the connectivity model; the effect on group results was not measured. Registration
+    does not repeat to the last digit under one seed either; a complete run made while preparing gave
+    the same outcomes (F = 23.8 for 24.1).
+  - TEPSc is the sum of the scale's eight consummatory items (Gard et al. 2006, cited in Methods, Individual
+    difference measures). The paper's table has a nine-item sum with item 6, an anticipatory item, which
+    is shown as a variant.
+  - tSNR and FD are computed here; they correlate at 0.99 with the lab's MRIQC values.
+- claim: fig4-dmn-vs-hsls-interaction
+  outcome: not_reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:fig4-dmn-vs-hsls-interaction
+  notes: b = -0.88, SE 5.04, t = -0.175, p = 0.862 (P1) and b = -0.43, t = -0.089, p = 0.930 (P2); paper
+    b = -12.05, t = -2.570. The template's weights give t = -0.248, p = 0.805, so they do not alone give
+    the printed effect. Smallest p over all readings and variants 0.447. In the published group table
+    the reward sensitivity of a row and its reaction times and z-statistics belong to different participants.
+    With the scores matched, the published z-statistics give t = -0.585 for this term, against -2.570
+    from the table as it is.
+  deviations:
+  - 'The dataset has no processed images, and fMRIPrep 20.2.3 and FSL cannot be locked as Python packages.
+    Preprocessing and first-level models are a Python pipeline (ANTs, scipy, numpy) that follows Methods,
+    FMRI analyses, and SM3: rigid motion correction, slice timing, fieldmap unwarping, nonlinear registration
+    to MNI152NLin2009cAsym, aCompCor, a 128 s cosine high-pass and prewhitening.'
+  - The paper gives no threshold for the ventral striatum mask and its repository lacks the file. The
+    main mask is seed-VS.nii.gz, the name its scripts use, from the lab's earlier repository for this
+    project. Four others are shown.
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - Runs per participant as listed in gen_zstats.sh (F2); all runs that pass the quality rule (F1) are
+    shown.
+  - Registration samples voxels at random. Five seeds were run for two participants only, as five runs
+    of all participants exceed the time limit. A condition's mean z changed by 0.13 at most in the activation
+    model and 0.32 in the connectivity model; the effect on group results was not measured. Registration
+    does not repeat to the last digit under one seed either; a complete run made while preparing gave
+    the same outcomes (F = 23.8 for 24.1).
+  - RT above 0.001 s counts as a response, as in generate_RTs.ipynb; the medians in the paper's table
+    equal these values. Behave_pub.ipynb uses 0.01 s, which is shown as a reading.
+  - Network time courses come from a regression on all ten maps together, as the claims file has it. L1stats.sh
+    loops over the maps one at a time; that is a variant (ppi_sep).
+  - HS>LS connectivity is shown with both weightings of the claims file (P1, P2) and the template's weights.
+- claim: suppfig1-dmn-vs-lgn-interaction
+  outcome: not_reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:suppfig1-dmn-vs-lgn-interaction
+  notes: b = 0.208, SE 0.860, t = 0.242, p = 0.810 (paper b = -1.725, t = -2.825). Smallest p over readings
+    and variants 0.681. In the published group table the reward sensitivity of a row and its reaction
+    times and z-statistics belong to different participants. With the scores matched, the published z-statistics
+    give t = -0.053 for this term, against -2.825 from the table as it is.
+  deviations:
+  - 'The dataset has no processed images, and fMRIPrep 20.2.3 and FSL cannot be locked as Python packages.
+    Preprocessing and first-level models are a Python pipeline (ANTs, scipy, numpy) that follows Methods,
+    FMRI analyses, and SM3: rigid motion correction, slice timing, fieldmap unwarping, nonlinear registration
+    to MNI152NLin2009cAsym, aCompCor, a 128 s cosine high-pass and prewhitening.'
+  - The paper gives no threshold for the ventral striatum mask and its repository lacks the file. The
+    main mask is seed-VS.nii.gz, the name its scripts use, from the lab's earlier repository for this
+    project. Four others are shown.
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - Runs per participant as listed in gen_zstats.sh (F2); all runs that pass the quality rule (F1) are
+    shown.
+  - Registration samples voxels at random. Five seeds were run for two participants only, as five runs
+    of all participants exceed the time limit. A condition's mean z changed by 0.13 at most in the activation
+    model and 0.32 in the connectivity model; the effect on group results was not measured. Registration
+    does not repeat to the last digit under one seed either; a complete run made while preparing gave
+    the same outcomes (F = 23.8 for 24.1).
+  - RT above 0.001 s counts as a response, as in generate_RTs.ipynb; the medians in the paper's table
+    equal these values. Behave_pub.ipynb uses 0.01 s, which is shown as a reading.
+  - Network time courses come from a regression on all ten maps together, as the claims file has it. L1stats.sh
+    loops over the maps one at a time; that is a variant (ppi_sep).
+- claim: suppfig2-dmn-vs-lln-interaction
+  outcome: not_reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:suppfig2-dmn-vs-lln-interaction
+  notes: b = -0.468, SE 1.187, t = -0.395, p = 0.695 (paper b = 1.316, t = 2.767). With Small Gain in
+    the place of Large Loss t = 0.099, p = 0.922, so that does not alone give the printed effect. Smallest
+    p over readings 0.311, over the variant 0.310. In the published group table the reward sensitivity
+    of a row and its reaction times and z-statistics belong to different participants. With the scores
+    matched, the published z-statistics give t = -0.447 for this term, against 2.767 from the table as
+    it is.
+  deviations:
+  - 'The dataset has no processed images, and fMRIPrep 20.2.3 and FSL cannot be locked as Python packages.
+    Preprocessing and first-level models are a Python pipeline (ANTs, scipy, numpy) that follows Methods,
+    FMRI analyses, and SM3: rigid motion correction, slice timing, fieldmap unwarping, nonlinear registration
+    to MNI152NLin2009cAsym, aCompCor, a 128 s cosine high-pass and prewhitening.'
+  - The paper gives no threshold for the ventral striatum mask and its repository lacks the file. The
+    main mask is seed-VS.nii.gz, the name its scripts use, from the lab's earlier repository for this
+    project. Four others are shown.
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - Runs per participant as listed in gen_zstats.sh (F2); all runs that pass the quality rule (F1) are
+    shown.
+  - Registration samples voxels at random. Five seeds were run for two participants only, as five runs
+    of all participants exceed the time limit. A condition's mean z changed by 0.13 at most in the activation
+    model and 0.32 in the connectivity model; the effect on group results was not measured. Registration
+    does not repeat to the last digit under one seed either; a complete run made while preparing gave
+    the same outcomes (F = 23.8 for 24.1).
+  - RT above 0.001 s counts as a response, as in generate_RTs.ipynb; the medians in the paper's table
+    equal these values. Behave_pub.ipynb uses 0.01 s, which is shown as a reading.
+  - Network time courses come from a regression on all ten maps together, as the claims file has it. L1stats.sh
+    loops over the maps one at a time; that is a variant (ppi_sep).
+- claim: fig4-dmn-vs-hsls-slopes
+  outcome: not_reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:fig4-dmn-vs-hsls-slopes
+  notes: Slope of RS at the most negative HS>LS 0.003 (p = 0.985) with P1 and -0.006 (p = 0.971) with
+    P2, at the most positive 0.040 (p = 0.697) and 0.032 (p = 0.749). Not significant anywhere in the
+    observed range (-0.036 to 0.014 s). Smallest p at either end over readings and variants 0.247.
+  deviations:
+  - 'The dataset has no processed images, and fMRIPrep 20.2.3 and FSL cannot be locked as Python packages.
+    Preprocessing and first-level models are a Python pipeline (ANTs, scipy, numpy) that follows Methods,
+    FMRI analyses, and SM3: rigid motion correction, slice timing, fieldmap unwarping, nonlinear registration
+    to MNI152NLin2009cAsym, aCompCor, a 128 s cosine high-pass and prewhitening.'
+  - The paper gives no threshold for the ventral striatum mask and its repository lacks the file. The
+    main mask is seed-VS.nii.gz, the name its scripts use, from the lab's earlier repository for this
+    project. Four others are shown.
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - Runs per participant as listed in gen_zstats.sh (F2); all runs that pass the quality rule (F1) are
+    shown.
+  - Registration samples voxels at random. Five seeds were run for two participants only, as five runs
+    of all participants exceed the time limit. A condition's mean z changed by 0.13 at most in the activation
+    model and 0.32 in the connectivity model; the effect on group results was not measured. Registration
+    does not repeat to the last digit under one seed either; a complete run made while preparing gave
+    the same outcomes (F = 23.8 for 24.1).
+  - RT above 0.001 s counts as a response, as in generate_RTs.ipynb; the medians in the paper's table
+    equal these values. Behave_pub.ipynb uses 0.01 s, which is shown as a reading.
+  - Network time courses come from a regression on all ten maps together, as the claims file has it. L1stats.sh
+    loops over the maps one at a time; that is a variant (ppi_sep).
+  - HS>LS connectivity is shown with both weightings of the claims file (P1, P2) and the template's weights.
+- claim: suppfig1-dmn-vs-lgn-slopes
+  outcome: not_reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:suppfig1-dmn-vs-lgn-slopes
+  notes: Slope of RS -0.072 (p = 0.737) at the most negative LG>N and 0.114 (p = 0.257) at the most positive.
+    Not significant anywhere in the observed range (-0.255 to 0.077 s). Smallest p at either end over
+    readings 0.216.
+  deviations:
+  - 'The dataset has no processed images, and fMRIPrep 20.2.3 and FSL cannot be locked as Python packages.
+    Preprocessing and first-level models are a Python pipeline (ANTs, scipy, numpy) that follows Methods,
+    FMRI analyses, and SM3: rigid motion correction, slice timing, fieldmap unwarping, nonlinear registration
+    to MNI152NLin2009cAsym, aCompCor, a 128 s cosine high-pass and prewhitening.'
+  - The paper gives no threshold for the ventral striatum mask and its repository lacks the file. The
+    main mask is seed-VS.nii.gz, the name its scripts use, from the lab's earlier repository for this
+    project. Four others are shown.
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - Runs per participant as listed in gen_zstats.sh (F2); all runs that pass the quality rule (F1) are
+    shown.
+  - Registration samples voxels at random. Five seeds were run for two participants only, as five runs
+    of all participants exceed the time limit. A condition's mean z changed by 0.13 at most in the activation
+    model and 0.32 in the connectivity model; the effect on group results was not measured. Registration
+    does not repeat to the last digit under one seed either; a complete run made while preparing gave
+    the same outcomes (F = 23.8 for 24.1).
+  - RT above 0.001 s counts as a response, as in generate_RTs.ipynb; the medians in the paper's table
+    equal these values. Behave_pub.ipynb uses 0.01 s, which is shown as a reading.
+  - Network time courses come from a regression on all ten maps together, as the claims file has it. L1stats.sh
+    loops over the maps one at a time; that is a variant (ppi_sep).
+- claim: suppfig2-dmn-vs-lln-slopes
+  outcome: not_reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:suppfig2-dmn-vs-lln-slopes
+  notes: Slope of RS 0.065 (p = 0.753) at the most negative LL>N and 0.008 (p = 0.931) at the most positive.
+    Not significant anywhere in the observed range (-0.182 to 0.053 s). Smallest p at the negative end
+    over readings 0.333.
+  deviations:
+  - 'The dataset has no processed images, and fMRIPrep 20.2.3 and FSL cannot be locked as Python packages.
+    Preprocessing and first-level models are a Python pipeline (ANTs, scipy, numpy) that follows Methods,
+    FMRI analyses, and SM3: rigid motion correction, slice timing, fieldmap unwarping, nonlinear registration
+    to MNI152NLin2009cAsym, aCompCor, a 128 s cosine high-pass and prewhitening.'
+  - The paper gives no threshold for the ventral striatum mask and its repository lacks the file. The
+    main mask is seed-VS.nii.gz, the name its scripts use, from the lab's earlier repository for this
+    project. Four others are shown.
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - Runs per participant as listed in gen_zstats.sh (F2); all runs that pass the quality rule (F1) are
+    shown.
+  - Registration samples voxels at random. Five seeds were run for two participants only, as five runs
+    of all participants exceed the time limit. A condition's mean z changed by 0.13 at most in the activation
+    model and 0.32 in the connectivity model; the effect on group results was not measured. Registration
+    does not repeat to the last digit under one seed either; a complete run made while preparing gave
+    the same outcomes (F = 23.8 for 24.1).
+  - RT above 0.001 s counts as a response, as in generate_RTs.ipynb; the medians in the paper's table
+    equal these values. Behave_pub.ipynb uses 0.01 s, which is shown as a reading.
+  - Network time courses come from a regression on all ten maps together, as the claims file has it. L1stats.sh
+    loops over the maps one at a time; that is a variant (ppi_sep).
+- claim: dmn-vs-interactions-hold-with-tepsa
+  outcome: not_reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:dmn-vs-interactions-hold-with-tepsa
+  notes: With TEPSa as covariate p = 0.891 (HS>LS, P1), 0.884 (P2), 0.545 (LG>N) and 0.845 (LL>N). Template
+    weights 0.829, Small Gain in the place of Large Loss 0.913. Smallest p over readings and variants
+    0.218.
+  deviations:
+  - 'The dataset has no processed images, and fMRIPrep 20.2.3 and FSL cannot be locked as Python packages.
+    Preprocessing and first-level models are a Python pipeline (ANTs, scipy, numpy) that follows Methods,
+    FMRI analyses, and SM3: rigid motion correction, slice timing, fieldmap unwarping, nonlinear registration
+    to MNI152NLin2009cAsym, aCompCor, a 128 s cosine high-pass and prewhitening.'
+  - The paper gives no threshold for the ventral striatum mask and its repository lacks the file. The
+    main mask is seed-VS.nii.gz, the name its scripts use, from the lab's earlier repository for this
+    project. Four others are shown.
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - Runs per participant as listed in gen_zstats.sh (F2); all runs that pass the quality rule (F1) are
+    shown.
+  - Registration samples voxels at random. Five seeds were run for two participants only, as five runs
+    of all participants exceed the time limit. A condition's mean z changed by 0.13 at most in the activation
+    model and 0.32 in the connectivity model; the effect on group results was not measured. Registration
+    does not repeat to the last digit under one seed either; a complete run made while preparing gave
+    the same outcomes (F = 23.8 for 24.1).
+  - RT above 0.001 s counts as a response, as in generate_RTs.ipynb; the medians in the paper's table
+    equal these values. Behave_pub.ipynb uses 0.01 s, which is shown as a reading.
+  - Network time courses come from a regression on all ten maps together, as the claims file has it. L1stats.sh
+    loops over the maps one at a time; that is a variant (ppi_sep).
+  - HS>LS connectivity is shown with both weightings of the claims file (P1, P2) and the template's weights.
+- claim: dmn-vs-no-tepsa-interactions
+  outcome: reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:dmn-vs-no-tepsa-interactions
+  notes: RS x TEPSa t = 0.610 (HS>LS, P1), 1.020 (LG>N) and -0.118 (LL>N); TEPSa x motivation t = -1.018,
+    -0.642 and 0.645; P2 gives 0.573 and -1.255. Coefficients in the same order 0.0033, 0.0058, -0.0008,
+    -1.25, -0.11 and 0.26. Smallest p in the main analysis 0.216 (P2), over readings 0.062 (RS x TEPSa
+    for LG>N). None is between 0.0167 and 0.05; the variant with Small Gain in the place of Large Loss
+    reaches 0.048 in one combination.
+  deviations:
+  - 'The dataset has no processed images, and fMRIPrep 20.2.3 and FSL cannot be locked as Python packages.
+    Preprocessing and first-level models are a Python pipeline (ANTs, scipy, numpy) that follows Methods,
+    FMRI analyses, and SM3: rigid motion correction, slice timing, fieldmap unwarping, nonlinear registration
+    to MNI152NLin2009cAsym, aCompCor, a 128 s cosine high-pass and prewhitening.'
+  - The paper gives no threshold for the ventral striatum mask and its repository lacks the file. The
+    main mask is seed-VS.nii.gz, the name its scripts use, from the lab's earlier repository for this
+    project. Four others are shown.
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+  - Runs per participant as listed in gen_zstats.sh (F2); all runs that pass the quality rule (F1) are
+    shown.
+  - Registration samples voxels at random. Five seeds were run for two participants only, as five runs
+    of all participants exceed the time limit. A condition's mean z changed by 0.13 at most in the activation
+    model and 0.32 in the connectivity model; the effect on group results was not measured. Registration
+    does not repeat to the last digit under one seed either; a complete run made while preparing gave
+    the same outcomes (F = 23.8 for 24.1).
+  - RT above 0.001 s counts as a response, as in generate_RTs.ipynb; the medians in the paper's table
+    equal these values. Behave_pub.ipynb uses 0.01 s, which is shown as a reading.
+  - Network time courses come from a regression on all ten maps together, as the claims file has it. L1stats.sh
+    loops over the maps one at a time; that is a variant (ppi_sep).
+  - HS>LS connectivity is shown with both weightings of the claims file (P1, P2) and the template's weights.
+- claim: motivation-not-correlated-with-average-rt
+  outcome: reproduced
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: claim:motivation-not-correlated-with-average-rt
+  assumed: true
+  notes: 'HS>LS against average RT r = -0.283, p = 0.057, near the threshold. With RT above 0.01 s for
+    both p = 0.044, where the claim would not be reproduced; with 0.001 s for both p = 0.052; other samples
+    and runs 0.071 to 0.195. LG>N r = 0.003, LL>N r = -0.231 (p = 0.122). The heatmap''s r = 0.22 comes
+    out of the published table as it is, where HS>LS and the medians of a row belong to different participants.
+    Question for the authors: which RT floor and runs are intended?'
+  deviations:
+  - 'Assumed: HS>LS from RT above 0.01 s and the average from RT above 0.001 s, as the columns of the
+    paper''s table are defined, in S2 with all runs.'
+  - Sample S2, the 46 participants of the paper's group table (total_df_n46.xlsx). The Methods rules applied
+    to the dataset (S1) give 48, which adds 1002 and 1007; both lack the AUDIT questionnaire. Results
+    for S1, and for S1 without 1245 (S1b), are shown.
+findings:
+- kind: metadata_error
+  statement: The item labels of the BIS/BAS table do not fit its columns. The sidecar labels columns 1
+    to 7 as BIS items and 8 to 20 as BAS items. The values follow the order of the published scale without
+    its four filler items, where the BAS items are columns 2, 3, 4, 5, 7, 8, 9, 11, 12, 14, 16, 17 and
+    19. Summed in that order they equal the lab's own BAS total for 59 of 59 participants, and for 11
+    by the labels. By the labels the alpha of BIS is -0.61, by the published order 0.69. Scores computed
+    from the sidecar are wrong, and nothing in the files says so.
+  about: data
+  severity: critical
+  versions:
+  - 1.0.0
+  - 1.1.0
+  - 1.1.1
+  - 1.1.2
+  - 1.1.3
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: finding-bisbas-labels
+- kind: metadata_insufficient
+  statement: The reaction times of the MID task are not in the events files. They are in MATLAB logs (sourcedata/sub-*/run-*_output.mat)
+    whose fields are not described, and the condition codes 1 to 5 in sourcedata/timing have no names.
+    No snapshot has an events sidecar for the MID task, and sourcedata/README is a placeholder.
+  about: data
+  severity: major
+  versions:
+  - 1.0.0
+  - 1.1.0
+  - 1.1.1
+  - 1.1.2
+  - 1.1.3
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: finding-mid-rt-undocumented
+- kind: other
+  statement: Two MID logs have mostly or often implausible reaction times. 36 of 50 trials of 1245 run
+    2 and 33 of 75 trials of 3210 run 1 have a reaction time above 0 and up to 10 ms, and 67 of these
+    69 are scored as hits. In the other runs at most 10% of trials are like this. The files do not mention
+    it.
+  about: data
+  severity: major
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: finding-near-zero-rts
+- kind: data_missing
+  statement: Five MID runs with images have an events file without rows (1253, 1282, 3101 and 3122 run
+    1, and 1286 run 2). The README of 1.1.3 lists them. Logs hold the trials of the first four, with one
+    outcome missing in 1253, 3101 and 3122, and there is no log for 1286 run 2.
+  about: data
+  severity: major
+  versions:
+  - 1.0.0
+  - 1.1.0
+  - 1.1.1
+  - 1.1.2
+  - 1.1.3
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: finding-empty-mid-events
+- kind: other
+  statement: The MID runs have 265 volumes with 50 trials (46 of the 73 runs processed) or 398 volumes
+    with 75 trials (27 runs), where the paper describes runs of 292 volumes. The dataset does not describe
+    the two versions. Participants with 75 trials have one run, which explains most of the participants
+    with a single run.
+  about: data
+  severity: minor
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: finding-mid-run-lengths
+- kind: other
+  statement: The MID log of 3223 is stored a second time in a nested folder of the same name (sourcedata/sub-3223/sub-3223).
+  about: data
+  severity: minor
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: finding-duplicate-log
+- kind: code_mismatch
+  statement: 'In the group table that the paper''s models read (code/total_df_n46.xlsx at commit e546e42),
+    the columns of a row do not all belong to one participant. Reward sensitivity, TEPS and V_beta equal
+    the values of the participant named in the row in 46 of 46 rows. The condition medians and the new
+    RT measures equal those of a different participant in 46 of 46 rows. The z-statistic columns correlate
+    with this attempt''s values at 0.66 to 0.82 (LargeLoss aside) when matched to the participant of the
+    row''s reaction times, and at -0.29 to 0.01 when matched to the row''s own; this part is statistical,
+    as the images were processed differently. The table as it is gives the printed connectivity interactions
+    exactly (t = -2.570, -2.825 and 2.767). With reward sensitivity of the participant whose reaction
+    times are in the row they are t = -0.585, -0.053 and -0.447. Question for the authors: is the order
+    of the rows as intended?'
+  about: paper
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: finding-table-order
+- kind: code_mismatch
+  statement: 'The consummatory TEPS score in the paper''s table is the sum of nine items, the scale''s
+    eight and item 6, an item of the anticipatory subscale that TEPSa holds as well. Question for the
+    authors: was this intended? It decides the outcome of consummatory-pleasure-main-effect and teps-subscales-correlated.'
+  about: paper
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: finding-table-order
+- kind: code_mismatch
+  statement: The connectivity column named LargeLoss correlates with this attempt's Small Gain at 0.82
+    and with its Large Loss at 0.32, matched to the participant of the row's reaction times. gen_zstats.sh
+    takes contrast 3, which is Small Gain in the nPPI template.
+  about: paper
+  notebook: reproduce_wyngaarden_2026.ipynb
+  output: finding-table-order
+- kind: methods_unavailable
+  statement: 'The threshold of the ventral striatum mask is not given, and seed-VS.nii.gz is not in the
+    paper''s repository. Question for the authors: which file was used? A file of that name from the lab''s
+    earlier repository was assumed, and it bears on fig3-vs-large-gain-highest.'
+  about: paper
+- kind: methods_unavailable
+  statement: 'The Methods give 48 participants and the analyses have 46, which are not listed. The paper''s
+    table adds up with the Methods rules when 1002 and 1007, who lack the AUDIT questionnaire, are left
+    out. Question for the authors: is that the reason? The sample decides rt-other-pairs-null.'
+  about: paper
+- kind: methods_unavailable
+  statement: 'The paper does not say which reaction times count as responses. Its notebooks use 0.01 s
+    and 0.001 s, and its table mixes the two. Question for the authors: which is intended, and should
+    runs that fail the quality rule be left out? This decides rt-large-gain-faster and motivation-not-correlated-with-average-rt.'
+  about: paper
