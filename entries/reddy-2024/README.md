@@ -8,7 +8,7 @@ fMRI of 15 adults during brushing of the right hand, the left hand and the right
 |---|---|
 | Brushing of the right hand, left hand and right foot each gives significant group-level activation in the contralateral primary somatosensory cortex (S1). | Reproduced |
 | In S1, right-foot activity lies next to the inter-hemispheric fissure and right-hand activity lies lateral to it, as in the sensory homunculus. | Reproduced |
-| All three stimuli activate the secondary somatosensory cortex (S2), bilaterally for either hand and only contralaterally for the right foot. | Reproduced |
+| All three stimuli activate the secondary somatosensory cortex (S2), bilaterally for either hand and only contralaterally for the right foot. | Partially reproduced |
 | In the contralateral S2, right-foot activation is medial to right-hand activation. | Reproduced |
 | The right-hand stimulus also activates a small region next to the inter-hemispheric fissure, in the leg and foot part of S1. | Reproduced |
 | All three stimuli give significant activation in the contralateral primary motor cortex (M1), in the precentral gyrus. | Reproduced |
@@ -26,7 +26,7 @@ fMRI of 15 adults during brushing of the right hand, the left hand and the right
 | In the whole-brain analysis the right-foot stimulus gives no significant cluster in the brainstem. | Not reproduced |
 | The brainstem-specific analysis finds significant activation in the medulla for the right hand, the left hand and the right foot, each on the side of the stimulus. | Partially reproduced |
 | Hand activation in the medulla lies in the ipsilateral cuneate nuclei, and foot activation in the ipsilateral gracile nucleus. | Blocked: data missing |
-| The significant medullary clusters of the three stimuli are distinct, except for one voxel shared by the right hand and the right foot. | Reproduced |
+| The significant medullary clusters of the three stimuli are distinct, except for one voxel shared by the right hand and the right foot. | Partially reproduced |
 | In the medulla, right-hand activation is lateral and inferior to right-foot activation. | Reproduced |
 | Paired whole-brain tests of right against left hand, in both directions, give results similar to the tests of each hand against rest. | Reproduced |
 | In the brainstem-specific paired tests, right hand over left hand gives significant activation and left hand over right hand does not. | Partially reproduced |
@@ -40,10 +40,15 @@ fMRI of 15 adults during brushing of the right hand, the left hand and the right
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
 differences from the paper's method.
 
+**What the outcomes depend on.** The paper does not say how the cluster threshold was set. The outcomes of eight claims
+change when the smoothness of the residuals is measured in MNI space and not in functional space. The notebook shows each
+outcome under both, and under two other ways of treating the distortion during registration.
+
 **Checks of the data.** Participants, scans and volumes agree with the paper. The degrees of freedom show that the
-component labels are the ones the paper used. The response follows the stored block times in 57 of 60 scans; in three it
+component labels fit the ones the paper used. The response follows the stored block times in 57 of 60 scans; in three it
 could not be established. The two runs of a stimulus are stored in different spaces. The distortion correction
-of the combined series appears to be applied in the wrong direction. The notebook shows each of these.
+of the combined series appears to be applied in the wrong direction. The registration to the standard brain is shown for
+every subject. The notebook shows each of these.
 
 - `reproduce_reddy_2024.ipynb`: the analysis. It takes about 50 minutes with four processes, most of it
   the subject models and registrations.

@@ -12,14 +12,18 @@ methods are written here. Where each part comes from:
   negative), noise independent between runs (Methods, Subject-level model; x.GLM_REML_ICA.sh).
 - design: x.GLM_REML_ICA.sh, run by run Legendre polynomials to order 4, motion, rejected components
   padded with zeros, and the task.
-- bbr: boundary-based registration, the method of FSL's epi_reg (Methods, Whole-brain analysis).
+- bbr: boundary-based registration, the method of FSL's epi_reg (Methods, Whole-brain analysis), on the
+  functional image unwarped with the field map, as the paper's "epi_reg with field map unwarping". Direction
+  -y: the scans' metadata give it (j-), and the authors' script (PreProc_BRAIN, x.PreProc_TissueReg_func2anat_fmap.sh)
+  says to try y and -y and keep the one that registers better, which is -y here (notebook, finding-distortion-direction).
+- y_warp, inverse_shift: that unwarping as a displacement field, so that maps are interpolated once (applywarp).
 - anat_to_mni: ANTs affine and SyN in place of flirt and fnirt (a deviation: fnirt is not in Python).
 - mema: port of the one-sample path of AFNI's 3dMEMA.R (rmaB, AFNI_23.2.12) with the options of
   x.GLM_Group_WholeBrain.sh (-max_zeros 0.25 -model_outliers, Knapp-Hartung on by default).
 - tfce, randomise: FSL randomise -1 -T -n 1024 (x.GLM_Group_Brainstem.sh): H = 2, E = 0.5,
   neighbours by faces (randomise's default), steps of a hundredth of the observed maximum, all 1024
   sign flips of ten subjects.
-- acf_params, clustsim: 3dFWHMx and 3dClustSim.
+- smoothness, clustsim: 3dFWHMx and 3dClustSim.
 """
 import os
 for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS",
@@ -186,6 +190,8 @@ def atlases():
     for n, (l, r) in names.items():
         R["cbl_a_" + n] = (cm == l + 1) | (cm == r + 1)
         R["cbl_b_" + n] = (cp[l] >= 50) | (cp[r] >= 50)
+    R["cbl_any"] = cm > 0                                         # any lobule or vermis part of the SUIT atlas
+    R["cbl_any50"] = np.any([cp[i] >= 50 for i in cp], 0)
     shape = post.shape
     th = nib.as_closest_canonical(nifti(_http(THOMAS).content))
     grid = np.stack(np.meshgrid(*[np.arange(n) for n in shape], indexing="ij"), 0).reshape(3, -1)
@@ -476,13 +482,14 @@ def gls(Y, X, starts=(0, NVOL), chunk=4096, want=("t",)):
 def _ants(vol, aff):
     import ants
     # antspyx takes the seed of its registrations from this setting only (an argument `random_seed` is ignored)
-    ants.config.set_ants_deterministic(True, 1)
+    ants.config.set_ants_deterministic(True, REG_SEED)
     im = nib.Nifti1Image(np.asarray(vol, np.float32), aff)
     im.header.set_xyzt_units("mm", "sec")
     return ants.from_nibabel_nifti(im) if hasattr(ants, "from_nibabel_nifti") else ants.from_nibabel(im)
 
 
 LPS = np.diag([-1, -1, 1, 1.0])
+REG_SEED = zlib.crc32(b"reddy-2024/s1-contralateral") % 2 ** 31      # an ITK seed is a signed 32-bit integer
 
 
 def itk_affine(M, path):
@@ -543,18 +550,52 @@ def rigid_start(epi, eaff, brain2, tmp):
     return np.linalg.inv(_ants_matrix(r["fwdtransforms"][0]))
 
 
-def to_mni(vol, aff, A, func2t1, fix, tmp, interp="linear"):
-    """Move a functional-space map to the 1 mm template through the concatenated transforms."""
-    import ants
-    f = itk_affine(np.linalg.inv(func2t1), tmp + "f2t.txt")
-    return ants.apply_transforms(fix, _ants(vol, aff), A["fwd"] + [f], interpolator=interp).numpy()
+def y_warp(shift, aff, path):
+    """Displacement field (ITK, LPS mm) that adds `shift` voxels (z, y, x array) along the phase-encoding axis."""
+    d = shift.transpose(2, 1, 0)[..., None, None] * (aff[:3, 1] * [-1, -1, 1]).astype(np.float32)
+    im = nib.Nifti1Image(d.astype(np.float32), aff)
+    im.header.set_intent(1007); im.header.set_xyzt_units("mm", "sec")
+    nib.save(im, path)
+    return path
 
 
-def from_mni(vol, tpl_aff, A, func2t1, ref, ref_aff, tmp, interp="linear"):
+def inverse_shift(shift, iters=40):
+    """e with e(y) = -shift(y + e(y)): from distorted to undistorted position, by damped fixed-point iteration."""
+    ny = shift.shape[1]
+    e = -shift
+    for _ in range(iters):
+        y = np.clip(np.arange(ny)[None, :, None] + e, 0, ny - 1.001)
+        k = np.floor(y).astype(int); f = y - k
+        e = 0.5 * e - 0.5 * (np.take_along_axis(shift, k, 1) * (1 - f) + np.take_along_axis(shift, k + 1, 1) * f)
+    return e.astype(np.float32)
+
+
+def to_mni(vol, aff, A, func2t1, fix, tmp, interp="linear", shift=None):
+    """Move a functional-space map to the 1 mm template through the concatenated transforms. `shift`: the unwarping,
+    where the image is to be sampled relative to the undistorted position (voxels)."""
     import ants
-    f = itk_affine(func2t1, tmp + "t2f.txt")
-    return ants.apply_transforms(_ants(ref, ref_aff), _ants(vol, tpl_aff), [f] + A["inv"],
-                                 whichtoinvert=[False, True, False], interpolator=interp).numpy()
+    f = [itk_affine(np.linalg.inv(func2t1), tmp + "f2t.txt")]
+    if shift is not None:
+        f.append(y_warp(shift, aff, tmp + "unwarp.nii.gz"))
+    return ants.apply_transforms(fix, _ants(vol, aff), A["fwd"] + f, interpolator=interp).numpy()
+
+
+def from_mni(vol, tpl_aff, A, func2t1, ref, ref_aff, tmp, interp="linear", inv=None):
+    """The other way; `inv` is the inverse_shift of the unwarping."""
+    import ants
+    f = [itk_affine(func2t1, tmp + "t2f.txt")]
+    if inv is not None:
+        f.insert(0, y_warp(inv, ref_aff, tmp + "warp.nii.gz"))
+    return ants.apply_transforms(_ants(ref, ref_aff), _ants(vol, tpl_aff), f + A["inv"],
+                                 whichtoinvert=[False] * len(f) + [True, False], interpolator=interp).numpy()
+
+
+def mutual_info(a, b, bins=16):
+    """Mutual information (nats) of two lists of intensities, each cut into bins of equal count."""
+    q = lambda v: np.searchsorted(np.percentile(v, np.linspace(0, 100, bins + 1)[1:-1]), v)
+    h = np.bincount(q(a) * bins + q(b), minlength=bins ** 2).reshape(bins, bins) / len(a)
+    e = np.outer(h.sum(1), h.sum(0)); k = h > 0
+    return float((h[k] * np.log(h[k] / e[k])).sum())
 
 
 def wm_points(n4, aff, brain, n=40000):
@@ -634,16 +675,22 @@ def smoothness(vols, mask, vox, rmax=14):
     off = [(i, j, k) for i in range(0, int(rmax / vox[0]) + 1) for j in range(0, int(rmax / vox[1]) + 1)
            for k in range(0, int(rmax / vox[2]) + 1) if 0 < np.linalg.norm(np.multiply((i, j, k), vox)) <= rmax
            and (min(vox) > 1.2 or (i % 2 == j % 2 == k % 2 == 0) or i + j + k <= 2)]
-    r, rho = [], []
-    fw = []
-    V = [(v - v[mask].mean()) * m for v in vols]
+    lo, hi = np.argwhere(mask).min(0), np.argwhere(mask).max(0) + 1
+    box = tuple(slice(p, q) for p, q in zip(lo, hi))
+    V = [((v - v[mask].mean()) * m)[box].astype(np.float64) for v in vols]
+    m, mask = m[box].astype(np.float64), mask[box]
+    shape = [sfft.next_fast_len(n + int(np.ceil(rmax / h)) + 1, real=True) for n, h in zip(mask.shape, vox)]
+    auto = lambda v: sfft.irfftn(np.abs(sfft.rfftn(v, shape)) ** 2, shape)     # sum over pairs at every offset
+    pairs = auto(m)
+    cross = [auto(v) for v in V]
     v0 = np.mean([(v[mask] ** 2).mean() for v in V])
+    r, rho, fw = [], [], []
     for o in off:
-        A = tuple(slice(0, n - d) for n, d in zip(mask.shape, o)); B = tuple(slice(d, None) for d in o)
-        both = mask[A] & mask[B]
         r.append(np.linalg.norm(np.multiply(o, vox)))
-        rho.append(np.mean([(v[A] * v[B])[both].mean() for v in V]) / v0)
+        rho.append(np.mean([c[o] / pairs[o] for c in cross]) / v0)
         if sum(o) == 1:
+            A = tuple(slice(0, n - d) for n, d in zip(mask.shape, o)); B = tuple(slice(d, None) for d in o)
+            both = mask[A] & mask[B]
             ax = int(np.argmax(o))
             d2 = np.mean([((v[B] - v[A])[both] ** 2).mean() for v in V]) / v0
             fw.append((ax, 2.35482 * vox[ax] * np.sqrt(-1 / (4 * np.log(max(1 - 0.5 * d2, 1e-3))))))
@@ -787,8 +834,8 @@ def _mema(Y, V, need):
 
 
 def mema(betas, ts, mask, max_zeros=0.25):
-    """One-sample 3dMEMA on beta and t maps (subjects first) in the mask. Returns beta and t volumes (df = n - 1)."""
-    Y = np.stack([b[mask] for b in betas]); T = np.stack([t[mask] for t in ts])
+    """One-sample 3dMEMA on beta and t maps (subjects first; volumes, or the values in the mask). Returns beta and t volumes (df = n - 1)."""
+    Y, T = (np.stack([v if v.ndim == 1 else v[mask] for v in q]) for q in (betas, ts))
     bad = (np.abs(Y) < 1e-16) | (np.abs(T) < 1e-16)
     V = np.where(bad, 1e8, (Y / np.where(bad, 1, T)) ** 2)
     V[V < 1e-16] = 1e8
@@ -855,8 +902,8 @@ def _flips(Y, nbr):
 
 
 def randomise(maps, mask, connectivity=6):
-    """FSL randomise -1 -T on maps (subjects first): t, and FWE-corrected p (TFCE) over all sign flips."""
-    Y = np.stack([m[mask] for m in maps]).astype(np.float64)
+    """FSL randomise -1 -T on maps (subjects first; volumes, or the values in the mask): t, and FWE-corrected p (TFCE) over all sign flips."""
+    Y = np.stack([m if m.ndim == 1 else m[mask] for m in maps]).astype(np.float64)
     idx = np.argwhere(mask); num = -np.ones(np.add(mask.shape, 2), np.int32)
     num[tuple((idx + 1).T)] = np.arange(len(idx))
     lim = {6: 1, 18: 2, 26: 3}[connectivity]
@@ -894,7 +941,8 @@ def subject(sub, work):
     t0 = time.time()
     tpl, ta, tm, keep = work["tpl"], work["aff"], work["brain"], work["keep"]
     ev = {k: tsv(f"task-{v}_events.tsv") for k, v in STIMS.items()}
-    out = dict(sub=sub, qc=[], tsnr=[], warp=[], maps={}, native={}, t2s=[], smooth=[], time={})
+    out = dict(sub=sub, qc=[], tsnr=[], warp=[], maps={}, variants={"rigid": {}, "twice": {}}, native={}, t2s=[], smooth=[], time={}, reg={})
+    ax_, sg_ = work["views"]                                     # an axial and a sagittal cut through the medulla
     with tempfile.TemporaryDirectory() as td:
         tmp = td + "/"
         t1, a1 = volume(f"{sub}/anat/{sub}_T1w.nii.gz")
@@ -904,8 +952,10 @@ def subject(sub, work):
                                       interpolator="nearestNeighbor").numpy() > 0
         pts, nrm, _ = wm_points(A["n4"], A["aff"], brain)
         w = ants.apply_transforms(A["fix"], A["mov"], A["fwd"]).numpy()
-        out["t1_mni"] = w[91].astype(np.float32)
-        out["t1_corr"] = float(np.corrcoef(w[tm > 0], tpl[tm > 0])[0, 1])
+        out["reg"]["T1"] = (w[ax_], w[sg_])
+        out["reg"]["t1_corr"] = float(np.corrcoef(w[tm > 0], tpl[tm > 0])[0, 1])
+        near = work["near"]                                      # the medulla mask and 6 mm around it
+        out["reg"]["t1_corr_medulla"] = float(np.corrcoef(w[near], tpl[near])[0, 1])
         out["time"]["anat"] = time.time() - t0
         import ants
         brain2 = ants.resample_image(A["mov"].new_image_like((A["n4"] * brain).astype(np.float32)), (2, 2, 2), False, 0)
@@ -928,7 +978,14 @@ def subject(sub, work):
             e2, _ = series(func_path(sub, st, run, 2), NDROP)
             e2 = resample_series(e2, af1, par, c)
             img = np.where(mk, mean, 0).transpose(2, 1, 0)
-            f2t, c0, c1, _ = bbr(img, aff, pts, nrm, rigid_start(img, aff, brain2, tmp))
+            # epi_reg with field map unwarping, direction -y: the image is sampled at y - sh (M3)
+            un = -sh; inv_un = inverse_shift(un)
+            imu = unwarp(np.where(mk, mean, 0), un)[0].transpose(2, 1, 0)
+            f2t, c0, c1, _ = bbr(imu, aff, pts, nrm, rigid_start(imu, aff, brain2, tmp))
+            rigid, _, cr, _ = bbr(img, aff, pts, nrm, f2t)        # variant without unwarping
+            full = None
+            if run == 1:                                         # variant: twice the shift taken back (the deposited correction undone, then corrected)
+                full, _, cf, _ = bbr(unwarp(np.where(mk, mean, 0), 2 * un)[0].transpose(2, 1, 0), aff, pts, nrm, f2t)
             # sign of the distortion correction: which one the deposited series carries
             tc = {}
             vx = np.flatnonzero(mk.ravel())[::5]
@@ -947,12 +1004,12 @@ def subject(sub, work):
                     for al in als:
                         u_ = unwarp(im_, al * sh)[0].transpose(2, 1, 0)
                         out["warp"].append(dict(sub=sub, run=run, image=name, alpha=al,
-                                                cost=bbr(u_, aff, pts[::4], nrm[::4], f2t)[2]))
+                                                cost=bbr(u_, aff, pts[::4], nrm[::4], rigid)[2]))
             del e2
             e2m = u.mean(0); se = u[:, mk]; del u                  # sign +1, the deposited one (checked in the notebook)
             rej, nc = components(sub, st, run)
             bs = from_mni(work["brainstem"].astype(np.float32), ta, A, f2t, mean.transpose(2, 1, 0), aff, tmp,
-                          "nearestNeighbor").transpose(2, 1, 0) > 0
+                          "nearestNeighbor", inv_un).transpose(2, 1, 0) > 0
             row = dict(sub=sub, stim=st, run=run, n_comp=nc, n_rej=rej.shape[1])
             for name, yy, r in (("SE", se, None), ("ME-OC", oc, None), ("ME-ICA", oc, [rej])):
                 mu = yy.mean(0); good = mu > 0
@@ -964,14 +1021,21 @@ def subject(sub, work):
             out["tsnr"].append(row)
             del se, g, yy
             ts = t2star(np.stack([e1m, e2m, e3m])) * mk
-            out["t2s"].append((st, run, to_mni(ts.transpose(2, 1, 0), aff, A, f2t, A["fix"], tmp)[keep].astype(np.float32)))
-            out["qc"].append(dict(sub=sub, stim=st, run=run, voxels=int(mk.sum()), vols=len(oc), bbr_start=c0, bbr=c1,
+            out["t2s"].append((st, run, to_mni(ts.transpose(2, 1, 0), aff, A, f2t, A["fix"], tmp, shift=un)[keep].astype(np.float32)))
+            if run == 1:
+                fm = {k: to_mni(img, aff, A, m_, A["fix"], tmp, shift=s_) for k, m_, s_ in
+                      (("unwarped", f2t, un), ("rigid", rigid, None), ("twice", full, 2 * un))}
+                out["reg"][st] = {k: (v[ax_], v[sg_]) for k, v in fm.items()}
+                out["reg"][st]["mi"] = {k: mutual_info(v[near], w[near]) for k, v in fm.items()}
+                out["reg"][st]["cost"] = dict(unwarped=c1, rigid=cr, twice=cf)
+                del fm
+            out["qc"].append(dict(sub=sub, stim=st, run=run, voxels=int(mk.sum()), vols=len(oc), bbr_start=c0, bbr=c1, bbr_rigid=cr,
                                   **{f"tcorr{s:+d}": tc[s] for s in tc},
                                   rot=float(np.degrees(np.ptp(par[:, :3], 0).max())), trans=float(np.ptp(par[:, 3:], 0).max()),
                                   bs_vox=int((bs & mk).sum()), bs_all=int(bs.sum()),
                                   shift99=float(np.percentile(np.abs(sh[mk]), 99)),
                                   sb_own=float(np.corrcoef(mean[mk], e2m[mk])[0, 1]), seconds=time.time() - t1_))
-            S[st, run] = dict(oc=oc, mk=mk, aff=aff, f2t=f2t, par=par, rej=rej, mean=mean)
+            S[st, run] = dict(oc=oc, mk=mk, aff=aff, f2t=f2t, rigid=rigid, full=full, un=un, inv_un=inv_un, par=par, rej=rej, mean=mean)
             if run == 1:
                 continue
             a, b = S.pop((st, 1)), S.pop((st, 2))
@@ -992,8 +1056,11 @@ def subject(sub, work):
             g = gls(Y, X, (0, NVOL, 2 * NVOL), want=("t", "resid"))
             full = lambda v: _fill(mk, v)
             bm, tmn = full(g["beta"]), full(g["t"])
-            q = lambda v, it="linear": to_mni(v.transpose(2, 1, 0), a["aff"], A, a["f2t"], A["fix"], tmp, it).astype(np.float32)
+            q = lambda v: to_mni(v.transpose(2, 1, 0), a["aff"], A, a["f2t"], A["fix"], tmp, shift=a["un"]).astype(np.float32)
             out["maps"][st] = (q(bm)[keep], q(tmn)[keep])
+            for k_, m_, s_ in (("rigid", a["rigid"], None), ("twice", a["full"], 2 * a["un"])):
+                out["variants"][k_][st] = tuple(to_mni(v.transpose(2, 1, 0), a["aff"], A, m_, A["fix"], tmp, shift=s_)
+                                                .astype(np.float32)[keep] for v in (bm, tmn))
             z = g["resid"] / g["resid"].std(0)
             pick = np.linspace(5, len(z) - 6, 6).astype(int)
             vols = [full(z[i]) for i in pick]
@@ -1004,7 +1071,7 @@ def subject(sub, work):
             out["smooth"].append(dict(sub=sub, stim=st, **{f"native_{k}": v for k, v in zip("abc", sn[0])}, native_fwhm=sn[1],
                                       **{f"mni_{k}": v for k, v in zip("abc", sm[0])}, mni_fwhm=sm[1]))
             disp = apply_affine(R2, pts) - apply_affine(R, pts)
-            out["native"][st] = dict(t=tmn, beta=bm, mask=mk, aff=a["aff"], f2t=a["f2t"], dof=g["dof"], npar=X.shape[1],
+            out["native"][st] = dict(t=tmn, beta=bm, mask=mk, aff=a["aff"], f2t=a["f2t"], un=a["un"], inv_un=a["inv_un"], dof=g["dof"], npar=X.shape[1],
                                      run2_corr=(float(np.corrcoef(a["mean"][mk], b["mean"][mk])[0, 1]),
                                                 float(np.corrcoef(a["mean"][mk], first[0][mk])[0, 1]),
                                                 float(np.corrcoef(a["mean"][mk], m2mean[mk])[0, 1])),
@@ -1019,11 +1086,13 @@ def subject(sub, work):
                 P = out["native"][st]
                 T = np.linalg.inv(P["aff"]) @ np.linalg.inv(P["f2t"]) @ N["f2t"] @ N["aff"]
                 K, J, I = np.meshgrid(*[np.arange(n) for n in sh_], indexing="ij")
-                ijk = T[:3, :3] @ np.stack([I.ravel(), J.ravel(), K.ravel()]) + T[:3, 3:4]
+                # from the right-hand scan to its undistorted position, to the other scan, and back to its distorted one
+                ijk = T[:3, :3] @ np.stack([I.ravel(), (J + N["inv_un"]).ravel(), K.ravel()]) + T[:3, 3:4]
+                ijk[1] += ndimage.map_coordinates(P["un"], ijk[::-1], order=1, mode="nearest")
                 P["near"] = ijk.round().astype(np.int16)
             N["regions"] = {k: from_mni(v.astype(np.float32), ta, A, N["f2t"], np.zeros(sh_[::-1]), N["aff"], tmp,
-                                        "nearestNeighbor").transpose(2, 1, 0) > 0.5 for k, v in work["regions"].items()}
-            x = from_mni(work["x"], ta, A, N["f2t"], np.zeros(sh_[::-1]), N["aff"], tmp).transpose(2, 1, 0)
+                                        "nearestNeighbor", N["inv_un"]).transpose(2, 1, 0) > 0.5 for k, v in work["regions"].items()}
+            x = from_mni(work["x"], ta, A, N["f2t"], np.zeros(sh_[::-1]), N["aff"], tmp, inv=N["inv_un"]).transpose(2, 1, 0)
             N["x"] = x
     out["time"]["all"] = time.time() - t0
     out["rss"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
@@ -1090,7 +1159,11 @@ def workspace(R, aff):
     for v in "ab":
         reg["cbl_" + v] = np.any([R[f"cbl_{v}_{n}"] for n in ("I-IV", "V", "VI", "VIIIa", "VIIIb")], 0)
     x = apply_affine(aff, np.c_[np.arange(tpl.shape[0]), np.zeros((tpl.shape[0], 2))])[:, 0]
-    return dict(tpl=tpl, aff=ta, brain=tm, keep=tm | bsx, brainstem=bsx, regions=reg,
+    vox = lambda ax, mm: int(round(mm - ta[ax, 3]))
+    views = ((slice(vox(0, -36), vox(0, 37)), slice(vox(1, -72), vox(1, -9)), vox(2, -60)),
+             (vox(0, 2), slice(vox(1, -80), vox(1, 1)), slice(0, vox(2, 0))))
+    near = ndimage.binary_dilation(R["medulla"], iterations=6)
+    return dict(tpl=tpl, aff=ta, brain=tm, keep=tm | bsx, brainstem=bsx, regions=reg, views=views, near=near,
                 x=np.ascontiguousarray(np.broadcast_to(x[:, None, None], tpl.shape).astype(np.float32)))
 
 
@@ -1127,6 +1200,17 @@ class Maps:
         if k not in self.cache:
             self.cache[k] = clusters(self.t[key], self.mask, self.tcrit, k[2], r[1]).astype(np.int16)
         return self.cache[k]
+
+    def sizes(self, key, region, nn=1, top=4):
+        """Clusters above the voxel threshold, before any size threshold, with voxels in `region`:
+        [(cluster size, voxels in region)], the ones with most voxels there first."""
+        k = (key, "all", nn)
+        if k not in self.cache:
+            lab = ndimage.label((self.t[key] > self.tcrit) & self.mask, ndimage.generate_binary_structure(3, nn))[0]
+            self.cache[k] = (lab.astype(np.int32), np.bincount(lab.ravel()))
+        lab, size = self.cache[k]
+        c = np.bincount(lab[region], minlength=len(size)); c[0] = 0
+        return [(int(size[i]), int(c[i])) for i in np.argsort(-c, kind="stable")[:top] if c[i]]
 
     def n(self, key, region, r=(0, 1, 0)):
         return int((self.lab(key, r)[region] > 0).sum())
