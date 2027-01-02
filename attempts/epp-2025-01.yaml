@@ -1,0 +1,1395 @@
+schema_version: 3
+id: epp-2025-01
+datasets:
+- archive: openneuro
+  id: ds004873
+  version: 2.0.7
+  doi: 10.18112/openneuro.ds004873.v2.0.7
+  relation: primary
+paper: doi:10.1038/s41593-025-02132-9
+date: 2027-01-01
+entry: epp-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53197649612
+inputs:
+- what: The paper's analysis code. Volume lists of each condition, the formulas and constants of CMRO2,
+    OEF and R2', the PLS input, the thresholds and limits it applies, and the order of its medians.
+  source: https://github.com/NeuroenergeticsLab/two_modes_of_hemodynamics at commit 1b22c2cb03bab0d5cf70da6a45c4d720194dc523
+- what: Glasser atlas of 360 cortical regions in MNI space, for the fit of alpha, the regional OEF and
+    one reading of the CBV changes.
+  source: https://github.com/brainspaces/glasser360 at commit f6ebdcbb9c593ade50882ec98a466177e17cb9f8
+- what: VENAT_DensityMap.nii.gz, the venous density map of the VENAT atlas.
+  source: doi:10.6084/m9.figshare.7205960.v4
+- what: Peak coordinates of the PET blood flow decreases of Shulman et al. (1997), as reprinted in Table
+    1 of Raichle et al. (2001).
+  source: doi:10.1073/pnas.98.2.676
+- what: PET oxygen extraction fraction of grey matter, 0.40 +- 0.07, and the statement that regions lie
+    within 5% of it, from Hyder et al. (2016).
+  source: doi:10.1177/0271678X15625349
+outcomes:
+- claim: table1-gm-baseline-values
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:table1-gm-baseline-values
+  measured:
+  - 5.45
+  - 4.86
+  - 0.39
+  - 44.2
+  - 127.4
+  notes: With the code's CBF scaling (1/0.75) and its average over subject-condition values, R2' is 5.45
+    per s, CBV 4.86%, OEF 0.391, CBF 44.2 ml/100g/min and CMRO2 127.4 umol/100g/min, all within tolerance.
+    The other three readings are within tolerance too; the Methods' factor of 1.25 gives CBF 41.4 and
+    CMRO2 119.5.
+  deviations:
+  - Grey matter maps in T2 space are missing for 17 subjects and were segmented here from the T2 map and
+    the fitted T2-to-T1w matrix, at a threshold set on the 23 stored maps.
+- claim: fig2a-pls-first-latent-variable
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig2a-pls-first-latent-variable
+  notes: BOLD (both baselines), CBF, T2* and CMRO2 have P < 0.001 (0.00033 to 0.00067 over five seeds).
+    CBV, with 10 subjects, has P = 0.049 (0.046 to 0.051 over five seeds), not below 0.001. All 1,024
+    exchanges of the 10 subjects give P = 0.0488, and 10 subjects cannot give a P below 0.002, so the
+    paper's P < 0.001 for CBV cannot come from the exchange of conditions within subjects that is used
+    here.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - pyls is replaced by the same arithmetic written out for one group and two conditions.
+- claim: fig2b-calc-positive-canonical
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig2b-calc-positive-canonical
+  measured:
+  - 0.359
+  - 6.5
+  - 3.07
+  - 2.12
+  notes: In the CALC-positive mask BOLD rises by 0.359%, CBF by 6.50% and CMRO2 by 3.07%, and the ratio
+    of the medians is 2.12, all within tolerance (single baseline; the voxelwise baseline gives 0.362,
+    6.53, 3.07 and 2.13). The median of the voxels' own ratios is 1.11, outside tolerance, so the printed
+    2.1 is the ratio of the medians. The five seeds give the same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+- claim: fig2b-calc-negative-near-zero
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig2b-calc-negative-near-zero
+  measured:
+  - -0.262
+  - 73.1
+  notes: BOLD falls by 0.262%, 73.1% of the positive amplitude, both within tolerance. CBF changes by
+    -0.86% and CMRO2 by +0.49%, both inside 1% of zero; the panel of Fig. S1a prints -0.83% and +0.43%.
+    The voxelwise baseline gives -0.255%, 70.5%, -0.86% and +0.57%. The five seeds give the same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+- claim: fig2c-native-calc-positive
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig2c-native-calc-positive
+  measured:
+  - 0.723
+  - 7.64
+  - 2.93
+  - 5.37
+  - 6.75
+  notes: In the stored first-level masks, 39 subjects, the median over subjects is +0.723% for BOLD, +7.64%
+    or 2.93 ml/100g/min for CBF (P = 4.7e-08) and +5.37% or 6.75 umol/100g/min for CMRO2 (P = 2.0e-05),
+    all within tolerance with the code's 1/0.75 scaling and the signal taken over the mask first. Masks
+    from the GLM run here give the same percent changes but 3.93 ml and 4.99 umol, outside tolerance.
+  deviations:
+  - Grey matter maps in T2 space are missing for 17 subjects and were segmented here from the T2 map and
+    the fitted T2-to-T1w matrix, at a threshold set on the 23 stored maps.
+  - 39 subjects, as sub-p067 has no preprocessed BOLD and no first-level map.
+  - The stored first-level maps of sub-p030, p033, p048 and p064 do not match the BOLD of the same subjects;
+    they are used as stored.
+- claim: fig2c-native-calc-negative-none
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig2c-native-calc-negative-none
+  measured:
+  - -0.415
+  notes: CBF changes by -1.15% (P = 0.17) and CMRO2 by +0.79% (P = 0.74), neither significant, but OEF
+    rises by 1.48% with P = 0.019, so one of the three absences fails. Stricter masks (z below -3.1 and
+    -4) give the same pattern, with P = 0.007 and 0.003 for OEF. BOLD falls by 0.415% with the signal
+    taken over the mask first and by 0.370% per voxel, the second within tolerance. The criterion names
+    all three P values for reproduced, and CBF or CMRO2 for not reproduced; a failure of OEF alone is
+    recorded as partial.
+  deviations:
+  - Grey matter maps in T2 space are missing for 17 subjects and were segmented here from the T2 map and
+    the fitted T2-to-T1w matrix, at a threshold set on the 23 stored maps.
+  - The stored first-level z maps have no negative values, so the negative masks come from a first-level
+    GLM run here on the stored preprocessed BOLD (6 mm smoothing, 100 s high-pass, motion and displacement
+    estimated from the raw series, CSF, WM and dvars), as the fMRIPrep confounds are not in the dataset.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+  - 39 subjects, as sub-p067 has no preprocessed BOLD.
+- claim: fig2c-no-negative-cbv-t2star
+  outcome: not_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig2c-no-negative-cbv-t2star
+  notes: T2* falls in the CALC-negative masks by 0.41% (29 of 39 subjects, P = 0.0007), so the absence
+    does not hold for T2*. CBV falls by 1.77% in the 9 subjects with a mask and two contrast scans (8
+    of 9, P = 0.11). The T2* fall is also there at stricter thresholds (P = 0.0014 and 0.0010). In the
+    23 subjects whose stored first-level map agrees with the one computed here, P = 0.064.
+  deviations:
+  - Grey matter maps in T2 space are missing for 17 subjects and were segmented here from the T2 map and
+    the fitted T2-to-T1w matrix, at a threshold set on the 23 stored maps.
+  - The stored first-level z maps have no negative values, so the negative masks come from a first-level
+    GLM run here on the stored preprocessed BOLD (6 mm smoothing, 100 s high-pass, motion and displacement
+    estimated from the raw series, CSF, WM and dvars), as the fMRIPrep confounds are not in the dataset.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+  - 39 subjects for T2* and 9 for CBV, as sub-p067 has no preprocessed BOLD.
+- claim: tables1-oef-falls-calc-positive
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:tables1-oef-falls-calc-positive
+  measured:
+  - -0.0119
+  - -3.23
+  notes: OEF falls by 0.0119 or 3.23% (median over 39 subjects, t = -8.13, P = 7.7e-10), both within tolerance.
+    The mean gives 0.0124 and 3.44%, also within. Masks from the GLM run here give 3.56%.
+  deviations:
+  - Grey matter maps in T2 space are missing for 17 subjects and were segmented here from the T2 map and
+    the fitted T2-to-T1w matrix, at a threshold set on the 23 stored maps.
+  - 39 subjects, as sub-p067 has no preprocessed BOLD and no first-level map.
+- claim: fig2d-cluster-counts
+  outcome: not_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig2d-cluster-counts
+  measured:
+  - 11
+  - 7
+  notes: No reading gives 8 positive and 9 negative clusters. With the code's sizes the map has 13 positive
+    and 8 negative regions (single baseline) or 14 and 9 (voxelwise); joining neighbours of one network
+    leaves 11 and 7, or 11 and 8. Over the five seeds the joined counts are 11 positive and 6 to 9 negative.
+    With 1,000 voxels, as the Methods say, 3 positive and no negative regions remain. The regions do not
+    match the code's list of 12 and 11, so its fusion by eye cannot be applied.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Fragments are joined by a rule (same dominant Yeo network, within 6 mm), as the paper fused them by
+    eye.
+- claim: fig2d-cmro2-in-clusters
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig2d-cmro2-in-clusters
+  measured:
+  - 45
+  - 1
+  notes: With the code's baseline and sizes and joined regions, CMRO2 rises significantly in 5 of 11 positive
+    clusters (45%, within tolerance of half) and falls significantly in 1 of 7 negative clusters, a cluster
+    in the VAN whose interval ends at -0.06%. So one of the two parts holds. Over the five seeds the share
+    is 45, 36, 36, 27 and 36% and the falls are 1 each time, so the other four seeds give not reproduced.
+    With the voxelwise baseline the share is 45% under every seed and the falls are 0, 0, 1, 1 and 1.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - The clusters are not the paper's eight and nine (see fig2d-cluster-counts).
+  seed_sensitive: true
+- claim: fig2d-auditory-clusters-opposed
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig2d-auditory-clusters-opposed
+  notes: One negative BOLD cluster lies in auditory cortex on each side. On the left CMRO2 rises by 10.6%
+    (95% interval 5.6 to 14.2) where BOLD falls by 0.22%. On the right it rises by 4.3%, with an interval
+    of -0.4 to 10.5 that includes zero under the claim's seed. Under the other four seeds, and under all
+    five with the voxelwise baseline, both intervals exclude zero, which would be reproduced.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Auditory clusters are those of the somatomotor network with more than 30% of their voxels in a box
+    around Heschl's gyrus and the planum temporale.
+  seed_sensitive: true
+- claim: figs1-glm-masks-confirm
+  outcome: not_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs1-glm-masks-confirm
+  measured:
+  - -0.253
+  - -0.379
+  - -3.07
+  - -2.7
+  notes: In the GLM's negative mask (family-wise error 0.05, one-sided) CMRO2 changes by -0.04% against
+    CTRL, near zero, but CBF by -1.38%, beyond the 1% the criterion allows; the paper's panel has -0.02%
+    and -0.71%. A permutation threshold gives -1.12% (-1.11 to -1.14 over five seeds) and a two-sided
+    test -1.46%. BOLD falls by 0.253% against CTRL and 0.379% against REST, where CBF changes by -3.07%
+    and CMRO2 by -2.70%, all further from zero than printed. The masks here are stricter than the paper's
+    values suggest, as its GLM falls of BOLD are smaller than those of its PLS mask.
+  deviations:
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - The stored first-level z maps have no negative values, so the negative masks come from a first-level
+    GLM run here on the stored preprocessed BOLD (6 mm smoothing, 100 s high-pass, motion and displacement
+    estimated from the raw series, CSF, WM and dvars), as the fMRIPrep confounds are not in the dataset.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+  - 39 subjects against CTRL, as sub-p067 has no preprocessed BOLD.
+  - The paper names neither the level nor the kind of its family-wise correction. Level 0.05 with Bonferroni
+    (one- and two-sided) and with sign-flip permutations were run; none changes the outcome.
+- claim: figs2c-calc-rest-positive
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs2c-calc-rest-positive
+  measured:
+  - 1.04
+  - 10.1
+  - 6.4
+  notes: In the stored CALC-positive masks BOLD rises by 1.04%, CBF by 10.1% (P = 9.5e-08) and CMRO2 by
+    6.40% (P = 4.6e-06) against REST, all within tolerance, and all four measures change more than against
+    CTRL. In the negative masks the comparison fails for T2* (-0.32% against REST, -0.41% against CTRL)
+    and for CMRO2, where neither change is a clear fall (-0.15% and +0.79%). The first sentence of the
+    claim holds in full and the second only for the positive masks. The criterion's wording for partial
+    asks for the comparison too, a case it does not foresee; partial is recorded because the numbers and
+    tests hold.
+  deviations:
+  - Grey matter maps in T2 space are missing for 17 subjects and were segmented here from the T2 map and
+    the fitted T2-to-T1w matrix, at a threshold set on the 23 stored maps.
+  - The stored first-level z maps have no negative values, so the negative masks come from a first-level
+    GLM run here on the stored preprocessed BOLD (6 mm smoothing, 100 s high-pass, motion and displacement
+    estimated from the raw series, CSF, WM and dvars), as the fMRIPrep confounds are not in the dataset.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+- claim: figs2c-calc-rest-negative-none
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs2c-calc-rest-negative-none
+  notes: In CALC-negative masks against REST, CBF changes by -1.60% (P = 0.076) and CMRO2 by -0.15% (P
+    = 0.41), neither significant at 0.05. In stricter masks the fall of CBF is significant (P = 0.036
+    at z below -3.1, 0.012 at -4) and CMRO2 is not. Table S1 gives -2.6% and -0.9%.
+  deviations:
+  - Grey matter maps in T2 space are missing for 17 subjects and were segmented here from the T2 map and
+    the fitted T2-to-T1w matrix, at a threshold set on the 23 stored maps.
+  - The stored first-level z maps have no negative values, so the negative masks come from a first-level
+    GLM run here on the stored preprocessed BOLD (6 mm smoothing, 100 s high-pass, motion and displacement
+    estimated from the raw series, CSF, WM and dvars), as the fMRIPrep confounds are not in the dataset.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+- claim: figs2-pls-other-contrasts
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs2-pls-other-contrasts
+  notes: All seven analyses have P = 0.00033, the smallest value that 3,000 permutations give, under each
+    of five seeds. They are BOLD in CALC against REST and in MEM against CTRL with both baselines, and
+    CBF, CMRO2 and T2* in MEM against CTRL.
+  deviations:
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+- claim: figs2g-mem-positive
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs2g-mem-positive
+  measured:
+  - 0.525
+  - 6.0
+  - 5.32
+  notes: In the stored MEM-positive masks BOLD rises by 0.525%, CBF by 6.00% (P = 4.0e-07) and CMRO2 by
+    5.32% (P = 0.00016), all within tolerance (median over 30 subjects). The mean over subjects gives
+    CBF 7.24%, and masks from the GLM run here 0.590, 6.39 and 6.33%, which are outside.
+  deviations:
+  - Grey matter maps in T2 space are missing for 17 subjects and were segmented here from the T2 map and
+    the fitted T2-to-T1w matrix, at a threshold set on the 23 stored maps.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+- claim: figs2g-mem-negative-none
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs2g-mem-negative-none
+  measured:
+  - -0.354
+  notes: In MEM-negative masks CBF changes by -1.45% (P = 0.25) and CMRO2 by -0.26% (P = 0.81), neither
+    significant, also at stricter thresholds (smallest P 0.055). BOLD falls by 0.354% per voxel, within
+    tolerance, and by 0.404% with the signal taken over the mask first.
+  deviations:
+  - Grey matter maps in T2 space are missing for 17 subjects and were segmented here from the T2 map and
+    the fitted T2-to-T1w matrix, at a threshold set on the 23 stored maps.
+  - The stored first-level z maps have no negative values, so the negative masks come from a first-level
+    GLM run here on the stored preprocessed BOLD (6 mm smoothing, 100 s high-pass, motion and displacement
+    estimated from the raw series, CSF, WM and dvars), as the fMRIPrep confounds are not in the dataset.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+- claim: figs5-semiquantitative-calc-negative
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs5-semiquantitative-calc-negative
+  measured:
+  - 1.2
+  - 0.75
+  - 0.49
+  - -1.42
+  notes: Both BOLD-informed CMRO2 changes are above zero, +1.20% against CTRL and +0.75% against REST,
+    so they show no decrease. The second is within tolerance and the first is not. The full approach gives
+    +0.49% against CTRL, within tolerance, and -1.42% against REST, which matches the -1.46% in the legend
+    of Fig. S1 and not the -0.6% printed here. In the GLM's mask the full values are -0.04% and -2.70%.
+    The five seeds give the same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+- claim: figs2h-conjunction-voxels
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs2h-conjunction-voxels
+  measured:
+  - 0.32
+  - 5.93
+  - 4.54
+  - -0.33
+  - -0.43
+  - 1.53
+  notes: In 958 voxels that are MEM-positive and CALC-negative, MEM raises BOLD by 0.32%, CBF by 5.93%
+    and CMRO2 by 4.54%, and CALC changes them by -0.33%, -0.43% and +1.53% (semi CMRO2, 30 subjects).
+    Four of the six values are within tolerance; CMRO2 in MEM and BOLD in CALC are outside. The pattern
+    of the claim holds, with CBF above CMRO2 in MEM and a CMRO2 rise with almost no CBF change in CALC.
+    With full CMRO2 the CALC rise is absent (-0.20%). Three or four values are within tolerance over the
+    seeds.
+  deviations:
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+- claim: figs2f-mem-positive-in-dmn
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs2f-mem-positive-in-dmn
+  measured:
+  - 54.7
+  notes: Of the MEM-positive voxels in a network, 54.7% lie in the DMN (53.5 to 54.8% over seeds and baselines),
+    within tolerance and more than half; the DMN holds about a quarter of the whole mask. The median CALC
+    change of BOLD over DMN voxels is -0.191%. The five seeds give the same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+- claim: figs3a-cbf-peak-range
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs3a-cbf-peak-range
+  measured:
+  - -10.1
+  - 28.5
+  notes: The median CBF change at the peaks runs from -10.1% to +28.5% (27.8 to 30.9 at the top over five
+    seeds). Both match the legend's -10.5 and +29.5; only the upper one matches the text's -9 and +27.
+    The n-ratio is higher at positive than at negative peaks when regions are averaged by the median (1.54
+    and 1.24, in this order under every seed) or with spheres of 5 mm diameter, and lower with the code's
+    mean (1.59 and 1.75), which a few regions with small CMRO2 changes drive.
+  deviations:
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+  - Peaks are the maximum of each cluster of more than 100 voxels, found here and not with atlasreader.
+- claim: figs3b-negative-cbf-pattern-pet
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs3b-negative-cbf-pattern-pet
+  notes: CBF falls at 8 of the 13 decrease peaks of Shulman et al. that lie in the mask (median change
+    within 10 mm or 6 mm, CALC against REST), which is most of them. This is weak evidence. At random
+    places in the mask 4.7 of 13 are below zero on average, and 8 or more in 5.1% of 2,000 draws.
+  deviations:
+  - The paper compares by eye with a reprinted figure. Assumed here, as the criterion allows, that the
+    pattern matches when CBF falls at most of the published PET decrease peaks.
+  - The peaks are those reprinted in Table 1 of Raichle et al. (2001), moved from Talairach to MNI space
+    with Lancaster's transform.
+  assumed: true
+- claim: figs3b-cbf-decreases-more-localized
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs3b-cbf-decreases-more-localized
+  notes: Negative CBF voxels number 4,024 and negative BOLD voxels 7,825 in the whole mask, and 2,538
+    and 5,204 in the DMN (CALC against REST, BSR below -2, clusters of more than 30 voxels). The order
+    is the same with the voxelwise baseline. The five seeds give the same outcome.
+  deviations:
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+- claim: figs3c-oef-homogeneity-pet
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs3c-oef-homogeneity-pet
+  notes: REST OEF over grey matter voxels is 0.411 on average, in agreement with the 0.40 +- 0.07 of Hyder
+    et al. Its regional spread is larger than their statement that regions lie within 5% of the grey matter
+    mean. The visual network is 14 to 15% above the mean and the ventral attention network 9 to 10% below;
+    the other networks are within 5%. Of 321 Glasser regions 23% lie within 5% of the mean and 42% within
+    10%.
+  deviations:
+  - The paper gives no number or test. Assumed here, as the criterion suggests, that agreement means the
+    same mean and a regional spread like the one Hyder et al. print.
+  assumed: true
+- claim: figs3d-bold-stable-3min
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025_control_study.ipynb
+  output: claim:figs3d-bold-stable-3min
+  measured:
+  - 0.319
+  - -0.38
+  - 0.319
+  notes: BOLD stays stable through the 3-min blocks. The last minute has 93%, 104% and 97% of the amplitude
+    of the middle minute in CALC-positive, CALC-negative and MEM-positive areas, and 93% or more under
+    every reading. The amplitudes are 0.319, -0.380 and 0.319%; only the last is within tolerance. With
+    the neighbouring CTRL blocks as baseline they are 0.386, -0.421 and 0.311%, with the second within
+    too. No reading reaches 0.6% in CALC-positive areas (0.32 to 0.41%); the first minute peaks at 0.47
+    to 0.63%.
+  deviations:
+  - The dataset holds only raw files for this study. The series are realigned here, without correction
+    for susceptibility distortion and without a grey matter mask.
+  - The 3-min runs are filtered at 480 s, as the 100 s high-pass of the Methods would remove blocks whose
+    cycle is 240 s. Without this the masks would rest on the block edges.
+  - Confounds are motion, displacement and dvars; CSF and WM signals are not included.
+  - sub-dp007, dp008 and dp009 have half of the blocks, and sub-dp021 has no 30-s run, so the 30-s masks
+    use 17 subjects.
+- claim: figs3e-cbf-stable-6min
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs3e-cbf-stable-6min
+  notes: In every area and condition the mean CBF of the second half of the pCASL run is within 3.4% of
+    that of the first half (38 subjects at most; the largest difference is in CALC-negative areas during
+    CALC in the 30 subjects, -3.4%, P = 0.015). Over the whole run the linear drift is at most 5.7%.
+  deviations:
+  - Grey matter maps in T2 space are missing for 17 subjects and were segmented here from the T2 map and
+    the fitted T2-to-T1w matrix, at a threshold set on the 23 stored maps.
+  - The stored first-level z maps have no negative values, so the negative masks come from a first-level
+    GLM run here on the stored preprocessed BOLD (6 mm smoothing, 100 s high-pass, motion and displacement
+    estimated from the raw series, CSF, WM and dvars), as the fMRIPrep confounds are not in the dataset.
+  - The dataset does not say how the volumes of a pCASL series are ordered. Assumed from the images themselves,
+    39 control then 39 label volumes, the first of each set being the proton-density image.
+  - No pCASL series is stored for sub-p020, and that of sub-p049 in CALC cannot be used.
+  - Each series is moved onto the stored CBF map by a translation; motion correction within the run is
+    not applied.
+  - sub-p031's control and rest proton-density images are one file; they are not used here.
+  assumed: true
+- claim: fig3c-discordant-shares-calc
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig3c-discordant-shares-calc
+  measured:
+  - 23.9
+  - 61.6
+  notes: Discordant voxels are 23.9% of the positive and 61.6% of the negative BOLD voxels. The negative
+    share is within tolerance of 66% and the positive one is below the 31% of the paper. The voxelwise
+    baseline gives 23.6 and 62.2%, full CMRO2 27.7 and 53.8%. The five seeds give the same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+- claim: fig3c-discordant-share-dmn
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig3c-discordant-share-dmn
+  notes: In the DMN 59.9% of the negative voxels are discordant against 61.6% in the whole cortex, 2.8%
+    lower in relative terms and inside the 10% taken as similar. The five seeds give the same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+- claim: fig3c-no-amplitude-preference
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig3c-no-amplitude-preference
+  notes: The quartiles hold 27.5, 25.6, 25.0 and 21.9% of the discordant positive voxels and 25.8, 26.1,
+    26.4 and 21.8% of the negative ones. Discordant voxels are in every quartile and no count is more
+    than 1.3 times another, but the highest quartile falls below 22.5% for both signs. The five seeds
+    give the same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+- claim: fig3c-no-spatial-preference
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig3c-no-spatial-preference
+  notes: Discordant voxels occur in every network and in both hemispheres (437 or more in each network
+    and hemisphere). Their share is not alike. Over all significant voxels it is about 60% in the somatomotor
+    and default mode networks and 19 to 33% in the visual, dorsal attention and frontoparietal ones, which
+    follows from where BOLD is negative. The five seeds give the same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+- claim: figs4-discordant-shares-other-contrasts
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs4-discordant-shares-other-contrasts
+  measured:
+  - 32.8
+  - 55.8
+  - 7.4
+  - 43.5
+  notes: For CALC against REST 32.8% of the positive and 55.8% of the negative voxels are discordant,
+    both within tolerance. For MEM against CTRL the shares are 7.4 and 43.5%, both below the paper's 12
+    and 54%. With full CMRO2 none of the four is within tolerance. The five seeds give the same outcome.
+  deviations:
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+- claim: abstract-forty-percent-discordant
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:abstract-forty-percent-discordant
+  measured:
+  - 37.4
+  notes: Of all significant voxels of CALC against CTRL 37.4% are discordant, reading (a), within tolerance
+    of 40%. Pooled over CALC and MEM the share is 32.7%, and the mean of the three contrasts 33.4%, both
+    outside. The five seeds give the same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+- claim: fig3d-concordant-n-ratios
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig3d-concordant-n-ratios
+  measured:
+  - 1.64
+  - 1.35
+  notes: Concordant voxels have n-ratios of 1.64 when BOLD rises and 1.35 when it falls (median of the
+    voxels' ratios), or 1.72 and 1.51 as ratios of the medians. All exceed 1. The positive value is below
+    tolerance under both readings, and the negative one is within it only as a ratio of the medians. The
+    five seeds give the same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+- claim: fig3d-discordant-small-cbf
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig3d-discordant-small-cbf
+  notes: In the direction of BOLD, CBF changes by 1.59% in discordant and 7.81% in concordant positive
+    voxels, and by -1.24% and 3.50% in negative ones. The BOLD medians of discordant voxels are 93% and
+    94% of those of concordant voxels. The five seeds give the same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+- claim: figs6-replication-discordant
+  outcome: not_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs6-replication-discordant
+  measured:
+  - 34
+  - 52
+  notes: Without the code's 60% limit about 34% of the positive and 52% of the negative voxels are discordant,
+    both outside 40 +- 4, under both baselines. With the limit they are about 36 and 49%, closer, with
+    the negative share still outside. The shares depend on single subjects; leaving one out moves them
+    over about 29 to 42% and 45 to 59%. The five seeds give the same outcome.
+  deviations:
+  - The dataset holds no T1w-to-MNI transform for these subjects. They were registered here with ANTs
+    (SyN) to the dataset's MNI template. The paper analysed them after its own normalisation.
+  - The BOLD file of sub-r076 is cut short after 180 of 400 volumes, so its CALC change is the deposited
+    percent-change map; sub-r079's raw T1w cannot be read and its low-resolution T1w was registered.
+  - The ANTs registration does not repeat exactly, even with its seed fixed, so these values change a
+    little between runs of the notebook. Over the repeats made while preparing the entry, which are not
+    run here, the discordant shares moved by up to 2.5 percentage points and no outcome changed except
+    that of the negative n-ratio, which crossed its tolerance.
+  - The CALC and CTRL CMRO2 and semi CMRO2 maps are used as deposited.
+- claim: figs6-replication-n-ratios
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs6-replication-n-ratios
+  measured:
+  - 1.6
+  - 1.3
+  notes: Concordant voxels have n-ratios of about 1.6 (positive) and 1.3 (negative), or about 1.75 and
+    1.4 as ratios of the medians. Both exceed 1 and the positive one is within tolerance. The negative
+    one lies at the upper edge of its tolerance, 1.32, as the median of ratios, and above it as a ratio
+    of medians. It falls on either side of the edge with the baseline and with small changes of the registration,
+    so partial is recorded; on the inner side the outcome would be reproduced.
+  deviations:
+  - The dataset holds no T1w-to-MNI transform for these subjects. They were registered here with ANTs
+    (SyN) to the dataset's MNI template. The paper analysed them after its own normalisation.
+  - The BOLD file of sub-r076 is cut short after 180 of 400 volumes, so its CALC change is the deposited
+    percent-change map; sub-r079's raw T1w cannot be read and its low-resolution T1w was registered.
+  - The ANTs registration does not repeat exactly, even with its seed fixed, so these values change a
+    little between runs of the notebook. Over the repeats made while preparing the entry, which are not
+    run here, the discordant shares moved by up to 2.5 percentage points and no outcome changed except
+    that of the negative n-ratio, which crossed its tolerance.
+- claim: figs6-replication-small-cbf
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs6-replication-small-cbf
+  notes: In the direction of BOLD, CBF changes by less than 1% in discordant and by more than 9% in concordant
+    positive voxels, and by about -3% and +6% in negative ones. The five seeds give the same outcome.
+  deviations:
+  - The dataset holds no T1w-to-MNI transform for these subjects. They were registered here with ANTs
+    (SyN) to the dataset's MNI template. The paper analysed them after its own normalisation.
+  - The BOLD file of sub-r076 is cut short after 180 of 400 volumes, so its CALC change is the deposited
+    percent-change map; sub-r079's raw T1w cannot be read and its low-resolution T1w was registered.
+  - The ANTs registration does not repeat exactly, even with its seed fixed, so these values change a
+    little between runs of the notebook. Over the repeats made while preparing the entry, which are not
+    run here, the discordant shares moved by up to 2.5 percentage points and no outcome changed except
+    that of the negative n-ratio, which crossed its tolerance.
+- claim: figs6-replication-pls
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs6-replication-pls
+  notes: The first latent variable is significant for CBF, with P about 0.03 under each of five seeds,
+    and not for full CMRO2, with P about 0.07 (0.057 or more under every seed). The exact values over
+    all 1,024 exchanges are about 0.03 and 0.07, so the result does not hang on the seed, nor on using
+    the notebook's 2,000 permutations.
+  deviations:
+  - The dataset holds no T1w-to-MNI transform for these subjects. They were registered here with ANTs
+    (SyN) to the dataset's MNI template. The paper analysed them after its own normalisation.
+  - The ANTs registration does not repeat exactly, even with its seed fixed, so these values change a
+    little between runs of the notebook. Over the repeats made while preparing the entry, which are not
+    run here, the discordant shares moved by up to 2.5 percentage points and no outcome changed except
+    that of the negative n-ratio, which crossed its tolerance.
+  - Voxels outside a subject's slab are zero in that subject.
+- claim: figs7-davis-parameters
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs7-davis-parameters
+  measured:
+  - 0.374
+  - 11.4
+  notes: The fit over the medians of 360 Glasser regions gives alpha 0.374 (0.381 with the Methods' CBF
+    scaling), and M is 11.4% on average (8.9 to 13.3 over the 40 subjects). Both are within tolerance.
+  deviations:
+  - Grey matter maps in T2 space are missing for 17 subjects and were segmented here from the T2 map and
+    the fitted T2-to-T1w matrix, at a threshold set on the 23 stored maps.
+  - Regions are formed from the maps in MNI space, with the native-space exclusions carried over, as no
+    native-space atlas is stored.
+- claim: figs7-davis-discordant
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs7-davis-discordant
+  measured:
+  - 38.6
+  - 69.3
+  notes: With CMRO2 from the Davis model (alpha 0.38, each subject's own M) 38.6% of the positive and
+    69.3% of the negative voxels are discordant, both within tolerance. Alphas of 0.30 to 0.46 give 35.3
+    to 41.8% and 67.3 to 71.6%. The two models class 79.4% of the voxels alike. The five seeds give the
+    same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - The maps use alpha 0.38, the nearest to the fitted 0.374 of five values computed.
+- claim: fig3b-positive-voxels-above-unity
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig3b-positive-voxels-above-unity
+  notes: Of the voxels with a positive BOLD change 81.1% lie above the line of slope 1, and 39.2% of those
+    with a negative change (semi CMRO2). Inside the PLS mask the shares are 91.6 and 19.6%. With full
+    CMRO2 they are 72.5 and 50.5%.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+- claim: figs8-control-masks
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:figs8-control-masks
+  notes: Two of the three masks give both shares inside the accepted range. The CMRO2 mask (full) gives
+    10.4 and 79.0%, and the BOLD mask without voxels of high R2' and CBV 22.2 and 64.3%. In the CBF mask
+    67.3% of the negative voxels are discordant, but only 6.9% of the positive ones, below 9.9%. With
+    a mask of semi CMRO2 the shares are 4.9 and 87.5%. The five seeds give the same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+- claim: fig4a-voxel-classes
+  outcome: not_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig4a-voxel-classes
+  measured:
+  - 41.5
+  - 45.9
+  - 12.6
+  notes: Of 3,679 voxels with opposite BOLD signs in the two tasks, 41.5% are mixed, 45.9% concordant
+    only and 12.6% discordant only. None is within tolerance, and mixed voxels are not the largest class.
+    This takes both directions, as the legend and the code do; the paper counts 4,076 voxels. With the
+    MEM-positive and CALC-negative voxels alone, 958 of them, the shares are 63.6, 34.6 and 1.9%, where
+    mixed is the largest and discordant only the smallest class. The five seeds give the same outcome.
+  deviations:
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+  - Two readings differ. The one that the legend, the code and the paper's voxel count support (both directions)
+    is assumed; the other would be partially reproduced.
+  assumed: true
+- claim: fig4b-voxel-class-location
+  outcome: not_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig4b-voxel-class-location
+  notes: Mixed voxels lie mostly in the DMN (40% of those in a network), as stated. Concordant only voxels
+    are most frequent in the dorsal attention network, with 20% in the DMN, and so are discordant only
+    voxels, of which none is in the ventral attention network. One of the three parts holds. With MEM-positive
+    and CALC-negative voxels alone two hold, as the DMN is the largest for all three classes. The five
+    seeds give the same outcome.
+  deviations:
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+  - As in fig4a-voxel-classes, both directions are assumed; the other reading would be partially reproduced.
+  assumed: true
+- claim: fig4b-concordant-only-canonical
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig4b-concordant-only-canonical
+  measured:
+  - 1.73
+  - 1.53
+  notes: Concordant only voxels have n-ratios of 1.73 when BOLD rises (CBF +7.37%, CMRO2 +4.25%) and 1.53
+    when it falls (-3.32% and -2.17%), as ratios of the medians, both within 0.5 of 2. The median of the
+    voxels' ratios gives 1.60 and 1.42, the second outside. With MEM-positive and CALC-negative voxels
+    alone the ratios are 1.33 and 1.48, below the range. The five seeds give the same outcome.
+  deviations:
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+  - Both directions are assumed, as in fig4a-voxel-classes; the other reading would be partially reproduced.
+  assumed: true
+- claim: fig4b-discordant-only-not-canonical
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig4b-discordant-only-not-canonical
+  notes: In discordant only voxels CBF changes in the direction of BOLD by 0.21% when it rises and 0.45%
+    when it falls, against 7.37 and 3.32% in concordant only voxels. The n-ratios are -0.05 and -0.26,
+    below 1. All other readings agree. The five seeds give the same outcome.
+  deviations:
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+- claim: fig4b-mixed-voxels-cbf
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig4b-mixed-voxels-cbf
+  notes: When BOLD rises, mixed voxels have CBF +5.36% and CMRO2 +2.92%, an n-ratio of 1.83 (1.21 as the
+    median of ratios). When it falls, CBF changes by -0.60% in the median and 0.10% in the mean, with
+    a corrected P of 0.26 (0.23 to 0.39 over five seeds). With MEM-positive and CALC-negative voxels alone
+    CBF rises by 1.85% when BOLD falls (P = 6e-38), so the absence depends on taking both directions.
+  deviations:
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+  - Both directions are assumed, as in fig4a-voxel-classes; the other reading would be partially reproduced.
+  assumed: true
+- claim: fig4b-mixed-voxels-cmro2-rises
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig4b-mixed-voxels-cmro2-rises
+  notes: CMRO2 rises in mixed voxels when BOLD rises (+2.92%) and when it falls (+1.28%), both with corrected
+    P below 1e-80, but the second is 44% of the first and not similar in size. The closest reading reaches
+    85%. The two kinds of mixed voxels differ. Those discordant when BOLD falls have +4.30 and +2.45%,
+    and those discordant when it rises -2.25 and -1.44%. The five seeds give the same outcome.
+  deviations:
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+- claim: fig4c-baseline-oef-order
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig4c-baseline-oef-order
+  notes: Baseline OEF is 0.406 in concordant only, 0.357 in mixed and 0.289 in discordant only voxels,
+    and both differences from mixed voxels have P = 0.0005, the floor of 2,000 permutations. With MEM-positive
+    and CALC-negative voxels alone the order holds (0.388, 0.373, 0.338) and the tests give 0.016 and
+    0.10. The five seeds give the same outcome.
+  deviations:
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+  - Both directions are assumed, as in fig4a-voxel-classes.
+  assumed: true
+- claim: fig5a-task-involved-shares
+  outcome: not_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig5a-task-involved-shares
+  measured:
+  - 17.3
+  - 35.6
+  - 47.0
+  notes: With the code's joined lists 17.3% of the voxels are discordant, 35.6% concordant and 47.0% in
+    no task. Only the last is within tolerance. The voxelwise baseline gives 16.7, 34.3 and 48.9%, with
+    two within. Counting each voxel once gives 14.0 to 18.0% discordant. No reading reaches 22%. In all,
+    48.0% of the mask is significant in either task, against 53% in the paper. The five seeds give the
+    same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+- claim: fig5a-baseline-correlations
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig5a-baseline-correlations
+  notes: With the code's limits (CMRO2 up to 350, OEF up to 1) CMRO2 correlates with CBF at 0.321, 0.330
+    and 0.338, with OEF at 0.707, 0.699 and 0.769 and with CBV at -0.110, -0.169 and -0.146 in concordant,
+    discordant and uninvolved voxels, all beyond the bounds. Without the limits, which the text does not
+    mention, the r with CBF falls to 0.273, 0.249 and 0.108, below the bound. The five seeds give the
+    same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+- claim: fig5-baseline-regression-concordant
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig5-baseline-regression-concordant
+  measured:
+  - 0.907
+  - 139.1
+  - 319.0
+  - 3.31
+  - 0.394
+  notes: With the code's limits and joined lists the model has R squared 0.907, intercept 139.1 and coefficients
+    319.0 (OEF), 3.31 (CBF) and 0.394 (CBV), all within tolerance. Without the limits the CBV coefficient
+    is 0.150, outside. The residual degrees of freedom are 24,279, against 21,809 in the paper. Under
+    every seed at least one reading has all five within tolerance.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+- claim: fig5-baseline-regression-discordant
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig5-baseline-regression-discordant
+  measured:
+  - 0.909
+  - 120.5
+  - 288.7
+  - 3.22
+  - 1.39
+  notes: All five values are within tolerance with the code's limits when a voxel discordant in any task
+    counts as discordant and CBF is scaled by 1.25, with R squared 0.909, intercept 120.5 and coefficients
+    288.7, 3.22 and 1.39. Seven other readings also pass. The code's joined lists and scaling give 0.909,
+    127.6, 308.1, 3.22 and 1.55, with only CBV outside. Without the limits the OEF coefficient is 274
+    and that of CBV 0.72. The residual degrees of freedom are 8,300 to 11,900, against 14,544. Under every
+    seed eight or more readings pass.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+- claim: fig5-baseline-oef-dominates
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig5-baseline-oef-dominates
+  notes: With the code's limits OEF accounts for 70.4 and 67.9% of the explained variance in concordant
+    and discordant voxels, CBF for 28.1 and 29.2% and CBV for 1.5 and 2.9%, all above the bounds. Without
+    the limits CBF falls to 22.8 and 21.2%, below 25.2%. The order OEF, CBF, CBV holds under every reading.
+    The five seeds give the same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+- claim: fig5-discordant-lower-baseline-cmro2
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig5-discordant-lower-baseline-cmro2
+  notes: The mean baseline CMRO2 is lower in discordant than in concordant voxels under all 24 readings
+    and five seeds, by 5.8 to 9.8%; the first reading gives 130.5 against 140.9 umol/100g/min, 7.4% lower.
+    Within subjects the median is lower in 39 of 40.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+- claim: fig5b-baseline-differences
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig5b-baseline-differences
+  measured:
+  - -3.74
+  - -4.92
+  - 1.73
+  notes: Discordant voxels have lower CBF (-3.74%), lower OEF (-4.92%) and higher CBV (+1.73%) than concordant
+    ones, each with P < 0.001 over 40 subjects. CBF is within tolerance; OEF and CBV are not. With the
+    voxelwise baseline CBF (-3.57%) and OEF (-5.63%) are both within and CBV (1.64%) is not. No reading
+    has all three. The five seeds give the same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+- claim: fig5c-external-qsm
+  outcome: not_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig5c-external-qsm
+  notes: Median susceptibility is lower in discordant than in concordant voxels, by 0.00011 ppm, which
+    is not significant (P = 0.30; 0.23 to 0.40 over five seeds). The direction is as stated under every
+    reading and the smallest P is 0.22.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+- claim: fig5c-external-venous-density
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig5c-external-venous-density
+  notes: Median venous density is 0.399 in discordant and 0.372 in concordant voxels, P = 0.0005, the
+    floor of 2,000 permutations, under every counting, baseline and seed. Without smoothing the 0.5 mm
+    atlas before sampling at 2 mm the medians are 0.40 and 0.35, and P is 0.0005 in two of six readings
+    and 0.0045 to 0.85 in the others, as the values come in steps of 0.05.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+  - The atlas is sampled by its affine after smoothing with 0.5 mm, and not registered with FSL flirt
+    as in the code.
+- claim: fig5d-cmro2-cbf-correlation
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig5d-cmro2-cbf-correlation
+  measured:
+  - 0.898
+  - 0.491
+  notes: Changes of CMRO2 and CBF correlate at 0.898 in concordant and 0.491 in discordant voxels, both
+    within tolerance (40 subjects for CALC, no filter). With the filter on both tasks the discordant r
+    is 0.535, and with the code's 30 subjects 0.571, both outside. The five seeds give the same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+- claim: fig5d-cmro2-oef-correlation
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig5d-cmro2-oef-correlation
+  measured:
+  - 0.605
+  - -0.372
+  notes: With the outlier filter on both tasks, changes of CMRO2 and OEF correlate at 0.605 in discordant
+    and -0.372 in concordant voxels, both within tolerance. Without the filter they are 0.590 and -0.358,
+    the second just outside. The code's 30 subjects give 0.604 and -0.395. The five seeds give the same
+    outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+- claim: fig5d-cmro2-cbv-correlation
+  outcome: reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig5d-cmro2-cbv-correlation
+  measured:
+  - -0.03
+  - -0.445
+  notes: With each subject's own voxelwise CBV change, CMRO2 and CBV changes correlate at -0.030 in concordant
+    and -0.445 in discordant voxels, both within tolerance. The average over Glasser regions gives +0.131
+    and -0.350, both outside. The five seeds give the same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+- claim: fig5-task-regression-concordant
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig5-task-regression-concordant
+  measured:
+  - 0.895
+  - 87.9
+  - 12.1
+  - 3.19
+  - 0.843
+  - 0.89
+  notes: CBF explains 87.9% of the model's explained variance and OEF 12.1%, so CBF drives the change.
+    R squared (0.895), the CBF share and both coefficients (0.843 and 0.890) are within tolerance; the
+    OEF share and the intercept (3.19) are not, under any reading. The five seeds give the same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+- claim: fig5-task-regression-discordant
+  outcome: partially_reproduced
+  notebook: reproduce_epp_2025.ipynb
+  output: claim:fig5-task-regression-discordant
+  measured:
+  - 0.811
+  - 56.6
+  - 43.4
+  - 1.53
+  - 1.04
+  - 0.869
+  notes: OEF explains 56.6% and CBF 43.4% of the explained variance, in the stated order. R squared (0.811),
+    both shares and both coefficients (1.04 and 0.869) are within tolerance and the intercept (1.53) is
+    not. With the code's 30 subjects the intercept is within tolerance (1.30) and the CBF share is not
+    (47.7%). The five seeds give the same outcome.
+  deviations:
+  - sub-p067 has no preprocessed BOLD in the dataset. Its BOLD change is derived from its stored CALC
+    R2' by the code's equation 4, and it is left out of analyses that need signal levels or a first-level
+    GLM.
+  - The MNI BOLD file of sub-p051 is cut short, so its MNI values come from its T2-space series, warped
+    with the code's two steps.
+  - Voxels whose baseline BOLD signal is below 10% of the subject's median have no usable percent change
+    and are left out.
+  - Semi CMRO2 is the stored map where the dataset holds one (CALC and MEM against CTRL) and is computed
+    with the code's formula for CALC against REST and for sub-p020's CALC, which are not stored.
+  - sub-p028 has no events file and takes the block order that the other subjects with four conditions
+    share.
+findings:
+- kind: metadata_error
+  severity: critical
+  statement: In all 10 replication subjects the files named R2prime, for CALC and for CTRL, are identical
+    to the CALC blood flow file. Their medians are 19.5 to 40.9, where the R2' that the stored OEF and
+    CBV imply is 4.8 to 9.2 per s. R2' of this study is therefore not in the dataset.
+  notebook: reproduce_epp_2025.ipynb
+  output: finding-replication-r2prime
+- kind: metadata_error
+  severity: critical
+  statement: For sub-r074 in CTRL the OEF file is the CBV map of sub-r075 in CALC, with a median of 3.9
+    where the OEF implied by the same subject's CMRO2 and CBF is 0.57. For sub-r073 in CALC the OEF file
+    is that of sub-r074, which correlates at 0.48 with the implied OEF, against 1.00 for sub-r074. The
+    CMRO2 files, which the claims use, are not affected.
+  notebook: reproduce_epp_2025.ipynb
+  output: finding-replication-swapped-maps
+- kind: metadata_error
+  severity: critical
+  statement: In MNI and T1w space the file named CALC desc-orig_cmro2 of sub-p029 is identical to the
+    CTRL file. The T2-space files differ, as they should. The analyses here use the corrected CALC map
+    (desc-CBV), which is right.
+  notebook: reproduce_epp_2025.ipynb
+  output: finding-p029-uncorrected-cmro2
+- kind: format_error
+  severity: major
+  statement: Two BOLD files end before the volumes their headers state, after volume 140 of 400 for sub-p051
+    in MNI space and after 180 of 400 for sub-r076. The raw T1w image of sub-r079 is listed in the snapshot
+    and returns "not found".
+  notebook: reproduce_epp_2025.ipynb
+  output: finding-truncated-files
+- kind: data_missing
+  severity: major
+  statement: No stored first-level z map has a value below zero, so the CALC-negative and MEM-negative
+    areas of the paper cannot be taken from the dataset. For sub-p030, p033, p048 and p064 the stored
+    CALC map correlates at 0.11 to 0.34 with the map computed here from the same subject's BOLD, where
+    the median is 0.65, and BOLD changes little inside the stored mask of three of them. What these four
+    maps show was not settled.
+  notebook: reproduce_epp_2025.ipynb
+  output: finding-first-level-maps
+- kind: data_missing
+  severity: major
+  statement: Preprocessed BOLD and first-level maps are missing for sub-p067, the events file for sub-p028,
+    T2-space grey matter maps for 17 subjects, the T2-to-T1w matrix of sub-p029, one semi-quantitative
+    map and the pCASL series of sub-p020, the MEM maps in MNI space for all subjects but sub-p029, and
+    every fMRIPrep confounds file. The events files do not name the CTRL blocks, which have to be taken
+    from the gaps or from the paper's code. All events files with four conditions share one block order.
+    No replication subject has a hematocrit value.
+  notebook: reproduce_epp_2025.ipynb
+  output: finding-missing-files
+- kind: data_missing
+  severity: major
+  statement: The 3-min-block runs of sub-dp007, dp008 and dp009 have 830 volumes (996 s), where their
+    events files list blocks until 1,980 s, so only 2 of the 4 blocks of each task are there. sub-dp021
+    has no run with 30-s blocks.
+  notebook: reproduce_epp_2025_control_study.ipynb
+  output: finding-control-study-runs
+- kind: metadata_error
+  severity: major
+  statement: The proton-density image of the pCASL scan (acq-pd_asl) is the same file for CTRL and REST
+    of sub-p031, so one of the two is filed under the wrong condition or was reused. Which one was not
+    settled.
+  notebook: reproduce_epp_2025.ipynb
+  output: finding-identical-files
+- kind: metadata_insufficient
+  severity: minor
+  statement: The pCASL series have no list of volume types. The images show 39 control and then 39 label
+    volumes, each set beginning with a proton-density image.
+- kind: metadata_insufficient
+  severity: minor
+  statement: The events files of the main study do not name the CTRL blocks, and all those with four conditions
+    share one block order, where the paper says that the conditions were in random order.
+  notebook: reproduce_epp_2025.ipynb
+  output: finding-missing-files
+- kind: paper_inconsistency
+  statement: Fig. 2a gives P < 0.001 for the first latent variable of CBV in 10 subjects. Exchanging the
+    two conditions within 10 subjects allows 1,024 arrangements and no P below 0.002, and the exact value
+    here is 0.049. Question for the authors. How were the permutations for the CBV analysis made?
+- kind: code_mismatch
+  statement: The Methods say that CBF was upscaled by 25%; the code divides by 0.75, a factor of 1.33,
+    and the stored CMRO2 maps carry that factor. Table 1 is matched under both and the native-space absolute
+    changes better with the code's. Question for the authors. Which is meant?
+- kind: methods_unavailable
+  statement: Fig. 4 and the legend take voxels with opposite BOLD signs in both directions, while the
+    Results refer to the mask of Fig. S2h, which holds only MEM-positive and CALC-negative voxels. The
+    two readings differ in the largest class, in the location of the classes and in whether CBF responds
+    when BOLD falls in mixed voxels. Both directions are assumed here. Question for the authors. Which
+    voxels, and which subjects for the CALC mask, form the 4,076 of Fig. 4?
+- kind: methods_unavailable
+  statement: The fusion of BOLD clusters is described as made by eye, and no list of the fused clusters
+    is given outside the code. Question for the authors. Could the cluster map of Fig. 2d be shared?
+- kind: code_mismatch
+  statement: The Methods give a minimum of 1,000 connected voxels for BOLD clusters. The code passes 1,000
+    and 1,200 to a function that takes cubic mm, which is 125 and 150 voxels. With 1,000 voxels only three
+    clusters remain here.
+- kind: methods_unavailable
+  statement: The Methods do not give the level, kind or sidedness of the family-wise correction of the
+    second-level GLM in Fig. S1, and no script for its maps is in the repository. All three variants run
+    here give larger falls of BOLD and CBF than the legend. Question for the authors. What correction
+    was used?
+- kind: methods_unavailable
+  statement: The agreement of the CBF decreases with the PET study of Shulman et al. and of OEF with Hyder
+    et al. is stated from a comparison by eye with reprinted figures. The outcomes here rest on measures
+    chosen for this attempt. Question for the authors. Was any measure of agreement computed?
+- kind: methods_unavailable
+  statement: The paper does not describe the order of the pCASL volumes, the correction of motion within
+    the run or how CBF per pair was computed for Fig. S3e, and no code for it is in the repository. The
+    order is assumed from the images. Question for the authors. Is it 39 control volumes followed by 39
+    label volumes?
+- kind: methods_unavailable
+  statement: Fig. S3d has no code, and the baseline, the high-pass filter for 3-min blocks and the masks
+    are not described. The amplitude in CALC-positive areas is about half to two thirds of the printed
+    0.6% under every reading. Question for the authors. How was the percent change of Fig. S3d formed?
+- kind: code_mismatch
+  statement: The code of Fig. 5 drops voxels with baseline CMRO2 above 350 (300 for the task changes)
+    or OEF above 1, which the text does not mention. The correlation of CMRO2 with CBF, the CBV coefficients
+    and the variance shares match the paper only with these limits.
+- kind: code_mismatch
+  statement: The replication notebook drops voxels with CBF or CMRO2 changes beyond 60% in a subject,
+    which the Methods do not mention. The limit moves the discordant shares from about 34 and 52% to about
+    36 and 49%.
+- kind: code_mismatch
+  statement: The Methods exclude voxels with T2' above 90 ms, where the code thresholds T2*.
+- kind: paper_inconsistency
+  statement: The legend of Fig. S5 gives -0.6% for the full CMRO2 change in the CALC-negative PLS mask
+    against REST, and that of Fig. S1 -1.46% for the same quantity. The value here is -1.42%, so the -0.6%
+    appears to be that of the GLM mask.
+- kind: paper_inconsistency
+  statement: The shares of explained variance printed for the concordant task model, 87% and 16%, add
+    up to 103%.
+- kind: paper_inconsistency
+  statement: Table S1 prints the CBF change in CALC-negative masks against REST without the mark for not
+    significant, while the text says that it is not significant. Here P is 0.076 at the paper's threshold
+    and below 0.05 in stricter masks.
