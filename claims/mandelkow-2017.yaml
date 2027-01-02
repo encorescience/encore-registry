@@ -20,6 +20,8 @@
 # and 2^14 (16384), since the text gives the best fROI as 4 k to 16 k voxels; "73 voxels" is 7^3;
 # "p(t1122)<<1010" is t with 112 - 2 degrees of freedom and p far below 10^-10; "p(t82)<1%" is t
 # with 8 - 2 degrees of freedom; "(HR LR)" is the difference HR - LR, and "(8.4 mm)3" is a cube.
+# "small (sub-optimal) fROI sizes (1024)" in the Figure 3 legend has lost a sign before 1024, most
+# likely "<" or "at most".
 #
 # Data the paper used: four subjects (age 24 +- 1.2 years, 2 male), 7 T, 5 to 6 sessions over six
 # months. Each run showed one of two 5 min action movie scenes without sound, with a 30 s
@@ -66,10 +68,15 @@
 #   [E] Smoothing levels. Named are none, 3, 9 and 12 mm, and the range 2 to 12 mm. The grid must
 #       include none, 2, 3, 9 and 12 mm; levels between 3 and 9 mm are a free choice and are needed
 #       only to locate a peak.
-#   [F] fROI sizes. "Note the log-scale": powers of two from 2^4 to 2^16 are used.
+#   [F] fROI sizes. The paper gives the range 16 to 2^16, a log scale, and the sizes 64, 1024 and
+#       2^14. The full list is not given; powers of two from 2^4 to 2^16 are the standard choice.
 #   [G] Averaging and the bootstrap. CA is averaged over validation runs and then subjects. What
 #       the 100-fold bootstrap of Figure 3 resamples is not said: (a) validation runs of all
 #       subjects; (b) subjects.
+#   [H] Smoothing in the searchlight and PCA analyses. It is not stated for Figures 4, 6 and 7 or
+#       Sup. Figs. 10 and 11. No smoothing is used for Figures 6 and 7 and Sup. Fig. 11, which are
+#       about the high spatial frequencies that smoothing removes, and for Sup. Fig. 10, as the
+#       Methods vary smoothing only afterwards, at (8.4 mm)^3. Figure 4 has two readings.
 # The slice-timing tool and the software of each alignment step are not said either (AFNI and FSL,
 # with mcflirt for motion, are named as tools); any standard tool is a standard choice.
 # Not made into a claim: that there was "rarely more than one focus of attention" in a scene. The
@@ -91,7 +98,8 @@ claims:
     99th percentile, as a maximum robust to single voxels. Each scan is taken at its own
     acquired resolution without smoothing. Reproduced when, under one reading, the median over
     scans lies in 90 to 165 for LR and in 45 to 88 for HR (the reported ranges widened by 10% of each
-    bound). Partially reproduced when LR exceeds HR but a range is missed.
+    bound). Partially reproduced when LR exceeds HR but a range is missed. The ratio of the LR to
+    the HR median is reported, for "about twice".
 - id: hr-stronger-phase-encoding-drift
   statement: The high-resolution runs showed a much stronger linear drift in the phase encoding
     direction than the low-resolution runs.
@@ -173,7 +181,7 @@ claims:
     sizes [F], CA averaged over runs and subjects. Reproduced when the largest mean CA of the whole
     grid is for LR data, at 3 mm and at 2^12 to 2^14 voxels. Partially reproduced when the peak is
     for LR data at a smoothing above 0 and at most 4 mm (the Conclusions give 3 to 4 mm as
-    optimal) with another fROI size, or when LR at 3 mm lies within the 95% bootstrap interval [G]
+    optimal) but not at 3 mm and 2^12 to 2^14 voxels both, or when LR at 3 mm lies within the 95% bootstrap interval [G]
     of a peak found elsewhere. Readings [A], [B], [C] and [D] are run.
 - id: fig3-maximum-broad-in-all-subjects
   statement: In all subjects the maximum in CA was broad, so that CA depended little on the exact
@@ -209,7 +217,8 @@ claims:
     consistently higher CA than LR, albeit well below the global maximum
   criterion: The shared pipeline with LDA64, mean CA over runs and subjects, HR against LR at equal
     smoothing and fROI size. Open are the sizes meant, (a) 2^4 to 2^9 voxels ("well below
-    1000"), or (b) 2^6 to 2^9, as 64 is the smallest size the text discusses, and the smoothing,
+    1000"), (b) 2^6 to 2^9, as 64 is the smallest size the Results name, or (c) 2^4 to 2^10, as the
+    Figure 3 legend gives 1024 with its sign lost, and the smoothing,
     (i) none, or (ii) each level of 3 mm and more, as the Figure 3 legend ties the effect to "higher
     levels of smoothing". Reproduced when, under one reading, HR exceeds LR at every small size,
     HR does not exceed LR at 2^12 voxels and more, and the small-fROI CAs are below the global
@@ -340,7 +349,35 @@ claims:
     fROI sizes [F]. Reproduced when the highest CA of LDA64 exceeds those of NMC and NNC for both HR and
     LR data, and the loss at 12 mm of smoothing from each classifier's own peak over smoothing, at the
     fROI size of its maximum, as percent of the peak, is larger for NMC and NNC than for LDA64.
-    Partially reproduced when one of the two parts holds.
+    Partially reproduced when one of the two parts holds. The highest CAs of NMC and NNC are
+    reported against 100%, as "well below" has no stated size.
+- id: related-classifiers-peak-near-3mm
+  statement: Classifiers related to LDA also reached their highest CA around a smoothed resolution of
+    3 mm, well above the 1.2 mm voxel size of the HR acquisition.
+  source: Discussion, paragraph 2; Abstract, paragraph 2
+  quote: both the global and local (search-light) CA achieved by LDA as well as a number of related
+    classifiers peaked around a smoothed resolution of 3 mm, well above the 1.2 mm voxel size of the HR
+    fMRI acquisitions in this study
+  criterion: The shared pipeline for global CA, mean over runs and subjects, over the smoothing levels [E]
+    and fROI sizes [F]. LDA itself is judged in fig3-peak-lr-3mm-large-froi, and local CA in the fig5
+    claims. The related classifiers are not listed here, (a) NMC and NNC, those of Table 1, or (b) these and
+    the Gaussian Naive Bayes classifier after PCA to 64 components, which the Results call related. Open
+    also are the data, (i) the peak over HR and LR together, or (ii) the peak of each. "Around 3 mm" is
+    read as 2 to 4 mm; 4 mm is the upper end of the optimum in the Conclusions, and 2 mm, as far below, is
+    set here. Reproduced when, under one reading, the highest CA of every classifier is at a smoothing
+    in that range, partially reproduced when that of at least one is.
+- id: lda-highest-searchlight-ca
+  statement: PCA-regularized LDA achieved the highest CA in local searchlight classification, as it did in
+    global classification.
+  source: Results, PCA, paragraph 1
+  quote: Regularized LDA based on the Mahalanobis distance after dimensionality reduction by PCA achieved the
+    highest CA both for global and local (SL) classification experiments.
+  criterion: The global part is judged in lda-above-nearest-neighbour-classifiers. Searchlight maps (shared
+    pipeline, 7^3 voxels, +-1 TR counted as correct) with LDA64 and with NMC, the two classifiers the
+    paper names for searchlights, for HR and LR at the smoothing levels [E]. Open are the CA compared, (a)
+    the mean over locations and subjects, or (b) the highest CA of any location, averaged over subjects,
+    and the smoothing, (i) each classifier at its best level, or (ii) none. Reproduced when, under one
+    reading, LDA64 is higher than NMC for both HR and LR, partially reproduced when for one of them.
 - id: fig4-hr-higher-in-early-visual-cortex
   statement: With a local searchlight of (8.4 mm)^3, some brain regions, mostly in early visual cortex,
     gave higher classification rates with HR than with LR data.
@@ -358,12 +395,12 @@ claims:
     also left out as a variant.
 - id: supfig10-searchlight-lr-higher
   statement: Searchlight CA was almost everywhere higher for LR than for HR data, with exceptions only for
-    small searchlights.
+    small searchlights, under (18 mm)^3.
   source: Results, Searchlight analysis, paragraph 1; Supplementary Figure 10
   quote: SL CA increased with SL volume and was almost ubiquitously higher for LR than for HR data, with
-    exceptions only for small searchlight ROIs
+    exceptions only for small searchlight ROIs (<18 mm)3
   criterion: Judged on the sentence of the main text, as the supplementary figure was not supplied.
-    Searchlight maps (shared pipeline, +-1 TR counted as correct, no smoothing) for cubes from (6 mm)^3
+    Searchlight maps (shared pipeline, +-1 TR counted as correct, no smoothing [H]) for cubes from (6 mm)^3
     to (18 mm)^3, that is 5^3 to 15^3 voxels, with (8.4 mm)^3 among them. The classifier is open, (a)
     NMC, as in Figure 4, or (b) LDA64. Open also are the locations counted, (i) all in the posterior
     half, or (ii) those with a mean CA of HR and LR above chance (3/150 with the 1 TR allowance), and
@@ -415,7 +452,9 @@ claims:
     the mean CA over locations and subjects, or (b) the count of locations with CA above 20%, and the data,
     (i) HR, (ii) LR, as the legend does not say which are on the right. Reproduced when, under one reading,
     the measure rises at every step from no smoothing to 12 mm. Partially reproduced when it is highest at
-    12 mm but does not rise at every step.
+    12 mm but does not rise at every step. The Discussion (paragraph 2) says instead that local CA by LDA
+    peaked around 3 mm; the Results and the legend, which describe the figure, are followed, and the level
+    of the peak is reported.
 - id: fig6-hr-only-granular-low-reproducibility-pcs
   statement: Among the eight leading spatial principal components, smooth ones were reproducible across runs
     and shared by HR and LR data, while granular ones of high spatial frequency were prominent only in HR
@@ -424,15 +463,17 @@ claims:
   quote: The former were highly reproducible across experiments of both resolutions (HR/LR) and similar
     between subjects. The latter, by contrast, were prominent only in HR data and exhibited relatively low
     inter-experimental reproducibility
-  criterion: PCA of each subject's HR data and LR data, unsmoothed, runs concatenated in time, and the 8
-    components of highest variance. Reproducibility is the F-statistic of the component's time course over
+  criterion: PCA of each subject's HR data and LR data, unsmoothed [H], and the 8
+    components of highest variance. How runs enter the PCA is not stated; they are concatenated in time, as
+    the paper compares components across runs. Reproducibility is the F-statistic of the component's time course over
     runs (shared pipeline). Smoothness is the fraction of spatial power in the lower half of the spatial
     spectrum (Results, PCA; Figure 7 legend), here of the component's spatial map. The voxels are open, (a)
     all brain voxels of the posterior half, or (b) the fROI of 2^14 voxels with the others set to zero.
     The paper sorts smooth from granular by eye. Reproduced when, under one reading and in at least three
     of four subjects, the least smooth of the 8 HR components is less smooth than every LR component, and
     smoothness and F are positively correlated (Spearman, sign only) over the 8 HR components. Partially
-    reproduced when one part holds. The similarity between subjects is not tested, as the paper shows it
+    reproduced when one part holds. The absolute spatial correlation of each HR component with its best match
+    among the 8 LR components is reported, for "shared", which the paper judges by eye. The similarity between subjects is not tested, as the paper shows it
     by eye and uses no common space.
 - id: fig7-granular-pcs-where-lr-is-better
   statement: In searchlights where LR gave higher CA than HR, fewer of the leading HR components were smooth
@@ -445,7 +486,7 @@ claims:
     numbers are not targets and the contrast is tested over locations. From the maps of
     fig4-hr-higher-in-early-visual-cortex, two sets of locations per subject are taken, (a) those with HR -
     LR of at least 9.1 points and those with at most -10.4 points, the differences of the two examples, or
-    (b) the 100 most positive and the 100 most negative. In each, PCA of the HR data of the searchlight, with
+    (b) the 100 most positive and the 100 most negative, a number set here. In each, PCA of the HR data of the searchlight, with
     smoothness (low-frequency over total spatial power) and F of each component as in the legend. Open is
     the number of leading components, (i) 5, or (ii) 8. Reproduced when, under one reading, mean
     smoothness and mean F, both weighted by the variance of the component, are higher where HR is better,
@@ -459,7 +500,7 @@ claims:
   quote: This hypothesis was supported by a significant correlation between search-light CA and local fMRI
     signal smoothness quantified simply as the fraction of power in the lower half of the spatial spectrum
   criterion: The supplementary figure was not supplied and the main text gives no coefficient or p-value.
-    Searchlight CA (shared pipeline, NMC, 7^3 voxels, +-1 TR counted as correct, no smoothing) against
+    Searchlight CA (shared pipeline, NMC, 7^3 voxels, +-1 TR counted as correct, no smoothing [H]) against
     smoothness, the fraction of spatial power in the lower half of the spatial spectrum of the
     searchlight's data. Open are the data, (a) HR, the data the blue bars of Figure 7 describe, or (b)
     LR; the signal, (i) the spectrum of each volume averaged over time, or (ii) that of the leading
@@ -480,7 +521,8 @@ claims:
     the run's CA as validation run with LDA64 (shared pipeline, 3 mm, 2^14 voxels; the paper does not name the
     condition). The test is the paper's Pearson correlation with the t transform (Methods, Eye tracking),
     over all runs of the four subjects (64 in the paper). The level is not stated for this test and is taken
-    as 1%, which the paper uses for its other correlations. Reproduced when the correlation is not
+    as 1%, which the paper uses for its other correlations. The Discussion (Experimental variability,
+    paragraph 1) calls these associations "mostly weak and insignificant". Reproduced when the correlation is not
     significant, not reproduced when it is. The correlations within each subject and resolution are
     reported as a variant, as "inconsistent" suggests more than one was computed, with r in each case.
 - id: fig8b-gaze-reproducible
@@ -533,7 +575,8 @@ claims:
     n: 8 values (4 subjects at 2 resolutions)
   criterion: For each subject and resolution, the median over pairs of runs of the gaze correlation (as in
     fig8b-gaze-reproducible, with its readings, pairs of the same resolution) and the mean CA of LDA
-    (Figure 8A). Open is the condition of that CA, (a) LDA64 at 3 mm and 2^14 voxels, or (b) LDA64 averaged over
+    (Figure 8A). The legend says median; the Results say "mean gaze similarity", so the mean over pairs is a
+    second reading. Also open is the condition of that CA, (a) LDA64 at 3 mm and 2^14 voxels, or (b) LDA64 averaged over
     all smoothing levels and fROI sizes of Figure 3. Pearson's r over the 8 values, t with 8 - 2 degrees of
     freedom. Reproduced when r is positive with p < 1% under one reading, partially reproduced when r is
     positive with p between 1% and 5%.
@@ -557,7 +600,8 @@ claims:
   criterion: Per subject, the difference HR - LR in median gaze correlation (fig8b-gaze-reproducible, with its
     readings) and the difference HR - LR in CA. The CA is (a) the mean global CA of Figure 8A, or (b) the mean
     searchlight CA of Figure 4, as the text cites both. The paper names subject 1 as the most positive and
-    subject 4 as the most negative. The dataset's numbering may differ, so subjects are ordered by their
+    states its positive gaze difference (Discussion). That subject 4 is the most negative, with a negative gaze
+    difference, is read from "stronger positive/negative resolution effects (HR LR) in subjects 1/4". The dataset's numbering may differ, so subjects are ordered by their
     measured effect. Reproduced when, under one reading, the subject with the most positive effect has a
     positive gaze difference and the one with the most negative effect a negative one. Partially reproduced
     when one of the two holds. The paper offers this as a possible account from four subjects and gives no
@@ -575,3 +619,51 @@ claims:
     neighbours and is set here, not by the paper. Partially reproduced when it is positive but lower.
   depends_on:
   - fig8b-gaze-reproducible
+checks:
+- date: 2027-01-02
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text from PubMed Central; no figure and no supplement was available. The two
+    p-values the checker does not find are in the text as "p(t1122)≪1010" and "p(t82)<1%", read as
+    p far below 1e-10 and p < 0.01. The minus sign of the exponent is lost in the text.
+  - Opening comment, the "(1024)" of the Figure 3 legend, which has lost its sign, was not mentioned; added.
+  - Opening comment, [F], powers of two were presented as the paper's; it gives only a range, a log scale
+    and some sizes, so they are now called a standard choice.
+  - Opening comment, [H] is new. The smoothing behind Figures 4, 6 and 7 and Sup. Figs. 10 and 11 is not stated,
+    and criteria used none without saying so; the reason is now given and the criteria of supfig10, supfig11
+    and fig6 cite it.
+  - tsnr-lr-twice-hr, "about twice" was in the statement and not in the criterion; the ratio is now reported.
+  - fig3-peak-lr-3mm-large-froi, a peak for LR at 2 or 4 mm with a fROI of 4 k to 16 k voxels had no
+    outcome; now partially reproduced.
+  - fig3-hr-higher-small-froi, the criterion said 64 is the smallest size the text discusses, but the Methods
+    start at 16; now "the Results name". The 1024 voxels of the Figure 3 legend are added as a reading.
+  - lda-above-nearest-neighbour-classifiers, "well below 100%" was in the statement and not in the criterion;
+    the highest CAs are now reported against 100%.
+  - related-classifiers-peak-near-3mm, new claim; the Abstract and the Discussion state the 3 mm peak for
+    related classifiers too, and only LDA had a claim.
+  - lda-highest-searchlight-ca, new claim; the Results say LDA was highest for local classification too, and only
+    the global part had a claim.
+  - supfig10-searchlight-lr-higher, the paper's size for "small", under (18 mm)^3, was left out of the
+    statement and quote; added.
+  - fig5-lda-searchlight-improves-to-12mm, the Discussion contradicts the Results (local CA by LDA peaking
+    around 3 mm); noted, and the Results are followed.
+  - fig6-hr-only-granular-low-reproducibility-pcs, concatenating the runs was not marked as a choice; now it
+    is. The components shared by HR and LR were in the statement and not in the criterion; their match
+    is now reported.
+  - fig7-granular-pcs-where-lr-is-better, the 100 locations of reading (b) are not from the paper; now said.
+  - supfig15-motion-weakly-related-to-ca, the Discussion's "insignificant" is cited, as it supports judging
+    the claim by significance.
+  - fig8c-mean-gaze-similarity-correlates-with-mean-ca, the legend says median and the Results say mean gaze
+    similarity; the mean is added as a reading.
+  - fig8c-gaze-difference-follows-resolution-effect, the paper states the gaze difference for subject 1 only;
+    the criterion now says that the part on subject 4 is read from one sentence of the Results.
+  - Not settled, the supplement was not supplied, so the supfig claims, the small fROI claims and the classifier
+    comparisons rest on sentences of the main text. It may fix classifiers, smoothing and sizes left open.
+  - Not settled, Mandelkow et al. (2016), which the Methods call the more detailed description, was not
+    supplied; it may settle [B], [C] and the variance of the GNB classifier.
+  - Not settled, bounds marked in the criteria as set here (for example 90% for "almost everywhere" and for
+    "broad") are not from the paper, which gives no number.
+  - Not settled, the opening comment's account of the archive's description was not checked, as it is not in the
+    paper.
