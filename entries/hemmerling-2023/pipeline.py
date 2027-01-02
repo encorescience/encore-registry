@@ -58,8 +58,12 @@ def _register(job):
     zm = tp.cord_centers(both[mov]["cord"])[0]
     heights = {ref: fit["slices"], mov: np.polyval(np.polyfit(zr, fit["slices"], 2), zm + shift)}
     halves = [tp.align_sessions(both[ref], both[mov], take=slice(k, None, 2))[0] for k in (0, 1)]
+    offsets = tp.disc_offsets(t2["sessions"][ref], fit)
+    at_disc = tp.fit_height(t2["sessions"][ref], centers, lowest=tp.DISC_Z[8])      # the penalty of the first version
     return {"reference": ref, "other": mov, "fit": fit, "shift": shift, "shifts": x, "curve": curve, "halves": halves,
-            "heights": heights, "label_heights": {s: tp.label_heights(h, fit) for s, h in heights.items()}}
+            "heights": heights, "label_heights": {s: tp.label_heights(h, fit) for s, h in heights.items()},
+            "disc_offsets": offsets, "disc_heights": {s: tp.disc_heights(h, offsets) for s, h in heights.items()},
+            "penalty_move": at_disc["slices"] - fit["slices"]}
 
 
 def register(people, t2, sc):

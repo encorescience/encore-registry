@@ -171,14 +171,17 @@ outcomes:
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:no-deactivation
   assumed: true
-  notes: The %MVC model has 33 deactivated voxels for the left hand, in the right ventral cord at C7 (heights
-    788 to 793), 0.12% of the group mask, against more than 4400 activated voxels. The other three maps
-    have none. The cluster holds under all five seeds (33 to 36 voxels), with scaled images (38), at every
-    slice height (32 to 34; 12 and 15 voxels with SCT's labels for the right and left hand) and when any
-    one participant is left out (17 to 61). In it the estimate is below 0 in 24 of 26 participants. With
-    the 2D setting no voxel is deactivated (smallest p 0.12), so the outcome rests on the TFCE setting.
-    In size the effect is close to none. Question for the paper's authors, was randomise run with -T or
-    with the 2D option?
+  notes: 'The %MVC model has 33 deactivated voxels for the left hand, in the right ventral cord at C7
+    (heights 788 to 793), 0.12% of the group mask, against more than 4400 activated voxels. The other
+    three maps have none. The cluster holds under all five seeds (33 to 36 voxels), with scaled images
+    (38), at every slice height (29 to 34; 12 and 15 voxels with SCT''s labels for the right and left
+    hand) and when any one participant is left out (17 to 61). In it the estimate is below 0 in 24 of
+    26 participants. With the 2D setting no voxel is deactivated (smallest p 0.12), so the outcome rests
+    on the TFCE setting. The cluster is small in extent but not in size: the mean estimate in it is -8.0
+    image units, where the activated voxels of the same map have a median of 5.8. It lies at the right
+    front edge of the cord, 91% in white matter and nowhere more than 1.8 mm from the edge, so partial
+    volume with the fluid around the cord, or a vessel, may cause it. Question for the paper''s authors,
+    was randomise run with -T or with the 2D option?'
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -298,11 +301,16 @@ outcomes:
   - 21.38
   - 21.63
   - 20.65
+  assumed: true
   notes: C8 has the lowest tSNR in both tissues under every reading. The drop against the mean of C5 to
     C7 is 4.1 to 4.3% in gray and 3.4 to 3.6% in white matter, less than the paper's 11.6 and 8.7%. With
     the high-pass and prewhitened residual none of the eight values is within 10% of the paper (gray 22.4,
     22.4, 22.6, 21.5; white 21.2, 21.4, 21.6, 20.6), and with the ordinary residual two are. tSNR here
-    is higher than in the paper, and it falls mostly in the lowest slices of the mask.
+    is higher than in the paper, and it falls mostly in the lowest slices of the mask. The outcome rests
+    on the height of the slices. With slices 4 mm lower C8 would not be the lowest segment, and the claim
+    would not be reproduced. With slices 4 mm higher the drop would be 7.8 and 6.7%, nearer to the paper's.
+    Blocks of 15 s were not run for tSNR. Question for the paper's authors, how were the slices placed
+    in the template?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -313,13 +321,15 @@ outcomes:
     the other is aligned to it by image content.
   - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
     The paper checked them by hand.
-  - The height of the slices in the template comes from the discs of the T2 images. The outcome changes
-    when all slices are moved by 1 to 4 mm, as the notes or the sensitivity section of the notebook say;
-    the height was not changed to agree with the paper.
+  - Assumption (slice height). The paper does not say how the height of the slices in the template was
+    set or checked. Here it comes from the discs of the T2 images. The paper names SCT's sct_register_to_template
+    (Registration) but not the labels it was given. The outcome changes when all slices are moved by 1
+    to 4 mm, as the notes or the sensitivity section of the notebook say. The paper's slices probably
+    lay 4 to 5 mm higher. The height was not changed to agree with the paper.
   - The Ideal regressor uses 14 s blocks, as the authors' deposited files do; tSNR was not computed with
     15 s blocks.
   - The group mask covers 41% of the template's C5 voxels and 90 to 91% of C6, C7 and C8, at template
-    heights 742 to 856. In the paper's Figures S3 and S4 the curves run from about 751 to 876.
+    heights 742 to 856. In the paper's Figures S3 and S4 the curves run from about 751 to 875.
   - Both residuals and both tissue masks of the criterion were run and give the same outcome.
 - claim: ventral-dorsal-index-ideal
   outcome: partially_reproduced
@@ -332,11 +342,16 @@ outcomes:
   - 0.186
   assumed: true
   notes: With masks (b) the indices are 0.750 (R > 0), 0.290 (L > 0), 0.417 (R > L) and 0.186 (L > R).
-    Activation is more ventral for both hands, as in the paper, and three of the four are within 0.1 of
-    it; R > L is above the paper's 0.230 by 0.187. Variants (bv) and (c) of the line, the 2D setting,
-    15 s blocks and every seed also give a partial result. With masks (a) L > 0 is -0.290 and the claim
-    would not be reproduced, so the outcome rests on where the line is drawn. Question for the paper's
-    authors, at which row of the template do the dorsal and ventral masks meet?
+    Activation is more ventral for both hands, as in the paper, and under the claim's seed three of the
+    four are within 0.1 of it (two of the four under the other four seeds); R > L is above the paper's
+    0.230 by 0.187. Activation spread evenly over the group mask would give 0.15 with these masks, so
+    L > R is close to an even spread and the other three are more ventral. Variants (bv) and (c) of the
+    line, the 2D setting, 15 s blocks and every seed also give a partial result. With masks (a) L > 0
+    is -0.290 and the claim would not be reproduced, so the outcome rests on where the line is drawn.
+    The mean functional image fits the gray matter of the template best one voxel further back, which
+    has the effect of line (c). The indices are then 0.864, 0.524, 0.670 and 0.489. The outcome holds,
+    but none of the four is within 0.1 of the paper. Question for the paper's authors, at which row of
+    the template do the dorsal and ventral masks meet?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -359,6 +374,9 @@ outcomes:
   - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
     on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled images are shown as a
     variant.
+  - The gray matter of the template fits the mean functional image best one voxel (0.5 mm) further back.
+    The alignment within the slice, which follows the authors' cord masks, was not corrected for it. A
+    dorsal-ventral line moved by that voxel, variant (c), gives the same outcome.
 - claim: ventral-dorsal-index-mvc
   outcome: partially_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
@@ -372,10 +390,13 @@ outcomes:
   notes: With masks (b) the indices are 0.378 (R > 0), 0.028 (L > 0), 0.426 (R > L) and 0.197 (L > R).
     L > 0 and L > R are within 0.1 of the paper. For both hands the index is closer to 0 than with the
     Ideal model (0.750 and 0.290), which is the criterion for a partial result. The left hand is about
-    balanced, as in the paper, and the right hand is not. Variants (bv) and (c) of the line, the 2D setting,
-    the Ideal model with 15 s blocks and every seed give the same outcome. With masks (a) the indices
-    are -0.277 and -0.625 and the claim would not be reproduced. Question for the paper's authors, at
-    which row of the template do the dorsal and ventral masks meet?
+    balanced, as in the paper, and the right hand is not. Activation spread evenly over the group mask
+    would give 0.15 with these masks, so the left hand is a little more dorsal than an even spread. Variants
+    (bv) and (c) of the line, the 2D setting, the Ideal model with 15 s blocks and every seed give the
+    same outcome. With masks (a) the indices are -0.277 and -0.625 and the claim would not be reproduced.
+    With line (c), which has the effect of the one voxel by which the mean functional image fits the template
+    better, the indices are 0.671 and 0.382. The outcome holds, but the left hand is then not balanced.
+    Question for the paper's authors, at which row of the template do the dorsal and ventral masks meet?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -400,6 +421,9 @@ outcomes:
   - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
     on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled images are shown as a
     variant.
+  - The gray matter of the template fits the mean functional image best one voxel (0.5 mm) further back.
+    The alignment within the slice, which follows the authors' cord masks, was not corrected for it. A
+    dorsal-ventral line moved by that voxel, variant (c), gives the same outcome.
 - claim: c7-most-active-segment
   outcome: partially_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
@@ -411,8 +435,11 @@ outcomes:
     largest in three of four and on the mean (25.4 against 23.9%), and the claim would be reproduced.
     Blocks of 15 s change nothing. The group mask itself has 22.7% of its voxels in C6 and 21.3% in C7.
     The lead of C7 is small and depends on the height of the slices (the sensitivity section of the notebook):
-    it grows when they are placed higher, and C6 leads with SCT''s own labels. Questions for the paper''s
-    authors, which TFCE setting was used, and how were the slices placed in the template?'
+    it grows when they are placed higher, and C6 leads with SCT''s own labels. With slices 2 mm higher
+    or more the claim would be reproduced. The paper''s slices probably lay some 4 to 5 mm higher in the
+    template than these (the sensitivity section of the notebook), so this outcome may understate the
+    agreement. Questions for the paper''s authors, which TFCE setting was used, and how were the slices
+    placed in the template?'
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -423,9 +450,11 @@ outcomes:
     the other is aligned to it by image content.
   - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
     The paper checked them by hand.
-  - The height of the slices in the template comes from the discs of the T2 images. The outcome changes
-    when all slices are moved by 1 to 4 mm, as the notes or the sensitivity section of the notebook say;
-    the height was not changed to agree with the paper.
+  - Assumption (slice height). The paper does not say how the height of the slices in the template was
+    set or checked. Here it comes from the discs of the T2 images. The paper names SCT's sct_register_to_template
+    (Registration) but not the labels it was given. The outcome changes when all slices are moved by 1
+    to 4 mm, as the notes or the sensitivity section of the notebook say. The paper's slices probably
+    lay 4 to 5 mm higher. The height was not changed to agree with the paper.
   - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
     hold it (link claim mvc-table-link).
   - The Ideal regressor uses 14 s blocks, as the authors' deposited right-hand regressors do; the Methods
@@ -433,7 +462,7 @@ outcomes:
   - Assumption (O2). TFCE is randomise's default for volumes (-T, 3D). The paper names only threshold-free
     cluster enhancement. The 2D setting is shown and gives a different outcome, stated in the notes.
   - The group mask covers 41% of the template's C5 voxels and 90 to 91% of C6, C7 and C8, at template
-    heights 742 to 856. In the paper's Figures S3 and S4 the curves run from about 751 to 876.
+    heights 742 to 856. In the paper's Figures S3 and S4 the curves run from about 751 to 875.
   - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
     on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled to the mean of the whole
     image the outcome is the same; scaled to that of the cord C6 leads and the claim would not be reproduced.
@@ -441,12 +470,16 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:c8-increase-mvc
+  assumed: true
   notes: The share of active voxels in C8 rises from 6.1 to 17.7% (right) and from 7.4 to 12.6% (left)
     with %MVC, and their number from 225 to 818 and from 327 to 562. The increase holds for both hands,
     under every seed and both TFCE settings. With %MVC C8 is not the smallest of the four segments for
     either hand under any seed, because C5 is; the group mask covers 41% of C5 and 91% of C8. The part
     of the claim that calls C8 minimal therefore does not hold. With the slices placed 4 mm higher it
-    would.
+    would, for a contrast of each model, and the claim would be reproduced. The outcome thus rests on
+    the height of the slices. The paper's slices probably lay some 4 to 5 mm higher in the template than
+    these (the sensitivity section of the notebook), so this outcome may understate the agreement. Question
+    for the paper's authors, how were the slices placed in the template?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -457,9 +490,11 @@ outcomes:
     the other is aligned to it by image content.
   - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
     The paper checked them by hand.
-  - The height of the slices in the template comes from the discs of the T2 images. The outcome changes
-    when all slices are moved by 1 to 4 mm, as the notes or the sensitivity section of the notebook say;
-    the height was not changed to agree with the paper.
+  - Assumption (slice height). The paper does not say how the height of the slices in the template was
+    set or checked. Here it comes from the discs of the T2 images. The paper names SCT's sct_register_to_template
+    (Registration) but not the labels it was given. The outcome changes when all slices are moved by 1
+    to 4 mm, as the notes or the sensitivity section of the notebook say. The paper's slices probably
+    lay 4 to 5 mm higher. The height was not changed to agree with the paper.
   - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
     hold it (link claim mvc-table-link).
   - The Ideal regressor uses 14 s blocks, as the authors' deposited right-hand regressors do; the Methods
@@ -467,7 +502,7 @@ outcomes:
   - The TFCE setting is not given by the paper (O2); the 3D and 2D settings are both shown and give the
     same outcome.
   - The group mask covers 41% of the template's C5 voxels and 90 to 91% of C6, C7 and C8, at template
-    heights 742 to 856. In the paper's Figures S3 and S4 the curves run from about 751 to 876.
+    heights 742 to 856. In the paper's Figures S3 and S4 the curves run from about 751 to 875.
   - The criterion has no rule for an increase in both hands with C8 not the smallest segment. It is recorded
     as a partial result, as one of the two parts holds.
   - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
@@ -482,13 +517,15 @@ outcomes:
     maps, at heights 776 to 779, and for Ideal L > 0 in C6 (827), with raw and with smoothed counts and
     under every seed. Active voxels are present in C5 and C6 in every map (C5 17 to 201 voxels). The paper's
     own Figure S4 supports this reading. Measured in the graphics of its PDF, and placed by the peaks
-    of the drawn segment bars, the peaks of several of its curves lie at heights 778 to 780, and the paper
-    calls them C7. The thresholded C7 mask, reading (a), covers 782 to 805 and would leave them out. By
-    that mask no map here has its peak in C7 (one under two of the seeds, for smoothed counts), and the
-    claim would not be reproduced. All maps also have a second concentration in C6. With the 2D setting
-    the smoothed peak is in C7 in two of four. With slices placed 2 mm lower or with SCT's own labels
-    the claim would not be reproduced. Questions for the paper's authors, how was the C7 segment bounded
-    in Figure 5, and how were the slices placed in the template?
+    of the drawn segment bars, three of its four curves have their highest point at heights 779 to 781
+    (the fourth at 817), and the paper calls these peaks C7. The thresholded C7 mask, reading (a), covers
+    782 to 805 and would leave them out. By that mask no map here has its peak in C7 (one under two of
+    the seeds, for smoothed counts), and the claim would not be reproduced. All maps also have a second
+    concentration in C6. With the 2D setting the smoothed peak is in C7 in two of four. With slices placed
+    2 mm lower or with SCT's own labels the claim would not be reproduced. The three C7 peaks lie only
+    0 to 3 slices above the border to C8 at 776, so the outcome rests on the height of the slices too.
+    Questions for the paper's authors, how was the C7 segment bounded in Figure 5, and how were the slices
+    placed in the template?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -499,19 +536,21 @@ outcomes:
     the other is aligned to it by image content.
   - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
     The paper checked them by hand.
-  - The height of the slices in the template comes from the discs of the T2 images. The outcome changes
-    when all slices are moved by 1 to 4 mm, as the notes or the sensitivity section of the notebook say;
-    the height was not changed to agree with the paper.
+  - Assumption (slice height). The paper does not say how the height of the slices in the template was
+    set or checked. Here it comes from the discs of the T2 images. The paper names SCT's sct_register_to_template
+    (Registration) but not the labels it was given. The outcome changes when all slices are moved by 1
+    to 4 mm, as the notes or the sensitivity section of the notebook say. The paper's slices probably
+    lay 4 to 5 mm higher. The height was not changed to agree with the paper.
   - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
     hold it (link claim mvc-table-link).
   - The Ideal regressor uses 14 s blocks, as the authors' deposited right-hand regressors do; the Methods
     give 15 s grasps. Blocks of 15 s are shown as a variant and give the same outcome.
   - The group mask covers 41% of the template's C5 voxels and 90 to 91% of C6, C7 and C8, at template
-    heights 742 to 856. In the paper's Figures S3 and S4 the curves run from about 751 to 876.
+    heights 742 to 856. In the paper's Figures S3 and S4 the curves run from about 751 to 875.
   - The TFCE setting is not given by the paper (O2); the 3D and 2D settings are both shown and give the
     same outcome.
   - Assumption. A slice belongs to its most probable segment, reading (b) of the criterion, as the paper's
-    own Figure S4 calls peaks at template heights 778 to 780 C7, which the thresholded C7 mask (782 to
+    own Figure S4 calls peaks at template heights 779 to 781 C7, which the thresholded C7 mask (782 to
     805) leaves out. With the thresholded mask, reading (a), the claim would not be reproduced.
   - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
     on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled images are shown as a
@@ -520,12 +559,16 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:direct-contrasts-peak-c7
+  assumed: true
   notes: C7 has the largest share of active voxels in three of the four direct contrasts (28.4, 26.6 and
     28.8%); for Ideal R > L C6 has 24.9% and C7 23.9%. The lead of C7 over the next segment is larger
     than against baseline (2.6 points against 1.7), so it is not less distinct. The peak slice lies in
     C7 in two of four maps. With the 2D setting C7 has the largest share in two of four, and its lead
     is smaller than against baseline (1.1 points against 1.5). Every seed and both TFCE settings give
-    a partial result. With slices 2 mm higher the claim would be reproduced.
+    a partial result. With slices 2 mm higher or more the claim would be reproduced, so the outcome rests
+    on the height of the slices. The paper's slices probably lay some 4 to 5 mm higher in the template
+    than these (the sensitivity section of the notebook), so this outcome may understate the agreement.
+    Question for the paper's authors, how were the slices placed in the template?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -536,15 +579,17 @@ outcomes:
     the other is aligned to it by image content.
   - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
     The paper checked them by hand.
-  - The height of the slices in the template comes from the discs of the T2 images. The outcome changes
-    when all slices are moved by 1 to 4 mm, as the notes or the sensitivity section of the notebook say;
-    the height was not changed to agree with the paper.
+  - Assumption (slice height). The paper does not say how the height of the slices in the template was
+    set or checked. Here it comes from the discs of the T2 images. The paper names SCT's sct_register_to_template
+    (Registration) but not the labels it was given. The outcome changes when all slices are moved by 1
+    to 4 mm, as the notes or the sensitivity section of the notebook say. The paper's slices probably
+    lay 4 to 5 mm higher. The height was not changed to agree with the paper.
   - The MVC that scales the force comes from Table S2 of the supplement, because the dataset does not
     hold it (link claim mvc-table-link).
   - The Ideal regressor uses 14 s blocks, as the authors' deposited right-hand regressors do; the Methods
     give 15 s grasps. Blocks of 15 s are shown as a variant and give the same outcome.
   - The group mask covers 41% of the template's C5 voxels and 90 to 91% of C6, C7 and C8, at template
-    heights 742 to 856. In the paper's Figures S3 and S4 the curves run from about 751 to 876.
+    heights 742 to 856. In the paper's Figures S3 and S4 the curves run from about 751 to 875.
   - The TFCE setting is not given by the paper (O2); the 3D and 2D settings are both shown and give the
     same outcome.
   - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
@@ -564,8 +609,11 @@ outcomes:
     within 10% of the paper's 61, 61, 72 and 63%, under all seeds. The two tissue masks of the criterion
     select the same voxels here, so they are one test, not two. White matter is 76.3% of the group mask,
     so activation favours gray matter. With the 2D setting the shares are 67.2 to 70.3%, one of four within
-    tolerance, and the claim would be partially reproduced. Question for the paper's authors, which TFCE
-    setting was used?
+    tolerance, and the claim would be partially reproduced. The mean functional image fits the gray matter
+    of the template best one voxel further back. With the tissue maps moved by that voxel the shares are
+    70.6, 64.1, 64.7 and 55.5%, one of four within tolerance, and the claim would also be partially reproduced.
+    The alignment within the slice follows the cord mask, as in the paper, and was not changed. Question
+    for the paper's authors, which TFCE setting was used?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -585,6 +633,9 @@ outcomes:
   - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
     on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled images are shown as a
     variant.
+  - The gray matter of the template fits the mean functional image best one voxel (0.5 mm) further back.
+    The alignment within the slice, which follows the authors' cord masks, was not corrected for it. With
+    the tissue maps moved by that voxel the claim would be partially reproduced.
 - claim: sample-size-increases-activation
   outcome: partially_reproduced
   notebook: reproduce_hemmerling_2023.ipynb
@@ -595,8 +646,11 @@ outcomes:
     and C5 from 0 to 17 without smoothing. With smoothing C5 has none at either size, so seven of the
     eight parts increase, under every seed and on the median of the random samples. With the 2D setting
     all eight increase (C5 161 to 247 with smoothing) and the claim would be reproduced. It would also
-    be with the slices placed 1 mm higher, as the group mask here covers only 41% of C5. Questions for
-    the paper's authors, which TFCE setting was used, and which participants form the smaller samples?
+    be with the slices placed 1 mm higher, as the group mask here covers only 41% of C5. The outcome thus
+    rests on the height of the slices too. The paper's slices probably lay some 4 to 5 mm higher in the
+    template than these (the sensitivity section of the notebook), so this outcome may understate the
+    agreement. Questions for the paper's authors, which TFCE setting was used, which participants form
+    the smaller samples, and how were the slices placed in the template?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -607,15 +661,17 @@ outcomes:
     the other is aligned to it by image content.
   - The pulse peaks were found by an automatic detector, checked against the two sessions of each participant.
     The paper checked them by hand.
-  - The height of the slices in the template comes from the discs of the T2 images. The outcome changes
-    when all slices are moved by 1 to 4 mm, as the notes or the sensitivity section of the notebook say;
-    the height was not changed to agree with the paper.
+  - Assumption (slice height). The paper does not say how the height of the slices in the template was
+    set or checked. Here it comes from the discs of the T2 images. The paper names SCT's sct_register_to_template
+    (Registration) but not the labels it was given. The outcome changes when all slices are moved by 1
+    to 4 mm, as the notes or the sensitivity section of the notebook say. The paper's slices probably
+    lay 4 to 5 mm higher. The height was not changed to agree with the paper.
   - Assumption (O2). TFCE is randomise's default for volumes (-T, 3D). The paper names only threshold-free
     cluster enhancement. The 2D setting is shown and gives a different outcome, stated in the notes.
   - How the smaller samples were chosen is not stated (O4). The first n participants and 20 random nested
     samples (1000 permutations each) give the same outcome.
   - The group mask covers 41% of the template's C5 voxels and 90 to 91% of C6, C7 and C8, at template
-    heights 742 to 856. In the paper's Figures S3 and S4 the curves run from about 751 to 876.
+    heights 742 to 856. In the paper's Figures S3 and S4 the curves run from about 751 to 875.
   - The Ideal regressor uses 14 s blocks, as the authors' deposited files do; 15 s blocks were not run
     for the smaller samples.
   - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
@@ -663,9 +719,10 @@ outcomes:
     not move. Four of five is below the criterion''s five of six. The outcome depends on the seed: the
     mean of the estimates is lower in all five under two of the five seeds, which would make it reproduced.
     With the 2D setting all six panels are lower, and in random samples all that can be compared (median),
-    and the claim would be reproduced under either. In C6 and C7 the estimates fall with sample size under
-    every choice. Questions for the paper''s authors, which participants form the smaller samples, and
-    which TFCE setting was used?'
+    and the claim would be reproduced under either. In C6 and C7 the estimates are lower at n = 26 than
+    at 14 in all four panels under every seed and with the 2D setting, by the peak and by the mean, and
+    in the random samples in 79 (peak) and 80 (mean) of 80 panels. Questions for the paper''s authors,
+    which participants form the smaller samples, and which TFCE setting was used?'
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -727,8 +784,9 @@ outcomes:
     gain. The result is weak evidence for the claim. All four maps are detected in every random sample
     of 14, so %MVC R > 0 is not special in that. On the median of the random samples, and with the 2D
     setting, its gain is the smallest under no comparison, and the claim would be partially reproduced
-    under either. Single random samples meet the criterion in 8 of 20 cases; for one comparison among
-    four equal maps 5 of 20 are expected. The small gain is thus a property of the first 14 participants,
+    under either. Single random samples meet the criterion in 8 of 20 cases; put in its place, the other
+    three maps meet it in 16, 16 and 8. If the four maps were alike their mean, 12 of 20, would be expected,
+    so the random samples give the claim no support. The small gain is a property of the first 14 participants,
     which decide here as in every other claim on sample size. Questions for the paper''s authors, which
     participants form the smaller samples, and which TFCE setting was used?'
   deviations:
@@ -847,9 +905,11 @@ outcomes:
     for the three scalings (paper 0.89, within tolerance). Its overlap with the Ideal map is 0.55 to 0.56,
     as is that of %MVC and Ideal, where the paper has 0.32 and 0.34. The first coefficient is 1.7 times
     the others, below the factor of two of the criterion, for every scaling and seed; with the 2D setting
-    it is 1.4 times. Scaled images and other slice heights give the same. The order of the three is as
-    in the paper, but the two models activate much more of the same cord here. Question for the paper's
-    authors, how was the %MVC regressor scaled to unit amplitude?
+    it is 1.4 times. Scaled images give the same. At the other slice heights only the overlap of %MVC
+    with Ideal was computed, 0.55 to 0.56. In the paper the overlap of Unit %MVC with Ideal is just below
+    that of %MVC with Ideal. Here it is just above it for all three scalings under the claim's seed (0.556,
+    0.551 and 0.556 against 0.550). The two models activate much more of the same cord here. Question
+    for the paper's authors, how was the %MVC regressor scaled to unit amplitude?
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -882,10 +942,11 @@ outcomes:
   - 39.6
   notes: With masks (b) the ventral and dorsal shares are 58.9 to 59.4 and 25.9 to 26.3% for the right
     and 43.0 to 43.4 and 39.5 to 39.8% for the left hand. The left hand is about equal, as in the paper,
-    with both values within tolerance and an index of 0.04 to 0.05. The right hand is not, with an index
-    of 0.38 to 0.39, so neither part of the criterion is met. Every seed, the 2D setting, masks (a), the
-    variants (bv) and (c) of the line and scaled images give the same outcome. As in the paper, the distribution
-    resembles that of the %MVC model (indices 0.378 and 0.028).
+    with both values within tolerance and an index of 0.04 to 0.05; with line (c) of the masks it is not
+    (0.39 to 0.40). The right hand is not, with an index of 0.38 to 0.39, so neither part of the criterion
+    is met. Every seed, the 2D setting, masks (a), the variants (bv) and (c) of the line and scaled images
+    give the same outcome. As in the paper, the distribution resembles that of the %MVC model (indices
+    0.378 and 0.028).
   deviations:
   - The pipeline M1 to M6 was rewritten in Python, as Neptune, AFNI, FSL and MATLAB cannot be installed
     in a locked environment. Motion correction, the nuisance regressors, FILM-like prewhitening and randomise's
@@ -907,6 +968,9 @@ outcomes:
   - The images were not scaled to a common mean before the model, as FEAT can do. The parameter estimates
     on the axes of the paper's Figure S6 have the size of unscaled ones. Scaled images are shown as a
     variant.
+  - The gray matter of the template fits the mean functional image best one voxel (0.5 mm) further back.
+    The alignment within the slice, which follows the authors' cord masks, was not corrected for it. A
+    dorsal-ventral line moved by that voxel, variant (c), gives the same outcome.
 findings:
 - kind: metadata_error
   about: data
@@ -914,10 +978,11 @@ findings:
   statement: In all 26 participants the functional images of the two sessions have exactly the same position
     matrix in their headers, although the sessions were separate and the two T2 images have different
     positions (24 of 24 participants with both). The functional images themselves differ between sessions.
-    The shared position fits the T2 image of session 1 in 24 participants and of session 2 in sub-15 and
-    sub-29 (cord masks at most 2.6 mm from the T2 cord). In the other session the functional image lies
-    a median of 7.3 mm, and up to 223 mm, from the cord of its own T2 image, so registration through the
-    headers is wrong there and nothing in the files says so.
+    The shared position fits the T2 image of session 1 in 24 participants (two of them, sub-04 and sub-05,
+    have no second T2 image to compare) and of session 2 in sub-15 and sub-29 (cord masks at most 2.6
+    mm from the T2 cord). In the other session the functional image lies a median of 7.3 mm, and up to
+    223 mm, from the cord of its own T2 image, and only in sub-14 and sub-17 less than one slice (3 mm),
+    so registration through the headers is wrong there and nothing in the files says so.
   versions: &id001
   - 1.0.0
   - 1.1.0
@@ -959,7 +1024,8 @@ findings:
   about: data
   severity: major
   statement: The functional image of sub-09, session 1, is cut off (50140250 bytes against 57401793 in
-    version 1.1.1) and cannot be read to its end.
+    version 1.1.1) and cannot be read to its end. It holds 262 of its 300 volumes, with the same values
+    and position matrix as in 1.1.1.
   versions:
   - 1.0.0
   - 1.1.0
@@ -988,6 +1054,8 @@ findings:
   statement: The functional image of sub-16, session 1, has 32 rows front to back where the other 51 have
     44, with the same position matrix as the 44-row image of session 2.
   versions: *id001
+  notebook: reproduce_hemmerling_2023.ipynb
+  output: finding-image-rows
 - kind: metadata_insufficient
   about: data
   severity: minor
@@ -1055,7 +1123,7 @@ findings:
   about: paper
   statement: Figure 5 places the activation peak in the C7 segment without saying how the segment is bounded.
     The masks thresholded at 0.02 leave gaps between segments, and three of four peaks fall in the gap
-    below C7 here. In Figure S4 peaks at heights 778 to 780 are called C7, which the thresholded mask
+    below C7 here. In Figure S4 peaks at heights 779 to 781 are called C7, which the thresholded mask
     (782 to 805) leaves out. Was each slice given its most probable segment?
   notebook: reproduce_hemmerling_2023.ipynb
   output: claim:rostrocaudal-peak-c7
@@ -1075,10 +1143,11 @@ findings:
   statement: The paper does not say how the height of the slices in the PAM50 template was set or checked
     (which disc labels were used, and whether by hand), nor how the session whose functional image does
     not fit its own T2 image was placed. The curves of Figures S3 and S4 run from about template height
-    751 to 876, and the group mask here from 742 to 856. Six outcomes here change when the slices are
-    moved by 1 to 4 mm. How were the slices placed?
+    751 to 875, and the group mask here, placed by the discs of the T2 images, from 742 to 856. The curves
+    agree best with the ones here when the slices here are moved up by about 5 mm. Six outcomes here change
+    when the slices are moved by 1 to 4 mm. How were the slices placed?
   notebook: reproduce_hemmerling_2023.ipynb
-  output: claim:c7-most-active-segment
+  output: paper-heights
 verifications:
 - date: '2027-01-02'
   kind: agent
@@ -1087,6 +1156,7 @@ verifications:
     modules and the claims file, with the paper's full text. The verifier tested TFCE against a brute-force
     version, the family-wise error on null data, motion correction, the slice model and the cardiac phase.
     It had neither docs/protocol.md nor Figures 2 to 7. Its report is transcripts/hemmerling-2023/verifier-1-report.md.
+    The cell numbers in its reasons are those of that first notebook.
   results:
   - claim: mvc-table-link
     agrees: true
@@ -1198,7 +1268,7 @@ verifications:
     reason: 'Masks (b) give 0.620, 0.153, 0.273 and 0.044: both hands positive, 2 of 4 within tolerance.
       Masks (a) give L>0 = −0.301, which fails even partial (cell 45). (B4) The dorsal-ventral line decides
       both claims on this index. At height 794 reading (a) gives 5 ventral and 8 dorsal rows and (b) 6
-      and 7; the drawing of the paper has 8 and 7, so neither matches.'
+      and 7; the drawing of the paper has 8 and 7, so reading (b) is closer, but neither matches.'
     response: Outcome unchanged. The check of the line found an error. Where the number of rows is even,
       the extra one went to the dorsal side, against the drawing. It now goes to the ventral side (7 and
       6 rows at height 794), which brings three of the four indices within tolerance. The former rule
@@ -1229,8 +1299,9 @@ verifications:
       of four maps. The segment tables are given with the slices moved by -4 to +6 mm, with SCT's labels,
       with scaled images and with 2D TFCE. The result says that the lead of C7 is small and that higher
       slices increase it. The penalty now aims at the height of the lowest masked slice when the bottom
-      of the volume is at the disc, which moves slices by at most 0.33 voxel. The height is still taken
-      from the discs, which the fit matches in every participant, and is listed as the least certain step.
+      of the volume is at the disc, which moves a scan by at most 0.33 voxel on the mean over its slices
+      (0.65 for any slice). The height is still taken from the discs and is listed as the least certain
+      step. (Round 2 corrected a statement here that the fit matches the discs in every participant.)
   - claim: c8-increase-mvc
     agrees: true
     outcome: partially_reproduced
@@ -1340,3 +1411,269 @@ verifications:
       reading, above the 0.1 limit (cell 80).
     response: Outcome unchanged. With the corrected line the left hand is about balanced (index 0.04)
       and the right hand is not (0.39).
+- date: '2027-01-02'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the revision with its conclusions and summary, the README, this
+    record with the reasons of round 1, the claims file and the paper's full text with the supplement.
+    It opened every plot of the claims and of the critical and major findings. It had no docs/protocol.md.
+    The cell numbers in its reasons are those of the notebook it reviewed, before this round's changes.
+    Its report is transcripts/hemmerling-2023/verifier-2-report.md.
+  results:
+  - claim: mvc-table-link
+    agrees: true
+    outcome: reproduced
+    reason: I also agree with the other 25 outcomes, including the block.
+    response: No change.
+  - claim: ideal-mvc-regressor-correlation
+    agrees: true
+    outcome: reproduced
+    reason: I also agree with the other 25 outcomes, including the block.
+    response: No change.
+  - claim: time-to-target-delay
+    agrees: true
+    outcome: partially_reproduced
+    reason: I also agree with the other 25 outcomes, including the block.
+    response: No change.
+  - claim: achieved-mvc
+    agrees: true
+    outcome: reproduced
+    reason: I also agree with the other 25 outcomes, including the block.
+    response: No change.
+  - claim: regressor-cross-correlation-lag
+    agrees: true
+    outcome: partially_reproduced
+    reason: I also agree with the other 25 outcomes, including the block.
+    response: No change.
+  - claim: mvc-decrease-after-aih
+    agrees: true
+    outcome: blocked
+    reason: 'I also agree with the other 25 outcomes, including the block. No plot of the result: the
+      right-hand MVC decrease could be plotted.'
+    response: Plot added, of the right-hand MVC in both sessions and the decrease of each participant
+      against the two printed values.
+  - claim: group-activation-hand-grasp
+    agrees: true
+    outcome: reproduced
+    reason: 'I also agree with the other 25 outcomes, including the block. Claimed but not printed in
+      the notebook: both HRFs "with their maximum at 5 s".'
+    response: The maxima of both HRFs are now printed (5.0 s each).
+  - claim: no-deactivation
+    agrees: true
+    outcome: not_reproduced
+    reason: I also agree with the other 25 outcomes, including the block. "In size the effect is close
+      to none" is true of extent (0.12% of the mask) but not of amplitude. The mean estimate there is
+      -8.04, against a median of 5.8 in activated voxels (cells 48, 45). The deactivated cluster lies
+      at the ventrolateral edge of the cord (cell 48), where partial volume or vessels are plausible.
+      The text does not say so.
+    response: Sentence corrected in the result and the notes, with both numbers. The distance from the
+      cord edge (at most 1.8 mm) and the share in white matter (91%) are now printed, and the text names
+      partial volume and vessels as possible causes.
+  - claim: laterality-index-ideal
+    agrees: true
+    outcome: reproduced
+    reason: I also agree with the other 25 outcomes, including the block.
+    response: No change.
+  - claim: laterality-index-mvc
+    agrees: true
+    outcome: reproduced
+    reason: I also agree with the other 25 outcomes, including the block.
+    response: No change.
+  - claim: laterality-higher-direct-contrasts
+    agrees: true
+    outcome: reproduced
+    reason: I also agree with the other 25 outcomes, including the block.
+    response: No change.
+  - claim: tsnr-drop-c8
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I also agree with the other 25 outcomes, including the block. Assumption not marked: slice
+      height. Finding 20 says slice height is an assumption, and that six outcomes change with it. This
+      claim has no `assumed: true`. tSNR was never computed with 15 s blocks, and the tSNR entries for
+      15 s, scaled images and 2D in cell 42 are copies of the main value; they should be blank. The left
+      panel of cell 60 uses the ordinary residual, while the record''s values use the prewhitened one,
+      and the plot does not say which.'
+    response: Outcome unchanged. Now marked `assumed`, with the slice height as a labelled assumption
+      and a question for the paper's authors. The three copied entries are blank, and the text says why.
+      The plot now shows the prewhitened residual of the record, with the ordinary one as dotted lines,
+      and says so.
+  - claim: ventral-dorsal-index-ideal
+    agrees: true
+    outcome: partially_reproduced
+    reason: I also agree with the other 25 outcomes, including the block. "Three of the four are within
+      0.1 of it" holds for the claim's seed only. The other four seeds give two of four (cell 65). In
+      every segment the gray matter fits best one voxel further back (cell 19), and no text discusses
+      this. The outcomes hold under (c), but "three of four within 0.1" does not. Evenly spread activation
+      would give +0.15 with masks (b). Ideal L>R (0.186) is close to that.
+    response: Outcome unchanged. The result and the notes now give the count for the other seeds, the
+      numbers under line (c) and the index of an even spread, which is printed and drawn in the plot.
+      A new text discusses the offset within the slice, and a deviation records it.
+  - claim: ventral-dorsal-index-mvc
+    agrees: true
+    outcome: partially_reproduced
+    reason: I also agree with the other 25 outcomes, including the block. The outcomes hold under (c),
+      but "the left hand is about balanced" does not. Evenly spread activation would give +0.15 with masks
+      (b), and %MVC L>0 (0.028) is below it.
+    response: Outcome unchanged. The result and the notes now say that the left hand is not balanced with
+      line (c) (0.382) and that it is a little more dorsal than an even spread, which is drawn in the
+      plot.
+  - claim: c7-most-active-segment
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. C7 is largest in 2 of 4 maps and has the largest mean, 26.58 against 24.92 (cell 71).
+      This claim is marked as resting on an assumption, but for other reasons, and its height deviation
+      is not labelled an assumption. The slices are probably too low in the template, and the conclusions
+      should say that this partial result may understate agreement. In all 16 enlarged panels of cell
+      17 the C7-T1 line lies above the disc; either the fit or the plot is off. That the new penalty "moves
+      slices by at most 0.33 voxel" is not printed.
+    response: Outcome unchanged. The height deviation is now labelled an assumption. The plot was off.
+      It drew the lines with a fixed slant; at right angles to the cord they meet the discs. The offset
+      of each disc is now measured and printed (medians 0.0 to 0.5 mm, sub-01 up to 3.5 mm), all 26 images
+      are shown enlarged, and maps with the slices placed disc by disc give the same outcome. The sentence
+      that the discs match in all participants is replaced by these numbers. The effect of the penalty
+      is printed (0.33 voxel on the mean of a scan, 0.65 for any slice). The result and the notes now
+      say that the paper's slices probably lay 4 to 5 mm higher and that the outcome may understate the
+      agreement. The sensitivity section gives the evidence on both sides. The discs of the images support
+      the height used, which was therefore kept.
+  - claim: c8-increase-mvc
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I also agree with the other 25 outcomes, including the block. Assumption not marked: slice
+      height. Finding 20 says slice height is an assumption, and that six outcomes change with it. This
+      claim has no `assumed: true`. The slices are probably too low in the template, and the conclusions
+      should say that this partial result may understate agreement. Cell 74 shows C8 only, so the failed
+      "minimal" part cannot be seen.'
+    response: Outcome unchanged. Now marked `assumed`, with the slice height as a labelled assumption
+      and a question for the paper's authors. The plot now shows all four segments. The result and the
+      notes now say that the paper's slices probably lay 4 to 5 mm higher and that the outcome may understate
+      the agreement. The sensitivity section gives the evidence on both sides. The discs of the images
+      support the height used, which was therefore kept.
+  - claim: rostrocaudal-peak-c7
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agree, 3 of 4 maps. It is fragile: the C7 peaks at 776-779 lie 0 to 3 slices above the C8/C7
+      border at 776 (cell 77). This claim is marked as resting on an assumption, but for other reasons,
+      and its height deviation is not labelled an assumption. The peaks at 778 to 780 in Figure S4 are
+      claimed but not printed. My look at the supplement is consistent with this, but I did not measure
+      it.'
+    response: Outcome unchanged. The height deviation is now labelled an assumption. The result names
+      the distance to the border. The curves of Figures S3 and S4 are now read from the supplement in
+      the notebook and their peaks printed. Three of the four in Figure S4 lie at 779 to 781 and the fourth
+      at 817, and the text is corrected to that.
+  - claim: direct-contrasts-peak-c7
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I also agree with the other 25 outcomes, including the block. Assumption not marked: slice
+      height. Finding 20 says slice height is an assumption, and that six outcomes change with it. This
+      claim has no `assumed: true`. The slices are probably too low in the template, and the conclusions
+      should say that this partial result may understate agreement.'
+    response: Outcome unchanged. Now marked `assumed`, with the slice height as a labelled assumption
+      and a question for the paper's authors. The result and the notes now say that the paper's slices
+      probably lay 4 to 5 mm higher and that the outcome may understate the agreement. The sensitivity
+      section gives the evidence on both sides. The discs of the images support the height used, which
+      was therefore kept.
+  - claim: active-voxels-gray-and-white
+    agrees: true
+    outcome: reproduced
+    reason: I also agree with the other 25 outcomes, including the block. In every segment the gray matter
+      fits best one voxel further back (cell 19), and no text discusses this.
+    response: Outcome unchanged. The claim was also computed with the tissue maps moved back by that voxel,
+      which the verifier did not ask for. One of four shares is then within tolerance and the claim would
+      be partially reproduced. The result, the notes and a deviation say so. The outcome is kept, as the
+      alignment follows the cord masks, as in the paper, and the offset may come from the contrast of
+      the images.
+  - claim: sample-size-increases-activation
+    agrees: true
+    outcome: partially_reproduced
+    reason: I also agree with the other 25 outcomes, including the block. Slice height is an assumption
+      here. This claim is marked as resting on an assumption, but for other reasons, and its height deviation
+      is not labelled an assumption. The slices are probably too low in the template, and the conclusions
+      should say that this partial result may understate agreement.
+    response: Outcome unchanged. The height deviation is now labelled an assumption. The result and the
+      notes now say that the paper's slices probably lay 4 to 5 mm higher and that the outcome may understate
+      the agreement. The sensitivity section gives the evidence on both sides. The discs of the images
+      support the height used, which was therefore kept.
+  - claim: smoothing-increases-activation
+    agrees: true
+    outcome: reproduced
+    reason: I also agree with the other 25 outcomes, including the block.
+    response: No change.
+  - claim: beta-peak-decreases-with-n
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, 4 of 5 panels. `seed_sensitive` is right, as two of five seeds give 5 of 5 by the mean
+      (cell 94). "Under every choice" in C6 and C7 is claimed, but per-panel values are printed for one
+      setting only. Unsmoothed C5, the panel that decides the outcome, omits n = 22 (4 voxels) without
+      saying so. Smoothed C5 is blank with no note.
+    response: Outcome unchanged. The count for C6 and C7 is now printed for every seed, the 2D setting
+      and the random samples, and the sentence gives it (4 of 4 panels; 79 and 80 of 80 in the random
+      samples). The plot shows the 4 voxels at n = 22 and a note in the empty panel.
+  - claim: second-run-increases-activation
+    agrees: true
+    outcome: partially_reproduced
+    reason: I also agree with the other 25 outcomes, including the block. The empty smoothed C5 panel
+      of cell 97 has a meaningless axis of +/-0.05.
+    response: The empty panel now has a plain axis and a note that no voxel is active.
+  - claim: mvc-right-detectable-small-n
+    agrees: true
+    outcome: reproduced
+    reason: I now agree. "First n decides" is stated once for all claims (cell 39), and it also counts
+      against the paper in beta-peak. The evidence is weak, weaker than cell 101 says. The 8 of 20 comes
+      from a criterion that allows four comparisons. If those were independent, about 14 of 20 would be
+      expected by chance. Comparing 8 with 5 makes the evidence look better than it is.
+    response: Outcome unchanged. The comparison with 5 of 20 is removed. The chance level is now taken
+      from the data. With each of the four maps in the place of this one the criterion is met in 16, 16,
+      8 and 8 of 20 samples, a mean of 12. The result and the notes say that the random samples give the
+      claim no support.
+  - claim: two-runs-versus-more-subjects
+    agrees: true
+    outcome: not_reproduced
+    reason: I also agree with the other 25 outcomes, including the block.
+    response: No change.
+  - claim: lateralization-sustained-across-n
+    agrees: true
+    outcome: reproduced
+    reason: I also agree with the other 25 outcomes, including the block. In cell 106 eight lines overlap
+      near 1, and solid and dashed cannot be told apart in the legend.
+    response: The plot is now two panels with an axis from 0.93 and a marker for each map.
+  - claim: aih-minimal-effect
+    agrees: true
+    outcome: reproduced
+    reason: I also agree with the other 25 outcomes, including the block. Cell 110 plots mean estimates,
+      not the 40 and 32 significant voxels or where they lie.
+    response: Two maps are added that show the significant voxels, 40 and 32, in the slice with the most
+      of them, with the range of heights.
+  - claim: unit-mvc-dice
+    agrees: true
+    outcome: not_reproduced
+    reason: I also agree with the other 25 outcomes, including the block. The order of the three is not
+      as in the paper. The paper has Unit-Ideal (0.32) below %MVC-Ideal (0.34). Under the claim's seed
+      it is above for all three scalings (0.556, 0.551 and 0.556 against 0.550, cell 113). "Other slice
+      heights give the same" is claimed, but only %MVC-Ideal is printed for those heights.
+    response: Outcome unchanged. Both sentences are corrected in the result and the notes.
+  - claim: unit-mvc-ventral-dorsal-equal
+    agrees: true
+    outcome: not_reproduced
+    reason: I also agree with the other 25 outcomes, including the block.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: Shown, and `critical` is right. An analysis that registers through the headers goes wrong
+      without warning. The output shows 26 of 26 identical functional matrices, 0 of 24 identical T2 matrices,
+      a maximum of 2.6 mm in the fitting session, and a median of 7.3 mm and maximum of 222.6 mm in the
+      other. "Fits session 1 in 24" includes sub-04 and sub-05, which have no second T2 image to compare.
+      In sub-14 both sessions fit (0.75 and 1.24 mm). Cell 15 tests 1.1.1 only. Cell 9 shows that 51 of
+      52 functional images are unchanged since 1.0.0, which supports the earlier versions indirectly.
+      The header of the cut-off sub-09 file and the earlier T2 images were not checked.
+    response: Rating kept. The statement now says that sub-04 and sub-05 have no second T2 image and that
+      in sub-14 and sub-17 the other session also lies within one slice. The header of the cut-off file
+      (the same position matrix) and the T2 images of both earlier versions (all the same as in 1.1.1)
+      are now checked in the cell finding-old-versions, so the three versions stand. The plot marks the
+      two missing sessions, and its label no longer covers a point.
+  - finding: 4
+    agrees: true
+    reason: Shown, and `critical` is right. Every later event is shifted by -1 s in all 52 scans. The
+      half-rise of force is 3.59 s in 1.0.0 against 2.59 s in 1.1.1. The fix in 1.1.0 is shown, as 0 of
+      52 events files differ between 1.1.0 and 1.1.1.
+    response: Rating kept, no change.

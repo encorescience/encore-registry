@@ -90,13 +90,13 @@ def _match(S, s, p, columns):
     return (a * b).sum() / np.sqrt((a * a).sum() * (b * b).sum())
 
 
-def fit_height(r, func_xyz):
+def fit_height(r, func_xyz, lowest=LOWEST):
     """Cord length to template height, from one T2 image. The strip of spine in front of (and behind) the cord is
     matched to the template's by correlation over position and scale. Assumptions, as weak penalties on the
     correlation: SCT's C2-C3 label is about right (0.05 at 8 mm) unless it lies inside the functional volume, which
     the paper places below C4; the volume's bottom is near the bottom of C7 (0.01 at 10 mm; Imaging protocol: "the
     bottom of the volume was positioned at the bottom of the C7 vertebral level"), so that the center of the lowest
-    masked slice is 4.5 mm above it, as the cord mask leaves out the bottom slice of 3 mm (Registration); and the neck
+    masked slice is 4.5 mm above it (lowest), as the cord mask leaves out the bottom slice of 3 mm (Registration); and the neck
     is of ordinary length (0.02 at 10% from a scale of 0.93)."""
     s, y, z, S = _strip(r)
     inv = np.linalg.inv(r["sagittal_affine"])
@@ -108,7 +108,7 @@ def fit_height(r, func_xyz):
 
     def value(p):
         v = (_match(S, s, p, front) + _match(S, s, p, both)) / 2
-        v -= 0.01 * ((_height(func_s.min(), p) - LOWEST) / 20) ** 2 + 0.02 * ((p[1] - 0.93) / 0.1) ** 2
+        v -= 0.01 * ((_height(func_s.min(), p) - lowest) / 20) ** 2 + 0.02 * ((p[1] - 0.93) / 0.1) ** 2
         if use_c23:
             v -= 0.05 * ((_height(c23, p) - DISC_Z[3]) / 16) ** 2
         return v - 1e-3 * p[2] ** 2
@@ -146,6 +146,46 @@ def label_heights(heights, fit, reach=20):
     a participant with fewer than two labels left keeps the fit."""
     k = sorted((h, DISC_Z[d] - h) for d, h in fit["sct_discs"].items() if abs(DISC_Z[d] - h) <= reach)
     return heights + np.interp(heights, *np.array(k).T) if len(k) > 1 else np.array(heights)
+
+
+def straightened(r, fit):
+    """A T2 image straightened along the cord, at the heights of the fit: one row for each row of the template's strip
+    (NaN outside the image), columns OFFSETS, and the fitted height and sagittal position (voxels) along the cord."""
+    s, y, z, S = _strip(r)
+    h = _height(s, fit["p"])
+    zs, _ = _template_strip()
+    return zs, np.array([np.interp(zs, h, c, left=np.nan, right=np.nan) for c in S.T]).T, h, y / PX, z / PX
+
+
+def disc_offsets(r, fit, discs=(4, 5, 6, 7, 8), half=24, reach=8, stiff=0.02):
+    """How far (voxels of 0.5 mm, positive upward) each disc of a T2 image lies from where the fit puts it. A window of
+    12 mm to each side of the template's disc, in front of the cord, is correlated with the straightened image moved by
+    up to 4 mm (reach; more would reach towards the next endplate). Neighboring discs are held together by a penalty of
+    0.02 for each squared mm by which their offsets differ, and the best set is found by dynamic programming. A check
+    of the fit and a variant of the heights; these settings are standard choices made without looking at the maps."""
+    zs, T = _template_strip()
+    _, S, *_ = straightened(r, fit)
+    q, front, C = np.arange(-reach, reach + 1), OFFSETS > 5, []
+    for k in discs:
+        w = np.arange(DISC_Z[k] - half, DISC_Z[k] + half + 1) - zs[0]
+        b = T[w][:, front]
+        C.append([-1.0 if np.isnan(a := S[w + d][:, front]).any() else (a * b).sum() / np.sqrt((a * a).sum() * (b * b).sum()) for d in q])
+    penalty = stiff * ((q[:, None] - q[None]) / 2) ** 2
+    best, back = np.array(C[0]), []
+    for c in C[1:]:
+        m = best[:, None] - penalty
+        back.append(m.argmax(0))
+        best = m.max(0) + c
+    path = [int(best.argmax())]
+    for b in back[::-1]:
+        path.append(int(b[path[-1]]))
+    return {k: int(q[i]) for k, i in zip(discs, path[::-1])}
+
+
+def disc_heights(heights, offsets):
+    """Variant: the same slices with every disc of disc_offsets put at the height of the template's (linear between discs)."""
+    x, d = np.array(sorted((DISC_Z[k] + v, v) for k, v in offsets.items()), float).T
+    return heights - np.interp(heights, x, d)
 
 
 def align_sessions(ref, mov, reach=5.0, step=1 / 6, take=slice(None)):
