@@ -14,8 +14,8 @@ fMRI run, a T1w image and questionnaire scores of 70 children, with observed par
 | More positive parenting goes with less negative parenting | Reproduced |
 | Higher SES goes with more positive and less negative parenting | Reproduced |
 | Stressful life events and parenting | Reproduced |
-| Head motion and outlier volumes | Reproduced |
-| Outlier volumes, age and SES | Reproduced |
+| Head motion and outlier volumes | Reproduced (rests on an assumption) |
+| Outlier volumes, age and SES | Reproduced (rests on an assumption) |
 | Events of the movie | Not reproduced |
 | Average response to positive affect events | Reproduced (rests on an assumption) |
 | Average response to negative affect events | Reproduced (rests on an assumption) |
@@ -38,12 +38,12 @@ fMRI run, a T1w image and questionnaire scores of 70 children, with observed par
 | Amygdala during negative affect, no associations | Reproduced |
 | Amygdala during interaction and stressful life events | Reproduced (rests on an assumption) |
 | Amygdala during interaction, no effect of SES or parenting | Reproduced |
-| Stressful life events without the outlying scores | Reproduced |
+| Stressful life events without the outlying scores | Reproduced (rests on an assumption) |
 | Negative parenting without the outlying scores | Reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-The phenotype table holds the authors' own amygdala values per child, which decide the amygdala claims; those outcomes
+The phenotype table holds the authors' own amygdala and motion values per child, which decide those claims; those outcomes
 test the authors' final statistics and not their imaging. The whole-brain claims rest on maps computed here from the raw scans with substitutes for FSL, FreeSurfer and Nipy.
 Values computed here are shown beside the deposited ones throughout.
 
@@ -54,6 +54,7 @@ registration of every child; motion, outliers and amygdala responses computed he
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/park-2022-01.yaml`](../../attempts/park-2022-01.yaml).
 
-- `reproduce_park_2022.ipynb`: the analysis. It takes about 50 minutes, most of it preprocessing the 70 scans.
-- `seeds.ipynb`: the whole-brain claims under two more seeds of the registrations. It takes about 55 minutes.
+- `reproduce_park_2022.ipynb`: the analysis. It takes 35 to 55 minutes by machine, most of it preprocessing the 70 scans.
+- `seeds.ipynb` and `seeds_2.ipynb`: the whole-brain claims under four more seeds of the registrations, two in each.
+  Each takes 45 to 75 minutes by machine.
 - `park2022.py`: loading, preprocessing of one child, FLAME 1 and cluster inference, with the source of each parameter.

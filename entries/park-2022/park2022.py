@@ -413,10 +413,10 @@ def seed_outcomes(B,S,cov,q,bm,aff,hoc,amy,readings=("base","O3b","+1 s")):
         both=lambda ns,es,ss:[(n,e,s) for n in ns for e in es for s in ss]
         for c,ks in (("no-age-gender-stress-effects",both(["age","gender (male)","stress"],EVENTS,(1,-1))),("ses-no-other-effects",both(["SES"],EVENTS,(-1,))+both(["SES"],EVENTS[:2],(1,))),
                      ("negative-parenting-no-other-events",both(["negative parenting"],EVENTS[1:],(1,-1))),("positive-parenting-no-effects",both(["positive parenting"],EVENTS,(1,-1)))):
-            h=[k for k in ks if G[k[:2]][1][k[2]]];o[c]=(w[not h],f"{len(h)} of {len(ks)} maps with a cluster"+"".join(f" | {n}, {e}, {'+' if s>0 else '-'}: {txt(G[n,e][1][s])}" for n,e,s in h))
+            h=[k for k in ks if G[k[:2]][1][k[2]]];o[c]=(w[not h],f"{len(h)} of {len(ks)} maps with a cluster"+"".join(f" | {n}, {e}, {'+' if s>0 else '-'}: {txt(G[n,e][1][s])} ({G[n,e][4]} needed)" for n,e,s in h))
         for c,pk,k in (("fig5-ses-medial-ofc","OFC",("SES","parent_child",1)),("fig6a-negative-parenting-vta","VTA",("negative parenting","pos_affect",-1)),("fig6b-negative-parenting-cerebellum","cerebellum",("negative parenting","pos_affect",-1))):
             z,cl=k[2]*G[k[:2]][0],G[k[:2]][1][k[2]];h=at_place(z,cl,mk,aff,PEAKS[pk]);near=np.linalg.norm(xyz-np.array(PEAKS[pk]),axis=1)<=6
-            o[c]=(w[bool(h)],(txt(h) or "no cluster there")+f", best |z| within 6 mm {z[mk][near].max():.2f}, all clusters of the map: {txt(cl) or 'none'}")
+            o[c]=(w[bool(h)],(txt(h) or "no cluster there")+f", best |z| within 6 mm {z[mk][near].max():.2f}, all clusters of the map: {txt(cl) or 'none'} ({G[k[:2]][4]} voxels needed)")
         s=q[q.neg_parent.notna()];i=np.where(q.neg_parent.notna())[0];drop=outlying(s.neg_parent).index;ps={}
         for pk in ("VTA","cerebellum"):
             z,cl=-G["negative parenting","pos_affect"][0],G["negative parenting","pos_affect"][1][-1];h=at_place(z,cl,mk,aff,PEAKS[pk])
@@ -427,3 +427,11 @@ def seed_outcomes(B,S,cov,q,bm,aff,hoc,amy,readings=("base","O3b","+1 s")):
         o["(amygdala, mean Z against the deposited values)"]=("mean r = "+f"{np.mean([np.corrcoef(a[e],q[e+'_HO_amyg'])[0,1] for e in EVENTS]):.3f}","interaction and stress: t(%d) = %.2f, p = %.3f"%tuple(np.array(reg(a["parent_child"],"les_1y_sum",q))[[3,1,2]]))
         T[r]=o
     return T
+def seed_plot(T):
+    """The largest |z| at the paper's three places, for {name of a seed: seed_outcomes of it}; the axes are the same in every notebook."""
+    import matplotlib.pyplot as plt
+    cs=["fig5-ses-medial-ofc","fig6a-negative-parenting-vta","fig6b-negative-parenting-cerebellum"];fig,ax=plt.subplots(figsize=(7.5,3.4))
+    for j,(a,o) in enumerate(T.items()):
+        for k,r in enumerate(o): ax.plot(np.arange(3)+(k-1)*.2+j*.07,[float(o[r][c][1].split("6 mm ")[1].split(",")[0]) for c in cs],"os"[j],color=["#0072B2","#009E73","#D55E00"][k],mfc="none" if j else None,label=f"{'volume times' if r=='base' else r}, {a}")
+    ax.axhline(3.1,color="k",ls="--",lw=.8,label="cluster-forming 3.1");ax.plot(np.arange(3)+.38,[4.23,5.32,4.25],"k_",ms=12,label="paper's maximum")
+    ax.set_xticks(range(3),["medial OFC","VTA","left cerebellum"]);ax.set(ylim=(2,5.6),xlim=(-.4,2.6),ylabel="largest |z| within 6 mm",title="The paper's three places, "+" and ".join(T));ax.legend(fontsize=7,loc="center left",bbox_to_anchor=(1,.5));fig.tight_layout();return ax
