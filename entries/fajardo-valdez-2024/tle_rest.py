@@ -155,28 +155,40 @@ def covariate_tests(x, g, cov):
 _SCA = {}
 
 
-def _sca_init(data, g, nei):
-    _SCA.update(data=data, g=g, nei=nei)
-
-
-def _sca_one(job):
-    k, scale, seed, n_perm = job
+def _sca_chunk(job):
+    i, perms = job
+    k, scale = _SCA["jobs"][i][:2]
     y = _SCA["data"][k]
-    return job, S.randomise(np.arctanh(np.clip(y, -.9999, .9999)) if scale == "z" else y, _SCA["g"], _SCA["nei"],
-                            seed, n_perm)
+    return i, S.null_maxima(np.arctanh(np.clip(y, -.9999, .9999)) if scale == "z" else y, _SCA["g"], _SCA["grid"], perms)
 
 
-def seed_tests(maps, g, mask, jobs, procs=4):
-    """randomise for each job (seed name, scale, random seed, permutations); maps is seed -> subjects x
-    voxels of `mask`. Returns {job: (t, (p controls > TLE, p TLE > controls) per voxel, smallest p)}."""
+def seed_tests(maps, g, mask, jobs, procs=4, chunk=125):
+    """The two-group test of randomise (TFCE, maximum over voxels) for each job (seed map, scale, random seed,
+    permutations); maps is seed map -> subjects x voxels of `mask`. The first relabelling is the true one. Returns
+    {job: (t, (p controls > TLE, p TLE > controls) per voxel, smallest p)}."""
     import multiprocessing as mp
     nei = S.neighbours(mask)
+    n = len(g)
+    todo = []
+    for i, (_, _, sd, m) in enumerate(jobs):
+        rng = np.random.default_rng(sd)
+        perms = np.array([rng.permutation(n) for _ in range(m - 1)])
+        todo += [(i, perms[a:a + chunk]) for a in range(0, m - 1, chunk)]
+    _SCA.update(data=maps, g=g, grid=S.padded(mask), jobs=jobs)
+    got = {i: [] for i in range(len(jobs))}
+    with mp.get_context("fork").Pool(procs) as pool:
+        for i, mx in pool.imap_unordered(_sca_chunk, todo):
+            got[i].append(mx)
     out = {}
-    with mp.get_context("fork").Pool(procs, initializer=_sca_init, initargs=(maps, g, nei)) as pool:
-        for job, (t, obs, mx) in pool.imap_unordered(_sca_one, jobs):
-            p = []
-            for i in (0, 1):
-                s = np.sort(mx[:, i])
-                p.append((len(s) - np.searchsorted(s, obs[i] - 1e-9 * s[-1], side="left")) / len(s))
-            out[job] = (t, p, [float(a.min()) for a in p])
+    for i, job in enumerate(jobs):
+        y = maps[job[0]]
+        y = np.arctanh(np.clip(y, -.9999, .9999)) if job[1] == "z" else y
+        yc = (y - y.mean(0)).astype(np.float32)
+        t = next(S.group_t(yc, (yc ** 2).sum(0), g[None]))
+        p = []
+        for j, u in enumerate((t, -t)):
+            obs = S.tfce_map(u, nei)
+            s = np.sort(np.r_[obs.max(), np.concatenate(got[i])[:, j]])
+            p.append((len(s) - np.searchsorted(s, obs - 1e-9 * s[-1], side="left")) / len(s))
+        out[job] = (t, p, [float(a.min()) for a in p])
     return out

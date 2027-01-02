@@ -11,7 +11,10 @@ detail 5:
 - D1 (load over the whole trial, rank deficiency solved by a pseudo-inverse): the null direction is the
   three stages minus the three loads. With no difference between loads the minimum-norm solution takes one
   sixth of the sum of the stage effects from each of them, so retention becomes 5/6 retention - 1/6 encoding
-  - 1/6 retrieval. Computed as that contrast; the differences between loads are the part that is missing.
+  - 1/6 retrieval. That holds for FEAT's regressors, which are boxcars of height 1 convolved with the response.
+  `design` scales each to a largest value of 1, so `contrasts` carries the weights over to that scale, and
+  `d1_check` compares them with the pseudo-inverse of the six-regressor model. The differences between loads
+  are the part that is missing.
 Smoothing: S1 6 mm, S2 5 mm. High-pass 100 s, with 128 s as a variant (open detail 6).
 """
 import numpy as np
@@ -20,25 +23,83 @@ from scipy import stats
 import tle_fmri as T
 import tle_stats as S
 
-CONS = {"D2": (0, 1, 0), "D1": (-1 / 6, 5 / 6, -1 / 6)}
+CONS = ("D2", "D1")
+STAGES = ("Coding", "Retention", "Test")
 MODELS = [("S1", 6, 100), ("S2", 5, 100), ("S1hp128", 6, 128)]
 
 
-def design(events, n, motion, pcs, cutoff):
-    """Design matrix; the three stage regressors first, each scaled so that its largest value is 1, which
-    makes a coefficient the height of the response."""
+def stage_regressors(events, n, shift=0.0):
+    """Encoding, retention and retrieval as unit boxcars convolved with the gamma response; the events can be
+    moved by `shift` seconds."""
     cols = []
-    for k in ("Coding", "Retention", "Test"):
+    for k in STAGES:
         e = events[events.trial_type == k]
-        r = S.gamma_regressor(e.onset.values, e.duration.values, n)
-        cols.append(r / r.max())
-    x = np.column_stack(cols + [motion["par"], pcs, S.cosines(n, cutoff)])
-    c = x[:, 3:] - x[:, 3:].mean(0)
-    return np.column_stack([x[:, :3], c / c.std(0), np.ones(n)])
+        cols.append(S.gamma_regressor(np.maximum(e.onset.values + shift, 0), e.duration.values, n))
+    return np.column_stack(cols)
+
+
+def contrasts(height):
+    """Weights on the three height-scaled stage regressors: D2, D1, and encoding and retrieval alone. A
+    coefficient of a regressor divided by its height h is h times that of the unscaled one, so the D1 weights w of
+    the unscaled regressors become w / h, times the height of retention to give percent at the peak as D2 does."""
+    d1 = np.array([-1, 5, -1]) / 6 / height * height[1]
+    return np.array([(0, 1, 0), d1, (1, 0, 0), (0, 0, 1)], float)
+
+
+def d1_check(events, n, rng):
+    """Retention coefficient of a noise-free signal without load differences, from the pseudo-inverse of the six
+    unscaled regressors (loads over the whole trial, drawn at random, four trials each) and from `contrasts`."""
+    r = stage_regressors(events, n)
+    on = events[events.trial_type == "Coding"].onset.values
+    load = rng.permutation(np.repeat([0, 1, 2], len(on) // 3))
+    end = events[events.trial_type == "Test"]
+    dur = (end.onset + end.duration).values - on
+    ld = np.column_stack([S.gamma_regressor(on[load == k], dur[load == k], n) for k in range(3)])
+    y = r @ rng.normal(size=3) + 1
+    six = np.linalg.pinv(np.column_stack([r, ld, np.ones(n)]), rcond=1e-3) @ y
+    h = r.max(0)
+    three = np.linalg.pinv(np.column_stack([r / h, np.ones(n)])) @ y
+    return float(six[1] * h[1]), float(contrasts(h)[1] @ three[:3]), float(np.dot([-1 / 6, 5 / 6, -1 / 6], three[:3]))
+
+
+def nuisance(n, motion, pcs, cutoff):
+    c = np.column_stack([motion["par"], pcs, S.cosines(n, cutoff)])
+    c = c - c.mean(0)
+    return np.column_stack([c / c.std(0), np.ones(n)])
+
+
+def design(events, n, motion, pcs, cutoff):
+    """Design matrix and the heights of the stage regressors. They come first, each scaled so that its largest
+    value is 1, which makes a coefficient the height of the response."""
+    r = stage_regressors(events, n)
+    h = r.max(0)
+    return np.column_stack([r / h, nuisance(n, motion, pcs, cutoff)]), h
+
+
+SHIFTS = np.arange(-12, 13)
+CLOCK = {"visual (intracalcarine) with encoding + retrieval": ((47, 48), (0, 2)),
+         "sensorimotor (pre- and postcentral) with retrieval": ((13, 14, 33, 34), (2,))}
+
+
+def clock_check(vox, grid, tpl, events, motion, pcs):
+    """Partial correlation of the mean signal of two regions with the stages that should drive them (digits are on
+    the screen in encoding and retrieval, the button is pressed in retrieval), with the events moved by each of
+    SHIFTS seconds (regions x shifts). If images and events share a clock it peaks near zero."""
+    n = vox.shape[1]
+    c = nuisance(n, motion, pcs, 100)
+    clean = lambda y: y - c @ (np.linalg.pinv(c) @ y)
+    out = np.zeros((len(CLOCK), len(SHIFTS)))
+    for j, s in enumerate(SHIFTS):
+        r = stage_regressors(events, n, s)
+        for i, (lb, st) in enumerate(CLOCK.values()):
+            y = vox[(np.isin(tpl["cort"], lb) & tpl["mask"])[grid]].mean(0)
+            out[i, j] = np.corrcoef(clean(y), clean(r[:, list(st)].sum(1)))[0, 1]
+    return out
 
 
 def task_measures(vox, grid, wm, csf, motion, tpl, events):
-    """Percent signal change and its variance (contrasts x brain voxels) for each model."""
+    """Percent signal change and its variance (contrasts x brain voxels) for each model; encoding and retrieval
+    alone are kept for the first model only."""
     n = vox.shape[1]
     inb = tpl["mask"][grid]
     hp = np.column_stack([np.ones(n), S.cosines(n, 128)])  # fMRIPrep filters at 128 s before aCompCor
@@ -48,12 +109,14 @@ def task_measures(vox, grid, wm, csf, motion, tpl, events):
     for name, fwhm, cutoff in MODELS:
         y = T.smooth(vox, grid, fwhm)[inb]
         base = np.maximum(y.mean(1), 0.1 * mean.mean())
-        x = design(events, n, motion, pcs, cutoff)
-        con = np.zeros((len(CONS), x.shape[1]))
-        con[:, :3] = list(CONS.values())
+        x, h = design(events, n, motion, pcs, cutoff)
+        w = contrasts(h)[:4 if name == "S1" else 2]
+        con = np.column_stack([w, np.zeros((len(w), x.shape[1] - 3))])
         c, v = S.first_level(y, x, con)
         out[name] = (100 * c / base, 1e4 * v / base ** 2)
     out["cover"] = mean > 0.2 * np.percentile(mean, 75)
+    out["edge"] = mean == 0  # outside the slices, as opposed to a weak signal
+    out["clock"], out["heights"] = clock_check(vox, grid, tpl, events, motion, pcs), h
     return out
 
 
@@ -69,13 +132,14 @@ def task_subject(job):
     import pandas as pd
     sub, files, flip = job
     tpl = T._tpl()
-    anat = T.anatomy(files[f"sub-{sub}/anat/sub-{sub}_T1w.nii.gz"]["urls"][0], tpl)
+    anat = T.anatomy(files[f"sub-{sub}/anat/sub-{sub}_T1w.nii.gz"]["urls"][0], tpl, keep=False)
     wm, csf = T.tissue(anat, tpl, flip)
     stem = f"sub-{sub}/func/sub-{sub}_task-sternberg"
     events = pd.read_csv(io.BytesIO(T.get(files[stem + "_events.tsv"]["urls"][0])), sep="\t")
     vox, grid, motion = T.bold_to_mni(files[stem + "_bold.nii.gz"]["urls"][0],
                                       T.sidecar_times(files, sub, "sternberg"), anat, tpl, flip)
-    return sub, dict(task_measures(vox, grid, wm, csf, motion, tpl, events), m=motion, r=anat["r_t1"])
+    return sub, dict(task_measures(vox, grid, wm, csf, motion, tpl, events), m=motion, r=anat["r_t1"], hipp=anat["hipp"],
+                     fit=T.epi_check(vox, grid, anat, tpl, flip))
 
 
 # ---------------------------------------------------------------- group analyses
@@ -139,12 +203,21 @@ def compare(vals, g):
 
 
 def score_map(c, y, g, mask, term):
-    """Voxelwise z of a score model on BOLD c: `glm` is the BOLD slope adjusted for group, `int` the slope in
-    TLE minus the slope in controls. Smoothness from the residuals of BOLD on the same terms."""
+    """Voxelwise z of a score model on BOLD c: `glm` is the BOLD slope adjusted for group (reading G2), `glm1` BOLD
+    entered before group (G1, sequential F with the sign of the slope), `int` the slope in TLE minus the slope in
+    controls. Smoothness from the residuals of BOLD on the same terms."""
     n = len(y)
     if term == "glm":
         x = np.column_stack([y - y.mean(), g, np.ones(n)])
         t, df = S.ols_t(c, x, 0)  # the partial t of BOLD on the score equals that of the score on BOLD
+    elif term == "glm1":
+        x = np.column_stack([y - y.mean(), g, np.ones(n)])
+        b, s, df = c - c.mean(0), y - y.mean(), n - 3
+        share = (s @ b) ** 2 / (b ** 2).sum(0)           # sum of squares that BOLD takes when entered first
+        tg, _ = S.ols_t(c, x, 0)
+        q = np.column_stack([g, np.ones(n)])
+        r0 = ((s - q @ (np.linalg.pinv(q) @ s)) ** 2).sum()
+        t = np.sign(s @ b) * np.sqrt(share / (r0 / (1 + tg ** 2 / df) / df))  # residual of the full model
     else:
         x = np.column_stack([y - y.mean(), g, (y - y.mean()) * g, np.ones(n)])
         rss, sl, sx = 0, [], []

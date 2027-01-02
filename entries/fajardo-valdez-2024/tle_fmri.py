@@ -13,7 +13,7 @@ Where each choice comes from ("criterion" is the claims file, which cites the pa
   criterion, "shared task method" (Methods, General linear model of fMRI during Sternberg's task).
 - ASSUMPTIONS, for software that cannot be pip-installed (C-PAC, fMRIPrep, FSL): rigid motion correction
   is a Gauss-Newton least-squares fit written here; registration is ANTs (rigid EPI to T1, SyN T1 to
-  MNI152NLin6Asym); the tissue masks are Harvard-Oxford white matter and lateral ventricles cut by the
+  MNI152NLin6Asym), with a second pass for EPI to T1 written here (`refine_epi`); the tissue masks are Harvard-Oxford white matter and lateral ventricles cut by the
   subject's T1 intensity; the first-level noise model is AR(1), not FILM's.
 - standard choices that the paper leaves open: linear interpolation, mask erosion, points used for
   motion estimation.
@@ -24,7 +24,9 @@ import json
 import os
 import tempfile
 
-os.environ.setdefault("ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS", "1")
+# one thread for each of the four processes; import this module before numpy, or its library keeps four
+for _v in ("ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS", "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
 os.environ.setdefault("ANTS_RANDOM_SEED", "1")  # fixes the points ANTs samples, so registration repeats exactly
 import nibabel as nib
 import numpy as np
@@ -255,6 +257,49 @@ def register_epi(ref, affine, t1, brain):
     return LPS @ m @ LPS
 
 
+def refine_epi(ref, affine, e, anat, tpl):
+    """Second pass of the alignment to T1: moves the rigid transform `e` so as to maximise the share of the EPI's
+    variance explained by 30 levels of T1 intensity (the measure of `epi_check`), over the brain's voxels inside
+    the slices, first on images smoothed by 6 mm and then as they are. The first pass alone, mutual information
+    with a T1 cut to the brain, left the EPI 1 to 3 mm too low in most runs."""
+    from scipy import optimize
+    m = ndimage.binary_erosion(tpl["mask"], iterations=2)
+    w = anat["warped"]
+    low = lambda y, k, s: ndimage.gaussian_filter(y * k, s) / np.maximum(ndimage.gaussian_filter(k.astype(np.float32), s), 1e-3)
+    zooms = np.sqrt((affine[:3, :3] ** 2).sum(0))
+    head = ref > 0.3 * np.percentile(ref, 90)
+    flat = np.where(head, ref / np.maximum(low(ref, head, 8 / zooms), 1e-3), 1).astype(np.float32)
+    t = w / np.maximum(low(w, tpl["mask"], 4), 1e-3)
+    pts = anat["pts"][m][::3]
+    c = pts.mean(0)
+    inv = np.linalg.inv(affine)
+
+    def move(q):
+        d = _rigid(np.r_[q[:3], np.asarray(q[3:]) / 50])  # rotations in mm at 50 mm from the centre
+        a = np.eye(4)
+        a[:3, 3] = c
+        b = np.eye(4)
+        b[:3, 3] = -c
+        return e @ a @ d @ b
+    q = np.zeros(6)
+    for s in (6 / 2.3548, 0):
+        ts = ndimage.gaussian_filter(t, s / 2)[m][::3] if s else t[m][::3]
+        f = ndimage.gaussian_filter(flat, s / zooms) if s else flat
+        b = np.digitize(ts, np.percentile(ts, np.linspace(0, 100, 31)[1:-1]))
+
+        def cost(q):
+            p = nib.affines.apply_affine(inv @ move(q), pts)
+            k = ((p >= 0) & (p <= np.array(ref.shape) - 1)).all(1)
+            y = ndimage.map_coordinates(f, p[k].T, order=1)
+            y = np.clip(y, *np.percentile(y, [1, 99])).astype(float)
+            n = np.bincount(b[k], minlength=30)
+            mu = np.bincount(b[k], y, minlength=30) / np.maximum(n, 1)
+            return -float((n * (mu - y.mean()) ** 2).sum() / ((y - y.mean()) ** 2).sum())
+        start = np.vstack([np.zeros(6), np.eye(6) * 3]) + q
+        q = optimize.minimize(cost, q, method="Nelder-Mead", options=dict(initial_simplex=start, xatol=.05, fatol=1e-5, maxiter=600)).x
+    return move(q), q
+
+
 # ---------------------------------------------------------------- one subject
 _TPL = {}
 
@@ -265,12 +310,36 @@ def _tpl():
     return _TPL
 
 
-def anatomy(url, tpl):
-    t1, brain, pts, warped = register_t1(get(url), tpl)
+def anatomy(url, tpl, keep):
+    """Registration of one T1. It takes two thirds of a subject's time and both notebooks need it, so the first leaves the
+    result in the temporary directory (`keep`) and the second takes it from there and deletes it. The file's name holds
+    a digest of this module, the image's address and the versions of the libraries, so no older result can be read.
+    Without the file the registration is computed, with the same result."""
+    import ants
+    import hashlib
+    from importlib.metadata import version
+    with open(__file__, "rb") as f:
+        key = hashlib.sha256(f.read() + f"{url} {version('antspyx')} {np.__version__}".encode()).hexdigest()[:24]
+    path = os.path.join(tempfile.gettempdir(), f"tle-anatomy-{key}.npz")
+    if os.path.exists(path):
+        with np.load(path, allow_pickle=False) as z:
+            a = {k: z[k] for k in z.files}
+        if not keep:
+            os.remove(path)
+        t1, brain = [ants.from_numpy(a[k], origin=a["origin"].tolist(), spacing=a["spacing"].tolist(), direction=a["direction"])
+                     for k in ("t1", "brain")]
+        pts, warped = a["pts"], a["warped"]
+    else:
+        t1, brain, pts, warped = register_t1(get(url), tpl)
+        if keep:
+            part = f"{path[:-4]}-{os.getpid()}.part.npz"
+            np.savez(part, t1=t1.numpy(), brain=brain.numpy(), pts=pts, warped=warped, origin=np.array(t1.origin),
+                     spacing=np.array(t1.spacing), direction=np.array(t1.direction))
+            os.replace(part, path)
     m = tpl["mask"]
     x = (warped - warped[m].mean()) / warped[m].std()
     y = (tpl["t1"] - tpl["t1"][m].mean()) / tpl["t1"][m].std()
-    return dict(t1=t1, brain=brain, pts=pts, warped=warped, r_t1=float((x[m] * y[m]).mean()))
+    return dict(t1=t1, brain=brain, pts=pts, warped=warped, r_t1=float((x[m] * y[m]).mean()), hipp=native_hippocampi(pts, tpl))
 
 
 def bold_to_mni(url, times, anat, tpl, flip):
@@ -294,6 +363,9 @@ def bold_to_mni(url, times, anat, tpl, flip):
     ref /= len(sel)
     e = register_epi(ref, affine, anat["t1"], anat["brain"])
     grid = ndimage.binary_dilation(tpl["mask"], iterations=3)
+    at = lambda e: ndimage.map_coordinates(ref, nib.affines.apply_affine(np.linalg.inv(affine) @ e, anat["pts"][grid]).T, order=1)
+    first = epi_check(at(e)[:, None], grid, anat, tpl, False)["here"]
+    e, moved = refine_epi(ref, affine, e, anat, tpl)
     pts = anat["pts"][::-1] if flip else anat["pts"]  # the grid is symmetric in x, so this flips the image
     p = nib.affines.apply_affine(np.linalg.inv(affine) @ e, pts[grid])
     mm = (p - cen) * np.asarray(zooms, float)
@@ -302,7 +374,41 @@ def bold_to_mni(url, times, anat, tpl, flip):
         q = (mm @ mats[t][:3, :3].T + mats[t][:3, 3]) / np.asarray(zooms, float) + cen
         out[:, t] = ndimage.map_coordinates(data[..., t], q.T, order=1, mode="constant", cval=0)
     return out, grid, dict(power=power, jen=jen, par=par, n_vol=data.shape[3], zooms=zooms,
-                           max_t=float(np.abs(par[:, :3]).max()))
+                           max_t=float(np.abs(par[:, :3]).max()), fit1=first, moved=moved)
+
+
+def native_hippocampi(pts, tpl):
+    """Volume (mm^3) in the subject's own T1 of the template's left and right hippocampus (Harvard-Oxford 9 and
+    19), from the Jacobian of the MNI to T1 coordinates. Left and right are those of the image before any flip."""
+    j = np.stack(np.gradient(pts, 2.0, axis=(0, 1, 2)), -1)
+    d = np.abs(np.linalg.det(j)) * 8
+    return float(d[tpl["sub"] == 9].sum()), float(d[tpl["sub"] == 19].sum())
+
+
+def epi_check(vox, grid, anat, tpl, flip):
+    """How well the mean EPI sits on the subject's T1, both on the MNI grid: the share of the EPI's variance that
+    30 levels of T1 intensity explain (the correlation ratio), with the EPI in place and moved by 1 to 3 voxels
+    along each axis, and one axial and one sagittal slice of both images to look at. Both images are divided by
+    their own average over about 20 mm first, since the EPI's shading is stronger than its tissue contrast."""
+    w = anat["warped"][::-1] if flip else anat["warped"]
+    v = np.zeros(grid.shape, np.float32)
+    v[grid] = vox.mean(1)
+    m = ndimage.binary_erosion(tpl["mask"] & (v > 0.3 * np.median(v[tpl["mask"]])), iterations=3)
+    level = lambda y: y / np.maximum(ndimage.gaussian_filter(y * tpl["mask"], 4) / np.maximum(ndimage.gaussian_filter(
+        tpl["mask"].astype(np.float32), 4), 1e-3), 1e-3)
+    raw = w, v
+    w, v = level(w), level(v)
+    b = np.digitize(w[m], np.percentile(w[m], np.linspace(0, 100, 31)[1:-1]))
+    n = np.bincount(b, minlength=30)
+
+    def ratio(y):
+        y = np.clip(y, *np.percentile(y, [1, 99])).astype(float)
+        mu = np.bincount(b, y, minlength=30) / n
+        return float((n * (mu - y.mean()) ** 2).sum() / ((y - y.mean()) ** 2).sum())
+    ratio_here = ratio(v[m])
+    out = {(a, s): ratio(np.roll(v, s, a)[m]) for a in range(3) for s in (-3, -2, -1, 1, 2, 3)}
+    w, v = raw
+    return dict(here=ratio_here, moved=out, epi=(v[:, :, 40].copy(), v[40].copy()), t1=(w[:, :, 40].copy(), w[40].copy()))
 
 
 def smooth(vox, grid, fwhm):
@@ -381,9 +487,13 @@ def corr_rows(a, b):
 
 
 # The Methods do not say which FD definition flags a volume, nor whether the band-pass is a step after the
-# regression or part of it. All four combinations are run. "jenkinson" (regression, then filter; Jenkinson's FD,
-# C-PAC's own measure) is the main one: of the four it comes closest to the authors' published matrices,
-# a comparison that uses no score and no group label.
+# regression or part of it (they list it in the nuisance matrix). All four combinations are run, and every claim
+# is shown under each. ASSUMPTION: "jenkinson" (Jenkinson's FD; regression, then filter) is the main one, because
+# the Methods say C-PAC was "set with the default parameters with minimal adjustments", and these are C-PAC's
+# defaults: `fdCalc : ['Jenkinson']` in CPAC/resources/configs/pipeline_config_template.yml of v1.1.0 and v1.2.0,
+# and the band-pass node that takes the residuals of the regression in CPAC/pipeline/cpac_pipeline.py of v1.1.0
+# (`frequency_filter`; `bandpass_filtering_order: 'After'` in v1.8.1). The paper names version 1.1.8, which is not
+# among the tags of github.com/FCP-INDI/C-PAC. The authors' matrices do not decide between the two FD definitions.
 PIPES = {"power": ("regress-filter", "power"), "jenkinson": ("regress-filter", "jen"),
          "joint": ("joint", "power"), "joint-jenkinson": ("joint", "jen")}
 
@@ -391,17 +501,18 @@ MAIN = "jenkinson"
 
 
 def rest_measures(vox, grid, wm, csf, motion, tpl):
-    """ROI correlation matrices under each pipeline reading and the seed maps of the main one."""
+    """ROI correlation matrices and seed maps (seeds x brain voxels) under each pipeline reading."""
     sm = smooth(vox, grid, 6)
     inb = tpl["mask"][grid]
     roi = [sphere(ROIS[n], tpl["affine"], grid.shape)[grid] & inb for n in NODES]
     rt = np.stack([sm[r].mean(0) for r in roi])
     fc = {k: np.corrcoef(clean(rt, rest_confounds(vox, grid, wm, csf, motion, fd), o)) for k, (o, fd) in PIPES.items()}
-    x = rest_confounds(vox, grid, wm, csf, motion, PIPES[MAIN][1])
-    res = clean(sm[inb], x.astype(np.float32), PIPES[MAIN][0])
-    seeds = corr_rows(clean(rt, x, PIPES[MAIN][0])[[NODES.index(s) for s in SEEDS]].astype(np.float32), res)
-    signal = np.array([vox[r].mean() for r in roi]) / vox[inb].mean()
-    return dict(fc=fc, seeds=seeds.astype(np.float32), signal=signal)
+    seeds = {}
+    for k, (o, fd) in PIPES.items():
+        x = rest_confounds(vox, grid, wm, csf, motion, fd)
+        res = clean(sm[inb], x.astype(np.float32), o)
+        seeds[k] = corr_rows(clean(rt, x, o)[[NODES.index(s) for s in SEEDS]].astype(np.float32), res).astype(np.float32)
+    return dict(fc=fc, seeds=seeds)
 
 
 def sidecar_times(files, sub, task):
@@ -413,11 +524,12 @@ def rest_subject(job):
     """Everything the analyses need from one resting run: (subject, files, flip on x)."""
     sub, files, flip = job
     tpl = _tpl()
-    anat = anatomy(files[f"sub-{sub}/anat/sub-{sub}_T1w.nii.gz"]["urls"][0], tpl)
+    anat = anatomy(files[f"sub-{sub}/anat/sub-{sub}_T1w.nii.gz"]["urls"][0], tpl, keep=True)
     wm, csf = tissue(anat, tpl, flip)
     vox, grid, motion = bold_to_mni(files[f"sub-{sub}/func/sub-{sub}_task-resting_bold.nii.gz"]["urls"][0],
                                     sidecar_times(files, sub, "resting"), anat, tpl, flip)
-    return sub, dict(rest_measures(vox, grid, wm, csf, motion, tpl), m=motion, r=anat["r_t1"])
+    return sub, dict(rest_measures(vox, grid, wm, csf, motion, tpl), m=motion, r=anat["r_t1"], hipp=anat["hipp"],
+                     fit=epi_check(vox, grid, anat, tpl, flip))
 
 
 def run_all(func, jobs, procs=4):
@@ -426,3 +538,58 @@ def run_all(func, jobs, procs=4):
     with mp.get_context("spawn").Pool(procs, maxtasksperchild=4) as pool:
         out = dict(pool.imap_unordered(func, jobs))
     return {j[0]: out[j[0]] for j in jobs}
+
+
+def registration_report(R, P, ctl="#257de0", tle="#f47230"):
+    """Printed and drawn checks, subject by subject, of left and right, of the flip and of the fit of EPI to T1."""
+    import matplotlib.pyplot as plt
+    subs = list(R)
+    here = np.array([R[s]["hipp"] for s in subs])
+    table = P.loc[subs, ["L.hipp Volume", "R.hipp Volume"]].astype(float).values
+    a, b = [200 * (v[:, 1] - v[:, 0]) / v.sum(1) for v in (here, table)]
+    k = np.isfinite(b)
+    side = P.TLEside[subs].values
+    print(f"hippocampal asymmetry 200 (R - L) / (R + L), from the T1 warp here against participants.tsv: r = "
+          f"{np.corrcoef(a[k], b[k])[0, 1]:.2f} over {k.sum()} subjects (a left-right exchange would change its sign)")
+    for n in ("Healthy", "Left-TLE", "Right-TLE"):
+        print(f"  {n}: {(side == n).sum()} subjects, median asymmetry here {np.median(a[side == n]):.1f}%; right side smaller in {(a[side == n] < 0).sum()}")
+    steps = (-3, -2, -1, 1, 2, 3)
+    f0 = np.array([R[s]["fit"]["here"] for s in subs])
+    mv = np.array([[[R[s]["fit"]["moved"][ax, q] for q in steps] for ax in range(3)] for s in subs])
+    best = mv.reshape(len(subs), -1)
+    far = np.abs(np.tile(steps, 3))
+    at = np.where(f0 >= best.max(1), 0, far[best.argmax(1)])
+    print(f"EPI on T1, correlation ratio: in place min {f0.min():.3f}, median {np.median(f0):.3f}; moved by 6 mm median {np.median(best[:, far == 3]):.3f}. "
+          f"Best of all positions: in place in {(at == 0).sum()}, one voxel (2 mm) away in {(at == 1).sum()}, further in {(at > 1).sum()} {[s for s, q in zip(subs, at) if q > 1]}")
+    f1 = np.array([R[s]["m"]["fit1"] for s in subs])
+    q = np.array([R[s]["m"]["moved"] for s in subs])
+    print(f"the second pass of the alignment raised the ratio in {(f0 > f1).sum()} of {len(subs)} runs (median {np.median(f1):.3f} before, {np.median(f0):.3f} after); it moved the sampling point by "
+          f"median {np.round(np.median(q[:, :3], 0), 1)} mm (left-right, front-back, up-down), at most {np.abs(q[:, :3]).max():.1f} mm, and turned it by at most {np.degrees(np.abs(q[:, 3:]).max() / 50):.1f} degrees")
+    low = np.argsort(f0)[:4]
+    print("lowest four:", {subs[i]: round(float(f0[i]), 3) for i in low})
+    fig = plt.figure(figsize=(11, 6))
+    ax = fig.add_subplot(2, 2, 1)
+    for n, c in (("Healthy", ctl), ("Left-TLE", tle), ("Right-TLE", "#00b894")):
+        ax.scatter(b[k & (side == n)], a[k & (side == n)], color=c, s=16, label=n)
+    ax.axhline(0, color="#333333", lw=.8)
+    ax.axvline(0, color="#333333", lw=.8)
+    ax.set(xlabel="asymmetry in participants.tsv (%)", ylabel="asymmetry from the images (%)", title="Left and right agree with the table")
+    ax.legend(fontsize=7)
+    ax = fig.add_subplot(2, 2, 2)
+    y = np.insert(mv, 3, f0[:, None], axis=2)
+    for i, n in enumerate(("left-right", "front-back", "up-down")):
+        ax.plot(np.arange(-3, 4) * 2, np.median(y[:, i], 0), marker="o", ms=4, label=n, color=[ctl, tle, "#00b894"][i])
+    ax.axvline(0, color="#333333", lw=.8)
+    ax.set(xlabel="EPI moved by (mm)", ylabel="correlation ratio with T1, median", ylim=(0, None), title="Fit of EPI to T1 against displacement")
+    ax.legend(fontsize=7)
+    for j, i in enumerate(low):
+        for q, pos in ((0, 9 + 2 * j), (1, 10 + 2 * j)):
+            ax = fig.add_subplot(2, 8, pos)
+            e, t = R[subs[i]]["fit"]["epi"][q], R[subs[i]]["fit"]["t1"][q]
+            ax.imshow(e.T, origin="lower", cmap="gray", vmax=np.percentile(e, 99))
+            ax.contour(ndimage.gaussian_filter(t, 1).T, [np.percentile(t[e > 0], 25)], colors="orange", linewidths=.6)
+            ax.set_title(f"sub-{subs[i]}" if q == 0 else "", fontsize=8)
+            ax.axis("off")
+    fig.suptitle("Below: mean EPI of the four lowest fits, with the contour of low T1 intensity (orange)", y=.5, fontsize=9)
+    plt.subplots_adjust(hspace=.55, wspace=.25)
+    plt.show()

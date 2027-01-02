@@ -9,7 +9,7 @@ that the paper used, written in numpy and numba because that software cannot be 
   marginal posterior (Woolrich et al. 2004), t with N - p degrees of freedom turned into z.
 - grf_clusters: cluster p-values by Gaussian random field theory as FSL's `cluster` computes them
   (Friston et al. 1994), z > 3.1, smoothness from the standardised residuals.
-- tfce / randomise: threshold-free cluster enhancement (E = 0.5, H = 2, 6-connectivity, randomise's
+- tfce_map / null_maxima: threshold-free cluster enhancement (E = 0.5, H = 2, 6-connectivity, randomise's
   defaults) with family-wise error from the maximum over voxels.
 """
 import numba as nb
@@ -263,33 +263,89 @@ def tfce(t, nei, order, n_pos):
     return out
 
 
-def tfce_map(t, nei):
+@nb.njit(cache=False)
+def tfce_max(t, order, cell, step, par, size, last, best):
+    """Largest value of `tfce` over the voxels, without the map. All members of a set gain the same from the
+    time they are joined, so each set needs to carry only the largest sum among its members. Works on a padded
+    grid (`cell` is the place of each voxel in it, `step` its three strides), which needs no table of neighbours;
+    the last four arguments are work space of the size of that grid."""
+    par[:] = -1
+    for i in order:
+        h = np.float64(t[i])
+        h3 = h * h * h
+        b = cell[i]
+        par[b], size[b], last[b], best[b] = b, 1, h3, 0.
+        here = b
+        for d in step:
+            for j in (here + d, here - d):
+                if par[j] < 0:
+                    continue
+                a = j
+                while par[a] != a:
+                    par[a] = par[par[a]]
+                    a = par[a]
+                if a == b:
+                    continue
+                best[a] += np.sqrt(size[a]) * (last[a] - h3) / 3
+                best[b] += np.sqrt(size[b]) * (last[b] - h3) / 3
+                last[a] = last[b] = h3
+                if size[a] < size[b]:
+                    a, b = b, a
+                par[b] = a
+                size[a] += size[b]
+                best[a] = max(best[a], best[b])
+                b = a
+    top = 0.
+    for i in order:
+        c = cell[i]
+        if par[c] == c:
+            top = max(top, best[c] + np.sqrt(size[c]) * last[c] / 3)
+    return top
+
+
+def _order(t):
+    """Voxels with t > 0 from high to low, in 65535 steps of the maximum: an integer radix sort, several times
+    faster than a float sort. Rounding can put the maximum itself a step too high, which would wrap around and
+    sort it last, hence the limit."""
     pos = np.flatnonzero(t > 0)
-    if not len(pos):
-        return np.zeros(len(t))
-    # heights in 65535 steps of the maximum: an integer radix sort, several times faster than a float sort
-    q = (65535 - np.ceil(t[pos] * (65535 / t[pos].max()))).astype(np.uint16)
-    return tfce(t.astype(np.float64), nei, pos[np.argsort(q, kind="stable")], len(pos))
+    q = (65535 - np.minimum(np.ceil(t[pos] * (65535 / t[pos].max())), 65535)).astype(np.uint16) if len(pos) else pos
+    return pos[np.argsort(q, kind="stable")]
 
 
-def randomise(y, g, nei, seed, n_perm):
-    """Two-group test as randomise runs it: TFCE of t for g0 > g1 and g1 > g0. Returns the two observed TFCE
-    maps and the maxima over voxels under the n_perm relabellings (the first is the true labelling)."""
-    rng = np.random.default_rng(seed)
-    n0, n1, n = (g == 0).sum(), (g == 1).sum(), len(g)
+def tfce_map(t, nei):
+    o = _order(t)
+    return tfce(t.astype(np.float64), nei, o, len(o)) if len(o) else np.zeros(len(t))
+
+
+def group_t(yc, ss, labels):
+    """Student's t of group 0 minus group 1 for each row of `labels` (relabellings x subjects), from centred data."""
+    n1 = labels.shape[1]
+    nb1 = labels[0].sum()
+    na = n1 - nb1
+    m0 = (labels == 0).astype(np.float32) @ yc / np.float32(na)  # the mean of group 1 is -m0 na / nb1
+    for m in m0:
+        d = m * np.float32(1 + na / nb1)
+        sw = np.maximum(ss - d ** 2 * np.float32(na * nb1 / n1), 1e-12)
+        yield d / np.sqrt(sw * np.float32((1 / na + 1 / nb1) / (n1 - 2)))
+
+
+def padded(mask):
+    """Place of each voxel of the mask in a grid with a border of one, its strides and its size."""
+    w = np.argwhere(mask)
+    w = w - w.min(0) + 1
+    sh = w.max(0) + 2
+    step = np.array([sh[1] * sh[2], sh[2], 1])
+    return (w @ step).astype(np.int64), step.astype(np.int64), int(sh.prod())
+
+
+def null_maxima(y, g, grid, perms, batch=16):
+    """Largest TFCE over voxels for g0 > g1 and g1 > g0 under each relabelling (rows of `perms`)."""
+    cell, step, size = grid
+    work = np.empty(size, np.int32), np.empty(size, np.int32), np.empty(size), np.empty(size)
     yc = (y - y.mean(0)).astype(np.float32)
     ss = (yc ** 2).sum(0)
-
-    def tmap(lab):
-        m0 = (lab == 0).astype(np.float32) @ yc / n0       # the mean of group 1 is -m0 n0 / n1
-        d = m0 * (1 + n0 / n1)
-        sw = np.maximum(ss - d ** 2 * n0 * n1 / n, 1e-12)
-        return d / np.sqrt(sw / (n - 2) * (1 / n0 + 1 / n1))
-    t = tmap(g)
-    obs = tfce_map(t, nei), tfce_map(-t, nei)
-    mx = np.zeros((n_perm, 2))
-    mx[0] = obs[0].max(), obs[1].max()
-    for i in range(1, n_perm):
-        tp = tmap(g[rng.permutation(n)])
-        mx[i] = tfce_map(tp, nei).max(), tfce_map(-tp, nei).max()
-    return t, obs, mx
+    out = []
+    for i in range(0, len(perms), batch):
+        for t in group_t(yc, ss, g[perms[i:i + batch]]):
+            out.append([tfce_max(u, _order(u), cell, step, *work) for u in (t, -t)])
+    return np.array(out).reshape(-1, 2)
