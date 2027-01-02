@@ -21,7 +21,8 @@ from mne._fiff.meas_info import read_meas_info
 from mne._fiff.open import fiff_open
 from mne.chpi import _setup_hpi_amplitude_fitting
 from mne._chpi_numba import _fast_fit
-from scipy.signal import firwin, upfirdn
+from scipy.signal import firwin
+from scipy.sparse import csr_matrix
 
 DATASET, VERSION = "ds004837", "1.0.2"
 SFREQ = 250.0
@@ -66,6 +67,9 @@ def participants(files):
             "panss_negative": "panss_neg", "SCANdate": "mri_date", "SCANdate.1": "meg_date",
             "gf_role_scole": "gf_role", "gf_social_scale": "gf_social"}
     out = t[list(cols)].rename(columns=cols)
+    # the scales of Kay et al. (1987), which the paper cites: sums of the items P1 to P7 and N1 to N7
+    out["items_pos"] = t[[f"pos_p{i}" for i in range(1, 8)]].sum(axis=1, min_count=7)
+    out["items_neg"] = t[[f"neg_n{i}" for i in range(1, 8)]].sum(axis=1, min_count=7)
     out["group"] = out.group.str.strip().map({"HC": "C", "FESZ": "FEsz", "FEAFF": "FEAff"})
     out.index = [f"{r}A" for r in t.RECID]
     return out
@@ -170,6 +174,16 @@ def _tags(url, size):
         pos += 16 + n
 
 
+def _decimate(taps, y, q, cache={}):
+    """Every q-th sample of y filtered with taps, where the filter lies wholly inside y."""
+    if (y.shape[1], q) not in cache:
+        n = (y.shape[1] - len(taps)) // q + 1
+        at = np.arange(n)[:, None] * q + np.arange(len(taps))
+        cache[y.shape[1], q] = csr_matrix((np.tile(taps[::-1], n), at.ravel(), np.arange(n + 1) * len(taps)),
+                                          shape=(n, y.shape[1]))
+    return (cache[y.shape[1], q] @ y.T).T
+
+
 def _stream_once(files, sub):
     names = meg_names(files, sub)
     url, size = files[names[0]]["urls"][0], files[names[0]]["size"]
@@ -199,8 +213,7 @@ def _stream_once(files, sub):
                 slopes.append(_fast_fit(d, hpi["proj_op"], len(hpi["freqs"]), hpi["model"], hpi["inv_model_reord"]))
                 slope_t.append((done + st + hpi["n_window"] / 2) / sf)
         y = np.concatenate([tail, x] + ([np.zeros((len(keep), half), np.float32)] if last else []), 1)
-        out.append(upfirdn(taps, y, down=1 * q, axis=1)[:, 2 * half // q:(y.shape[1] - 1) // q + 1]
-                   if (2 * half) % q == 0 else None)
+        out.append(_decimate(taps, y, q))
         tail = y[:, -2 * half:]
         done += x.shape[1]
 

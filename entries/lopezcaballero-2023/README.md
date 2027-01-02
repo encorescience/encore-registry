@@ -47,16 +47,25 @@ reasoning and the differences from the paper's method.
 
 The dataset has no cortical surfaces or parcels, so a template cortex with the HCP-MMP labels is warped
 into each T1. The paper leaves several choices of the source analysis open. One reading is adopted
-as an assumption, and every claim is also shown under the others.
+as an assumption, and every claim is also shown under the others. Three outcomes depend on that choice:
+the absence of a pitch MMN difference in A1 (not reproduced with magnetometers alone), the left A1
+duration MMN reduction (reproduced under one reading of four) and the belt means of Table 3 (partially
+reproduced with magnetometers alone). The choice was not blind, as group results of an earlier version
+had been seen. No outcome changes under five random seeds of the image registration.
 
 Checks made on the data: participants and group means against Table 2, tone counts, trigger codes and
 intervals, sampling rates, the join between split recordings, MEG dates against the recordings, the
-range of every clinical score used, sensors, head movement and coregistration. The attempt record, with
+range of every clinical score used, clinical means against Table 2, PANSS scores against their items,
+sensors, removal of eye and heart artefacts, head movement, and coregistration and registration with
+overlays on three T1 images. The attempt record, with
 the reasons and the differences from the paper's method, is
 [`attempts/lopezcaballero-2023-01.yaml`](../../attempts/lopezcaballero-2023-01.yaml).
 
-- `reproduce_lopezcaballero_2023.ipynb`: the analysis. It takes about 45 minutes on four cores, nearly
+- `reproduce_lopezcaballero_2023.ipynb`: the analysis. It takes about 47 minutes on four cores, nearly
   all of it streaming and processing 128 GB of recordings.
+- `registration_seeds.ipynb`: every claim on source values under three more random seeds of the image
+  registration. It takes about 55 minutes, as it reads the recordings again.
 - `mmn_io.py`: reads the recordings and images as streams. `mmn_anat.py`: head and cortex models.
   `mmn_meg.py`: averages, forward model and dSPM. `mmn_run.py`: one participant from start to end.
-  `mmn_stats.py`: the paper's tests.
+  `mmn_stats.py`: the paper's tests. `mmn_judge.py`: the criteria of the claims file, applied to any
+  reading or seed.

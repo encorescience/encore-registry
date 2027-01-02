@@ -167,15 +167,15 @@ def coregister(info, fid_mri, scalp_pts):
         w = (e <= max(np.percentile(e, 90), 2.0)).astype(float)
         a, b = np.r_[shape, f], np.r_[s, fid_mri]
         r, t = _rigid(a, b, np.r_[w, np.full(3, 0.02 * len(shape))])
-    return r, t, (float(np.median(e)), float(np.percentile(e, 90)), height)
+    return r, t, (float(np.median(e)), float(np.percentile(e, 90)), height), shape @ r.T + t
 
 
 def anatomy(files, tpl, sub, info, seed):
-    """Cortex in MEG head coordinates (m) for one participant."""
+    """Cortex in MEG head coordinates (m) for one participant, and the digitised points on its image (mm)."""
     from mmn_io import t1
     x, aff = t1(files, sub)
     pts, _ = scalp(x, aff)
     rr, fid, cc = register(tpl, x, aff, seed)
-    r, t, resid = coregister(info, fid, pts)
+    r, t, resid, dig = coregister(info, fid, pts)
     head = (rr - t) @ r / 1000.0
-    return {"rr": head, "rr_mri": rr, "cc": cc, "coreg_mm": resid, "r": r, "t": t}
+    return {"rr": head, "rr_mri": rr, "cc": cc, "coreg_mm": resid, "r": r, "t": t, "dig_mri": dig}

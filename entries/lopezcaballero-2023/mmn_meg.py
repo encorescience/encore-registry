@@ -7,7 +7,7 @@ import mne
 import numpy as np
 from mne.forward import _concatenate_coils, _create_meg_coils
 from picard import picard
-from scipy.signal import butter, sosfiltfilt
+from scipy.signal import butter, find_peaks, sosfiltfilt
 from scipy.spatial import ConvexHull
 
 from mmn_io import SFREQ
@@ -91,8 +91,27 @@ def remove_artefacts(x, aux, rank):
     return x - a[:, drop] @ src[drop], info, drop
 
 
-def evoked(rec):
-    """Averages per condition, noise covariance and rejection counts for one recording."""
+def coupling(x, aux):
+    """Largest absolute correlation of any sensor of x with each electrode, in the electrode's band."""
+    out = {}
+    for kind, sig in aux.items():
+        y = zero_phase(x, [1.0, 15.0] if kind != "ecg" else [5.0, 35.0], "band", 2)[:, ::2]
+        s = sig[::2] - sig[::2].mean()
+        y = y - y.mean(1, keepdims=True)
+        out[kind] = float(np.abs(y @ s / np.sqrt((y ** 2).sum(1) * (s ** 2).sum())).max())
+    return out
+
+
+def heart_rate(sig):
+    """Beats per minute from the peaks of the band-passed heart electrode, to check what it records."""
+    z = np.abs(sig - np.median(sig))
+    k, _ = find_peaks(z, height=0.4 * np.percentile(z, 99.5), distance=int(0.4 * SFREQ))
+    return float(60 * SFREQ / np.median(np.diff(k)))
+
+
+def evoked(rec, check=True):
+    """Averages per condition, noise covariance and rejection counts for one recording. `check` adds how
+    strongly the sensors follow the eye and heart electrodes before and after the removal."""
     sss, meta = maxwell(rec)
     aux = pick_aux(rec)
     picks = mne.pick_types(sss.info, meg=True, exclude=[])
@@ -101,9 +120,11 @@ def evoked(rec):
     x = zero_phase(sss.get_data(picks), 0.5, "high", 1)  # 12 dB/oct in total
     del sss, rec["data"]
     scale = np.where(np.array(info.get_channel_types()) == "mag", 1e12, 1e11 / 2)[:, None]
-    x, ica, drop = remove_artefacts(x * scale, aux, rank)
-    x = zero_phase(x / scale, 20.0, "low", 2)  # 24 dB/oct in total
     mags = mne.pick_types(info, meg="mag")
+    before = coupling(x[mags] * 1e12, aux) if check else None
+    x, ica, drop = remove_artefacts(x * scale, aux, rank)
+    after = coupling(x[mags], aux) if check else None
+    x = zero_phase(x / scale, 20.0, "low", 2)  # 24 dB/oct in total
     ev = rec["events"]
     ok = (ev[:, 0] >= N_PRE) & (ev[:, 0] + N_POST < x.shape[1])
     ev = ev[ok]
@@ -125,7 +146,8 @@ def evoked(rec):
     av = {c: s[1] / s[0] for c, s in sums.items()}
     return {"info": info, "evoked": np.stack([av[c] for c in (1, 2, 3)]), "nave": [sums[c][0] for c in (1, 2, 3)],
             "n_events": [int((rec["events"][:, 1] == c).sum()) for c in (1, 2, 3)], "cov": cov / ncov,
-            "rank": rank - len(drop), "ica": ica, "dropped": len(drop), **meta}
+            "rank": rank - len(drop), "ica": ica, "drop": drop, "dropped": len(drop), "coupling": (before, after),
+            "heart": heart_rate(aux["ecg"]) if "ecg" in aux else np.nan, **meta}
 
 
 def pick_aux(rec):
@@ -184,9 +206,10 @@ def sarvas(rr, coil, center):
     return out
 
 
-def coil_list(info):
-    """Integration points (head coordinates), normals and weights of each sensor."""
-    cs = _create_meg_coils(info["chs"], "normal", info["dev_head_t"])
+def coil_list(info, accuracy="normal"):
+    """Integration points (head coordinates), normals and weights of each sensor. The number of points is a
+    standard choice (MNE's "normal"); the notebook shows the results with "accurate" as a variant."""
+    cs = _create_meg_coils(info["chs"], accuracy, info["dev_head_t"])
     return [(c["rmag"], c["cosmag"], c["w"]) for c in cs]
 
 
@@ -216,9 +239,9 @@ def inner_skull(rr, gap=0.004):
     return pts, n, da
 
 
-def gain(info, rr, nn):
+def gain(info, rr, nn, accuracy="normal"):
     """Lead field (sensors x vertices x 3) in each vertex's frame: two tangential axes, then the normal."""
-    coils = coil_list(info)
+    coils = coil_list(info, accuracy)
     pts, n, da = inner_skull(rr)
     cen = sphere_fits(coils, pts, n, da)
     g = np.stack([sarvas(rr, c, o) for c, o in zip(coils, cen)])  # sensors x 3 x vertices
@@ -264,26 +287,25 @@ def inverse(g, cov, info, rank, picks):
     return np.einsum("vjw,ws->vjs", k / nn[:, None, None], wh, optimize=True)
 
 
-READINGS = ["magnitude of the difference", "difference of magnitudes", "normal component"]
-
-
-def sources(av, anat, tpl, labels):
+def sources(av, anat, tpl, labels, accuracy="normal", adopted_only=False):
     """Parcel time courses and window-mean maps for every reading of O1 to O3.
 
     Output "tc": sensors (all, magnetometers) x reading x deviant (pitch, duration) x parcel x time;
-    "map": the same without time, per vertex, averaged over the deviant's window.
+    "map": the same without time, per vertex, averaged over the deviant's window. With `adopted_only` the
+    value of a vertex is the magnitude of the difference alone.
     """
     rr = anat["rr"]
     nn = normals(rr, np.concatenate(tpl["tris"]))
-    g, cen = gain(av["info"], rr, nn)
+    g, cen = gain(av["info"], rr, nn, accuracy)
     n_lh = tpl["n_lh"]
     hemi = np.array(["L"] * n_lh + ["R"] * (len(rr) - n_lh), object)
     masks = np.stack([(hemi == h) & (tpl["labels"] == p) for h, p in labels]).astype(np.float64)
     masks /= masks.sum(1, keepdims=True)
     sets = {"all 306": np.arange(len(av["info"]["ch_names"])), "magnetometers": mne.pick_types(av["info"], meg="mag")}
     w = np.stack([(TIMES >= WINDOWS[d][0] - 1e-9) & (TIMES <= WINDOWS[d][1] + 1e-9) for d in ("pitch", "duration")])
-    tc = np.zeros((2, 3, 2, len(labels), len(TIMES)), np.float32)
-    mp = np.zeros((2, 3, 2, len(rr)), np.float32)
+    nb = 1 if adopted_only else 3
+    tc = np.zeros((2, nb, 2, len(labels), len(TIMES)), np.float32)
+    mp = np.zeros((2, nb, 2, len(rr)), np.float32)
     flip = np.zeros((len(labels), len(rr)))
     for j, m in enumerate(masks):  # Brainstorm flips opposed normals before averaging signed values
         k = m > 0
@@ -291,6 +313,12 @@ def sources(av, anat, tpl, labels):
         flip[j, k] = m[k] * np.sign(nn[k] @ u)
     for a, picks in enumerate(sets.values()):
         ker = inverse(g, av["cov"], av["info"], av["rank"], picks)
+        if adopted_only:
+            for d in (0, 1):
+                diff = np.einsum("vjs,st->vjt", ker, (av["evoked"][d + 1] - av["evoked"][0])[picks], optimize=True)
+                v = np.sqrt((diff ** 2).sum(1))
+                tc[a, 0, d], mp[a, 0, d] = masks @ v, v[:, w[d]].mean(1)
+            continue
         s = [np.einsum("vjs,st->vjt", ker, av["evoked"][c][picks], optimize=True) for c in range(3)]
         mag = [np.sqrt((q ** 2).sum(1)) for q in s]
         for d in (0, 1):
