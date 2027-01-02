@@ -1,0 +1,936 @@
+schema_version: 3
+id: dabbagh-2024-01
+datasets:
+- archive: openneuro
+  id: ds004926
+  version: 1.3.1
+  doi: 10.18112/openneuro.ds004926.v1.3.1
+  relation: primary
+paper: doi:10.1162/imag_a_00273
+date: 2027-01-02
+entry: dabbagh-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53222126621
+inputs:
+- what: PAM50 template of the spinal cord and its atlas (template space, cord mask, gray matter horns,
+    levels), which the paper uses through SCT 5.5.
+  source: https://github.com/spinalcordtoolbox/PAM50 at tag r20201104
+- what: Networks of sct_deepseg_sc for the cord in T2* and T2 images, which the paper uses through SCT
+    5.5, in their ONNX form.
+  source: https://github.com/spinalcordtoolbox/deepseg_sc_models release r20180610, file 20220325_deepseg_sc_models_onnx.zip
+- what: The paper's analysis code, read for parameters.
+  source: https://github.com/eippertlab/pain-reliability-spinalcord at commit 9d49bcde22f80c3691aa7b75b794e964dfcc741a
+- what: MPnonlocal.m, read for the MP-PCA algorithm.
+  source: https://github.com/NYU-DiffusionMRI/mppca_denoise at commit 9155c29
+- what: PsPM source, read for the skin conductance response function and the area under the curve.
+  source: https://github.com/bachlab/PsPM at tag v6.1.2
+outcomes:
+- claim: ratings-painful
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:ratings-painful
+  measured:
+  - 71.816
+  - 11.265
+  notes: Mean 71.82, SD 11.27 over 38 participants, range 50.0 to 94.5. 37 of 38 are above 50.
+- claim: fig2-physiological-responses
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:fig2-physiological-responses
+  notes: Extreme of the mean trace. SCR 0.137 at 4.33 s, 4.9 standard errors (n = 38). PDR 397 at 3.00
+    s, 11.7 standard errors (n = 34). HPR -25.4 ms at 4.30 s, 6.7 standard errors (n = 40).
+  deviations:
+  - Where files of the dataset disagree on stimulus times, the times most files agree on are used (spinal_data.repair).
+    The results with the stored times are shown and give the same outcome.
+  - The filter type of skin conductance and pupil is open in the paper. The dataset holds these signals
+    already processed, so no further filter is applied.
+- claim: fig2-responses-similar-across-days
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:fig2-responses-similar-across-days
+  notes: Day 2 minus Day 1, t and p. Ratings 0.11, t = -0.06, p = 0.949. SCR -0.030, t = 1.21, p = 0.233.
+    PDR -34.2, t = 0.69, p = 0.494. HPR -1.17 ms, t = 0.21, p = 0.834. All variants have p of 0.22 or
+    more. The printed t for ratings is 0.15.
+  deviations:
+  - Where files of the dataset disagree on stimulus times, the times most files agree on are used (spinal_data.repair).
+    The results with the stored times are shown and give the same outcome.
+  - The filter type of skin conductance and pupil is open in the paper. The dataset holds these signals
+    already processed, so no further filter is applied.
+- claim: fig3-average-response
+  outcome: partially_reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:fig3-average-response
+  measured:
+  - 4.724
+  - 99
+  notes: Largest t 4.72, smallest corrected p 0.0014, 99 voxels. Over five seeds 98 to 106 voxels, p 0.0010
+    to 0.0016. With C6 as 819 to 849, 111 voxels. With outliers at 2 SD, as in the code, t 4.20 and 74
+    voxels. Beta at the largest t is positive in 31 of 40 participants.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+  - Permutations are 5000, randomise's default, as the code sets none. The seed is the claim's.
+- claim: fig3-daywise-responses
+  outcome: partially_reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:fig3-daywise-responses
+  measured:
+  - 2.872
+  - 0
+  - 5.412
+  - 102
+  notes: Day 1 has no voxel with corrected p below 0.05 in the left dorsal horn of C6 (largest t 2.87,
+    smallest corrected p 0.102 to 0.120 over five seeds). Day 2 has a largest t of 5.41, corrected p 0.0002
+    and 102 voxels (102 to 110 over five seeds). With outliers at 2 SD, Day 1 has t 2.93, p 0.096 and
+    no voxel, Day 2 t 4.78 and 66 voxels. With the order of stimuli in sub-18's pupil file, Day 1 has
+    t 2.80 and no voxel.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+  - Permutations are 5000, randomise's default, as the code sets none. The seed is the claim's.
+- claim: fig3-no-overlap-across-days
+  outcome: blocked
+  blocked_by: other
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:fig3-no-overlap-across-days
+  notes: The overlap is 0 voxels, but Day 1 has no voxel with corrected p below 0.05 in the left dorsal
+    horn of C6 (largest t 2.87, smallest corrected p 0.102 to 0.120 over five seeds). The criterion says
+    that the claim cannot be decided when a day has no significant voxel. Day 2 has 102.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+  - Permutations are 5000, randomise's default, as the code sets none. The seed is the claim's.
+- claim: fig3-day1-more-caudal
+  outcome: blocked
+  blocked_by: other
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:fig3-day1-more-caudal
+  notes: Day 1 has no voxel with corrected p below 0.05 in the left dorsal horn of C6 (largest t 2.87,
+    smallest corrected p 0.102 to 0.120 over five seeds). There is no Day 1 voxel to place, so the criterion
+    cannot be applied. Descriptively, the largest t lies at z 819 on Day 1, the caudal end of C6, and
+    at z 845 on Day 2, where the active voxels span z 836 to 848. That direction agrees with the claim.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+  - Permutations are 5000, randomise's default, as the code sets none. The seed is the claim's.
+- claim: fig4-segment-order
+  outcome: partially_reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:fig4-segment-order
+  measured:
+  - 829
+  - 697
+  - 318
+  - 108
+  notes: Reading (a) gives 829, 697, 318 and 108 voxels for C5 to C8, reading (b) 746, 650, 238 and 97.
+    The order holds under both and under all five seeds. Only C6 is within tolerance. With 5000 permutations
+    the counts at p < 0.001 move with the seed (C7 260 to 318).
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+  - Permutations are 5000, randomise's default, as the code sets none. The seed is the claim's.
+  - Both readings of the count were run, the sum of quadrants (a) and each voxel once (b). The values
+    recorded are those of (a).
+- claim: fig4-c6-c5-left-dorsal
+  outcome: not_reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:fig4-c6-c5-left-dorsal
+  measured:
+  - 43.57
+  - 49.622
+  - 51.061
+  - 42.453
+  notes: In C6 the left dorsal quadrant has 288 active voxels (43.6%) and the right dorsal 328 (49.6%),
+    so the left is not the largest. This holds under both readings of the count, both readings of the
+    mask and all five seeds (272 to 338 against 328 to 382). With the seed of fig4-segment-order the left
+    is ahead (344 against 319), so the two are close. In C5 the left dorsal share is 51.1%, the largest.
+    The ventral quadrants hold 6.8% of C6 and 6.5% of C5.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+  - Permutations are 5000, randomise's default, as the code sets none. The seed is the claim's.
+  - Both readings of the count were run, the sum of quadrants (a) and each voxel once (b). The values
+    recorded are those of (a).
+- claim: fig4-c7-c8-elsewhere
+  outcome: partially_reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:fig4-c7-c8-elsewhere
+  measured:
+  - 37.855
+  - 64.103
+  notes: The right ventral quadrant has the largest share in C7 (37.9%) and the right dorsal in C8 (64.1%),
+    under all five seeds. Under reading (b) the shares are 51.9% and 73.5%. None is within tolerance.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+  - Permutations are 5000, randomise's default, as the code sets none. The seed is the claim's.
+  - Both readings of the count were run, the sum of quadrants (a) and each voxel once (b). The values
+    recorded are those of (a).
+- claim: supp-table1-daywise-c6
+  outcome: partially_reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:supp-table1-daywise-c6
+  measured:
+  - 9
+  - 22.222
+  - 356
+  - 64.326
+  notes: Day 1 has 9 active C6 voxels, 2 left dorsal and 7 right dorsal. Day 2 has 356, 64.3% left dorsal,
+    both within tolerance. Over the other four seeds the left dorsal quadrant leads on Day 1 in two and
+    trails in two, and the outcome is the same.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+  - Permutations are 5000, randomise's default, as the code sets none. The seed is the claim's.
+  - Both readings of the count were run, the sum of quadrants (a) and each voxel once (b). The values
+    recorded are those of (a).
+- claim: fig5a-gray-matter-horns
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:fig5a-gray-matter-horns
+  notes: Active voxels summed over C5 to C8 are 203 left dorsal, 82 right dorsal, 8 left ventral and 22
+    right ventral. In C6 they are 97, 48, 0 and 0, so 66.9% lie in the left dorsal horn. The C6 pattern
+    holds under all five seeds.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+  - Permutations are 5000, randomise's default, as the code sets none. The seed is the claim's.
+- claim: fig5b-draining-veins
+  outcome: partially_reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:fig5b-draining-veins
+  notes: The largest t in the dilated C6 mask is 5.98 at x 81, y 66, z 836, outside the cord in the left
+    dorsal quadrant. Outside the cord 691 active voxels lie left dorsal and 911 right dorsal. 14 lie in
+    the right ventral quadrant and none in the left (9 to 14 over five seeds), which the criterion does
+    not allow. 11 of the 14 are on the plane y = 70, which the code gives to both dorsal and ventral quadrants.
+    Without it three of five seeds have none.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+  - Permutations are 5000, randomise's default, as the code sets none. The seed is the claim's.
+  - The shape of the dilation by 6 voxels is open. A ball is used, which gives the printed mask sizes
+    to within one voxel.
+- claim: fig6a-heart-rate-increase
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:fig6a-heart-rate-increase
+  measured: -2.214
+  notes: 64.69 bpm on Day 1, 67.25 on Day 2, t = -2.214, p = 0.033. Higher on Day 2 in 23 of 40.
+- claim: fig6bc-hrv-scf-no-difference
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:fig6bc-hrv-scf-no-difference
+  notes: RMSSD 66.3 and 60.9 ms, t = 1.22, p = 0.231. Electrodermal fluctuations 0.792 and 0.757, t =
+    0.50, p = 0.622 (0.58 and 0.564 with onset_scr as stored).
+  deviations:
+  - The PsPM GLM is written again in Python from the PsPM 6.1.2 source (canonical response and its time
+    derivative).
+  - Where files of the dataset disagree on stimulus times, the times most files agree on are used (spinal_data.repair).
+    The results with the stored times are shown and give the same outcome.
+- claim: fig6d-motion-no-difference
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:fig6d-motion-no-difference
+  notes: Mean refRMS 0.498 and 0.488, t = 1.10, p = 0.277.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+- claim: fig6e-tsnr-no-difference
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:fig6e-tsnr-no-difference
+  notes: Mean tSNR 24.34 and 24.38. Effect of day F(1,39) = 0.011, p = 0.915. The code's paired t-test
+    over slice means gives t(15) = -0.23, p = 0.821. No slice has p below 0.05/16 (smallest uncorrected
+    p 0.107). All 40 participants have all slices, so the error degrees of freedom are 39, where the paper
+    prints 38.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The printed F is not named in the paper. It is read as the effect of day in a repeated measures ANOVA
+    with day and slice, as the criterion says. The code's other test gives the same outcome.
+- claim: mppca-raises-tsnr
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:mppca-raises-tsnr
+  measured:
+  - 12.084
+  - 20.041
+  - 1.315
+  - 1.372
+  notes: tSNR 12.08 before and 20.04 after (65.8% more), smoothness 1.315 and 1.372 (4.3% more), all within
+    tolerance. These are the unprocessed and denoised data with the ACF estimate, after removing each
+    voxel's temporal mean. Without that removal the ACF values are 2.64 and 3.53 (33.9% more) and the
+    outcome would be partially_reproduced. The classic estimate and the series after motion correction
+    do not match all four values. What is open for the authors is which 3dFWHMx options were used, in
+    particular whether the series were detrended.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - Assumed that the temporal mean of each voxel was removed before smoothness was estimated. The paper
+    names 3dFWHMx and no option. Without detrending the estimate describes the anatomy and not the noise,
+    and 3dFWHMx is normally used on residuals or detrended series.
+  - 3dFWHMx is written again in Python, on every 8th volume, with the ACF fitted in the plane of the slice.
+  assumed: true
+- claim: table1-icc-ratings-scr-hpr
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:table1-icc-ratings-scr-hpr
+  measured:
+  - 0.668
+  - 0.775
+  - 0.658
+  notes: Ratings 0.668, SCR 0.775, HPR 0.658. With stored markers SCR is 0.766. The code's HPR (100 Hz,
+    zero at onset) gives 0.768, closer to the printed 0.77 than the Methods' version.
+  deviations:
+  - Where files of the dataset disagree on stimulus times, the times most files agree on are used (spinal_data.repair).
+    The results with the stored times are shown and give the same outcome.
+  - The filter type of skin conductance and pupil is open in the paper. The dataset holds these signals
+    already processed, so no further filter is applied.
+- claim: table1-icc-pdr-poor
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:table1-icc-pdr-poor
+  measured: 0.34
+  notes: ICC 0.340 (95% interval 0.01 to 0.60, n = 34). With the code's window of 0 to 8 s, 0.313.
+  deviations:
+  - The filter type of skin conductance and pupil is open in the paper. The dataset holds these signals
+    already processed, so no further filter is applied.
+- claim: table1-icc-dorsal-horn-poor
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:table1-icc-dorsal-horn-poor
+  measured:
+  - 0.184
+  - 0.195
+  - -0.02
+  - 0.105
+  - 0.089
+  - -0.013
+  notes: Beta 0.184, 0.195 and -0.020, z 0.105, 0.089 and -0.013 (peak, top 10%, average). With outliers
+    at 2 SD, all are between -0.122 and 0.141.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+- claim: table1-icc-dilated-dorsal-fair
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:table1-icc-dilated-dorsal-fair
+  measured:
+  - 0.428
+  - 0.477
+  - 0.024
+  notes: 0.428, 0.477 and 0.024, higher than in the left dorsal horn by 0.245, 0.282 and 0.044.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+- claim: table1-icc-ventral-horn-poor
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:table1-icc-ventral-horn-poor
+  measured:
+  - 0.217
+  - 0.214
+  - 0.127
+  notes: 0.217, 0.214 and 0.127.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+- claim: table1-icc-dilated-ventral
+  outcome: partially_reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:table1-icc-dilated-ventral
+  measured:
+  - 0.289
+  - 0.254
+  - 0.246
+  notes: 0.289, 0.254 and 0.246, higher than in the right ventral horn by 0.072, 0.039 and 0.119. The
+    top 10% is 0.196 below the printed value, outside the tolerance of 0.16. None reaches 0.4, the lower
+    end of the fair band the paper gives.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+- claim: dice-group-level
+  outcome: partially_reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:dice-group-level
+  measured:
+  - 0.0
+  - 0.273
+  notes: 0.000 at uncorrected p < 0.01 and 0.273 at p < 0.05. Over five seeds 0.000, and 0.218 to 0.275.
+    With C6 as 819 to 849, 0.011 and 0.332.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+  - Permutations are 5000, randomise's default, as the code sets none. The seed is the claim's.
+- claim: dice-individual-level
+  outcome: partially_reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:dice-individual-level
+  measured:
+  - 20
+  - 4
+  - 0.057
+  - 0.285
+  notes: 20 participants have active voxels on both days and 38 on at least one. 4 overlap. Mean Dice
+    0.057 over the 20, 0.030 over the 38 and 0.285 over the 4 (range 0.023 to 0.570). With C6 as 819 to
+    849, 21, 38 and 4.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+- claim: combined-runs-stronger-response
+  outcome: partially_reproduced
+  notebook: reproduce_combined_runs.ipynb
+  output: claim:combined-runs-stronger-response
+  measured:
+  - 6.031
+  - 373
+  - 4.095
+  - 168
+  - 5.943
+  - 264
+  notes: Largest t and voxels are 6.03 and 373 for the average, 4.09 and 168 for Day 1, 5.94 and 264 for
+    Day 2. The Reliability Run in the same notebook gives 4.69 and 101, 2.87 and 0, 5.40 and 106. The
+    smallest corrected p are 0.0002, 0.0044 and 0.0002. Three of six values are outside tolerance. In
+    the 23 participants with four runs on each day, Day 1 has no significant voxel.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+  - Permutations are 5000, randomise's default, as the code sets none. The seed is the claim's.
+  - All runs with a TR of 1800 ms of a day are used. The paper has four per day. In the dataset 17 participants
+    have five on one day and three on the other.
+  - Five runs have no physiology file of their own (finding-missing-recordings, finding-physio-duplicate,
+    finding-physio-unrelated). They are fitted without the 32 physiological regressors and give no heart
+    period response.
+  - Where files of the dataset disagree on stimulus times, the times most files agree on are used (spinal_data.repair).
+    This claim was not run with the stored times.
+- claim: combined-runs-overlap
+  outcome: reproduced
+  notebook: reproduce_combined_runs.ipynb
+  output: claim:combined-runs-overlap
+  measured:
+  - 86
+  - 0.86
+  notes: 86 voxels are shared at corrected p < 0.05, where the Reliability Run shares none. Dice is 0.393
+    at corrected p < 0.05 (a), 0.860 at uncorrected p < 0.05 (b) and 0.704 at uncorrected p < 0.01 (c).
+    Only (b) matches the printed 0.80, which the paper gives for corrected p < 0.05. Shared voxels under
+    the claim's seed and plus 1000, 2000, 3000 and 4000 are 86, 87, 85, 87 and 84. The last is just outside
+    the tolerance (84.6) and would be partially_reproduced.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+  - Permutations are 5000, randomise's default, as the code sets none. The seed is the claim's.
+  - All runs with a TR of 1800 ms of a day are used. The paper has four per day. In the dataset 17 participants
+    have five on one day and three on the other.
+  - Five runs have no physiology file of their own (finding-missing-recordings, finding-physio-duplicate,
+    finding-physio-unrelated). They are fitted without the 32 physiological regressors and give no heart
+    period response.
+  - Where files of the dataset disagree on stimulus times, the times most files agree on are used (spinal_data.repair).
+    This claim was not run with the stored times.
+  - The paper does not fix which map gives the Dice of 0.80, as its printed counts give 0.50. The claim
+    matches under reading (b) of the criterion only.
+  seed_sensitive: true
+- claim: combined-runs-no-icc-gain
+  outcome: partially_reproduced
+  notebook: reproduce_combined_runs.ipynb
+  output: claim:combined-runs-no-icc-gain
+  measured:
+  - 0.722
+  - 0.678
+  - 0.592
+  - 0.69
+  - 0.061
+  - 0.062
+  - 0.137
+  - 0.104
+  - 0.119
+  - 0.32
+  notes: Ratings 0.722, SCR 0.678, PDR 0.592, HPR 0.690. Beta 0.061, 0.062 and 0.137, z 0.104, 0.119 and
+    0.320. Changes from the Reliability Run are 0.055, -0.097, 0.253, 0.032, -0.115, -0.133, 0.158, 0.000,
+    0.028 and 0.331. PDR rises from poor to fair and is outside its tolerance. The BOLD values stay below
+    0.4. The code's HPR variant gives 0.760.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+  - All runs with a TR of 1800 ms of a day are used. The paper has four per day. In the dataset 17 participants
+    have five on one day and three on the other.
+  - Five runs have no physiology file of their own (finding-missing-recordings, finding-physio-duplicate,
+    finding-physio-unrelated). They are fitted without the 32 physiological regressors and give no heart
+    period response.
+  - Where files of the dataset disagree on stimulus times, the times most files agree on are used (spinal_data.repair).
+    This claim was not run with the stored times.
+- claim: contralateral-regressor-no-icc-gain
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:contralateral-regressor-no-icc-gain
+  measured:
+  - 0.259
+  - 0.223
+  - -0.13
+  - 0.054
+  - 0.052
+  - -0.085
+  notes: With the regressor beta 0.259, 0.223 and -0.130, z 0.054, 0.052 and -0.085. Changes are 0.075,
+    0.028, -0.110, -0.051, -0.037 and -0.072. All stay in the poor band.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+- claim: within-run-odd-even-good
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:within-run-odd-even-good
+  measured:
+  - 0.635
+  - 0.673
+  - 0.539
+  notes: Peak 0.635, top 10% 0.673, average 0.539, each the mean of the two days. The average differs
+    between days (0.720 and 0.357).
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+- claim: within-run-early-late-poor
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:within-run-early-late-poor
+  measured:
+  - 0.345
+  - 0.233
+  - -0.139
+  notes: Peak 0.345, top 10% 0.233, average -0.139. The top 10% is lower than between odd and even trials
+    (0.673).
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+- claim: within-run-physiology
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:within-run-physiology
+  measured:
+  - 0.772
+  - 0.815
+  - 0.906
+  - 0.492
+  - 0.608
+  - 0.85
+  notes: Odd-even SCR 0.772, PDR 0.815, HPR 0.906. Early-late SCR 0.492, PDR 0.608, HPR 0.850. SCR between
+    halves is 0.686 on Day 1 and 0.298 on Day 2.
+  deviations:
+  - Where files of the dataset disagree on stimulus times, the times most files agree on are used (spinal_data.repair).
+    The results with the stored times are shown and give the same outcome.
+  - The filter type of skin conductance and pupil is open in the paper. The dataset holds these signals
+    already processed, so no further filter is applied.
+- claim: supp-table3-bold-scr-hpr
+  outcome: partially_reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:supp-table3-bold-scr-hpr
+  measured:
+  - 0.341
+  - 0.254
+  - -0.22
+  - -0.358
+  notes: SCR with beta r = 0.341 (p = 0.018), with z 0.254 (p = 0.062). HPR with beta -0.220 (p = 0.087),
+    with z -0.358 (p = 0.012). Spearman's correlations are 0.207, 0.193, -0.072 and -0.141.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+  - Where files of the dataset disagree on stimulus times, the times most files agree on are used (spinal_data.repair).
+    This claim was not run with the stored times.
+- claim: supp-table3-bold-ratings-pdr-none
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:supp-table3-bold-ratings-pdr-none
+  notes: Ratings with beta r = -0.079 (one-tailed p = 0.682), with z -0.182 (p = 0.863). PDR with beta
+    -0.174 (p = 0.838), with z -0.114 (p = 0.740).
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+- claim: supp-table4-angulation
+  outcome: partially_reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:supp-table4-angulation
+  measured:
+  - 0.283
+  - 0.414
+  notes: r = 0.283 (p = 0.038) with beta and 0.414 (p = 0.004) with z. The angle differs between days
+    by 2.21 degrees on average, 0.00 to 7.30.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+- claim: supp-table4-normalization-none
+  outcome: not_reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:supp-table4-normalization-none
+  notes: r = 0.339 (one-tailed p = 0.016) with beta and 0.248 (p = 0.061) with z, where the paper has
+    -0.25 and -0.14. Dice of the normalized cord with the PAM50 cord is 0.912 on average, 0.831 to 0.939.
+    The measure describes the quality of this attempt's own registration, which is a substitute for the
+    paper's, so the difference is likely one of method.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+- claim: supp-table4-motion-none
+  outcome: reproduced
+  notebook: reproduce_reliability_run.ipynb
+  output: claim:supp-table4-motion-none
+  notes: r = 0.123 (one-tailed p = 0.224) with beta and 0.082 (p = 0.307) with z.
+  deviations:
+  - The MATLAB, FSL and SCT steps are written again in Python with the parameters of the Methods and the
+    paper's code. Motion correction uses a Gauss-Newton search in place of ANTs.
+  - Vertebral levels come from an automatic search for the discs along the spine, and the registration
+    to PAM50 matches centre, rotation and outline of the cord per level. The paper used SCT with manual
+    labels for some sessions, which are not available.
+  - MP-PCA is applied within 11 mm of the cord's centre, to keep to the time limit.
+  - The C6 mask is PAM50 slices 819 to 848, which gives the mask sizes printed in the Methods (502, 719,
+    5888 and 6671 voxels; here 502, 719, 5889 and 6671). The slices in the claims file and in 02_Masks.sh,
+    819 to 849, were also run and give the same outcome.
+  - Outlier volumes are those 3 SD above the mean, as the Methods say.
+  - The T2w images of snapshot 1.3.1 have the face masked, so they differ from those the paper used.
+findings:
+- kind: metadata_error
+  about: data
+  statement: One physiology recording is stored under two runs of sub-18 ses-02, as te40ReliabilityRun
+    run-03 and te50 run-02 (the two physio.tsv files hold the same bytes). Its heartbeats explain 24.4%
+    of EPI variance (95th percentile of voxels) in the Reliability Run and 10.2% in the te50 run, where
+    unrelated heartbeats reach about 10%. It belongs to the Reliability Run, and the recording of the
+    te50 run is missing.
+  severity: critical
+  notebook: reproduce_reliability_run.ipynb
+  output: finding-physio-duplicate
+- kind: metadata_error
+  about: data
+  statement: The physiology file of sub-13 ses-02 te30 does not fit its EPI run. Its heartbeats explain
+    9.7% of EPI variance, as unrelated ones do, while the participant's seven other files explain 38.7%
+    to 45.3% in their own runs. It fits none of this participant's other runs with a TR of 1800 ms either,
+    and no shift of up to 60 s repairs it. Where it belongs could not be found.
+  severity: major
+  notebook: reproduce_reliability_run.ipynb
+  output: finding-physio-unrelated
+- kind: metadata_error
+  about: data
+  statement: onset_scr in events.tsv does not give the stimulus times in the skin conductance files of
+    seven runs (all runs of sub-13 ses-01 and sub-15 ses-02). Every other value steps by 180 samples,
+    the repetition time, and the last is about 250 s too early. In sub-11 ses-01 te40ReliabilityRun it
+    is one trial off from trial 13 on. In the other runs onset_scr / 100 is the onset plus 5.391 s, which
+    gives the right values.
+  severity: critical
+  notebook: reproduce_reliability_run.ipynb
+  output: finding-onset-scr
+- kind: metadata_error
+  about: data
+  statement: Stimulus onsets in events.tsv are wrong in two runs. In sub-03 ses-01 te35 all are 6.8 s
+    later than the markers in physio.tsv, whose heartbeats fit the EPI as stored, and than onset_scr.
+    In sub-08 ses-01 te50 they follow the order of intervals of sub-06 ses-02 and differ by up to 3.8
+    s from the markers in the physiology and pupil files, which agree. In sub-11 ses-01 te40ReliabilityRun
+    the fault is in physio.tsv, which has an extra stimulus marker after trial 12 and lacks the last.
+  severity: critical
+  notebook: reproduce_reliability_run.ipynb
+  output: finding-event-times
+- kind: metadata_error
+  about: data
+  statement: The stimulus markers of five pupil files follow another order of intervals than events.tsv
+    and physio.tsv. In sub-22 ses-01 (te40ReliabilityRun, te30, te35) the order is that of ses-02, which
+    has no pupil files. In sub-18 ses-01 (te40ReliabilityRun, te55) it is the order of that day's other
+    two runs, and events.tsv has the order of sub-29. The pupil response of the te55 run is larger with
+    the pupil file's order (9.2 against 7.4 standard errors), which does not settle which file is right.
+  severity: major
+  notebook: reproduce_reliability_run.ipynb
+  output: finding-pupil-order
+- kind: data_missing
+  about: data
+  statement: Recordings are missing. There are no physiology, skin conductance or pupil files for sub-27
+    ses-01 te45, sub-29 ses-01 te55 and sub-31 ses-02 te25, no pupil files for sub-16 ses-01 te40ReliabilityRun
+    and all of sub-22 ses-02, no stimulus markers in physio.tsv of sub-11 ses-01 te50 and te55, and no
+    ratings for sub-03 and sub-31. sub-28 ses-01 has an extra physiology file named te55_None, a copy
+    of its te55 file.
+  severity: major
+  notebook: reproduce_reliability_run.ipynb
+  output: finding-missing-recordings
+- kind: metadata_insufficient
+  about: data
+  statement: The paper reports four runs with a TR of 1800 ms on each day. In the dataset 23 participants
+    have four on each day, and 17 have five on one day and three on the other.
+  severity: minor
+  notebook: reproduce_reliability_run.ipynb
+  output: finding-runs-per-day
+- kind: metadata_error
+  about: data
+  statement: physio.json describes columns named trigger and peaks. The columns of physio.tsv are ecg,
+    resp, Rpeak, TR and stim.
+  severity: minor
+  notebook: reproduce_reliability_run.ipynb
+  output: finding-physio-columns
+- kind: code_mismatch
+  about: paper
+  statement: The C6 masks of the paper's code (02_Masks.sh, PAM50 slices 819 to 849) do not have the sizes
+    the Methods print. They have 519 voxels in the left dorsal horn and 744 in the right ventral horn,
+    where 502 and 719 are printed. Slices 819 to 848 give the printed sizes. Question for the authors,
+    which slices were used for the results?
+- kind: code_mismatch
+  about: paper
+  statement: The Methods define outlier volumes at 3 SD above the mean, and the code (m_03_MotionOutliers.m)
+    uses 2 SD. Here 3 SD marks 0.36% of volumes and 2 SD 2.97%. The paper reports about 2%, nearer to
+    the code's choice. Question for the authors, which limit gave the published maps?
+- kind: methods_unavailable
+  about: paper
+  statement: The paper reports spatial smoothness from 3dFWHMx without its options. The printed values
+    are matched by the ACF estimate after removal of the temporal mean, and not without it. Question for
+    the authors, were the series detrended, and is the value the ACF or the classic estimate?
+- kind: methods_unavailable
+  about: paper
+  statement: The manual steps of the registration (vertebral labels of some sessions, pontomedullary junction
+    positions, one corrected mask) are in neither the dataset nor the code in full, so the paper's normalization
+    cannot be repeated exactly. Question for the authors, can the labels or the warping fields be shared?
+- kind: paper_inconsistency
+  about: paper
+  statement: The Dice coefficient of 0.80 printed for the Combined Runs at corrected p < 0.05 cannot follow
+    from the printed counts (94, 285 and 94 shared voxels), which give 0.50. Here corrected p < 0.05 gives
+    0.393 and uncorrected p < 0.05 gives 0.860. Question for the authors, which map was used?
+- kind: paper_inconsistency
+  about: paper
+  statement: The tSNR test is printed as F(1,38) without a name. With 40 participants and no missing slice
+    the error has 39 degrees of freedom. Question for the authors, which test was it and was a participant
+    left out?
