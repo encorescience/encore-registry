@@ -1,0 +1,36 @@
+# Questions from attempt kobayashi-2022-01 (author-revise-1, 2027-01-01) about the claims file
+# claims/kobayashi-2022.yaml, raised by the round-1 verifier (transcripts/kobayashi-2022/verifier-1-report.md,
+# problems 10 and 11). Asked under docs/protocol.md, Author, step 1.6, and "Hand over for verification". The
+# attempt tested the claims on the file as written.
+dataset: openneuro:ds004128
+paper: doi:10.1073/pnas.2116944119
+questions:
+- claim: fig1c-adv-warmth
+  asked: 2027-01-01
+  question: Method B of the opening comment, which every behavioural claim uses, says that the choice
+    frequency pools the trials with a response over participants and payoffs. The paper's code keeps one
+    choice per participant, recipient and payoff, so that a repeated pair overwrites the earlier one.
+    Should method B say so?
+  passage: choicecorr_permutation.m (OSF qkrhm, version 1), which writes each choice into a table with one
+    cell for each participant, recipient and payoff, and skips trials without a response. Methods, "Throughout scanning, each of eight payoff structures was presented once for each of
+    the 20 recipients."
+  why: In four of the 32 participants 35 to 39 pairs were shown twice and as many never, so the two rules
+    differ. The attempt follows the code and shows every trial counted as a variant. The printed
+    correlations are matched within 0.005 by the code's rule and within 0.049 by counting every trial. The
+    verifier read the code and confirmed the rule. No outcome changes.
+- claim: fig3b-ofc-predicts-choice
+  asked: 2027-01-01
+  question: Open detail (5) of the criterion gives no mask when a cluster is not found from the raw data,
+    because the paper "does not deposit in the code folder" its own map. The opening comment says that the
+    project's data folder was not opened. That folder holds the 32 participants' first-level maps of the
+    trait analysis (RSAzmap files), from which the group clusters can be made. Should the criterion name
+    the clusters of those maps as a reading of the masks when the raw data give no OFC cluster?
+  passage: Methods, MRI data analysis, correlation with individual choices, "Binary masks were functionally
+    defined in standard MNI space based on the aforementioned population-level statistics (whole-brain
+    FWE-corrected TFCE P < 0.05) and converted to the native space of each participant's brain using SPM12
+    software."
+  why: The raw data give no OFC cluster here, so as the criterion is written the test cannot be run as the
+    paper has it. The attempt uses the clusters of the deposited maps as an assumption, which the verifier
+    found reasonable and closer to the paper than a sphere. With them the OFC's corrected P is 0.910, and
+    with a 10 mm sphere 0.681, so the outcome is the same. The same masks serve
+    fig3b-other-regions-no-choice.

@@ -1,18 +1,27 @@
-I made the round-2 fixes. No outcome changed and none is proposed to change. The verifier agreed with all 34 outcomes and found every round-1 point resolved. The tally stays at 13 reproduced, 9 partially reproduced, 2 not reproduced and 10 blocked. The final `python tools/entry.py all` and `check` both passed with 0 errors.
+**Round 2 revision of `hristova-2025-02`**
 
-**Text corrected (notebook, record notes, README, claims-file comment):**
-- **disc-het-swd-minutes:** the 110.57 min came from the epochs that SWD events overlap, not from the scorer's flags. Cell 32 now prints both counts: 110.57 min from overlapped epochs and 60.2 min from flagged epochs. Cell 33 and the record now say the paper's 59.97 min fits both, and the "not the flags" conclusion is gone.
-- **fig4c-wake-power:** the range now ends at +0.168, which I confirmed as 0.1683 in the cell 77 output.
-- **fig3d-rem-hourly:** cell 48 and the record no longer say the result "holds only with all 16 rats". They now say it also holds with GRIN2B-132 counted as Het (p = 0.038, interaction p = 0.071), and does not hold without GRIN2B-228 or without GRIN2B-238.
-- **Summary (cell 97):** added that without GRIN2B-228, fig5def-no-other-correlations would meet its criterion. Also added that without GRIN2B-238 the fig3d genotype by hour interaction has p = 0.0001.
-- **Recording length:** the README, the fig6b note and the claims-file comment now say each file is a 73 to 99 h recording with two 24-h baseline windows.
-- **Run time:** the README now says about four minutes. The final run printed 246 s.
+**Outcomes.** None changed, and none is proposed, so there is nothing for a third round to review. The verifier agreed with all 34: 18 reproduced, 4 partially reproduced, 4 not reproduced and 8 blocked. It also agreed that finding 1, on the event clock of GRIN2B-424, is `critical`. The entry was re-run in full and passes its checks with 0 errors. Every number printed before is the same.
 
-**Recorded:** a round-2 entry under `verifications` with all 34 claims. For each it gives agreement, the verifier's outcome, its reason drawn from the report, and my response. Where the report says nothing specific about a claim, the reason quotes "I agree with all 34 stated outcomes."
+**Statements corrected (all six points)**
+- **Figure 4C:** finding 8, the notes, the conclusion, the summary and the README no longer put the result down to the channel alone.
+  - `S1_Tr_R` reproduces it in 7 of 32 combinations, all with a slope step, and `M2_anterior_R` in 3 of 32.
+  - They also say that the scorer's channel is `M2_anterior_R` on 40 of 48 days.
+- **F of the frequency band:** the range is now printed for every run with a per-frequency baseline. It reaches 519 in the tables and 662 in the grid, against the paper's 4037.
+- **Sums of squares (finding 10):** p is now .048.
+- **Electrodes:** the summary and finding 2 now separate SWD detection from sleep scoring, and say the files name no channel for the SWDs.
 
-**Not done:**
-- The verifier's two standing concerns are already disclosed and need no new analysis:
-  - The archive does not say which rats the paper analysed.
-  - The wake results depend on how SWD epochs are removed.
-- The verifier had already saved the paper text under `paper/`, so I downloaded nothing.
-- Nothing is committed, as instructed.
+**Assumptions**
+- **GRIN2B-132:** keeping it as a WT is now a deviation on every genotype comparison. I added the missing runs without it (Figures 2D, 5A, 5C and S8B, and the Discussion claim). Only the outcome of Figure 2B would change.
+- **Figure 5A, genotypes:** the record now states the p < .05 rule, and the 7 WT used here against the paper's 9.
+
+**Plots**
+- **Redrawn:** Figures 2E, 4A to 4C, 5A and 5C, and the time in SWDs. The Figure 3 group plots now start at zero.
+- **Added:** band powers on `M2_anterior_R`, the wake share by genotype, and GRIN2B-424 with its event times as stored.
+- I looked at the plots I changed, and they agree with the printed numbers.
+
+**Critical finding.** Finding 1 now names the cells that show its other parts, and the whole-day cell has its own tag.
+
+**Not done**
+- **Claims file:** I did not edit it. The places the verifier says misread the paper or are out of date were already questions for a reader, so I added no new ones and updated the reasons on three.
+- **Figure S5B:** the test was not blind, and that cannot be undone. It is disclosed.
+- **Spectral outcomes:** the four outcomes for Figures 2E and 4 still rest on choices only the paper's authors can settle.
