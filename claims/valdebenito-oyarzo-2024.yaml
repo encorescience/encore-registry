@@ -59,6 +59,20 @@
 schema_version: 2
 paper: doi:10.1371/journal.pbio.3002452
 claims:
+- id: osf-reward-link
+  kind: link
+  statement: The rewards in the authors' R workspace on OSF can be linked to the participants and trials
+    of the dataset's fMRI session.
+  source: Data Availability Statement; OSF zd3g7, component yptue, model_fMRI_23082022.RData
+  data: with_inputs
+  criterion: Added by the author of attempt 01, before any claim that uses the rewards was judged. The
+    events files hold no reward. The workspace holds, by trial, the reward of the left option with the
+    hidden proportion, the visible probability and the choice, for participants numbered 1 to 38
+    without a BIDS label. Each is matched to the BIDS subject that agrees with it on the most trials in
+    hidden proportion and visible share. The link holds (reproduced) when every participant matches a
+    different subject on all 40 trials, no other subject matches on more than half of them, and the
+    choices, which the match does not use, agree on all trials. It is partially reproduced when that
+    is so for at least 30 of the 38 participants, and not reproduced below that.
 - id: fig2a-no-ambiguity-prefers-probability
   statement: Without ambiguity, participants chose the option with the highest objective probability
     more often than chance (rate 0.65).
@@ -217,6 +231,9 @@ claims:
   - quantity: beta reward, posterior mean
     value: 1.2
     tolerance: 0.45
+  depends_on:
+  - osf-reward-link
+  data: with_inputs
   criterion: 'Mixed model: left choice ~ P + P:Pa + Rw + Rw:Pa + Pa with random intercept and slopes
     for all of them by participant, binomial, on all trials (glm.model1 in the code; Eq 19, whose
     last two terms are printed P + Pa where Rw:Pa is expected). P is the visible share of the left
@@ -253,6 +270,9 @@ claims:
   - quantity: probability by ambiguity, posterior mean
     value: -3.9
     tolerance: 0.75
+  depends_on:
+  - osf-reward-link
+  data: with_inputs
   criterion: The models of logit-probability-and-reward-weights (glm.model1 and Modelo_logic_bayesiano.txt);
     the term is P:Pa. Posterior from JAGS, 3 chains, burn-in of at least 10,000, thinning 10, 3,000
     kept samples, Gelman-Rubin statistic near 1 (Methods, Statistical analysis of the behavior); 95%
@@ -275,6 +295,9 @@ claims:
       level: 0.95
       low: -0.3
       high: 0.07
+  depends_on:
+  - osf-reward-link
+  data: with_inputs
   criterion: 'A claim of absence, on the paper''s tests: the Rw:Pa term of the models of logit-probability-and-reward-weights.
     Posterior from JAGS, 3 chains, burn-in of at least 10,000, thinning 10, 3,000 kept samples, Gelman-Rubin
     statistic near 1 (Methods, Statistical analysis of the behavior); 95% HDI as the shortest interval
@@ -286,6 +309,9 @@ claims:
     probability assigned to the options) and without the laterality bias tau_b fitted best.
   source: Results, Cognitive modeling of behavior, paragraph 4; Figure 2C
   quote: The model incorporating τ i and excluding τ b parameters showed the best data fit
+  depends_on:
+  - osf-reward-link
+  data: with_inputs
   criterion: 'Hierarchical prospect theory model of Eqs 1 to 18: v(x) = x^alpha, the weighting function
     of Eq 6 with gamma, a logistic choice rule with beta_0 and beta_1, participant parameters normal
     (tau_i, gamma and alpha positive), group means uniform(0.01, 100) for alpha, tau_i and gamma and
@@ -324,6 +350,9 @@ claims:
   - quantity: tau_i, posterior group mean
     value: 1.8
     tolerance: 0.6
+  depends_on:
+  - osf-reward-link
+  data: with_inputs
   criterion: 'Hierarchical prospect theory model of Eqs 1 to 18: v(x) = x^alpha, the weighting function
     of Eq 6 with gamma, a logistic choice rule with beta_0 and beta_1, participant parameters normal
     (tau_i, gamma and alpha positive), group means uniform(0.01, 100) for alpha, tau_i and gamma and
@@ -353,11 +382,13 @@ claims:
     statistic: beta = -0.24, s.e. = 0.02, t = -9.7, d.f. = 32
     p: 0.00000000004
   depends_on:
+  - osf-reward-link
   - fig2d-tau-i-above-one
   expected:
   - quantity: Spearman rho, tau_i against decision shift
     value: -0.76
     tolerance: 0.076
+  data: with_inputs
   criterion: tau_i per participant is the median of its posterior (code). The decision shift can be
     read as (a) the difference in the rate of choosing the highest probability, ambiguity minus no
     ambiguity (Figure 2E legend), or (b) the participant's random slope of ambiguity in the mixed
@@ -385,6 +416,9 @@ claims:
   - quantity: tau_b, posterior group mean
     value: 0.5
     tolerance: 0.04
+  depends_on:
+  - osf-reward-link
+  data: with_inputs
   criterion: 'Hierarchical prospect theory model of Eqs 1 to 18: v(x) = x^alpha, the weighting function
     of Eq 6 with gamma, a logistic choice rule with beta_0 and beta_1, participant parameters normal
     (tau_i, gamma and alpha positive), group means uniform(0.01, 100) for alpha, tau_i and gamma and
@@ -414,6 +448,9 @@ claims:
       level: 0.95
       low: -0.05
       high: 1.3
+  depends_on:
+  - osf-reward-link
+  data: with_inputs
   criterion: 'Hierarchical prospect theory model of Eqs 1 to 18: v(x) = x^alpha, the weighting
     function of Eq 6 with gamma, a logistic choice rule with beta_0 and beta_1, participant
     parameters normal (tau_i, gamma and alpha positive), group means uniform(0.01, 100) for alpha,
@@ -453,6 +490,9 @@ claims:
   - quantity: beta ppe:tau_i, posterior group mean
     value: -0.87
     tolerance: 0.645
+  depends_on:
+  - osf-reward-link
+  data: with_inputs
   criterion: 'The equation of this model is not printed and no script for it is deposited. The Results
     say the two parameters act on tau_i in the subsequent trial. Taken from that: tau_i on trial t
     = the participant''s tau_i + beta_valency * win(t-1) + beta_ppe * PPE(t-1), with PPE the unsigned
@@ -486,6 +526,9 @@ claims:
       level: 0.95
       low: -0.31
       high: 0.09
+  depends_on:
+  - osf-reward-link
+  data: with_inputs
   criterion: 'The equation of this model is not printed and no script for it is deposited. The Results
     say the two parameters act on tau_i in the subsequent trial. Taken from that: tau_i on trial t
     = the participant''s tau_i + beta_valency * win(t-1) + beta_ppe * PPE(t-1), with PPE the unsigned
@@ -512,6 +555,7 @@ claims:
   quote: Our model demonstrated superior performance to this model (DIC difference = 19.5 and LOOIC
     difference = 50.2)
   depends_on:
+  - osf-reward-link
   - fig2c-tau-i-model-fits-best
   expected:
   - quantity: DIC of the discount model minus DIC of the tau_i model
@@ -520,6 +564,7 @@ claims:
   - quantity: LOOIC of the discount model minus LOOIC of the tau_i model
     value: 50.2
     tolerance: 5.02
+  data: with_inputs
   criterion: 'The discount model is that of the paper''s reference 28 (Levy et al. 2010, doi:10.1152/jn.00853.2009),
     a parameter that discounts the objective probability with ambiguity; the paper prints no equation
     for it. Left open: whether it keeps the paper''s probability weighting (gamma) and (a) replaces
@@ -543,7 +588,9 @@ claims:
   source: Results, Model simulations; S2 Fig
   quote: Our findings demonstrate the successful recovery of the generative τ i values
   depends_on:
+  - osf-reward-link
   - fig2d-tau-i-above-one
+  data: with_inputs
   criterion: 'Choices are simulated for the scenarios the participants met, with the other parameters
     fixed at their posterior means from the real data (S2 Fig legend), and the tau_i model is refitted.
     Hierarchical prospect theory model of Eqs 1 to 18: v(x) = x^alpha, the weighting function of Eq
@@ -571,7 +618,9 @@ claims:
     in the mean rate of winning, resulting in a greater mean reward prediction error. The probability
     prediction error exhibited a peak near τ i around 1
   depends_on:
+  - osf-reward-link
   - fig2d-tau-i-above-one
+  data: with_inputs
   criterion: 'The simulation of figs2-tau-i-recovery over the same grid. For each tau_i: mean reward
     per game, rate of winning, rate of choosing the more probable option, mean PPE and mean RPE (S3
     Fig legend). PPE is the unsigned difference between outcome and P_all of the chosen option (Methods,
@@ -760,7 +809,9 @@ claims:
     p_relation: <
     corrected: cluster
   depends_on:
+  - osf-reward-link
   - fig2d-tau-i-above-one
+  data: with_inputs
   criterion: 'Volumes registered to the 2 mm standard image with FSL''s nonlinear algorithm, regressors
     convolved with a double gamma function, motion parameters included (Methods, Functional MRI data);
     group maps thresholded at Z = 3.1 with cluster correction (Figure 3 legend), cluster p < 0.05.
@@ -787,7 +838,9 @@ claims:
     p_relation: <
     corrected: cluster
   depends_on:
+  - osf-reward-link
   - fig2d-tau-i-above-one
+  data: with_inputs
   criterion: 'Volumes registered to the 2 mm standard image with FSL''s nonlinear algorithm, regressors
     convolved with a double gamma function, motion parameters included (Methods, Functional MRI data);
     group maps thresholded at Z = 3.1 with cluster correction (Figure 3 legend), cluster p < 0.05.
@@ -815,7 +868,9 @@ claims:
     p: 0.0002
     corrected: cluster
   depends_on:
+  - osf-reward-link
   - fig2d-tau-i-above-one
+  data: with_inputs
   criterion: 'Volumes registered to the 2 mm standard image with FSL''s nonlinear algorithm, regressors
     convolved with a double gamma function, motion parameters included (Methods, Functional MRI data);
     group maps thresholded at Z = 3.1 with cluster correction (Figure 3 legend), cluster p < 0.05.
@@ -847,6 +902,9 @@ claims:
     p: 0.0000000001
     p_relation: <
     corrected: cluster
+  depends_on:
+  - osf-reward-link
+  data: with_inputs
   criterion: 'Volumes registered to the 2 mm standard image with FSL''s nonlinear algorithm, regressors
     convolved with a double gamma function, motion parameters included (Methods, Functional MRI data);
     group maps thresholded at Z = 3.1 with cluster correction (Figure 3 legend), cluster p < 0.05.
@@ -875,8 +933,10 @@ claims:
     the uncertainty of the options. In contrast, left parietal regions correlated with both P all(τi
     = 0) and P all(τi = 1)
   depends_on:
+  - osf-reward-link
   - fig3a-underestimated-uncertainty-parietal
   - fig3a-objective-uncertainty-regions
+  data: with_inputs
   criterion: 'Volumes registered to the 2 mm standard image with FSL''s nonlinear algorithm, regressors
     convolved with a double gamma function, motion parameters included (Methods, Functional MRI data);
     group maps thresholded at Z = 3.1 with cluster correction (Figure 3 legend), cluster p < 0.05.
@@ -910,6 +970,9 @@ claims:
     p: 0.0000000001
     p_relation: <
     corrected: cluster
+  depends_on:
+  - osf-reward-link
+  data: with_inputs
   criterion: 'Volumes registered to the 2 mm standard image with FSL''s nonlinear algorithm, regressors
     convolved with a double gamma function, motion parameters included (Methods, Functional MRI data);
     group maps thresholded at Z = 3.1 with cluster correction (Figure 3 legend), cluster p < 0.05.
@@ -938,7 +1001,9 @@ claims:
     p_relation: <
     corrected: cluster
   depends_on:
+  - osf-reward-link
   - fig2d-tau-i-above-one
+  data: with_inputs
   criterion: 'Volumes registered to the 2 mm standard image with FSL''s nonlinear algorithm, regressors
     convolved with a double gamma function, motion parameters included (Methods, Functional MRI data);
     group maps thresholded at Z = 3.1 with cluster correction (Figure 3 legend), cluster p < 0.05.
@@ -965,7 +1030,9 @@ claims:
     p_relation: <
     corrected: cluster
   depends_on:
+  - osf-reward-link
   - fig2d-tau-i-above-one
+  data: with_inputs
   criterion: 'Volumes registered to the 2 mm standard image with FSL''s nonlinear algorithm, regressors
     convolved with a double gamma function, motion parameters included (Methods, Functional MRI data);
     group maps thresholded at Z = 3.1 with cluster correction (Figure 3 legend), cluster p < 0.05.
@@ -986,7 +1053,9 @@ claims:
   quote: For ambiguity and no-ambiguity decisions, uPE-P all showed correlated activity in the MCC
     with no significant difference between the conditions
   depends_on:
+  - osf-reward-link
   - fig3b-prediction-error-mcc
+  data: with_inputs
   criterion: 'Volumes registered to the 2 mm standard image with FSL''s nonlinear algorithm, regressors
     convolved with a double gamma function, motion parameters included (Methods, Functional MRI data);
     group maps thresholded at Z = 3.1 with cluster correction (Figure 3 legend), cluster p < 0.05.
@@ -1004,7 +1073,9 @@ claims:
   source: Results, Feedback-related activity
   quote: No significant modulation was observed for uPE-R w
   depends_on:
+  - osf-reward-link
   - fig2d-tau-i-above-one
+  data: with_inputs
   criterion: 'Volumes registered to the 2 mm standard image with FSL''s nonlinear algorithm, regressors
     convolved with a double gamma function, motion parameters included (Methods, Functional MRI data);
     group maps thresholded at Z = 3.1 with cluster correction (Figure 3 legend), cluster p < 0.05.
@@ -1025,8 +1096,10 @@ claims:
   quote: This region increased connectivity with several outcome-monitoring areas, including the MCC
     and the striatum
   depends_on:
+  - osf-reward-link
   - fig3a-chosen-probability-right-ips
   - fig3a-underestimated-uncertainty-parietal
+  data: with_inputs
   criterion: 'Volumes registered to the 2 mm standard image with FSL''s nonlinear algorithm,
     regressors convolved with a double gamma function, motion parameters included (Methods,
     Functional MRI data); group maps thresholded at Z = 3.1 with cluster correction (Figure 3
@@ -1072,11 +1145,13 @@ claims:
     statistic: Chi-squared = 4.9
     p: 0.02
   depends_on:
+  - osf-reward-link
   - fig3a-underestimated-uncertainty-parietal
   expected:
   - quantity: parietal by ambiguity coefficient
     value: 0.27
     tolerance: 0.24
+  data: with_inputs
   criterion: 'Mixed logit model of choosing the more probable option per trial (1) on ambiguity, the
     ROI signal and their interaction, with participants as the random factor. Trials with equal
     visible shares have no more probable option and are excluded, as in the code''s mixed models;
@@ -1107,7 +1182,9 @@ claims:
     statistic: Chi-squared = 1.9
     p: 0.16
   depends_on:
+  - osf-reward-link
   - fig3b-prediction-error-mcc
+  data: with_inputs
   criterion: 'Mixed logit model of choosing the more probable option per trial (1) on ambiguity, the
     ROI signal and their interaction, with participants as the random factor. Trials with equal
     visible shares have no more probable option and are excluded, as in the code''s mixed models;

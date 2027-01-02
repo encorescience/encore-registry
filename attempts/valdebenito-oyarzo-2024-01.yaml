@@ -1,0 +1,884 @@
+schema_version: 3
+id: valdebenito-oyarzo-2024-01
+datasets:
+- archive: openneuro
+  id: ds004917
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds004917.v1.0.1
+  relation: primary
+missing_datasets:
+- archive: osf
+  id: 43ya7
+  name: BEHAVIOR Raw Data (component of OSF zd3g7)
+  why: The component is public and lists no files, so the replication sample of 20 participants cannot
+    be read.
+paper: doi:10.1371/journal.pbio.3002452
+date: 2027-01-01
+entry: valdebenito-oyarzo-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53209763642
+inputs:
+- what: The reward of the left option by trial, with the hidden proportion, visible probability and choice
+    used to link it, from the authors' R workspace model_fMRI_23082022.RData (MD5 e21460357ed87b8864a784eef348ca41).
+  source: https://osf.io/download/vmz4r, component yptue of OSF zd3g7
+- what: The form of the models and tests, from fmri_paper_V2_OSF.R, HDIofMCMC.r and the JAGS files.
+  source: OSF zd3g7, component yptue, files of 2023-04-04
+- what: EPI, T1w and brain mask templates in MNI152NLin2009cAsym at 2 mm.
+  source: TemplateFlow, tpl-MNI152NLin2009cAsym, at the object versions named in pdm_fmri.py
+- what: The MNI152 2 mm brain and mask, and the Harvard-Oxford and Juelich atlases.
+  source: https://git.fmrib.ox.ac.uk/fsl data_standard at tag 2208.0 and data_atlases at tag 2103.0
+outcomes:
+- claim: osf-reward-link
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:osf-reward-link
+  notes: Each of the 38 participants of the workspace matches a different BIDS subject on 40 of 40 trials
+    in hidden proportion and visible share; the next best subject matches at most 8. The choices, not
+    used in the match, agree on all 40 trials for all 38.
+- claim: fig2a-no-ambiguity-prefers-probability
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:fig2a-no-ambiguity-prefers-probability
+  measured:
+  - 0.655
+  - 1.172
+  notes: Rate 0.655 with equal shares kept (Wilcoxon p = 3.1e-05) and 0.728 with them excluded (p = 5e-06);
+    only the first is within tolerance, and the criterion asks for one. Intercept 1.172, p = 8.3e-10.
+  deviations:
+  - The mixed model is fitted with code written for this entry, which maximises the same Laplace approximation
+    as glmer; its log likelihoods match those printed in fmri_paper_V2_OSF.R within 0.5.
+- claim: fig2a-ambiguity-no-preference
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:fig2a-ambiguity-no-preference
+  measured: 0.511
+  notes: Mean rate 0.511, Wilcoxon p = 0.72, bootstrap 95% interval 0.439 to 0.578. No ambiguity trial
+    has equal shares, so the variant is the same.
+- claim: fig2a-ambiguity-lowers-probability-choice
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:fig2a-ambiguity-lowers-probability-choice
+  measured: -1.125
+  notes: Mean difference -0.145 (paired Wilcoxon p = 8.7e-05), lower in 30 of 38; with equal shares excluded
+    -0.217 (p = 2.3e-06). Ambiguity coefficient -1.125, s.e. 0.158, z = -7.10, p = 1.2e-12, 1,444 d.f.
+  deviations:
+  - The mixed model is fitted with code written for this entry, which maximises the same Laplace approximation
+    as glmer; its log likelihoods match those printed in fmri_paper_V2_OSF.R within 0.5.
+- claim: fig2b-ambiguity-degree
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:fig2b-ambiguity-degree
+  measured:
+  - -0.249
+  - -3.296
+  notes: rho = -0.249 over 189 points, p = 0.00054. Coefficient of Pa -3.296, s.e. 0.659, z = -5.0, 1,440
+    d.f.; the fit is singular. With Pa alone -2.046. One participant has no trial at the degree 0.8.
+  deviations:
+  - The mixed model is fitted with code written for this entry, which maximises the same Laplace approximation
+    as glmer; its log likelihoods match those printed in fmri_paper_V2_OSF.R within 0.5.
+- claim: logit-probability-and-reward-weights
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:logit-probability-and-reward-weights
+  measured:
+  - 13.26
+  - 6.54
+  - 6.83
+  - 1.3
+  notes: Mixed model 13.26 (s.e. 1.57) and 6.54 (s.e. 1.27). Bayesian means 6.83 (HDI 5.99 to 7.62) and
+    1.30 (0.79 to 1.76), p_MCMC below 0.0007. Over the five seeds 6.79 to 7.20 and 1.30 to 1.37.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - The mixed model is fitted with code written for this entry, which maximises the same Laplace approximation
+    as glmer; its log likelihoods match those printed in fmri_paper_V2_OSF.R within 0.5.
+  - The four extra seeds use one shorter chain each (burn-in 2,000, 1,000 samples kept).
+- claim: fig2d-ambiguity-lowers-probability-weight
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:fig2d-ambiguity-lowers-probability-weight
+  measured:
+  - -16.0
+  - -3.89
+  notes: Mixed model -16.00 (s.e. 2.31, p = 4.8e-12). Bayesian mean -3.89, HDI -4.58 to -3.22, negative
+    in 38 of 38 participants. Over the five seeds -4.15 to -3.85. The largest Gelman-Rubin statistic of
+    this model is 1.088, for this term.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - The mixed model is fitted with code written for this entry, which maximises the same Laplace approximation
+    as glmer; its log likelihoods match those printed in fmri_paper_V2_OSF.R within 0.5.
+  - The four extra seeds use one shorter chain each (burn-in 2,000, 1,000 samples kept).
+- claim: fig2d-ambiguity-spares-reward-weight
+  outcome: partially_reproduced
+  notebook: behavior.ipynb
+  output: claim:fig2d-ambiguity-spares-reward-weight
+  notes: Mixed model -3.21, s.e. 1.60, p = 0.045 (paper -2.9, p = 0.06). Bayesian mean -0.16, HDI -0.39
+    to 0.09, p = 0.199; over the five seeds -0.20 to -0.14, p 0.096 to 0.296. The log likelihood is -744.9
+    here and -745.4 in the authors' script, so the two fits fall on either side of 0.05 for a numerical
+    reason.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - The mixed model is fitted with code written for this entry, which maximises the same Laplace approximation
+    as glmer; its log likelihoods match those printed in fmri_paper_V2_OSF.R within 0.5.
+  - The four extra seeds use one shorter chain each (burn-in 2,000, 1,000 samples kept).
+- claim: fig2c-tau-i-model-fits-best
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:fig2c-tau-i-model-fits-best
+  notes: Methods form, DIC and LOOIC minus tau_i, null 243.2 and 252.4, logit 67.3 and 64.2, tau_b 3.4
+    and 3.8. Code form, 224.2 and 246.7, 50.1 and 59.7, 18.0 and 15.0. The tau_i + Wr model, which does
+    not decide, is 4.8 and 2.8 above it in the Methods form and 1.0 below in DIC in the code form. tau_i
+    is lowest under all five seeds (DIC lead over tau_b 0.3 to 27.1).
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - The four extra seeds use one shorter chain each (burn-in 2,000, 1,000 samples kept).
+  - The models follow the Methods; the deposited code's priors, lack of truncation and form of the choice
+    rule are the variant.
+- claim: fig2d-tau-i-above-one
+  outcome: not_reproduced
+  notebook: behavior.ipynb
+  output: claim:fig2d-tau-i-above-one
+  measured: 1.209
+  notes: Methods form, mu.tau_i mean 1.209, HDI 0.011 to 2.219, p_MCMC 0.747; over the five seeds 1.15
+    to 1.23, p 0.708 to 0.838. Code form 1.819, HDI 1.247 to 2.481, p = 0.001, the paper's values. With
+    the truncation at zero of the Methods, mu.tau_i is the location of the distribution and not its mean.
+    The mean of the participants' tau_i is 2.06 (HDI 1.38 to 2.81) in the Methods form and 1.82 (1.31
+    to 2.48) in the code form, above 1 with p below 0.001 in both, so the data support the statement although
+    the criterion's test does not. Asked of a reader (questions/valdebenito-oyarzo-2024.yaml) and of the
+    paper's authors, in finding 7.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - The four extra seeds use one shorter chain each (burn-in 2,000, 1,000 samples kept).
+  - The code form, which the claims file makes a variant, is shown beside the Methods form and does not
+    decide.
+- claim: fig2e-tau-i-predicts-shift
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:fig2e-tau-i-predicts-shift
+  measured: -0.745
+  notes: Reading (a) rho = -0.745, (b) -0.736. Regression coefficient of tau_i -0.150 (t = -8.2) and -0.237
+    (t = -9.7), 32 d.f. In the code form rho is -0.745 and -0.757. Over the five seeds (a) runs from -0.745
+    to -0.722. tau_i and the shift come from the same choices.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - The mixed model is fitted with code written for this entry, which maximises the same Laplace approximation
+    as glmer; its log likelihoods match those printed in fmri_paper_V2_OSF.R within 0.5.
+  - The four extra seeds use one shorter chain each (burn-in 2,000, 1,000 samples kept).
+- claim: fig2d-no-laterality-bias
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:fig2d-no-laterality-bias
+  measured: 0.485
+  notes: Mean 0.485, HDI 0.450 to 0.518, p = 0.382; code form 0.507, p = 0.740. Over the five seeds 0.482
+    to 0.487, p 0.318 to 0.460.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - The four extra seeds use one shorter chain each (burn-in 2,000, 1,000 samples kept).
+- claim: fig2d-no-reward-bias
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:fig2d-no-reward-bias
+  notes: Mean 0.328, HDI -0.092 to 0.825, p = 0.105; code form 0.502, HDI -0.189 to 1.271, p = 0.125.
+    Over the five seeds 0.304 to 0.413, p 0.056 to 0.120.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - The four extra seeds use one shorter chain each (burn-in 2,000, 1,000 samples kept).
+- claim: fig2d-prediction-error-lowers-tau-i
+  outcome: not_reproduced
+  notebook: models.ipynb
+  output: claim:fig2d-prediction-error-lowers-tau-i
+  measured: -1.77
+  notes: Readings a,c and b,c (any preceding trial) -1.77 (HDI -5.19 to 1.69, p = 0.349) and -1.65 (p
+    = 0.284). Readings a,d and b,d (ambiguity trials only) 1.21 (p = 0.499) and 1.13 (p = 0.466). None
+    is significant. Over the five seeds reading a,c runs from -3.35 to -1.17, p 0.140 to 0.458. One short
+    chain in the code form gives -3.29, p = 0.042, outside the tolerance. The model has a higher DIC than
+    the tau_i model (1531.5 to 1550.2 against 1494.9) and a lower LOOIC. Open in the paper are the equation,
+    the tau_i used in the prediction error and which trial precedes; asked in finding 8.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - The four extra seeds use one shorter chain each (burn-in 2,000, 1,000 samples kept).
+  - Assumed that the effect is added to the participant's tau_i and the sum is floored at zero, since
+    Eqs 1 to 3 have no meaning for a negative share; the paper prints no equation.
+  assumed: true
+- claim: feedback-valency-no-effect-on-tau-i
+  outcome: reproduced
+  notebook: models.ipynb
+  output: claim:feedback-valency-no-effect-on-tau-i
+  notes: Means -0.03, -0.09, -0.13 and -0.09 in the readings a,c, a,d, b,c and b,d, p 0.791 to 0.914;
+    HDI of a,c -1.70 to 1.78. Over the five seeds -0.18 to -0.02, p 0.802 to 0.950. The interval is about
+    nine times as wide as the paper's. The open points are those of fig2d-prediction-error-lowers-tau-i
+    (finding 8).
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - The four extra seeds use one shorter chain each (burn-in 2,000, 1,000 samples kept).
+  - Assumed that the effect is added to the participant's tau_i and the sum is floored at zero, since
+    Eqs 1 to 3 have no meaning for a negative share; the paper prints no equation.
+  - Judged on the same fits as the prediction error, so the seed is that claim's.
+  assumed: true
+- claim: tau-i-beats-discount-model
+  outcome: not_reproduced
+  notebook: models.ipynb
+  output: claim:tau-i-beats-discount-model
+  measured:
+  - -21.9
+  - -12.9
+  notes: Discount minus tau_i, DIC and LOOIC. Reading (b) -21.9 and -12.9, over the extra seeds -40.4
+    to -10.5 and -12.0 to -6.2. Reading (a) 6.6 and 0.2, over the extra seeds 2.1 to 30.9 and 1.1 to 9.0.
+    Under (a) alone the claim would be partially reproduced. Which formulation the paper fitted is asked
+    in finding 9.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - The four extra seeds use one shorter chain each (burn-in 2,000, 1,000 samples kept).
+  - Assumed reading (b), the formulation of reference 28 without a weighting function, because the paper
+    points to that reference for the detailed formulation ("see [28,29] for detailed formulations"). Each
+    option's probability is its visible part plus half the hidden part, minus delta times Pa / 2.
+  assumed: true
+- claim: figs2-tau-i-recovery
+  outcome: partially_reproduced
+  notebook: models.ipynb
+  output: claim:figs2-tau-i-recovery
+  notes: Recovered mu.tau_i 0.02, 0.34, 0.92, 1.87, 1.94 and 2.63 for generative 0, 0.5, 1, 1.5, 2 and
+    3. Order holds (reading b). Five of six values lie in their HDI (reading a); 0 cannot, as the prior
+    starts at 0.01 (HDI 0.010 to 0.051). The five seeds all give five of six. Under seed +4000 the order
+    fails between 1.5 and 2 (1.80 and 1.60), which would be not reproduced; the participants' mean is
+    in order under all seeds.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - The four extra seeds use one shorter chain each (burn-in 2,000, 1,000 samples kept).
+  - The grid 0, 0.5, 1, 1.5, 2, 3 is a choice; the paper does not give its values.
+  seed_sensitive: true
+- claim: figs3-simulated-tau-i-consequences
+  outcome: partially_reproduced
+  notebook: models.ipynb
+  output: claim:figs3-simulated-tau-i-consequences
+  notes: From tau_i 0 to 3 the mean reward rises from 0.223 to 0.245, winning falls from 0.614 to 0.570,
+    the more probable choice from 0.757 to 0.573, and the reward prediction error rises from 0.167 to
+    0.221 (a) and 0.195 to 0.262 (b). The probability prediction error rises throughout, 0.382 to 0.417,
+    with its maximum at 3 and not between 0.5 and 1.5. The same under all five seeds. With tau_i = 1 in
+    P_all it is flat (0.4065 to 0.4070).
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - Wins are drawn from the visible part plus half the hidden part, and 200 sessions are averaged per
+    tau_i; the paper gives neither. P_all in the prediction error uses the generative tau_i (Methods,
+    Functional MRI data).
+- claim: figs1-replication-shift
+  outcome: blocked
+  blocked_by: dataset_missing
+  notebook: behavior.ipynb
+  output: blocked-claims
+  notes: The replication sample is not in the dataset. The paper points to OSF zd3g7, whose component
+    for the raw behaviour, 43ya7, lists no files.
+- claim: figs1-replication-ambiguity-degree
+  outcome: blocked
+  blocked_by: dataset_missing
+  notebook: behavior.ipynb
+  output: blocked-claims
+  notes: The replication sample is not in the dataset. The paper points to OSF zd3g7, whose component
+    for the raw behaviour, 43ya7, lists no files.
+- claim: figs1-replication-tau-i-model
+  outcome: blocked
+  blocked_by: dataset_missing
+  notebook: behavior.ipynb
+  output: blocked-claims
+  notes: The replication sample is not in the dataset. The paper points to OSF zd3g7, whose component
+    for the raw behaviour, 43ya7, lists no files.
+- claim: figs1-replication-no-bias
+  outcome: blocked
+  blocked_by: dataset_missing
+  notebook: behavior.ipynb
+  output: blocked-claims
+  notes: The replication sample is not in the dataset. The paper points to OSF zd3g7, whose component
+    for the raw behaviour, 43ya7, lists no files.
+- claim: figs1-replication-prediction-error
+  outcome: blocked
+  blocked_by: dataset_missing
+  notebook: behavior.ipynb
+  output: blocked-claims
+  notes: The replication sample is not in the dataset. The paper points to OSF zd3g7, whose component
+    for the raw behaviour, 43ya7, lists no files.
+- claim: figs1-replication-tau-i-near-one
+  outcome: blocked
+  blocked_by: dataset_missing
+  notebook: behavior.ipynb
+  output: blocked-claims
+  notes: The replication sample is not in the dataset. The paper points to OSF zd3g7, whose component
+    for the raw behaviour, 43ya7, lists no files.
+- claim: fig3a-reward-ventral-striatum
+  outcome: reproduced
+  notebook: fmri.ipynb
+  output: claim:fig3a-reward-ventral-striatum
+  notes: Adopted reading, clusters of 669 voxels at (-12, 12, 2), p = 3.8e-10, and 504 at (12, 14, -2),
+    p = 2.9e-08, with 48 and 26 voxels in the accumbens labels; both cover the peaks of S2 Table. The
+    long fit with both phases also reaches both sides (27 and 6 voxels). Brief events and centred regressors
+    reach neither. Event duration and model structure are asked in finding 10.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - FSL is replaced by Python code that follows FEAT with its defaults (5 mm, 100 s, FLAME 1, Gaussian
+    random field), an assumption the claims file makes as the Methods name only FSL. The mean EPI goes
+    straight to an EPI template with ANTs, since every anatomical image is unreadable; the registration
+    is not bit-identical between runs on several threads, so voxel counts vary slightly while the outcomes
+    were the same in two passes; prewhitening is AR(1); the brain mask and motion correction are this
+    entry's.
+  - Assumed for Eqs 20 and 21 that the model holds exactly the regressors they list, with raw values,
+    and that a decision lasts from the options' onset to the response, because the equations list every
+    regressor and include the reaction time. Brief events, centred regressors with a constant for each
+    phase, and decision and feedback in one fit are shown beside it.
+  assumed: true
+- claim: fig3a-ambiguity-degree-parietal
+  outcome: not_reproduced
+  notebook: fmri.ipynb
+  output: claim:fig3a-ambiguity-degree-parietal
+  notes: No positive cluster for Pa in any of six readings. At (-16, -64, 50) t(37) = 0.82, p = 0.42.
+    Pa and the ambiguity dummy correlate at 0.95. The dummy has a right parietal cluster in the centred
+    models only. Finding 10 asks for the settings.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - FSL is replaced by Python code that follows FEAT with its defaults (5 mm, 100 s, FLAME 1, Gaussian
+    random field), an assumption the claims file makes as the Methods name only FSL. The mean EPI goes
+    straight to an EPI template with ANTs, since every anatomical image is unreadable; the registration
+    is not bit-identical between runs on several threads, so voxel counts vary slightly while the outcomes
+    were the same in two passes; prewhitening is AR(1); the brain mask and motion correction are this
+    entry's.
+  - Assumed for Eqs 20 and 21 that the model holds exactly the regressors they list, with raw values,
+    and that a decision lasts from the options' onset to the response, because the equations list every
+    regressor and include the reaction time. Brief events, centred regressors with a constant for each
+    phase, and decision and feedback in one fit are shown beside it.
+  assumed: true
+- claim: fig3a-chosen-probability-right-ips
+  outcome: not_reproduced
+  notebook: fmri.ipynb
+  output: claim:fig3a-chosen-probability-right-ips
+  notes: No cluster in either direction in the adopted reading, and no positive cluster in any of six.
+    At (30, -44, 40) t(37) = 0.67, p = 0.51, positive in 22 of 38. Finding 10 asks for the settings.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - FSL is replaced by Python code that follows FEAT with its defaults (5 mm, 100 s, FLAME 1, Gaussian
+    random field), an assumption the claims file makes as the Methods name only FSL. The mean EPI goes
+    straight to an EPI template with ANTs, since every anatomical image is unreadable; the registration
+    is not bit-identical between runs on several threads, so voxel counts vary slightly while the outcomes
+    were the same in two passes; prewhitening is AR(1); the brain mask and motion correction are this
+    entry's.
+  - Assumed for Eqs 20 and 21 that the model holds exactly the regressors they list, with raw values,
+    and that a decision lasts from the options' onset to the response, because the equations list every
+    regressor and include the reaction time. Brief events, centred regressors with a constant for each
+    phase, and decision and feedback in one fit are shown beside it.
+  assumed: true
+- claim: fig3a-underestimated-uncertainty-parietal
+  outcome: not_reproduced
+  notebook: fmri.ipynb
+  output: claim:fig3a-underestimated-uncertainty-parietal
+  notes: No positive cluster in any of twelve readings. With each regressor entered alone after removing
+    the other, t(37) = 1.35 at (14, -66, 58) and 2.36 (p = 0.023, uncorrected) at (32, -44, 42); with
+    both entered, 0.22 and 0.64. Finding 10 asks for the settings.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - FSL is replaced by Python code that follows FEAT with its defaults (5 mm, 100 s, FLAME 1, Gaussian
+    random field), an assumption the claims file makes as the Methods name only FSL. The mean EPI goes
+    straight to an EPI template with ANTs, since every anatomical image is unreadable; the registration
+    is not bit-identical between runs on several threads, so voxel counts vary slightly while the outcomes
+    were the same in two passes; prewhitening is AR(1); the brain mask and motion correction are this
+    entry's.
+  - Assumed for Eqs 20 and 21 that the model holds exactly the regressors they list, with raw values,
+    and that a decision lasts from the options' onset to the response, because the equations list every
+    regressor and include the reaction time. Brief events, centred regressors with a constant for each
+    phase, and decision and feedback in one fit are shown beside it.
+  assumed: true
+- claim: fig3a-right-parietal-only-underestimation
+  outcome: not_reproduced
+  notebook: fmri.ipynb
+  output: claim:fig3a-right-parietal-only-underestimation
+  notes: No parietal cluster for tau_i = 0 on either side in any reading. For tau_i = 1, clusters on both
+    sides in the two long readings with both regressors entered (right 276 and 392 voxels, left 840 and
+    712), none in the other ten. Finding 10 asks for the settings.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - FSL is replaced by Python code that follows FEAT with its defaults (5 mm, 100 s, FLAME 1, Gaussian
+    random field), an assumption the claims file makes as the Methods name only FSL. The mean EPI goes
+    straight to an EPI template with ANTs, since every anatomical image is unreadable; the registration
+    is not bit-identical between runs on several threads, so voxel counts vary slightly while the outcomes
+    were the same in two passes; prewhitening is AR(1); the brain mask and motion correction are this
+    entry's.
+  - Assumed for Eqs 20 and 21 that the model holds exactly the regressors they list, with raw values,
+    and that a decision lasts from the options' onset to the response, because the equations list every
+    regressor and include the reaction time. Brief events, centred regressors with a constant for each
+    phase, and decision and feedback in one fit are shown beside it.
+  assumed: true
+- claim: fig3a-objective-uncertainty-regions
+  outcome: not_reproduced
+  notebook: fmri.ipynb
+  output: claim:fig3a-objective-uncertainty-regions
+  notes: With both regressors entered and long events, two of five regions, left parietal (771 voxels)
+    and left somatosensory (515), whose clusters cover the peaks (-54, -20, 42) and (-16, -70, 52). None
+    of five in the other ten readings. No cluster in the supplementary motor area, midcingulate cortex
+    or striatum. Finding 10 asks for the settings.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - FSL is replaced by Python code that follows FEAT with its defaults (5 mm, 100 s, FLAME 1, Gaussian
+    random field), an assumption the claims file makes as the Methods name only FSL. The mean EPI goes
+    straight to an EPI template with ANTs, since every anatomical image is unreadable; the registration
+    is not bit-identical between runs on several threads, so voxel counts vary slightly while the outcomes
+    were the same in two passes; prewhitening is AR(1); the brain mask and motion correction are this
+    entry's.
+  - Assumed for Eqs 20 and 21 that the model holds exactly the regressors they list, with raw values,
+    and that a decision lasts from the options' onset to the response, because the equations list every
+    regressor and include the reaction time. Brief events, centred regressors with a constant for each
+    phase, and decision and feedback in one fit are shown beside it.
+  assumed: true
+- claim: fig3b-win-ventral-striatum
+  outcome: not_reproduced
+  notebook: fmri.ipynb
+  output: claim:fig3b-win-ventral-striatum
+  notes: No positive cluster in the accumbens in any of six readings; one reading has 9 voxels of a cluster
+    in the right striatum. At (-20, 12, 0) and (16, 16, 0) t(37) = -1.35 and -1.89. The win dummy and
+    the reward obtained correlate at 0.72. Finding 10 asks for the settings.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - FSL is replaced by Python code that follows FEAT with its defaults (5 mm, 100 s, FLAME 1, Gaussian
+    random field), an assumption the claims file makes as the Methods name only FSL. The mean EPI goes
+    straight to an EPI template with ANTs, since every anatomical image is unreadable; the registration
+    is not bit-identical between runs on several threads, so voxel counts vary slightly while the outcomes
+    were the same in two passes; prewhitening is AR(1); the brain mask and motion correction are this
+    entry's.
+  - Assumed for the feedback model that the decision regressors are in the same fit and that feedback
+    lasts its 3 s, as the decision ends shortly before the feedback (Methods, Functional MRI data, gives
+    neither). The other five readings are shown.
+  assumed: true
+- claim: fig3b-prediction-error-mcc
+  outcome: not_reproduced
+  notebook: fmri.ipynb
+  output: claim:fig3b-prediction-error-mcc
+  notes: No midcingulate cluster in any of six readings. At (-8, 18, 44) t(37) = 0.26, p = 0.80. The adopted
+    model has positive clusters in the parietal cortex (396, 211 and 208 voxels). Finding 10 asks for
+    the settings.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - FSL is replaced by Python code that follows FEAT with its defaults (5 mm, 100 s, FLAME 1, Gaussian
+    random field), an assumption the claims file makes as the Methods name only FSL. The mean EPI goes
+    straight to an EPI template with ANTs, since every anatomical image is unreadable; the registration
+    is not bit-identical between runs on several threads, so voxel counts vary slightly while the outcomes
+    were the same in two passes; prewhitening is AR(1); the brain mask and motion correction are this
+    entry's.
+  - Assumed for the feedback model that the decision regressors are in the same fit and that feedback
+    lasts its 3 s, as the decision ends shortly before the feedback (Methods, Functional MRI data, gives
+    neither). The other five readings are shown.
+  - The midcingulate cortex is taken as Harvard-Oxford cingulate and paracingulate cortex with y from
+    -22 to 30 and z above 20 mm, as the atlases have no such label.
+  assumed: true
+- claim: prediction-error-mcc-both-conditions
+  outcome: not_reproduced
+  notebook: fmri.ipynb
+  output: claim:prediction-error-mcc-both-conditions
+  notes: No midcingulate cluster with or without ambiguity, and none for the difference in either direction,
+    in any reading. The criterion gives partially reproduced when one condition lacks the cluster and
+    does not name the case where both do; with no signal in either condition the claim has no support,
+    so it is recorded as not reproduced. Finding 10 asks for the settings.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - FSL is replaced by Python code that follows FEAT with its defaults (5 mm, 100 s, FLAME 1, Gaussian
+    random field), an assumption the claims file makes as the Methods name only FSL. The mean EPI goes
+    straight to an EPI template with ANTs, since every anatomical image is unreadable; the registration
+    is not bit-identical between runs on several threads, so voxel counts vary slightly while the outcomes
+    were the same in two passes; prewhitening is AR(1); the brain mask and motion correction are this
+    entry's.
+  - Assumed for the feedback model that the decision regressors are in the same fit and that feedback
+    lasts its 3 s, as the decision ends shortly before the feedback (Methods, Functional MRI data, gives
+    neither). The other five readings are shown.
+  - The midcingulate cortex is taken as Harvard-Oxford cingulate and paracingulate cortex with y from
+    -22 to 30 and z above 20 mm, as the atlases have no such label.
+  assumed: true
+- claim: no-reward-prediction-error-activity
+  outcome: not_reproduced
+  notebook: fmri.ipynb
+  output: claim:no-reward-prediction-error-activity
+  notes: Reading (c), adopted, six negative clusters, the largest 289 voxels at (-44, -32, 62), p = 4.3e-05.
+    The long centred model and brief events with both phases in the fit have none, which would be reproduced;
+    the other three readings have clusters. Reading (d) is a variant with 14 negative clusters. Finding
+    10 asks for the settings.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - FSL is replaced by Python code that follows FEAT with its defaults (5 mm, 100 s, FLAME 1, Gaussian
+    random field), an assumption the claims file makes as the Methods name only FSL. The mean EPI goes
+    straight to an EPI template with ANTs, since every anatomical image is unreadable; the registration
+    is not bit-identical between runs on several threads, so voxel counts vary slightly while the outcomes
+    were the same in two passes; prewhitening is AR(1); the brain mask and motion correction are this
+    entry's.
+  - Assumed for the feedback model that the decision regressors are in the same fit and that feedback
+    lasts its 3 s, as the decision ends shortly before the feedback (Methods, Functional MRI data, gives
+    neither). The other five readings are shown.
+  assumed: true
+- claim: fig3b-ips-connectivity
+  outcome: not_reproduced
+  notebook: fmri.ipynb
+  output: claim:fig3b-ips-connectivity
+  notes: No positive cluster anywhere in any of eight readings (seed g or h, raw or deconvolved, long
+    or brief). With the raw signal and 3 s events the interaction is negative in the midcingulate cortex
+    (116 and 193 voxels) and the striatum (53 and 98). Seed and signal are asked in finding 11.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - FSL is replaced by Python code that follows FEAT with its defaults (5 mm, 100 s, FLAME 1, Gaussian
+    random field), an assumption the claims file makes as the Methods name only FSL. The mean EPI goes
+    straight to an EPI template with ANTs, since every anatomical image is unreadable; the registration
+    is not bit-identical between runs on several threads, so voxel counts vary slightly while the outcomes
+    were the same in two passes; prewhitening is AR(1); the brain mask and motion correction are this
+    entry's.
+  - Assumed for the feedback model that the decision regressors are in the same fit and that feedback
+    lasts its 3 s, as the decision ends shortly before the feedback (Methods, Functional MRI data, gives
+    neither). The other five readings are shown.
+  - The midcingulate cortex is taken as Harvard-Oxford cingulate and paracingulate cortex with y from
+    -22 to 30 and z above 20 mm, as the atlases have no such label.
+  - The maps that should define the seed have no cluster here. The seeds are 8 mm spheres at the paper's
+    peaks, (30, -44, 40) for h and its overlap with (32, -44, 42) for g.
+  assumed: true
+- claim: parietal-bold-attenuates-shift
+  outcome: not_reproduced
+  notebook: fmri.ipynb
+  output: claim:parietal-bold-attenuates-shift
+  measured: 0.08
+  notes: Interaction 0.080 and 0.081 (s.e. 0.128 and 0.129, p = 0.53) in a,c and a,d, and -0.030 and -0.031
+    (p = 0.81) in b,c and b,d; likelihood ratio at most 0.40. Parietal signal alone -0.05 to 0.04, p 0.60
+    to 0.67. Ambiguity -1.09. Nine untied trials of sub-40 have no signal, which leaves 1,435 d.f. The
+    signal and the region are asked in finding 11.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - FSL is replaced by Python code that follows FEAT with its defaults (5 mm, 100 s, FLAME 1, Gaussian
+    random field), an assumption the claims file makes as the Methods name only FSL. The mean EPI goes
+    straight to an EPI template with ANTs, since every anatomical image is unreadable; the registration
+    is not bit-identical between runs on several threads, so voxel counts vary slightly while the outcomes
+    were the same in two passes; prewhitening is AR(1); the brain mask and motion correction are this
+    entry's.
+  - The maps that should define the region have no cluster there. 8 mm spheres at the peaks of S2 Table
+    stand in, (14, -66, 58) and (32, -44, 42).
+  - The mixed model is fitted with code written for this entry, which maximises the same Laplace approximation
+    as glmer; its log likelihoods match those printed in fmri_paper_V2_OSF.R within 0.5.
+  assumed: true
+- claim: mcc-bold-no-effect-on-shift
+  outcome: reproduced
+  notebook: fmri.ipynb
+  output: claim:mcc-bold-no-effect-on-shift
+  notes: Interaction 0.054, 0.052, 0.036 and 0.034 in the four readings, p 0.67 to 0.79, 95% interval
+    about -0.20 to 0.30. Deviance of the parietal minus the midcingulate model -0.11 to 0.59. The signal
+    and the region are asked in finding 11.
+  deviations:
+  - The left option's reward comes from the authors' R workspace on OSF, as no events file holds it (claim
+    osf-reward-link).
+  - FSL is replaced by Python code that follows FEAT with its defaults (5 mm, 100 s, FLAME 1, Gaussian
+    random field), an assumption the claims file makes as the Methods name only FSL. The mean EPI goes
+    straight to an EPI template with ANTs, since every anatomical image is unreadable; the registration
+    is not bit-identical between runs on several threads, so voxel counts vary slightly while the outcomes
+    were the same in two passes; prewhitening is AR(1); the brain mask and motion correction are this
+    entry's.
+  - The maps that should define the region have no cluster there. 8 mm spheres at the peaks of S2 Table
+    stand in, (-8, 18, 44).
+  - The mixed model is fitted with code written for this entry, which maximises the same Laplace approximation
+    as glmer; its log likelihoods match those printed in fmri_paper_V2_OSF.R within 0.5.
+  assumed: true
+- claim: fig4b-shift-under-both-stimulations
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs each trial's choice under stimulation. The response column holds the reaction time in 23
+    of 24 EEG participants, in both versions, and the recordings' markers hold no choice (finding 1).
+- claim: fig4b-parietal-tms-larger-shift
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs each trial's choice under stimulation. The response column holds the reaction time in 23
+    of 24 EEG participants, in both versions, and the recordings' markers hold no choice (finding 1).
+- claim: parietal-tms-ambiguity-degree
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs each trial's choice under stimulation. The response column holds the reaction time in 23
+    of 24 EEG participants, in both versions, and the recordings' markers hold no choice (finding 1).
+- claim: ips-ppc-tms-no-difference-behavior
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs each trial's choice under stimulation. The response column holds the reaction time in 23
+    of 24 EEG participants, in both versions, and the recordings' markers hold no choice (finding 1).
+- claim: ips-and-ppc-tms-each-modulate
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs each trial's choice under stimulation. The response column holds the reaction time in 23
+    of 24 EEG participants, in both versions, and the recordings' markers hold no choice (finding 1).
+- claim: parietal-tms-lowers-probability-weight
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs each trial's choice under stimulation. The response column holds the reaction time in 23
+    of 24 EEG participants, in both versions, and the recordings' markers hold no choice (finding 1).
+    The rewards of this session are in no file either (finding 2).
+- claim: parietal-tms-spares-reward-weight
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs each trial's choice under stimulation. The response column holds the reaction time in 23
+    of 24 EEG participants, in both versions, and the recordings' markers hold no choice (finding 1).
+    The rewards of this session are in no file either (finding 2).
+- claim: parietal-tms-no-change-in-earnings
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs each trial's choice under stimulation. The response column holds the reaction time in 23
+    of 24 EEG participants, in both versions, and the recordings' markers hold no choice (finding 1).
+    The rewards of this session are in no file either (finding 2). The win rate by stimulation site could
+    be compared, but not the reward obtained, and the claim needs both.
+- claim: fig4c-parietal-tms-raises-tau-i
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs each trial's choice under stimulation. The response column holds the reaction time in 23
+    of 24 EEG participants, in both versions, and the recordings' markers hold no choice (finding 1).
+    The rewards of this session are in no file either (finding 2).
+- claim: tms-tau-i-model-fits-best
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs each trial's choice under stimulation. The response column holds the reaction time in 23
+    of 24 EEG participants, in both versions, and the recordings' markers hold no choice (finding 1).
+    The rewards of this session are in no file either (finding 2).
+- claim: tms-spares-other-parameters
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs each trial's choice under stimulation. The response column holds the reaction time in 23
+    of 24 EEG participants, in both versions, and the recordings' markers hold no choice (finding 1).
+    The rewards of this session are in no file either (finding 2).
+- claim: ips-and-ppc-tms-each-raise-tau-i
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs each trial's choice under stimulation. The response column holds the reaction time in 23
+    of 24 EEG participants, in both versions, and the recordings' markers hold no choice (finding 1).
+    The rewards of this session are in no file either (finding 2).
+- claim: ips-ppc-tms-no-difference-tau-i
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs each trial's choice under stimulation. The response column holds the reaction time in 23
+    of 24 EEG participants, in both versions, and the recordings' markers hold no choice (finding 1).
+    The rewards of this session are in no file either (finding 2).
+- claim: tms-spares-feedback-influence
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs each trial's choice under stimulation. The response column holds the reaction time in 23
+    of 24 EEG participants, in both versions, and the recordings' markers hold no choice (finding 1).
+    The rewards of this session are in no file either (finding 2).
+- claim: fig5a-delta-prediction-error
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs the probability or the outcome of the chosen option, and so the choice, in each trial of
+    the EEG session. The response column holds the reaction time in 23 of 24 participants (finding 1).
+- claim: fig5a-parietal-tms-disrupts-delta
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs the probability or the outcome of the chosen option, and so the choice, in each trial of
+    the EEG session. The response column holds the reaction time in 23 of 24 participants (finding 1).
+- claim: fig5b-delta-source-mcc
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs the probability or the outcome of the chosen option, and so the choice, in each trial of
+    the EEG session. The response column holds the reaction time in 23 of 24 participants (finding 1).
+    The source model would also need the anatomical images, which cannot be read (finding 3).
+- claim: fig5c-ips-and-ppc-tms-delta
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs the probability or the outcome of the chosen option, and so the choice, in each trial of
+    the EEG session. The response column holds the reaction time in 23 of 24 participants (finding 1).
+    The source model would also need the anatomical images, which cannot be read (finding 3).
+- claim: fig6a-theta-alpha-chosen-probability
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs the probability or the outcome of the chosen option, and so the choice, in each trial of
+    the EEG session. The response column holds the reaction time in 23 of 24 participants (finding 1).
+- claim: fig6a-theta-source-fef
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs the probability or the outcome of the chosen option, and so the choice, in each trial of
+    the EEG session. The response column holds the reaction time in 23 of 24 participants (finding 1).
+    The source model would also need the anatomical images, which cannot be read (finding 3).
+- claim: fig6b-parietal-tms-lowers-theta
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs the probability or the outcome of the chosen option, and so the choice, in each trial of
+    the EEG session. The response column holds the reaction time in 23 of 24 participants (finding 1).
+    The source model would also need the anatomical images, which cannot be read (finding 3).
+- claim: fig6c-only-ips-tms-modulates-fef
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+  notes: Needs the probability or the outcome of the chosen option, and so the choice, in each trial of
+    the EEG session. The response column holds the reaction time in 23 of 24 participants (finding 1).
+    The source model would also need the anatomical images, which cannot be read (finding 3).
+findings:
+- kind: metadata_error
+  statement: In the events files of 23 of the 24 EEG participants the response column, described as the
+    option chosen (1 left, 2 right), holds the reaction time in milliseconds, equal to the rt column on
+    every trial. Only sub-44 has choices. The markers of the recordings hold no choice, so the choices
+    under stimulation cannot be recovered from the dataset. The fMRI files are right.
+  about: data
+  severity: major
+  versions: &id001
+  - 1.0.0
+  - 1.0.1
+  notebook: behavior.ipynb
+  output: finding-eeg-response-is-rt
+- kind: data_missing
+  statement: No events file holds the rewards at stake or obtained, although code 9 marks the screen that
+    shows them. Every analysis of reward needs them. For the fMRI session they are in the authors' R workspace
+    on OSF (yptue), and for the EEG session in no file found.
+  about: data
+  severity: major
+  notebook: behavior.ipynb
+  output: finding-rewards-missing
+- kind: data_missing
+  statement: None of the 52 T1w and 52 T2w images can be read at the address of its snapshot; the store
+    answers 404, NoSuchVersion. The BOLD images are fine. Registration through the anatomy and source
+    models of the EEG are not possible. If the images were withdrawn on purpose, the dataset does not
+    say so.
+  about: data
+  severity: major
+  versions: *id001
+  notebook: behavior.ipynb
+  output: finding-anatomicals-unreadable
+- kind: data_missing
+  statement: The BOLD run of sub-40 has 167 volumes and ends at 369 s, while the events go on, with the
+    last decision at 455 s; eight decisions have no scan.
+  about: data
+  severity: minor
+  notebook: behavior.ipynb
+  output: finding-sub-40-scan-short
+- kind: metadata_insufficient
+  statement: The EEG session has 234 trials in sub-39, 191 in sub-44 and 200 in sub-48, where the paper
+    has 240, with no note. One trial each in sub-37 and sub-42 has a reaction time of -99. Event codes
+    40 and, in the EEG files, 80 have no description, the response is said to be one of 0 and 1 while
+    its levels are 1 and 2, and the duration column holds 1 throughout with the unit milliseconds.
+  about: data
+  severity: minor
+  notebook: behavior.ipynb
+  output: finding-events-labels
+- kind: other
+  statement: The files differ from the paper in small ways. Ages run from 18 to 31, where the paper says
+    18 to 45. There are 38 participants with fMRI, where 39 were scanned. The voxels are 2.97 x 2.97 x
+    4.02 mm, where the paper says 3 x 3 x 3 mm.
+  about: data
+  severity: minor
+  notebook: behavior.ipynb
+  output: sanity
+- kind: code_mismatch
+  statement: The Methods say that participants' tau_i, alpha and gamma are truncated at zero, with uniform(0.01,
+    100) group means and the choice rule beta_1 (U - beta_0). The deposited JAGS files have no truncation,
+    narrower priors and beta_0 + beta_1 U. The values printed for tau_i (1.8, HDI 1.2 to 2.4, p = 0.001)
+    come from the code's form; the Methods' form gives 1.21, HDI 0.01 to 2.22, p = 0.75 for the same parameter.
+    Were the published results fitted with the deposited code, and is the test against 1 meant for the
+    mean of the participants' values?
+  about: paper
+  notebook: behavior.ipynb
+  output: claim:fig2d-tau-i-above-one
+- kind: methods_unavailable
+  statement: The model with effects of the previous prediction error and win on tau_i has no equation
+    and no deposited script. What is its equation, is tau_i kept at or above zero, does the prediction
+    error use the participant's tau_i or 1, does the preceding trial have to be one with ambiguity, and
+    what are the priors? The sign of the prediction error effect here depends on which trial counts as
+    the preceding one.
+  about: paper
+  notebook: models.ipynb
+  output: claim:fig2d-prediction-error-lowers-tau-i
+- kind: methods_unavailable
+  statement: The discount model compared with the tau_i model has no equation and no deposited script.
+    Is it the formulation of Levy et al. (2010), or does it keep the probability weighting of Eq 6, and
+    how do the two options share the discount? The two readings here differ in which model wins.
+  about: paper
+  notebook: models.ipynb
+  output: claim:tau-i-beats-discount-model
+- kind: methods_unavailable
+  statement: For the fMRI the paper does not give the smoothing, the high-pass filter, the group model,
+    the event durations, whether constant regressors for decision and feedback were included, whether
+    modulators were centred, or whether both phases were in one model. Could the FEAT design files and
+    the unthresholded maps be shared? Several outcomes here change with these choices.
+  about: paper
+  notebook: fmri.ipynb
+  output: claim:fig3a-reward-ventral-striatum
+- kind: methods_unavailable
+  statement: The seed of the connectivity analysis is given in two ways (Results, and the legend of Figure
+    3), and it is not said whether its signal was deconvolved. How the BOLD signal of a single decision
+    was extracted for the mixed models is not described either. Which were used?
+  about: paper
+  notebook: fmri.ipynb
+  output: claim:fig3b-ips-connectivity
+- kind: paper_inconsistency
+  statement: The PPI list of S2 Table repeats the Win list, so the connectivity result has no coordinates.
+    The Results give 0.66 for the effect of stimulation on tau_i, and S3 Table 0.497. Could the correct
+    PPI list be given?
+  about: paper
+- kind: other
+  statement: The paper points to OSF for its data, but the components for the raw behaviour (43ya7), EEG
+    (68mtw) and MRI (86r3g) list no files on 2027-01-02. Only the scripts and the R workspace of the fMRI
+    sample (yptue) are there. The data of the replication sample are in no open archive found.
+  about: paper
+  notebook: behavior.ipynb
+  output: blocked-claims
