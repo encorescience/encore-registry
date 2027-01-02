@@ -1,0 +1,1341 @@
+schema_version: 3
+id: rockhill-2023-01
+datasets:
+- archive: openneuro
+  id: ds004473
+  version: 1.0.2
+  doi: 10.18112/openneuro.ds004473.v1.0.2
+  relation: primary
+paper: doi:10.1088/1741-2552/acae0a
+date: '2027-01-01'
+entry: rockhill-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53171210062
+inputs:
+- what: Parameters that the Methods leave out (epochs, frequencies, feature boxes, excluded contacts,
+    the CSP settings, the random state of the split), taken from the paper's analysis code as the claims
+    file cites them. No data or values of results come from it.
+  source: https://github.com/alexrockhill/EMU_analysis at commit 588177d184948ffc2b6d454b3c2ce6986b6f64f1
+outcomes:
+- claim: contacts-analyzed
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:contacts-analyzed
+  measured:
+  - 978
+  - 122.25
+  notes: 978 contacts, one fewer than the paper's 979, and 122.25 per patient, both within tolerance.
+    The localization files list 979, of which LAH10 of Subject 10 is marked bad and is dropped. The spread
+    is an SD of 2.31 or a standard error of 0.82, so the paper's 2 fits the SD. Without the code's excluded
+    contacts 925 remain, the paper's number.
+  deviations:
+  - 978 contacts, where the paper states 979.
+- claim: table1-response-times
+  outcome: partially_reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:table1-response-times
+  measured:
+  - 0.447
+  - 0.858
+  - 1.373
+  - 0.401
+  - 0.558
+  - 0.615
+  - 0.875
+  - 0.434
+  notes: Seven of eight means are within 10% under each of the three readings. Subject 11 is not, with
+    0.875 s against 0.595 s. Table 1 is matched in all eight means and SDs when every row is averaged,
+    including the 72 trials of Subject 11 that have no key press and a response time of 0 in the file.
+    The 0.595 s is therefore not a mean of response times. The criterion describes reading (a) as what
+    the code does, but the code averages every row it keeps, with 0 for rows without a key. A question
+    on this is in questions/rockhill-2023.yaml.
+  deviations:
+  - Three readings of the trials averaged are run, as the criterion lists; none matches all eight values.
+    The average over every row, which does, is a variant in the criterion and does not decide.
+- claim: table1-task-accuracy
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:table1-task-accuracy
+  measured:
+  - 98.57
+  - 100
+  - 99.31
+  - 99
+  - 97.95
+  - 94.2
+  - 100
+  - 98.33
+  notes: Under reading (a), trials with a key press, all eight values are within 1 percentage point, from
+    94.2% to 100%. Under (b) five are. Missed trials match Table 1, with Subject 11 cut at trial 153;
+    the file holds 72 more trials of this patient without a key.
+  deviations:
+  - Two readings of the denominator are run; (a) matches and (b) does not.
+  - Correct is computed from the key and the arrow, not from the column `correct`, which is wrong for
+    Subject 1.
+- claim: table1-events-used
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:table1-events-used
+  measured:
+  - 198
+  - 268
+  - 270
+  - 294
+  - 269
+  - 266
+  - 123
+  - 275
+  notes: All eight counts are within 10% under both readings. They are 4 to 23 trials below Table 1 after
+    all exclusions. The number of trials with photodiode timing equals Table 1 exactly in every patient,
+    so the table counts trials with a wrong key or no key, which the Methods say were excluded. If presses
+    after the arrow disappeared were excluded too, four of eight would be within 10%. Before the 5 mV
+    rejection the counts are 198, 279, 278, 295, 272, 266, 134 and 275.
+  deviations:
+  - Two readings of the step at which trials are counted are run; both match.
+- claim: pca-optimal-components
+  outcome: not_reproduced
+  notebook: component_search.ipynb
+  output: claim:pca-optimal-components
+  measured: 58
+  notes: The smoothed validation accuracy is highest with 58 components for the contacts drawn with
+    the claim's seed, outside the 45 to 55 allowed. By seed the maximum is at 58, 73, 19, 28 and 40,
+    so all five give not reproduced. The outcome is fragile all the same. The curve stays within 0.01
+    of its highest value from 14 to 130 components and is 0.0009 below it at 50. Searching only every
+    third number with the claim's draw moves the maximum from 58 to 79. An earlier execution, whose
+    random starts for the PCA depended on the machine, had it at 54 for the claim's draw, inside the
+    tolerance, which is what the verifier saw in round 2. The start no longer depends on the machine.
+    The authors' stored search, on the code's own draw of contacts, is highest at 46, within
+    tolerance, and the stored analysis used 46. Resampling the contacts moves the maximum between 20
+    and 117 (95%) for the claim's draw and between 25 and 378 for the stored search, so five contacts
+    per patient do not fix its position. Question for the paper's authors, does the 50 come from
+    another run of the search, whose stored copy gives 46?
+  deviations:
+  - The five contacts per patient are drawn with the claim's seed, and with four more seeds. The code's
+    draw (seed 33) is that of the authors' stored search, which is shown and does not decide.
+  - Under seeds 1 to 4 every third number of components is fitted, to keep the run short. Under the claim's
+    seed every number is.
+  - Above 20 components the SVM is solved with an interior-point method in place of scikit-learn's SVC,
+    for speed. The notebook repeats a sample of the fits with SVC and counts the predictions that differ.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, has a random state from the claim's
+    seed for each contact. Its random start is drawn over the trials, as scikit-learn draws it.
+- claim: pca-variance-explained
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:pca-variance-explained
+  measured: 60.4
+  notes: Fifty components explain 60.4 +/- 11.8% of the variance over 925 contacts, 61.0 +/- 12.1% over
+    978 and 60.6 +/- 11.0% over the five contacts per patient of the claim's seed, against 60.2 +/- 11.8%
+    in the paper. All are within tolerance.
+  deviations:
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - The paper does not say which contacts the value is for; three readings are run and all match.
+- claim: fig3-accuracy-above-null
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig3-accuracy-above-null
+  notes: Mean accuracy is 0.616 for movement and 0.507 for the null over 925 contacts (p = 3e-142), and
+    0.613 against 0.506 over 978. All five splits give p below 0.001. In seven patients the difference
+    is present alone; in Subject 12 it is not (p = 0.74). Over the five splits the movement mean is 0.615
+    to 0.627 and the null mean 0.499 to 0.508 (925 contacts).
+  deviations:
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - Both contact sets of O1 are run; the larger has 978 contacts, not 979.
+- claim: fig3-significant-contacts
+  outcome: partially_reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig3-significant-contacts
+  measured: 37.2
+  notes: 344 of 925 contacts (37.2%) are significant, two contacts short of the tolerance around 41.5%
+    (37.35 to 45.65%), and 350 of 978 (35.8%). Both are far above the 1% of the null. The outcome is fragile.
+    By seed (split and PCA solver together) it is 37.2, 40.2, 33.7, 43.6 and 38.1% of 925, and 35.8, 39.4,
+    32.4, 42.9 and 36.9% of 978. On the paper's split alone, five random states of the solver give 37.2,
+    38.6, 37.8, 37.1 and 41.0% of 925, and exact components 36.2%. On the code's trials, which include
+    wrong keys and missed trials, the paper's split gives 42.3%, within tolerance, and the authors' stored
+    accuracies give 382 contacts (41.3%). Table 1's Events Used equal the number of trials with photodiode
+    timing in all eight patients, so the paper's figure was probably made with those trials. A null per
+    patient gives 407 contacts (44.0%). The counts per patient run from 97 in Subject 1 to 3 in Subject
+    12. Question for the paper's authors, were trials with a wrong key or no key left in the classification,
+    as the code and the stored epochs have it, or excluded as the Methods say?
+  deviations:
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - The split decides as M5 asks (random_state=99); splits 1 to 4 use the seeds of fig3-accuracy-above-null.
+  seed_sensitive: true
+- claim: fig3-accuracy-distribution-unimodal-skewed
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig3-accuracy-distribution-unimodal-skewed
+  notes: Skewness is 0.56 over 925 contacts and 0.59 over 978, and the dip test does not reject one mode
+    (p = 0.96 and 1.00), under all seeds. The use of the dip test is an assumption. Seven contacts are
+    above 0.9. Over the seeds skewness is 0.55 to 0.65 and the dip test p 0.85 or more.
+  deviations:
+  - Assumed that not bimodal means that Hartigan's dip test does not reject one mode at 0.01; the paper
+    names no test.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  assumed: true
+- claim: fig4-accuracy-by-lobe
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig4-accuracy-by-lobe
+  notes: Mean accuracy is 0.812 in sensorimotor, 0.644 in frontal and 0.590 in temporal contacts, and
+    the order is the same under both averages, both lobe lists and all five splits. Sensorimotor cortex
+    has 12 contacts, from three patients (Subjects 2, 5 and 9).
+  deviations:
+  - The paper does not list the labels of each lobe; both lists of O2 and both averages are run and agree.
+  - The label is the closest gray matter label within 2 mm in the patient (Methods, Electrode localization).
+    The code's choice by distance on the template brain is not run, as the template is not in the dataset.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+- claim: fig4-temporal-coverage-and-significance
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig4-temporal-coverage-and-significance
+  notes: Temporal areas have 302 contacts against 118 frontal and 12 sensorimotor ones, and the lowest
+    mean accuracy of the three, yet 67 of 285 temporal contacts (23.5%) are significant against 1% by
+    chance. Both lobe lists and all splits agree. The significant ones come from all eight patients.
+  deviations:
+  - The paper does not list the labels of each lobe; both lists of O2 are run and agree.
+  - The label is the closest gray matter label within 2 mm in the patient (Methods, Electrode localization).
+    The code's choice by distance on the template brain is not run, as the template is not in the dataset.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+- claim: fig5-unlabelled-contacts
+  outcome: not_reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig5-unlabelled-contacts
+  measured: 41
+  notes: 41 contacts have no label within 2 mm, or 43 when the distance is taken from the contact's voxel
+    as the code's function does. The lower bound of the tolerance is 43.2, so the count is just outside
+    it. Among the 925 contacts it is 39 or 41. The count depends strongly on the radius, 67 at 1.5 mm
+    and 30 at 2.5 mm.
+  deviations:
+  - Three readings of the contacts counted are run; none is within tolerance.
+  - The label is the closest gray matter label within 2 mm in the patient (Methods, Electrode localization).
+    The code's choice by distance on the template brain is not run, as the template is not in the dataset.
+- claim: fig6-csp-beta-five-patients
+  outcome: partially_reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig6-csp-beta-five-patients
+  measured: 4
+  notes: With the 0.75 reading, four patients (1, 2, 5 and 6) have a beta cell; with the t-test reading
+    all eight do. Subject 9 has its highest beta cell just below 0.75 (0.7472) and passes under one
+    of the other
+    four seeds, which then gives five. The authors' stored scores give five with the same rule (1, 2,
+    5, 6 and 9). The number runs from eight patients at a threshold of 0.55 to two at 0.9, so the outcome
+    rests on the threshold assumed. By seed, 4, 4, 5, 4 and 4 patients. Question for the paper's authors,
+    what made a band important in Figure 6, and which are the five patients?
+  deviations:
+  - Assumed that a cell stands out when its AUC is at least 0.75, the middle of the colour scale of Figure
+    6 in 4_plotting.py (O7 b). The paper gives no threshold. The t-test at 0.01 (O7 a) is shown too.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The direction that the average reference leaves without signal is removed before the CSP decomposition,
+    which matches mne.decoding.CSP when it is given the rank. The CSP folds use the seeds of fig6-csp-beta-five-patients
+    for all CSP claims.
+  assumed: true
+  seed_sensitive: true
+- claim: fig6-csp-alpha-four-patients
+  outcome: partially_reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig6-csp-alpha-four-patients
+  measured: 5
+  notes: With the 0.75 reading, Subject 10 passes in alpha only, as the paper says, but five patients
+    have an alpha cell (1, 2, 5, 9 and 10). Two of the other four seeds give four patients, as do the
+    authors' stored scores, both without Subject 9. With the t-test reading all eight pass and Subject
+    10 is not limited to alpha. By seed, 5, 4, 5, 4 and 5 patients. Question for the paper's authors,
+    what made a patient count as classified by alpha, and which are the four?
+  deviations:
+  - Assumed that a cell stands out when its AUC is at least 0.75, the middle of the colour scale of Figure
+    6 in 4_plotting.py (O7 b). The paper gives no threshold. The t-test at 0.01 (O7 a) is shown too.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The direction that the average reference leaves without signal is removed before the CSP decomposition,
+    which matches mne.decoding.CSP when it is given the rank. The CSP folds use the seeds of fig6-csp-beta-five-patients
+    for all CSP claims.
+  assumed: true
+  seed_sensitive: true
+- claim: fig6-csp-subjects-11-12-not-classified
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig6-csp-subjects-11-12-not-classified
+  notes: With the 0.75 reading, Subjects 11 and 12 are the only patients without a cell, and they have
+    the two lowest mean scores (0.512 and 0.513) under every seed. Under one of the other four seeds Subject
+    9 has none either. With the t-test reading both are above chance, with 30 and 36 of 500 cells passing
+    against 5 expected. Not classified therefore means weakly classified, and the outcome rests on the
+    threshold assumed. Question for the paper's authors, by what rule were Subjects 11 and 12 not classified
+    effectively?
+  deviations:
+  - Assumed that a cell stands out when its AUC is at least 0.75, the middle of the colour scale of Figure
+    6 in 4_plotting.py (O7 b). The paper gives no threshold. The t-test at 0.01 (O7 a) is shown too.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The direction that the average reference leaves without signal is removed before the CSP decomposition,
+    which matches mne.decoding.CSP when it is given the rank. The CSP folds use the seeds of fig6-csp-beta-five-patients
+    for all CSP claims.
+  assumed: true
+  seed_sensitive: true
+- claim: fig6-csp-svm-correlation
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig6-csp-svm-correlation
+  measured: 0.927
+  notes: r = 0.927 (p = 9.1e-04) with the 925 contacts and 0.933 (p = 7.0e-04) with all, against 0.966
+    in the paper. Under all five seeds r is within tolerance with p below 0.001 in at least one contact
+    set; under one seed p is 0.0011 with the 925. The mean CSP score also follows the share of significant
+    contacts (r = 0.933), and leaving out any one patient keeps r at 0.899 or above. Over the seeds r
+    is 0.922 to 0.976. The stored results give 0.963.
+  deviations:
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - The direction that the average reference leaves without signal is removed before the CSP decomposition,
+    which matches mne.decoding.CSP when it is given the rank. The CSP folds use the seeds of fig6-csp-beta-five-patients
+    for all CSP claims.
+- claim: fig6-csp-features-match-svm
+  outcome: partially_reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig6-csp-features-match-svm
+  notes: The mean CSP map correlates at 0.915 with the cluster map and at 0.846 with the coefficient map,
+    so only the first reaches 0.9. Leaving out Subjects 11 and 12 changes little, and all seeds agree.
+    The measure and its threshold are assumptions. Over the seeds r is 0.806 to 0.857 with map a and 0.907
+    to 0.916 with map b. Question for the paper's authors, how were the features of Figures 6, 7 and 8
+    compared?
+  deviations:
+  - Assumed that nearly identical means a correlation over cells of at least 0.9 with both maps. The paper
+    compares by eye.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - The direction that the average reference leaves without signal is removed before the CSP decomposition,
+    which matches mne.decoding.CSP when it is given the rank. The CSP folds use the seeds of fig6-csp-beta-five-patients
+    for all CSP claims.
+  - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
+    use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
+    claim's own.
+  assumed: true
+- claim: fig7-sub1-lpm1
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig7-sub1-lpm1
+  notes: All five parts hold under every seed. A negative cluster covers 0.83 of the pre-movement beta
+    box and the whole voltage row, the low-beta rebound is positive in the coefficients but in no positive
+    cluster, the accuracy (0.888) ranks ninth, and the label is white matter. Over the seeds the rank
+    is 9, 20, 7, 1 and 5, where 20 is the last that counts. Much of the rebound (0.45 of its box) does
+    exceed the null of the coefficients, so it is not significant by the cluster test only.
+  deviations:
+  - One of the highest accuracies is read as the 20 highest, as scratch.py takes them.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
+    use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
+    claim's own.
+- claim: fig7-sub5-rpls4
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig7-sub5-rpls4
+  notes: Negative clusters cover 0.70 of beta before and 0.81 after the keypress, and a positive gamma
+    cluster is present before it under all four readings (0.075 to 0.201 of the window). The label is
+    right precentral, with pars opercularis within 2 mm, as the paper says. Question for the paper's authors,
+    what window does just before the movement mean? All readings agree.
+  deviations:
+  - Two windows and two gamma ranges are run, as the paper gives none; all agree.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
+    use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
+    claim's own.
+- claim: fig7-sub10-lacing6
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig7-sub10-lacing6
+  notes: A positive cluster covers 0.74 of the alpha box (0.55 for 8 to 15 Hz), and positive clusters
+    cover 0.95 of delta before and 0.53 after the keypress. The label of this contact is left rostral
+    middle frontal, not the anterior cingulate it was aimed at.
+  deviations:
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
+    use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
+    claim's own.
+- claim: fig8-svm-clusters-agree
+  outcome: partially_reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig8-svm-clusters-agree
+  notes: The correlations are 0.829 for the proportion of contacts, 0.658 for the direction and 0.535
+    for the mean accuracy. None reaches the 0.9 assumed for almost exact, and all reach the 0.5 of a partial
+    result, the last by little. By seed the third correlation is 0.535, 0.429, 0.456, 0.511 and 0.464,
+    so three of the five seeds give not reproduced. With one null quantile over all points it is 0.617
+    and with all 978 contacts 0.547, both partial. The overlap of the two sets of points per contact has
+    a median Dice value of 0.523. Under every reading and seed the correspondence is not almost exact
+    by the measure assumed here. Question for the paper's authors, how was the correspondence of the two
+    analyses judged, and was the null threshold of the coefficients taken per time-frequency point, as
+    in the Results, or over all points, as in the code?
+  deviations:
+  - Assumed that almost exact means a correlation of at least 0.9 for all three pairs of maps. The paper
+    compares by eye.
+  - Assumed that the null quantile is taken per time-frequency point over the 925 contacts, as the Results
+    (Time-Frequency Dependencies, paragraph 3) say, "at that particular time-frequency point". The code's
+    pooled quantile, and the 978 contacts, give the same outcome at the claim's seed.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
+    use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
+    claim's own.
+  assumed: true
+  seed_sensitive: true
+- claim: fig8ab-delta-alpha-beta-prominent
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig8ab-delta-alpha-beta-prominent
+  notes: In both maps and both summaries delta, alpha and beta are above the frequencies over 30 Hz, for
+    instance 0.67, 0.61 and 0.40 against 0.09 for the means of map b. All seeds and both nulls agree.
+    Pre-movement alpha ranks first of 102 row halves in map b and seventh in map a. Delta after the keypress
+    ranks 15th and seventh, and the voltage row 45th and second.
+  deviations:
+  - The paper reads the map by eye; both summaries of O4 are run and agree.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
+    use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
+    claim's own.
+- claim: fig8ab-alpha-most-contacts
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig8ab-alpha-most-contacts
+  notes: Pre-movement alpha is above every beta box and the gamma box in both maps under every reading
+    and seed, with a peak of 0.78 against 0.64 in map a and 1.00 against 0.59 in map b. In map a delta
+    (0.91) and the voltage row (1.00) have higher peaks than alpha, so alpha is the most widespread of
+    the oscillations compared, not of all features.
+  deviations:
+  - The paper reads the map by eye; both summaries and both sets of boxes are run and agree.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
+    use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
+    claim's own.
+- claim: fig8ab-gamma-fewer-locations
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig8ab-gamma-fewer-locations
+  notes: Gamma is below beta in every map, reading and summary, for instance 0.15 against 0.42 for the
+    boxes in map b. All five seeds agree.
+  deviations:
+  - The paper reads the map by eye; both summaries and both definitions of gamma and beta are run and
+    agree.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
+    use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
+    claim's own.
+- claim: fig8cd-consistent-directions
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig8cd-consistent-directions
+  notes: All five directions hold in both maps and with both sets of boxes. In map c the share of positive
+    contacts is 0.27 for beta before the keypress, 0.66 and 0.72 for low and high beta after it, 0.80
+    for gamma and 0.96 for delta. Delta has the highest share of the seven boxes. All five seeds agree.
+  deviations:
+  - Both sets of boxes are run and agree.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
+    use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
+    claim's own.
+- claim: fig8cd-alpha-mixed-direction
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig8cd-alpha-mixed-direction
+  notes: The share of positive contacts in pre-movement alpha is 0.485 in map c and 0.553 in map d, closer
+    to 0.5 than any of the boxes compared, under every seed. By the one third rule, alpha increases in
+    124 significant contacts and decreases in 90, and the increases lie in 20 labels and the decreases
+    in 18. The range of 0.4 to 0.6 is an assumption. Over the seeds the share is 0.485 to 0.550 in map
+    c and 0.523 to 0.577 in map d. Question for the paper's authors, how near to equal is about as many?
+  deviations:
+  - Assumed that about as many means a share between 0.4 and 0.6. The paper gives no range.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
+    use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
+    claim's own.
+  assumed: true
+- claim: fig8ef-beta-gamma-highest-accuracy
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig8ef-beta-gamma-highest-accuracy
+  notes: Beta and gamma are above alpha in both maps under every reading, but by little. For the bands
+    over the whole epoch map e gives 0.738 for alpha, 0.742 for beta and 0.758 for gamma, and map f 0.730,
+    0.737 and 0.790. The paper gives no test. Under seed 4 readings (b) and (c) are partially reproduced;
+    under the others all three readings are reproduced.
+  deviations:
+  - Three readings of the windows are run, as the paper gives none; they agree at the claim's seed.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
+    use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
+    claim's own.
+  seed_sensitive: true
+- claim: fig9-beta-desynchronization-frontal
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig9-beta-desynchronization-frontal
+  notes: Among significant contacts a beta decrease before the keypress is found in 7 sensorimotor and
+    8 inferior frontal contacts, and in 1 contact of the superior frontal label or 5 with the middle frontal
+    labels. Every reading and seed gives contacts in all three groups, and so does any choice between
+    several labels (at least 5, 7 and 1). The superior frontal label rests on one contact of Subject 9,
+    and the rostral middle frontal contacts are all from Subject 1.
+  deviations:
+  - Superior frontal is read in two ways; both agree.
+  - The label is the closest gray matter label within 2 mm in the patient (Methods, Electrode localization).
+    The code's choice by distance on the template brain is not run, as the template is not in the dataset.
+    The fewest and most contacts any choice could give are shown in the cell sanity-label-choice and do
+    not change the outcome.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
+    use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
+    claim's own.
+- claim: fig9-gamma-more-frontal-less-temporal
+  outcome: partially_reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig9-gamma-more-frontal-less-temporal
+  notes: Gamma is more frontal than the beta decrease (8 of 19 labelled contacts against 15 of 46,
+    0.42 and 0.33), but it is not less temporal (5 of 19 against 10 of 46, 0.26 and 0.22). Every
+    reading gives this at the claim's seed. By seed, the readings with sensorimotor contacts apart
+    from frontal give partially reproduced under all five. The readings that count them as frontal,
+    where the difference is small (0.53 and 0.48), give partially reproduced under seeds 0, 1 and 2
+    and not reproduced under seeds 3 and 4, so the outcome is marked seed_sensitive. The two measures
+    always order gamma and beta alike, as the second is the first divided by a constant of the lobe.
+    The numbers are small, and 23 of the 30 gamma contacts are from Subject 2. With gamma at 70 to 140
+    Hz, or with all contacts, the outcome is the same.
+  deviations:
+  - The paper gives no measure and no lobe lists; both measures and all lobe readings are run and agree
+    at the claim's seed.
+  - Beta desynchronization is taken as the comparison, as the criterion says.
+  - The label is the closest gray matter label within 2 mm in the patient (Methods, Electrode localization).
+    The code's choice by distance on the template brain is not run, as the template is not in the dataset.
+    The fewest and most contacts any choice could give are shown in the cell sanity-label-choice and do
+    not change the outcome.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
+    use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
+    claim's own.
+  seed_sensitive: true
+- claim: fig9-alpha-distribution
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig9-alpha-distribution
+  notes: Alpha changes before the keypress in 48 prefrontal, 8 sensorimotor, 5 middle temporal, 19 subcortical
+    and 7 parietal significant contacts. Every reading and seed finds contacts in all five groups, and
+    so does any choice between several labels. Over all 925 contacts the sensorimotor ones are mostly
+    decreases, the prefrontal ones mostly increases.
+  deviations:
+  - Both lobe lists and both readings of mid-temporal are run and agree.
+  - The label is the closest gray matter label within 2 mm in the patient (Methods, Electrode localization).
+    The code's choice by distance on the template brain is not run, as the template is not in the dataset.
+    The fewest and most contacts any choice could give are shown in the cell sanity-label-choice and do
+    not change the outcome.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
+    use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
+    claim's own.
+- claim: fig9-erp-distribution
+  outcome: partially_reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig9-erp-distribution
+  notes: Four of the six combinations occur. Frontal areas have both signs (9 positive, 4 negative), parietal
+    areas have one negative and no positive contact, and superior temporal cortex has three positive and
+    no negative. Counting postcentral as parietal adds no positive contact. Under one other seed the single
+    parietal contact is lost and only three combinations occur. By seed, 4, 4, 3, 4 and 4 of the six combinations
+    occur. With the labels the code's function finds, two positive contacts are parietal and five combinations
+    occur, the same outcome.
+  deviations:
+  - The lobe lists are not in the paper; both of O2 are run and agree.
+  - The label is the closest gray matter label within 2 mm in the patient (Methods, Electrode localization).
+    The code's choice by distance on the template brain is not run, as the template is not in the dataset.
+    The fewest and most contacts any choice could give are shown in the cell sanity-label-choice and do
+    not change the outcome.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
+    use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
+    claim's own.
+  seed_sensitive: true
+- claim: fig9-delta-almost-all-areas
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig9-delta-almost-all-areas
+  notes: Delta increases in 28 of the 31 labels (90%) that have any feature, when all 925 contacts are
+    used, which just reaches the 90% assumed. All seeds agree. The labels without an increase include
+    precentral, with 9 contacts; the other labels with five or more contacts all have one. Of all sampled
+    labels, 26 of 32 (81%) have an increase in a significant contact and 28 of 32 (88%) in any contact;
+    of the labels with any feature, 26 of 29 (just under 90%) and 28 of 31. Question for the paper's authors,
+    which areas are meant by almost all, and out of how many?
+  deviations:
+  - Assumed that almost all means at least 90%. The paper gives no number, and the best reading passes
+    by less than one label.
+  - The label is the closest gray matter label within 2 mm in the patient (Methods, Electrode localization).
+    The code's choice by distance on the template brain is not run, as the template is not in the dataset.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
+    use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
+    claim's own.
+  assumed: true
+- claim: fig10-distinct-anatomy-per-feature
+  outcome: reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig10-distinct-anatomy-per-feature
+  notes: No two of the nine features have the same set of labels, under both readings, all seeds and with
+    gray matter only. The test is weak. The median overlap (Jaccard) between two features is 0.43 and
+    the highest 0.78, between the delta and the alpha increase.
+  deviations:
+  - The paper reports no test; the criterion's rule is that no two columns are the same.
+  - The label is the closest gray matter label within 2 mm in the patient (Methods, Electrode localization).
+    The code's choice by distance on the template brain is not run, as the template is not in the dataset.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
+    use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
+    claim's own.
+- claim: fig11-cue-locked-more-smeared
+  outcome: partially_reproduced
+  notebook: reproduce_rockhill_2023.ipynb
+  output: claim:fig11-cue-locked-more-smeared
+  notes: At half the map's maximum the cue map is no wider in time than the movement map (445.8
+    against 446.5 samples per row), and at half of each row's maximum it is slightly wider, 769
+    against 756. By the first measure it is wider in 8 and narrower in 8 of the 16 rows, by the second
+    wider in 10 and narrower in 6. Over 1 to 30 Hz it is wider by both measures, by 7.5 and 28.6
+    samples. By seed, cue minus movement in samples per row is -0.7, -15.4, -16.0, 95.5 and -29.9 by
+    measure (a) and 12.8, -2.8, -31.7, 0.3 and 30.3 by (b). One of the other four seeds gives
+    reproduced, one partially reproduced and two not reproduced. The verifier saw an earlier execution
+    in which the claim's seed gave 454 against 446 by (a), which is reproduced. The difference between
+    the two executions is rounding, so the outcome is close to a tie. The measures are assumptions.
+    Question for the paper's authors, how was the temporal spread compared?
+  deviations:
+  - Assumed that smeared means more samples at or above half the maximum, of the map and of each row,
+    from 8 to 30 Hz. The paper compares by eye.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - Maps, clusters and accuracies are shared by several claims, so the sign flips of the cluster test
+    use the seeds of fig8-svm-clusters-agree and the splits those of fig3-accuracy-above-null, not this
+    claim's own.
+  assumed: true
+  seed_sensitive: true
+- claim: bipolar-reference-similar-count
+  outcome: reproduced
+  notebook: bipolar_reference.ipynb
+  output: claim:bipolar-reference-similar-count
+  notes: With a bipolar reference 258 of 769 channels (33.6%) are significant, against 343 of 925
+    (37.1%) with the average reference. The percentage is 9.5% lower, just within the 10% allowed, and
+    6.2% lower with the excluded contacts kept. The count is 24.8% lower, as there are fewer channels.
+    Over the five splits the percentage differs by -9.5, -9.2, +0.4, -26.1 and +1.5%, so split 3 gives
+    not reproduced and the others reproduced. With the excluded contacts kept it differs by -6.2,
+    -9.8, -0.5, -26.5 and +0.2%, with the same five outcomes. The main notebook has 344 with the
+    average reference, because it computes the inner products between epochs over four kinds of epoch
+    at once and this one over three, which rounds differently. The tolerance is an assumption.
+    Question for the paper's authors, how many channels were significant with the bipolar reference,
+    and out of how many?
+  deviations:
+  - Assumed that similar means within 10% of the average reference's count or percentage. The paper gives
+    no numbers.
+  - Trials are rejected with the average reference in both analyses.
+  - Trials with the wrong key or no key are excluded, as the Methods (Task) say. The published code and
+    its stored results keep them.
+  - The randomized PCA solver, which the code leaves unseeded, takes its random state from the seed of
+    fig3-accuracy-above-null. Seeds 1 to 4 change it together with the split.
+  - The split decides as M5 asks (random_state=99); splits 1 to 4 use the seeds of fig3-accuracy-above-null.
+  assumed: true
+  seed_sensitive: true
+findings:
+- kind: metadata_error
+  severity: major
+  notebook: reproduce_rockhill_2023.ipynb
+  output: finding-correct-column
+  statement: In sub-1_task-SlowFast_beh.tsv the column `correct` is 1 when the right arrow key was pressed
+    and 0 when the left one was, whatever the arrow. None of the 137 left trials answered with the right
+    key in time is marked correct, and all 138 right trials are. The columns `keypressed` and `left_or_right`
+    show the error. In the other seven patients `correct` means the right key pressed before the arrow
+    disappeared, so late presses count as wrong; the description does not say so.
+- kind: metadata_error
+  severity: major
+  notebook: reproduce_rockhill_2023.ipynb
+  output: finding-no-press
+  statement: Trials without a key press have a response time of 0 in the behavioral tables (1, 12, 8,
+    7 and 72 trials in Subjects 2, 5, 9, 10 and 11), and 27 of them have a `Response` event in events.tsv
+    at the sample of the Go Cue, although nothing was pressed. Averages of the response time and epochs
+    around `Response` include them unless they are removed. Trials with a wrong key are not marked in
+    events.tsv. In Subject 11 the last 72 trials have no key recorded and no reason given; a comment in
+    the paper's code says the patient's hands were on the wrong keys.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_rockhill_2023.ipynb
+  output: finding-stored-components
+  statement: The authors' stored results (derivatives/analysis_data) were made with 46 principal components
+    and hold 978 contacts, where the paper states 50 and 979. The 46 components explain 59.0 +/- 12.4%
+    of the variance, against 60.2 +/- 11.8% in the paper.
+- kind: data_missing
+  severity: minor
+  notebook: reproduce_rockhill_2023.ipynb
+  output: finding-unlocated-channels
+  statement: Channels typed SEEG and marked good have no entry in the electrode files (LOFC10 of Subject
+    1; C127 and C128 of Subjects 5, 9 and 10), and LAH10 of Subject 10, a bad channel, is listed without
+    coordinates.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_rockhill_2023.ipynb
+  output: finding-recording-metadata
+  statement: The recording descriptions (ieeg.json) give n/a for the reference, the power line frequency,
+    the manufacturer and the filters of all eight recordings.
+- kind: code_mismatch
+  statement: The Methods (Task) say that trials with the wrong button or no response were excluded. The
+    published code does not exclude them, the epoch counts of the stored results include them, and the
+    Events Used of Table 1 equal the number of trials with photodiode timing in all eight patients. They
+    are 4 to 23 trials per patient too many by the Methods' own rule. On the code's trials 42.3% of contacts
+    are significant, close to the paper's 41.5%; without these trials 37.2% are.
+- kind: paper_inconsistency
+  statement: Table 1 gives Subject 11 a mean response time of 0.595 s. That is the mean over 225 rows,
+    72 of which have no key press and a response time of 0; over the 153 trials with a key, to which the
+    published code cuts this patient, it is 0.875 s. Table 1 also gives Subject 5 12 missed trials and
+    291 events used of 300, although missed trials are said to be excluded.
+- kind: paper_inconsistency
+  statement: The paper states 979 contacts, a t-test with 977 degrees of freedom (978 contacts) and the
+    same test with 924 (925 contacts), and does not explain the difference. In the files 979 contacts
+    are localized, one of them (LAH10 of Subject 10) is a bad channel, and the code leaves out 53 of the
+    remaining 978 as epileptogenic (params.EXCLUDE_CH), which the paper does not mention.
+- kind: methods_unavailable
+  statement: Questions for the authors on the CSP analysis (Figure 6). By what rule was a band important
+    in a patient, or a patient not classified effectively? Which five patients are meant for beta, and
+    which four for alpha? With an AUC of at least 0.75 as the rule, four and five are found here, and
+    five and four in the stored scores.
+- kind: methods_unavailable
+  statement: Questions for the authors on comparisons made by eye. What was meant by almost exact correspondence
+    (Figure 8, left and right columns), nearly identical features (CSP and SVM), about as many areas (alpha),
+    almost all areas (delta), more temporally smeared (Figure 11), and a similar number of contacts with
+    a bipolar reference, and what were the numbers for the last?
+- kind: methods_unavailable
+  statement: Questions for the authors on trials and thresholds. Which trials entered the classification,
+    all those with photodiode timing, as the code has it, or only those with the right key? Was the key
+    to be pressed within the cue period, as the legend of Figure 1 says? Was the null threshold of the
+    SVM coefficients taken at each time-frequency point, as the Results say, or over all points, as the
+    code does?
+- kind: methods_unavailable
+  statement: Question for the authors on the number of principal components. The stored search (n_components_dist.npz)
+    has its maximum at 46, and the stored analysis used 46, where the paper states 50. Does the 50 come
+    from another run? In the stored search the smoothed accuracy is within 0.01 of its maximum from 12
+    to 157 components.
+verifications:
+- date: 2027-01-02
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebooks with the conclusion cells and the summary removed, the
+    helper module and the claims file, with the paper. The verifier decided each outcome from the printed
+    outputs. All 35 were those of the record at that time, but it did not accept too_large as the reason
+    for blocking pca-optimal-components. It compared the SVM with scikit-learn, the cluster test with
+    MNE and the AUC with scikit-learn on synthetic data, compared the parameters with the linked code,
+    and found no leakage. It did not download the dataset or re-run the notebooks, and had no figures.
+    Where it asked for outputs that could be made, they were added (the component search, the solver's
+    effect over all contacts, the contacts with more than one label, the agreement of electrode positions).
+    The template brain's segmentation is not in the dataset, so the code's choice of label is bounded
+    and not run. Cell numbers in its reasons are those of the stripped copy. In the response to round
+    1 the PCA was changed from exact components to the randomized solver of M5, which moved most numbers
+    a little and two outcomes. The bipolar notebook now uses one linear-algebra thread per process, as
+    the main one did. Its report is transcripts/rockhill-2023/verifier-1-report.md.
+  results:
+  - claim: contacts-analyzed
+    agrees: true
+    outcome: reproduced
+    reason: 978 contacts against 979 (tolerance 9.79), mean 122.25, SD 2.31. Without the excluded contacts
+      there are exactly 925 (cell 17). (Problem 9) O1 in the claims file explains 925 as 979 - 54. One
+      excluded contact, sub-12_LSTGPH6, is already a bad channel, and sub-10_LAH10 is bad and has no position.
+      The actual arithmetic is 978 - 53 = 925.
+    response: No change. The count of 978 less 53 is in the output and in the findings. It explains the
+      code and does not bear on a reading of the paper, so no question was asked.
+  - claim: table1-response-times
+    agrees: true
+    outcome: partially_reproduced
+    reason: Readings (a), (b) and (c) each give 7 of 8. Subject 11 is 0.875 s against 0.595 s. Only the
+      all-rows variant, which does not decide, gives 8 of 8 (cell 19). (Problem 6) The criterion calls
+      reading (a) "all trials with a response time, as the code has it". The code averages every row,
+      including no-key rows stored as RT 0. The published mean therefore comes from rows with no response.
+      This is worth reporting to the authors.
+    response: No change of outcome. The conclusion now says what the code averages, the finding on Table
+      1 names the code's cut, and a question for a reader is in questions/rockhill-2023.yaml.
+  - claim: table1-task-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a) gives 8 of 8 within 1 point, and the missed-trial counts match (cell 21).
+    response: No change.
+  - claim: table1-events-used
+    agrees: true
+    outcome: reproduced
+    reason: 8 of 8 are within 10% under both readings (cell 23).
+    response: No change.
+  - claim: pca-optimal-components
+    agrees: false
+    outcome: blocked
+    reason: No output exists. "Too large" is not supported (see B1). (Problem 1) The stated reason is
+      a scheduling limit and not a size limit. The code's own draw could have been run, and the archive
+      also holds the authors' own search, which is never opened.
+    response: Changed from blocked to not_reproduced. The search was run in a new notebook, component_search.ipynb,
+      with every number of components for the claim's draw and every third under four more seeds.
+      The maximum is outside the tolerance (the number is in the notes). The authors' stored search
+      is opened and its maximum recomputed (46). The outcome
+      is new and was not seen by the verifier.
+  - claim: pca-variance-explained
+    agrees: true
+    outcome: reproduced
+    reason: 60.6 ± 11.7% for 925 contacts and 61.2 ± 12.0% for 978, against 60.2 ± 11.8% (cell 25).
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds.
+  - claim: fig3-accuracy-above-null
+    agrees: true
+    outcome: reproduced
+    reason: 0.615 against 0.508, t(924) = 30.0. For 978 contacts t(977) = 30.3. Both p < 0.001 (cell 27).
+      Subject 12 alone shows no effect (0.524 against 0.526). (Problem 10) The clock check does not verify
+      Subject 12. The notebook says so. Subject 12 adds 1 significant contact of 104.
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds.
+  - claim: fig3-significant-contacts
+    agrees: true
+    outcome: partially_reproduced
+    reason: 337 of 925 (36.4%) and 348 of 978 (35.6%), just below the 37.35% limit and far above 1%. The
+      null rate is 1.08% (cell 29). Fragile, see B2 and B3. (Problem 2) Exact PCA replaces the randomized
+      solver of M5, and its effect is checked on one contact only. The claim misses its tolerance by about
+      9 contacts of 925, so solver noise could change the outcome. (Problem 3) Excluding wrong-key and
+      no-key trials follows the Methods and M2, so the choice is legitimate. On the code's trials the
+      result is 378 of 925 (40.9%), within tolerance, and so are four of the five splits. The partial
+      outcome should be reported with this.
+    response: No change of outcome. The randomized solver of M5 is now the one used, written so that it
+      gives scikit-learn's result for the same random state (shown). The notebook gives the count for
+      all contacts under five random states of the solver on the paper's split (37.1 to 41.0%) and with
+      exact components (36.2%). The result is now 344 of 925 (37.2%), two contacts short of the tolerance.
+      The conclusion calls it fragile and gives the result on the code's trials (42.3%) and the match
+      of Table 1 to them.
+  - claim: fig3-accuracy-distribution-unimodal-skewed
+    agrees: true
+    outcome: reproduced
+    reason: Skewness is 0.60 and 0.63, dip test p is 0.96 and 0.99 (cell 31).
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds.
+  - claim: fig4-accuracy-by-lobe
+    agrees: true
+    outcome: reproduced
+    reason: Sensorimotor 0.821 > frontal 0.643 > temporal 0.590, with the same order in all four readings
+      (cell 33). Sensorimotor is only 12 contacts from 3 patients. (Problem 7) The code breaks ties between
+      labels by distance on the template brain. This variant was not run and this is not stated.
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds. The template is not in the dataset, so the code's choice cannot be
+      run. The record and the summary said so. The notebook now counts the contacts with more than one
+      gray matter label (144 of 925).
+  - claim: fig4-temporal-coverage-and-significance
+    agrees: true
+    outcome: reproduced
+    reason: 302 temporal contacts against 118 frontal and 12 sensorimotor, with the lowest mean. 73 of
+      285 are significant, p = 1.8e-78 (cell 35).
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds.
+  - claim: fig5-unlabelled-contacts
+    agrees: true
+    outcome: not_reproduced
+    reason: 41, 41 and 39 contacts, or 43, 43 and 41 with the code's voxel-centred distance. The lower
+      limit is 43.2 (cell 37). (Problem 11) Electrode positions are assumed to match the segmentation.
+      They come from the ACPC electrode table, while the code uses the positions in info.fif. No comparison
+      is shown.
+    response: No change of outcome. The comparison was added. The two sets of positions agree to 0.0000
+      mm in all eight patients.
+  - claim: fig6-csp-beta-five-patients
+    agrees: true
+    outcome: partially_reproduced
+    reason: O7 (a) gives 8 patients and (b) gives 4 (cell 40). (Problem 5) Seed 2 gives reproduced.
+    response: No change. The outcome was already marked seed_sensitive and assumed, and the notes give
+      the number under each seed.
+  - claim: fig6-csp-alpha-four-patients
+    agrees: true
+    outcome: partially_reproduced
+    reason: O7 (b) gives 5 patients, not 4. Subject 10 is alpha-only, as claimed (cell 42). (Problem 5)
+      Seeds 1 and 3 give reproduced.
+    response: No change. The outcome was already marked seed_sensitive and assumed, and the notes give
+      the number under each seed.
+  - claim: fig6-csp-subjects-11-12-not-classified
+    agrees: true
+    outcome: reproduced
+    reason: Under O7 (b) exactly Subjects 11 and 12 have no cell at 0.75. Under (a) both exceed chance,
+      with 30 and 36 of 500 cells (cell 44).
+    response: No change.
+  - claim: fig6-csp-svm-correlation
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.932, p = 7.5e-4 for set (a). r = 0.938, p = 5.6e-4 for set (b) (cell 46).
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds.
+  - claim: fig6-csp-features-match-svm
+    agrees: true
+    outcome: partially_reproduced
+    reason: r = 0.832 with map a and 0.910 with map b. Both would need 0.9 (cell 50).
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds.
+  - claim: fig7-sub1-lpm1
+    agrees: true
+    outcome: reproduced
+    reason: All five parts hold. The accuracy rank is 7 and the label is white matter (cell 54).
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds.
+  - claim: fig7-sub5-rpls4
+    agrees: true
+    outcome: reproduced
+    reason: Negative beta clusters cover 0.70 before and 0.81 after. Gamma is positive in all four windows.
+      Labels are precentral and pars opercularis (cell 56).
+    response: No change of outcome or of the cluster results. The coefficient map now rests on the randomized
+      PCA.
+  - claim: fig7-sub10-lacing6
+    agrees: true
+    outcome: reproduced
+    reason: Alpha is positive in 0.74 and 0.55 of the two boxes, delta in 0.95 before and 0.53 after (cell
+      58). The label is rostral middle frontal, not cingulate.
+    response: No change of outcome or of the cluster results. The coefficient map now rests on the randomized
+      PCA.
+  - claim: fig8-svm-clusters-agree
+    agrees: true
+    outcome: not_reproduced
+    reason: r = 0.814, 0.714 and 0.498, and the last is below 0.5. All five seeds agree (cell 60). Two
+      alternative readings give partial, see B4. (Problem 4) The third correlation is 0.498 against a
+      limit of 0.5. The pooled null quantile gives 0.540 and the 978 contacts 0.505, both partial. M7
+      makes the per-point quantile the main one, so I keep not_reproduced. "Almost exact" fails in every
+      reading.
+    response: Changed from not_reproduced to partially_reproduced. With the randomized solver that M5
+      names, the third correlation is 0.535 at the claim's seed with the per-point quantile, above the
+      0.5 of a partial result. The criterion is applied as written. The outcome is now marked seed_sensitive,
+      as three of the other four seeds give 0.429 to 0.464. Almost exact still fails in every reading.
+      The verifier's outcome was given on the earlier numbers.
+  - claim: fig8ab-delta-alpha-beta-prominent
+    agrees: true
+    outcome: reproduced
+    reason: Delta, alpha and beta exceed the range above 30 Hz in both maps and both summaries (cell 62).
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds.
+  - claim: fig8ab-alpha-most-contacts
+    agrees: true
+    outcome: reproduced
+    reason: Alpha is highest among the deciding boxes in every reading at seed 0 (cell 64). In map a,
+      delta and the evoked potential have higher peaks.
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds.
+  - claim: fig8ab-gamma-fewer-locations
+    agrees: true
+    outcome: reproduced
+    reason: Gamma is below beta in all eight comparisons (cell 66).
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds.
+  - claim: fig8cd-consistent-directions
+    agrees: true
+    outcome: reproduced
+    reason: All five directions hold in both maps and both box sets (cell 68).
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds.
+  - claim: fig8cd-alpha-mixed-direction
+    agrees: true
+    outcome: reproduced
+    reason: The positive share is 0.468 to 0.554 and is always the closest to 0.5 (cell 70).
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds.
+  - claim: fig8ef-beta-gamma-highest-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: Beta and gamma are above alpha in all readings. The smallest margin is 0.744 against 0.741
+      (cell 72). (Problem 5) Seed 3 gives partial.
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds. The conclusion and the notes name the one seed that now gives partial
+      (seed 4), and the outcome is marked seed_sensitive.
+  - claim: fig9-beta-desynchronization-frontal
+    agrees: true
+    outcome: reproduced
+    reason: 'Significant contacts: 7 sensorimotor, 8 inferior frontal, 1 superior frontal, or 5 with the
+      wider list (cell 76). (Problem 7) Claims that rest on single contacts, such as superior frontal
+      beta (n = 1), were not checked with the code''s choice between labels.'
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds. The notebook now gives the fewest and most contacts per group under
+      any choice between several labels. All three groups keep at least one.
+  - claim: fig9-gamma-more-frontal-less-temporal
+    agrees: true
+    outcome: partially_reproduced
+    reason: Frontal share is 0.40 against 0.33, as claimed. Temporal is 0.25 against 0.20, the wrong way
+      (cell 78). (Problem 8) The two measures are the same test, as measure (b) is measure (a) divided
+      by a constant per lobe. Also, 24 of the 31 significant gamma contacts come from Subject 2.
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds. The conclusion now says that the two measures cannot disagree, and
+      that 23 of the 30 gamma contacts are from Subject 2.
+  - claim: fig9-alpha-distribution
+    agrees: true
+    outcome: reproduced
+    reason: All five groups have contacts in every reading, at least 7 each (cell 80).
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds. Any choice between several labels leaves contacts in all five groups.
+  - claim: fig9-erp-distribution
+    agrees: true
+    outcome: partially_reproduced
+    reason: Four of six combinations occur. Parietal positive and superior temporal negative are empty
+      (cell 82). (Problem 5) Seed 2 gives not reproduced.
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds. The outcome was already marked seed_sensitive. With the labels of
+      the code's function five of the six combinations occur, the same outcome.
+  - claim: fig9-delta-almost-all-areas
+    agrees: true
+    outcome: reproduced
+    reason: 28 of 31 labels (90.3%) under one reading. The other three give 78 to 89% (cell 84).
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds.
+  - claim: fig10-distinct-anatomy-per-feature
+    agrees: true
+    outcome: reproduced
+    reason: 9 distinct columns of 9 under both readings (cell 86). A weak test, as the claims file says.
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds.
+  - claim: fig11-cue-locked-more-smeared
+    agrees: true
+    outcome: reproduced
+    reason: Cue against movement is 465 to 445 and 766 to 758 samples (cell 88). The differences are very
+      small. (Problem 5) Seed 2 gives not reproduced and seed 3 gives partial.
+    response: Changed from reproduced to partially_reproduced. With the randomized solver that M5 names,
+      the cue map is wider by measure (b) only. The outcome stays marked seed_sensitive, and the conclusion
+      gives the result of the other seeds. The verifier's outcome was given on the earlier numbers.
+  - claim: bipolar-reference-similar-count
+    agrees: true
+    outcome: reproduced
+    reason: The percentage differs by +4.6% (set a) and +2.6% (set b). The counts differ by -13.1% and
+      -13.8% (bipolar notebook, cell 6). (Problem 5) Split 2 gives partial and split 3 gives not reproduced.
+    response: No change of outcome. The numbers are new, as the PCA now uses the randomized solver of
+      M5 with the protocol's seeds. The percentage is now 9.5% below that of the average reference, just
+      within the 10%. The outcome was already marked seed_sensitive. One split gives not
+      reproduced and none partial.
+- date: 2027-01-02
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebooks, the helper module, the claims file and the record.
+    The verifier did not re-run anything and was not given docs/protocol.md or the questions file. It
+    opened all 40 images. It agreed with 33 of 35 outcomes. Its main problem was that some conclusions
+    quoted numbers from a different execution. The cause is that rounding in the linear algebra
+    differs between processors and changes single test trials. In response seeg.py fixes the kernels
+    for every machine, the accuracies, maps, clusters, CSP scores and component search were checked on
+    part of Subject 11 to be identical with and without the AVX-512 code of numpy, and the accuracies
+    of Subject 11 to be identical with the kernels of two processor types, everything was run again,
+    and every conclusion was checked against the new outputs. The conclusion of the bipolar notebook
+    was corrected after that run, from its outputs, and the notebook was executed once more by itself
+    with the same numbers. No outcome in the record changed. No finding is rated critical, and the
+    verifier would not raise any to it. It also checked the two major findings and called both ratings
+    right. It noted that the cell of finding 2 does not show that wrong-key trials are unmarked in
+    events.tsv, or the code comment about Subject 11's hands. These two are statements about a missing
+    column and about the paper's code, and no output was added for them. The sentence on recordings
+    deposited twice now rests on checksums, sizes and response times. Cell numbers are positions in
+    the notebooks, counted from 0. Its report is transcripts/rockhill-2023/verifier-2-report.md.
+  results:
+  - claim: contacts-analyzed
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. O1 explains 925 as 979 - 54. The files give 978 - 53 (cell
+      19). Bars on cut axes in cell 19.
+    response: No change of outcome. The plot now uses points. The arithmetic of O1 is put to a
+      reader in questions/rockhill-2023.yaml.
+  - claim: table1-response-times
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the other 33. table1-response-times calls reading (a) "as the code has it".
+      The code averages every row. Cell 22, reading (c) is missing from the plot.
+    response: No change of outcome. Reading (c) is in the plot. The question on the criterion was
+      already in questions/rockhill-2023.yaml.
+  - claim: table1-task-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: table1-events-used
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. The claims file's list of inconsistencies omits that Table
+      1's Events Used contradicts the stated exclusions. Cell 28, the legend covers the error bars of
+      Subjects 10 and 11.
+    response: No change of outcome. The legend is outside the plot. The omission is put to a reader
+      in questions/rockhill-2023.yaml.
+  - claim: pca-optimal-components
+    agrees: false
+    outcome: reproduced
+    reason: 'Printed output of component_search cell 6, "seed 0 (every number): reproduced, highest
+      at 54", inside 45 to 55. The plot title also says 54. My outcome is reproduced, seed-sensitive.
+      By seed the maximum is at 54, 67, 28, 67 and 46, so seeds 1 to 3 fail and seed 4 passes. It
+      needs seed_sensitive true. Thinned to every third number, seed 0 peaks at 43, which is outside
+      the tolerance. A likely cause is in seeg._leading. It draws the random start in the eigenvector
+      basis, and the signs of those vectors depend on the linear-algebra library. The seed then does
+      not fix the result on another machine. Drawing in trial coordinates, as _randomized does, would
+      remove this.'
+    response: Kept as not_reproduced, with the disagreement recorded. The verifier was right about
+      the cause. The random start is now drawn over the trials, as in _randomized and in scikit-learn,
+      and the linear-algebra kernels are fixed for every machine. The change was made before its
+      result was known. With it the claim's seed has its maximum at 58, outside the tolerance, and the
+      other four seeds at 73, 19, 28 and 40, also outside. The criterion therefore gives not
+      reproduced. As all five seeds agree, the outcome is not marked seed_sensitive, but the
+      conclusion, the summary, the README and the notes call it fragile. Every number in the
+      conclusion was rewritten from the new output.
+  - claim: pca-variance-explained
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig3-accuracy-above-null
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. Cell 35, Subject 12 "p = 0.74", printed 0.71 (cell 34). The
+      seed ranges in the record are off in the last digit.
+    response: No change of outcome. The text came from a run on a machine with other linear-algebra
+      kernels. With the kernels fixed the output is p = 0.74 and the ranges are those of the notes.
+  - claim: fig3-significant-contacts
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the other 33. Fragile, 344 of 925, two contacts short. Cell 38 says five
+      random states give 37.1 to 41.0%, three within tolerance, printed 36.9 to 38.8%, two within
+      (cell 37). Exact components 36.2%, printed 36.4%. 407 contacts (44.0%), 43.6% and 33.7%, printed
+      408 (44.1%), 43.5% and 33.8%.
+    response: No change of outcome. With the kernels fixed the output has the numbers of the text,
+      37.2, 38.6, 37.8, 37.1 and 41.0% for the five random states, three of them within tolerance,
+      36.2% for exact components, 407 contacts (44.0%), and 43.6 and 33.7% for the highest and lowest
+      split. The claim's seed still gives 344 of 925.
+  - claim: fig3-accuracy-distribution-unimodal-skewed
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. All assumptions are stated and reasonable. Cell 41 "p = 0.96
+      and 1.00", printed 0.92 and 1.00 (cell 40). In the record "dip test p 0.85 or more" should be
+      0.77 or more.
+    response: No change of outcome. With the kernels fixed the output is 0.96 and 1.00, and 0.85 is
+      the lowest p over the seeds.
+  - claim: fig4-accuracy-by-lobe
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig4-temporal-coverage-and-significance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. Cell 46 shows contact counts only, not accuracy or the
+      significant share.
+    response: No change of outcome. The plot now has all three parts of the criterion.
+  - claim: fig5-unlabelled-contacts
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with the other 33. Cell 49, 43 cannot be told from the 43.2 limit.
+    response: No change of outcome. The plot now shows points with their counts on a shorter axis.
+  - claim: fig6-csp-beta-five-patients
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the other 33. The weakest assumptions are the 0.75 CSP threshold and the
+      90% for delta. Cell 53, Subject 9 cannot be told from 0.75.
+    response: No change of outcome. The assumption stays, as stated in the deviations. The plot
+      gives each value, 0.7472 for Subject 9.
+  - claim: fig6-csp-alpha-four-patients
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the other 33. The weakest assumptions are the 0.75 CSP threshold and the
+      90% for delta. Bars on cut axes in cell 56.
+    response: No change of outcome. The plot now uses points.
+  - claim: fig6-csp-subjects-11-12-not-classified
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. The weakest assumptions are the 0.75 CSP threshold and the
+      90% for delta.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig6-csp-svm-correlation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. Cell 63 "p = 7.0e-04", printed 7.1e-04 (cell 62). The
+      difference is trivial.
+    response: No change of outcome. With the kernels fixed the output is 7.0e-04.
+  - claim: fig6-csp-features-match-svm
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the other 33. All assumptions are stated and reasonable.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig7-sub1-lpm1
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. Cell 72, the voltage row, which carries one of the five
+      parts, is too thin to read.
+    response: No change of outcome. The plot of each contact now has the voltage row as a trace of
+      its own, shaded where it is in a cluster.
+  - claim: fig7-sub5-rpls4
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The plot has the voltage row as a trace of its own.
+  - claim: fig7-sub10-lacing6
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The plot has the voltage row as a trace of its own.
+  - claim: fig8-svm-clusters-agree
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the other 33. Fragile, third correlation 0.534. Seeds 1, 2 and 4 would give
+      not reproduced. Cell 82 "0.535" and "0.429 to 0.464", printed 0.534 and 0.431 to 0.462 (cell
+      81). The differences are trivial. Cell 65, the boxes are not named.
+    response: No change of outcome. With the kernels fixed the output is 0.535 and 0.429 to 0.464.
+      The outcome was already marked seed_sensitive. The boxes are named in the maps.
+  - claim: fig8ab-delta-alpha-beta-prominent
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig8ab-alpha-most-contacts
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. Cell 88 "0.78 against 0.64 in map a", printed 0.65 (cell 87).
+      The difference is trivial.
+    response: No change of outcome. With the kernels fixed the output is 0.64.
+  - claim: fig8ab-gamma-fewer-locations
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig8cd-consistent-directions
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig8cd-alpha-mixed-direction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. All assumptions are stated and reasonable. Cell 96, the log
+      count axis starts above 1, so bins with one contact vanish. The deciding shares (0.485 and
+      0.553) are not shown.
+    response: No change of outcome. The count axis starts below 1, and a second panel shows the
+      shares that decide.
+  - claim: fig8ef-beta-gamma-highest-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. Cell 99, bars on a cut axis exaggerate margins as small as
+      0.004.
+    response: No change of outcome. The plot now uses points.
+  - claim: fig9-beta-desynchronization-frontal
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig9-gamma-more-frontal-less-temporal
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the other 33. Fragile, seeds 3 and 4 print "differ", with two of four
+      readings not reproduced. It is not marked seed_sensitive, and the summary says "yes" under "Same
+      under all five seeds". It should be marked or qualified. The two fig9-gamma measures cannot
+      disagree. Cell 109 shows counts, so gamma looks less frontal than beta (8 against 15). The claim
+      rests on shares (0.42 against 0.33), and the bar labels use a different denominator.
+    response: No change of outcome. It is marked seed_sensitive, and the conclusion, the summary and
+      the notes say which readings change. The plot shows the shares, labelled with their own counts.
+      The two measures are put to a reader in questions/rockhill-2023.yaml.
+  - claim: fig9-alpha-distribution
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig9-erp-distribution
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig9-delta-almost-all-areas
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. The weakest assumptions are the 0.75 CSP threshold and the
+      90% for delta, which passes at 28 of 31 labels.
+    response: No change of outcome. The assumption stays. The conclusion already says that the best
+      reading just reaches the 90% assumed.
+  - claim: fig10-distinct-anatomy-per-feature
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33.
+    response: No change of outcome. The conclusion was checked against the new outputs.
+  - claim: fig11-cue-locked-more-smeared
+    agrees: false
+    outcome: reproduced
+    reason: 'Printed output of main cell 124, "seed 0: reproduced", (a) cue 454 against movement
+      446, (b) 771 against 756. My outcome is reproduced, seed-sensitive. The margins are 8 and 15
+      samples. Seeds 1 and 2 give not reproduced, seed 3 reproduced and seed 4 partial. Cell 124 shows
+      both maps but not the spread per row, so the small difference that decides cannot be seen.'
+    response: Kept as partially_reproduced, with the disagreement recorded. The output the verifier
+      read came from a machine whose linear-algebra kernels round otherwise. Those kernels are now
+      fixed, and the choice was made before its effect on this claim was known. The claim's seed then
+      gives 445.8 against 446.5 samples by (a), so the cue map is not wider, and 769 against 756 by
+      (b). The criterion gives partially reproduced. The two executions differ by rounding only, so
+      the notes call the outcome close to a tie. It stays marked seed_sensitive. The plot now shows
+      the width of every row by both measures.
+  - claim: bipolar-reference-similar-count
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the other 33. Reproduced, at -6.3%. Split 3 gives partial. Cell 7 says 258
+      of 769 channels (33.6%), printed 268 (34.9%), 343 of 925, printed 344, and 9.5% and 6.2% lower,
+      printed 6.3% and 1.4%. Split 3 is partially reproduced and none is not reproduced. The plot has
+      no 10% band.
+    response: No change of outcome. With the kernels fixed the output is 258 of 769 channels (33.6%)
+      against 343 of 925 (37.1%), 9.5% lower, and 6.2% lower with the excluded contacts kept. Split 3
+      is at -26.1%, not reproduced, and the other four splits are reproduced. The main notebook gives
+      344 for the average reference, and the conclusion now says why the two differ. The plot has the
+      10% band.

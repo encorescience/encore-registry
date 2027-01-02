@@ -1,0 +1,1448 @@
+# Claims for Dabbagh et al. (2024), Imaging Neuroscience, "Reliability of task-based fMRI in the
+# dorsal horn of the human spinal cord", doi:10.1162/imag_a_00273, on OpenNeuro ds004926.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2027-01-01,
+# protocol as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The article as served by PubMed Central (PMC12290578, JATS flattened to text), in full,
+# with Table 1 and the figure legends, and the supplement (PDF, 8 pages: Supplementary Figures 1 to
+# 3, Supplementary Tables 1 to 4, Deviations from preregistration). No PDF of the article was
+# supplied, so its figures were not seen. The supplement is not in the text file. Its p-values and
+# intervals were read from the PDF, so the claims checker reports those it cannot find in the text
+# file.
+#
+# Code read. github.com/eippertlab/pain-reliability-spinalcord at commit
+# 9d49bcde22f80c3691aa7b75b794e964dfcc741a (2 commits after v1.1). It holds preprocessing, GLM,
+# masks, group tests, statistics, ICC, post hoc analyses and quality checks. It holds no printed
+# results. The dataset's data and files were not opened. Seen were its title, a one-line description
+# and the registry's catalogue entry for it (targets/openneuro.json, counts and sizes by file type).
+#
+# Data the paper used. 40 healthy volunteers (20 female, mean age 27.3, range 18 to 35), 2 sessions on
+# consecutive days, 5 runs per session. A run is 160 volumes (4 min 48 s) with 20 heat stimuli (1 s,
+# 48 C, left inner forearm, 11 to 13 s apart). The Reliability Run (TE 40 ms, TR 1800 ms) was measured
+# on both days on the same skin patch, and is used unless a claim says otherwise. The Combined Runs are
+# the four runs per day with TR 1800 ms (TE 25 to 55 ms, with the Reliability Run). The two runs with
+# shorter TR were not used. EPI of 16 axial slices (1 x 1 x 5 mm), C5 to C8; T2w at 0.8 mm. Also ECG,
+# respiration, skin conductance, pupil diameter, and one rating per run (0 to 100, 50 is pain
+# threshold). The code cuts every run to its first 160 volumes.
+# Participants left out, numbers from the code: ratings 3 and 31 (n = 38); SCR 16 and 39 (n = 38);
+# PDR 11, 13, 16, 22, 28 and 30 (n = 34); none for HPR or BOLD (n = 40).
+#
+# METHOD P, peripheral responses (Methods, Peripheral physiological data analysis). Epochs of -1 to
+# 10 s around each stimulus onset; one value per trial; mean of the 20 trials per participant and day.
+#   SCR: 100 Hz, low-pass 1 Hz, baseline at onset, maximum from 0 to 8 s.
+#   PDR: blinks removed with 100 ms either side, linear interpolation, 100 Hz, low-pass 4 Hz, baseline
+#     at onset, maximum from 0 to 4 s.
+#   HPR: each interbeat interval given to its following R-peak, linear interpolation at 10 Hz,
+#     second-order Butterworth band-pass 0.01 to 0.5 Hz, baseline the mean of the 5 s before onset,
+#     minimum from 0 to 8 s.
+#   Where the code differs from the Methods it is a variant: PDR window 0 to 8 s (02_pupil.py, for the
+#   across-day Reliability Run only; the Combined Runs and within-run code use 0 to 4 s); HPR at
+#   100 Hz and set to zero again at onset after the baseline step (03_heart.py). The code settles what
+#   the Methods leave out: intervals outside 0.5 to 1.6 s are dropped; the filter runs forward and
+#   backward. The code divides by the overall maximum, which changes no t, r or ICC.
+#   Open: the filter type and order for SCR and PDR. A standard zero-phase Butterworth is used.
+#
+# METHOD B, BOLD (Methods, fMRI data analysis). MP-PCA denoising; slice-wise motion correction in two
+# passes; segmentation; T2w to PAM50, then PAM50 to the mean EPI; FEAT with 2 mm FWHM SUSAN smoothing,
+# 100 s high-pass, heat onsets (1 s) convolved with a double-gamma HRF and its temporal derivative,
+# 33 slice-wise PNM regressors (32 cardiac, respiratory and interaction, 1 CSF), 2 slice-wise motion
+# regressors, and one regressor per outlier volume. The beta (cope1) and z maps are warped to PAM50
+# space (0.5 mm) with spline interpolation. Software: FSL 6.0.3, SCT 5.5 with its PAM50 template and
+# atlas.
+#   The code settles: no prewhitening (design.fsf); PNM orders 4, 4, 2 and 2; the moco parameters.
+#   Variant from the code: outlier volumes are those at 2 SD above the mean of dVARS or refRMS
+#   (m_03_MotionOutliers.m), where the Methods say 3 SD. The Methods' 3 SD is the main result.
+#   Manual steps (vertebral labels, some pontomedullary junction positions, one corrected mask)
+#   are in the code only in part; what is done in their place is to be stated.
+# MASKS (Methods, Masks; 02_Masks.sh). Segments in PAM50 z slices: C5 850 to 882, C6 819 to 849, C7 788
+# to 818, C8 756 to 787. Horns are every non-zero voxel of PAM50 atlas 34 (left dorsal), 35 (right
+# dorsal), 30 (left ventral) and 31 (right ventral). Quadrants split the PAM50 cord mask at x = 70 and
+# y = 70. In the code both halves keep the plane at 70, so midline voxels belong to two quadrants.
+# Dilated masks grow the cord mask by 6 voxels, slice by slice (Methods, Spatial specificity); the code
+# calls sct_maths -dilate 6 with no dimension or shape named, so the shape is open.
+# Printed sizes serve as a check: left dorsal horn C6 502, right ventral horn C6 719, dilated dorsal quadrants C6 5888, dilated ventral 6671.
+# GROUP TEST (Methods, Average and day-wise BOLD responses; 03_GroupLevel.sh). FSL randomise, one-sample
+# t-test on 40 beta maps, positive contrast, voxel-wise p, maps cut to z 763 to 876. The number of
+# permutations is not given; the code sets none, which is randomise's default of 5000. A printed
+# t(39) with a voxel count is read as the largest t in the mask.
+# ICC (Methods, Intraclass correlation coefficient). ICC(3,1) from Pingouin 0.5.3, with the bands of
+# Cicchetti (1994): below 0.4 poor, 0.4 to 0.59 fair, 0.6 to 0.74 good, 0.75 and above excellent. BOLD
+# measures per participant and day within a mask: peak (the largest value), top 10% (mean of voxels at
+# or above the 90th percentile, 05_StatsinPy.py), and average.
+#
+# Tolerances. For an ICC, the distance from the value to the nearer end of its printed 95% interval.
+# For other numbers, 10% of the value, except where a criterion gives a reason.
+#
+# Printed values that do not fit together (each is dealt with in its claim):
+#   - Combined Runs Dice 0.80 at corrected p < 0.05, against 94, 285 and 94 overlapping voxels, which
+#     give 2 x 94 / (94 + 285) = 0.50.
+#   - tSNR F(1,38), where 40 participants would give 39 error degrees of freedom.
+#   - Table 1 intervals for the dilated right ventral quadrant, 0.53 (0.02 to 0.58) and 0.45 (0.14 to
+#     0.46), for HPR, 0.77 (0.55 to 0.85), and Supplementary Table 2 for PDR, 0.19 (-0.16 to 0.81),
+#     are lopsided in a way the other intervals are not.
+#   - The Results find no active voxels in the ventral horns of C6; the Discussion (Spatial specificity,
+#     paragraph 1) says smaller numbers were seen in all horns of that segment.
+#   - The Methods give the group Dice thresholds as 0.01 and 0.5; the Results and the code use 0.05.
+schema_version: 2
+paper: doi:10.1162/imag_a_00273
+claims:
+- id: ratings-painful
+  statement: Participants rated the heat stimuli as clearly painful, with a mean intensity of 71.7
+    (SD 12.1, n = 38) across both days, above the pain threshold of 50.
+  source: Results, Behavioral and physiological responses, paragraph 1; Figure 2, left
+  quote: Across both days, the participants reported an average stimulus intensity of 71.7 ( Fig. 2 ,
+    left, n = 38, SD = 12.1), indicating that the employed heat stimuli were perceived as clearly
+    painful
+  expected:
+  - quantity: mean rating across both days
+    value: 71.7
+    tolerance: 2.0
+    unit: NRS points
+  - quantity: SD of ratings across participants
+    value: 12.1
+    tolerance: 1.21
+    unit: NRS points
+  criterion: Each participant's two Reliability Run ratings are averaged (04_rating.py), then the mean
+    and SD are taken over the 38 participants. Reproduced when both are within tolerance and the
+    mean is above 50. The tolerance of the mean is its standard error, 12.1 over the square root of 38.
+- id: fig2-physiological-responses
+  statement: The heat stimuli evoked robust autonomic responses, seen in skin conductance, pupil
+    dilation and heart period.
+  source: Results, Behavioral and physiological responses, paragraph 1; Figure 2, right
+  quote: This subjective percept was accompanied by robust physiological changes ( Fig. 2 ), as
+    evidenced in skin conductance responses (SCR), pupil dilation responses (PDR), and heart period
+    responses (HPR)
+  criterion: Method P epochs, averaged over trials, days and then participants, with the standard error
+    over participants, as Figure 2 shows them. The paper reports no test for this finding, so how
+    "robust" is judged is open, and the figure's own display is used. Reproduced when, for each
+    measure, the mean trace at its extreme inside the Methods' window (SCR maximum 0 to 8 s, PDR
+    maximum 0 to 4 s, HPR minimum 0 to 8 s) differs from zero in that direction by more than the
+    standard error. Partially reproduced when this holds for one or two of the three. The size in
+    standard errors is reported.
+- id: fig2-responses-similar-across-days
+  statement: Ratings, skin conductance, pupil dilation and heart period responses did not differ
+    between the two days.
+  source: Results, Behavioral and physiological responses, paragraph 1; Figure 2
+  quote: similar responses when compared across days (t rating (37) = 0.15, p rating = 0.88; t SCR
+    (37) = 0.86, p SCR = 0.39; t PDR (33) = 0.67, p PDR = 0.51; t HPR (39) = 0.48, p HPR = 0.63
+  statistics:
+  - about: ratings, Day 1 against Day 2
+    test: paired two-sided t-test
+    statistic: t(37) = 0.15
+    p: 0.88
+    n: 38 participants
+  - about: SCR, Day 1 against Day 2
+    test: paired two-sided t-test
+    statistic: t(37) = 0.86
+    p: 0.39
+    n: 38 participants
+  - about: PDR, Day 1 against Day 2
+    test: paired two-sided t-test
+    statistic: t(33) = 0.67
+    p: 0.51
+    n: 34 participants
+  - about: HPR, Day 1 against Day 2
+    test: paired two-sided t-test
+    statistic: t(39) = 0.48
+    p: 0.63
+    n: 40 participants
+  criterion: A claim of absence, judged on the paper's test, a paired two-sided t-test between days of
+    the Method P value per participant and day (Methods, HPR, SCR and PDR), and of the rating
+    (01_ICC.py). Threshold 0.05, the alpha of the code. Reproduced when none of the four has
+    p < 0.05; partially reproduced when one does; not reproduced when two or more do. The mean
+    difference is given for each.
+- id: fig3-average-response
+  statement: Averaged across days, heat evoked a significant BOLD response in the ipsilateral (left)
+    dorsal horn of spinal segment C6 (t(39) = 4.51, corrected p = 0.002, 61 voxels).
+  source: Results, BOLD responses, Amplitudes, paragraph 1; Figure 3
+  quote: Averaged across days, we observed a significant response in the ipsilateral dorsal horn in
+    spinal segment C6 (t(39) = 4.51, p corr = 0.002, 61 suprathreshold voxels
+  statistics:
+  - test: one-sample t-test, voxel-wise permutation (FSL randomise)
+    statistic: t(39) = 4.51
+    p: 0.002
+    corrected: family-wise error over the left dorsal horn mask of C6
+    n: 40 participants
+  expected:
+  - quantity: largest t in the left dorsal horn of C6, average of both days
+    value: 4.51
+    tolerance: 0.45
+  - quantity: voxels with corrected p < 0.05, average of both days
+    value: 61
+    tolerance: 6.1
+    unit: voxels
+  criterion: Method B; each participant's two beta maps are averaged, then the group test is run in the
+    left dorsal horn mask of C6. Reproduced when at least one voxel has corrected p < 0.05 and both
+    values are within tolerance; partially reproduced when a voxel is significant and a value is
+    outside; not reproduced when no voxel is significant.
+- id: fig3-daywise-responses
+  statement: The response in the left dorsal horn of C6 was significant on each day separately, with 2
+    voxels on Day 1 (t(39) = 3.58, corrected p = 0.035) and 48 on Day 2 (t(39) = 4.50, corrected p =
+    0.0018).
+  source: Results, BOLD responses, Amplitudes, paragraph 1; Figure 3
+  quote: we also observed significant responses for each day separately (t day1 (39) = 3.58, p corr =
+    0.035, 2 suprathreshold voxels; t day2 (39) = 4.50, p corr = 0.0018, 48 suprathreshold voxels)
+  statistics:
+  - about: Day 1
+    test: one-sample t-test, voxel-wise permutation (FSL randomise)
+    statistic: t(39) = 3.58
+    p: 0.035
+    corrected: family-wise error over the left dorsal horn mask of C6
+    n: 40 participants
+  - about: Day 2
+    test: one-sample t-test, voxel-wise permutation (FSL randomise)
+    statistic: t(39) = 4.50
+    p: 0.0018
+    corrected: family-wise error over the left dorsal horn mask of C6
+    n: 40 participants
+  expected:
+  - quantity: largest t in the left dorsal horn of C6, Day 1
+    value: 3.58
+    tolerance: 0.36
+  - quantity: voxels with corrected p < 0.05, Day 1
+    value: 2
+    tolerance: 0.2
+    unit: voxels
+  - quantity: largest t in the left dorsal horn of C6, Day 2
+    value: 4.5
+    tolerance: 0.45
+  - quantity: voxels with corrected p < 0.05, Day 2
+    value: 48
+    tolerance: 4.8
+    unit: voxels
+  criterion: As fig3-average-response, with the 40 beta maps of each day. Reproduced when both days have
+    a voxel with corrected p < 0.05 and all four values are within tolerance; partially reproduced
+    when both days are significant and a value is outside, or when one day only is significant; not
+    reproduced when neither is.
+- id: fig3-no-overlap-across-days
+  statement: No voxel of the left dorsal horn of C6 was significant on both days, so the Dice
+    coefficient of the corrected group maps was 0.
+  source: Results, BOLD responses, Amplitudes, paragraph 1; Figure 3; Results, fMRI spatial consistency
+  quote: When comparing the spatial pattern of active voxels (at a threshold of p < 0.05 corrected) for
+    Day 1 and Day 2, there was no overlap
+  depends_on:
+  - fig3-daywise-responses
+  expected:
+  - quantity: voxels with corrected p < 0.05 on both days
+    value: 0
+    tolerance: 0
+    unit: voxels
+  criterion: The binary maps of corrected p < 0.05 of the two days are multiplied (Methods, Average and
+    day-wise BOLD responses). Reproduced when the product is empty while each day has a significant
+    voxel; not reproduced when any voxel overlaps. If a day has no significant voxel the overlap is
+    empty by construction and the claim cannot be decided.
+- id: fig3-day1-more-caudal
+  statement: The active voxels of Day 1 lay consistently more caudal within segment C6 than those of Day
+    2, although the same skin patch was stimulated.
+  source: Results, BOLD responses, Amplitudes, paragraph 1; Figure 3, sagittal view
+  quote: with the active voxels of Day 1 being located consistently more caudal in segment C6 compared
+    with the active voxels of Day 2
+  depends_on:
+  - fig3-daywise-responses
+  criterion: Voxels with corrected p < 0.05 in the left dorsal horn of C6 on each day, compared by PAM50 z
+    coordinate (a lower z is more caudal). "Consistently" is read as every Day 1 voxel lying below
+    every Day 2 voxel. Reproduced when that holds; partially reproduced when only the median z of Day
+    1 is lower; not reproduced otherwise. The paper reports no test.
+- id: fig4-segment-order
+  statement: Of the voxels active at uncorrected p < 0.001 in the across-day average, most lay in
+    segment C5 (1140), then C6 (674), C7 (604) and fewest in C8 (62).
+  source: Results, Entire spinal cord, paragraph 1; Figure 4; Supplementary Table 1, Average
+  quote: The highest number of voxels that survived thresholding was located in spinal cord segment C5,
+    followed by C6 and C7, with C8 holding the lowest number of suprathreshold voxels
+  expected:
+  - quantity: active voxels in C5
+    value: 1140
+    tolerance: 114
+    unit: voxels
+  - quantity: active voxels in C6
+    value: 674
+    tolerance: 67.4
+    unit: voxels
+  - quantity: active voxels in C7
+    value: 604
+    tolerance: 60.4
+    unit: voxels
+  - quantity: active voxels in C8
+    value: 62
+    tolerance: 6.2
+    unit: voxels
+  criterion: Method B; group test on the across-day average within the PAM50 cord mask, uncorrected voxel
+    p < 0.001 (Methods, Spatial specificity), voxels counted per segment. Two readings of the count are
+    (a) the sum of the four quadrants, as the code has it, where voxels on the shared midline planes
+    count more than once; (b) each voxel of the cord mask once, as the legend of Figure 4 words it.
+    02_CordQuadrants.py sets 0.001 and then overwrites it with 0.1; the paper's 0.001 is
+    used. Reproduced when, under one reading, the order C5, C6, C7, C8 holds and the counts are within
+    tolerance; partially reproduced when the order holds and a count is outside.
+- id: fig4-c6-c5-left-dorsal
+  statement: Spatial specificity was highest in C6 and next in C5. In both, the majority of active
+    voxels lay in the left dorsal quadrant (61.3% and 50.1%), fewer in the right dorsal (38.4% and
+    34.5%) and few in the ventral quadrants.
+  source: Results, Entire spinal cord, paragraph 1; Figure 4; Supplementary Table 1, Average
+  quote: In both segments, the majority of active voxels were concentrated in the left dorsal quadrant,
+    and a smaller number of active voxels were found in the right dorsal quadrant, with a relatively
+    small percentage of active voxels observed in the ventral region
+  expected:
+  - quantity: active C6 voxels in the left dorsal quadrant
+    value: 61.3
+    tolerance: 6.13
+    unit: "%"
+  - quantity: active C6 voxels in the right dorsal quadrant
+    value: 38.4
+    tolerance: 3.84
+    unit: "%"
+  - quantity: active C5 voxels in the left dorsal quadrant
+    value: 50.1
+    tolerance: 5.01
+    unit: "%"
+  - quantity: active C5 voxels in the right dorsal quadrant
+    value: 34.5
+    tolerance: 3.45
+    unit: "%"
+  criterion: Voxels as in fig4-segment-order, as percentages of the segment's active voxels, with the
+    quadrants of 02_Masks.sh and the total of either reading there. Specificity is read as the left
+    dorsal share, since the Results take it from the percentages. Reproduced
+    when, in both segments, the left dorsal share is the largest, the right dorsal share is second and
+    the two ventral shares together are the smallest, when the left dorsal share of C6 exceeds that of
+    C5 and the share of C5 exceeds those of C7 and C8, and when the values are within tolerance.
+    Partially reproduced when the left dorsal share is the largest in both segments but another part fails.
+- id: fig4-c7-c8-elsewhere
+  statement: In C7 the active voxels lay mostly in the right ventral quadrant (45.4%) and in C8 in the
+    right dorsal quadrant (56.5%).
+  source: Results, Entire spinal cord, paragraph 1; Figure 4; Supplementary Table 1, Average
+  quote: Conversely, the above-threshold voxels in C7 were mostly located in the right ventral quadrant,
+    and in spinal segment C8 in the right dorsal part
+  expected:
+  - quantity: active C7 voxels in the right ventral quadrant
+    value: 45.4
+    tolerance: 4.54
+    unit: "%"
+  - quantity: active C8 voxels in the right dorsal quadrant
+    value: 56.5
+    tolerance: 5.65
+    unit: "%"
+  criterion: Voxels as in fig4-segment-order. "Mostly" is read as the largest of the four shares, as the
+    printed 45.4% is below half. Reproduced when the named quadrant has the largest share in each
+    segment and both values are within tolerance; partially reproduced when the named quadrant is the
+    largest in at least one segment.
+- id: supp-table1-daywise-c6
+  statement: On each day taken alone, the largest share of active C6 voxels (uncorrected p < 0.001) was
+    also in the left dorsal quadrant, 83.1% of 65 voxels on Day 1 and 66.3% of 332 on Day 2.
+  source: Supplementary Table 1, Day 1 and Day 2
+  inferred: The numbers are in Supplementary Table 1 only. The Results refer to the table for day-wise
+    results and no sentence states them.
+  expected:
+  - quantity: active C6 voxels, Day 1
+    value: 65
+    tolerance: 6.5
+    unit: voxels
+  - quantity: left dorsal share in C6, Day 1
+    value: 83.1
+    tolerance: 8.31
+    unit: "%"
+  - quantity: active C6 voxels, Day 2
+    value: 332
+    tolerance: 33.2
+    unit: voxels
+  - quantity: left dorsal share in C6, Day 2
+    value: 66.3
+    tolerance: 6.63
+    unit: "%"
+  criterion: As fig4-segment-order, with the group test run on each day's 40 beta maps in the cord mask.
+    Reproduced when the left dorsal quadrant has the largest share on both days and the values are
+    within tolerance; partially reproduced when it has the largest share on both days and a value is
+    outside, or on one day only.
+- id: fig5a-gray-matter-horns
+  statement: Within the gray matter horns, the left dorsal horn held the most active voxels across all
+    segments. In C6 the clear majority were in the left dorsal horn, fewer in the right dorsal horn
+    and none in the ventral horns.
+  source: Results, Gray matter, paragraph 1; Figure 5A
+  quote: Across all segments, the highest number of active voxels was located in the left dorsal horn, but
+    a substantial number of active voxels was also present in the other horns. Conversely, for our
+    target segment C6, the clear majority of voxels is located in the ipsilateral dorsal horn, with a
+    fewer voxels in the contralateral dorsal horn and no active voxels in the ventral horns
+  criterion: The cord-mask map of fig4-segment-order, uncorrected p < 0.001, counted in the four horn
+    masks (Methods, Spatial specificity; 01_GMhorns.py). Reproduced when the left dorsal horn has the
+    highest count summed over C5 to C8, and in C6 it holds more than half of the horn voxels, the
+    right dorsal horn holds fewer but some, and both ventral horns hold none. Partially reproduced
+    when the left dorsal horn leads over all segments and in C6 but another part fails. The Discussion
+    speaks of smaller numbers in all horns of C6; the Results are followed, and the ventral counts are
+    reported.
+- id: fig5b-draining-veins
+  statement: In a C6 mask that includes the venous plexus, the strongest responses lay at the dorsal
+    surface of the cord, where the dorsal draining veins run, on both sides, with no responses in the
+    venous plexus on the anterior surface.
+  source: Results, Surrounding tissue, paragraph 1; Figure 5B
+  quote: there is almost no ventral horn activation and thus also no BOLD responses in the venous plexus on
+    the anterior surface of the cord ... the strongest BOLD responses are actually observed at the
+    dorsal surface of the cord in the region of the veins draining the dorsal cord
+  criterion: Method B; group test on the across-day average in the dilated cord mask, uncorrected
+    p < 0.001, within C6. The paper shows this in six slices and fixes no measure. "Strongest" is read
+    as the voxel with the largest group t in the dilated C6 mask. "At the dorsal surface" has two
+    readings, (a) in a dorsal quadrant and outside the undilated PAM50 cord mask; (b) in a dorsal
+    quadrant and outside the cord mask or in its outermost layer of voxels. Reproduced when, under one
+    reading, the strongest voxel is at the dorsal surface, active voxels occur there on the left and
+    on the right, and no active voxel lies outside the cord mask in a ventral quadrant. Partially
+    reproduced when only the position of the strongest voxel holds.
+- id: fig6a-heart-rate-increase
+  statement: Heart rate rose slightly from Day 1 to Day 2 (t(39) = -2.15, p = 0.04).
+  source: Results, Physiological state and data quality across days, paragraph 1; Figure 6A
+  quote: While heart rate showed a slight increase from Day 1 to Day 2 (t(39) = -2.15, p = 0.04)
+  statistics:
+  - about: heart rate, Day 1 against Day 2
+    test: paired t-test
+    statistic: t(39) = -2.15
+    p: 0.04
+    n: 40 participants
+  expected:
+  - quantity: t of Day 1 minus Day 2 heart rate
+    value: -2.15
+    tolerance: 0.215
+  criterion: Heart rate in beats per minute over the Reliability Run (Methods, Contextual differences),
+    computed as the mean of 60000 over each RR interval in ms, with a paired two-sided t-test of Day 1
+    against Day 2 (1_HBandHRVQuality.py). Reproduced when Day 2 is higher with p < 0.05 and t is
+    within tolerance; partially reproduced when p < 0.05 with Day 2 higher and t is outside.
+- id: fig6bc-hrv-scf-no-difference
+  statement: Heart rate variability (t(39) = 1.23, p = 0.22) and spontaneous fluctuations in
+    electrodermal activity (t(37) = 0.04, p = 0.97) did not differ between days.
+  source: Results, Physiological state and data quality across days, paragraph 1; Figure 6B and 6C
+  quote: neither heart rate variability (t(39) = 1.23, p = 0.22) nor spontaneous fluctuations in
+    electrodermal activity (t(37) = 0.04, p = 0.97) showed significant differences across days
+  statistics:
+  - about: heart rate variability (RMSSD), Day 1 against Day 2
+    test: paired t-test
+    statistic: t(39) = 1.23
+    p: 0.22
+    n: 40 participants
+  - about: spontaneous electrodermal fluctuations, Day 1 against Day 2
+    test: paired t-test
+    statistic: t(37) = 0.04
+    p: 0.97
+    n: 38 participants
+  criterion: A claim of absence, judged on the paper's paired two-sided t-tests at 0.05. Heart rate
+    variability is the RMSSD of the Reliability Run in ms (Methods, Contextual differences), over all
+    successive intervals, as the code drops none. Spontaneous fluctuations are the area under the
+    curve of the residual skin conductance after a PsPM GLM with the stimulus onsets, over the whole
+    run, with PsPM's filters off (Methods; m2_SFPrepareQuality.m, PsPM 6.1). Reproduced when neither
+    test has p < 0.05; partially reproduced when one does.
+- id: fig6d-motion-no-difference
+  statement: Motion in the fMRI data did not differ between days (t(39) = 1.1, p = 0.28).
+  source: Results, Physiological state and data quality across days, paragraph 1; Figure 6D
+  quote: Neither motion effects (t(39) = 1.1, p = 0.28) nor tSNR (F(1,38) = 0.3, p = 0.59) showed
+    significant differences across days
+  statistics:
+  - about: motion, Day 1 against Day 2
+    test: paired t-test
+    statistic: t(39) = 1.1
+    p: 0.28
+    n: 40 participants
+  criterion: A claim of absence. Motion is the root mean square intensity difference of each volume to a
+    reference volume (refRMS) of the motion-corrected Reliability Run, within the motion correction
+    mask, averaged over volumes per participant and day (Methods, Contextual differences;
+    02_MotionOutliers.sh with the code's edited fsl_motion_outliers; 4_MotionQuality.py). Reproduced
+    when a paired two-sided t-test between days has p of 0.05 or more.
+- id: fig6e-tsnr-no-difference
+  statement: Temporal signal-to-noise ratio in the cord did not differ between days (F(1,38) = 0.3, p =
+    0.59), and this held across all slices.
+  source: Results, Physiological state and data quality across days, paragraph 1; Figure 6E
+  quote: nor tSNR (F(1,38) = 0.3, p = 0.59) showed significant differences across days; for tSNR this
+    pattern held across all slices
+  statistics:
+  - about: tSNR, Day 1 against Day 2
+    test: F test, not named further
+    statistic: F(1,38) = 0.3
+    p: 0.59
+  criterion: A claim of absence. tSNR is the temporal mean over SD of the denoised, motion-corrected
+    Reliability Run, averaged within the EPI cord segmentation per slice, participant and day
+    (Methods, Contextual differences; Figure 6E legend; 6_TSNRQuality.py). The test is open. The paper
+    prints an F with 1 and 38 degrees of freedom and does not name it, and the code holds another test.
+    The printed F is read as the main effect of day in a repeated measures ANOVA with factors day and
+    slice over participants, and the claim is judged on it. Reproduced when that effect has p of 0.05
+    or more. With 40 participants the error degrees of freedom are 39, so the printed 38 is reported
+    as a difference. Shown as a variant is the code's paired t-test between days over the 16 slice means.
+    Day differences per slice are reported.
+- id: mppca-raises-tsnr
+  statement: Denoising with MP-PCA raised spinal cord tSNR by 63.6% (from 11.69 to 19.12) with only a
+    marginal rise in spatial smoothness of 5.7% (from 1.23 to 1.30).
+  source: Methods, Correction for thermal noise, paragraph 1
+  quote: The application of MP-PCA resulted in a substantial spinal cord tSNR increase (63.6%; from 11.69
+    before MP-PCA to 19.12 after MP-PCA), but only a marginal increase in spatial smoothness in the
+    spinal cord (5.7%; from 1.23 before MP-PCA to 1.30 after MP-PCA
+  expected:
+  - quantity: cord tSNR before MP-PCA
+    value: 11.69
+    tolerance: 1.17
+  - quantity: cord tSNR after MP-PCA
+    value: 19.12
+    tolerance: 1.91
+  - quantity: spatial smoothness in the cord before MP-PCA (3dFWHMx)
+    value: 1.23
+    tolerance: 0.123
+  - quantity: spatial smoothness in the cord after MP-PCA (3dFWHMx)
+    value: 1.3
+    tolerance: 0.13
+  criterion: MP-PCA as in thermalNoiseRemoval.m (non-local patches, exponent 3) on the unprocessed
+    Reliability Runs; tSNR is the temporal mean over SD, and smoothness is from AFNI's 3dFWHMx, both in
+    the spinal cord, averaged over participants and days. Open, with the readings the text allows.
+    The tSNR series are (a) the unprocessed and the denoised data, as thermalNoiseRemoval.m computes
+    them, or (b) both after motion correction. The 3dFWHMx value is (a) its classic FWHM or (b) its ACF
+    estimate. Reproduced when, under one combination, all four values are within tolerance. Partially
+    reproduced when the tSNR gain is larger than the smoothness gain in percent, but a value is
+    outside.
+- id: table1-icc-ratings-scr-hpr
+  statement: Ratings (ICC 0.72), skin conductance responses (0.77) and heart period responses (0.77) had
+    good-to-excellent test-retest reliability across days.
+  source: Results, Behavioral and peripheral physiological test-retest reliability, paragraph 1; Figure
+    7; Table 1
+  quote: Subjective ratings (ICC = 0.72), skin conductance (ICC SCR = 0.77), and heart period (ICC HPR =
+    0.77) exhibited good-to-excellent test–retest reliability
+  statistics:
+  - about: ratings
+    test: ICC(3,1)
+    statistic: ICC = 0.72
+    ci:
+      level: 0.95
+      low: 0.53
+      high: 0.85
+    n: 38 participants
+  - about: SCR
+    test: ICC(3,1)
+    statistic: ICC = 0.77
+    ci:
+      level: 0.95
+      low: 0.61
+      high: 0.88
+    n: 38 participants
+  - about: HPR
+    test: ICC(3,1)
+    statistic: ICC = 0.77
+    ci:
+      level: 0.95
+      low: 0.55
+      high: 0.85
+    n: 40 participants
+  expected:
+  - quantity: ICC(3,1) of ratings
+    value: 0.72
+    tolerance: 0.13
+  - quantity: ICC(3,1) of SCR
+    value: 0.77
+    tolerance: 0.11
+  - quantity: ICC(3,1) of HPR
+    value: 0.77
+    tolerance: 0.15
+  criterion: ICC(3,1) across days of the single rating and of the Method P values. Reproduced when all
+    three are 0.6 or more (good or excellent) and within tolerance; partially reproduced when at least
+    two are 0.6 or more. The printed interval of HPR is not centred as the others are (an ICC of 0.77
+    with n = 40 gives 0.61 to 0.87) and may be a misprint, so its tolerance is half the width of the
+    interval, as in table1-icc-dilated-ventral.
+- id: table1-icc-pdr-poor
+  statement: Pupil dilation responses had poor test-retest reliability across days (ICC 0.34).
+  source: Results, Behavioral and peripheral physiological test-retest reliability, paragraph 1; Figure
+    7; Table 1
+  quote: whereas pupil dilation (ICC PDR = 0.34) showed poor test–retest reliability
+  statistics:
+  - test: ICC(3,1)
+    statistic: ICC = 0.34
+    ci:
+      level: 0.95
+      low: 0
+      high: 0.6
+    n: 34 participants
+  expected:
+  - quantity: ICC(3,1) of PDR
+    value: 0.34
+    tolerance: 0.26
+  criterion: ICC(3,1) across days of the Method P value for PDR (maximum from 0 to 4 s). Reproduced when it
+    is below 0.4 and within tolerance; partially reproduced when it is within tolerance but 0.4 or
+    more. The code's window of 0 to 8 s is shown as a variant.
+- id: table1-icc-dorsal-horn-poor
+  statement: In the target region, the left dorsal horn of C6, BOLD response amplitudes had poor
+    reliability across days for the peak, the top 10% and the average, both as beta estimates (0.20,
+    0.20, 0.03) and as z-scores (0.24, 0.17, 0.10).
+  source: Results, fMRI test-retest reliability, paragraph 1; Figure 7; Table 1
+  quote: all investigated metrics (β-estimates of (i) peak voxel, (ii) top 10% of voxels, and (iii)
+    average across all voxels) showed poor reliability (all ICC < 0.4) in our target region, that is,
+    the left dorsal horn. This pattern did not change when we also took into account noise at the
+    individual level, by repeating these analyses on z-values instead of β-estimates
+  statistics:
+  - about: beta, peak
+    test: ICC(3,1)
+    statistic: ICC = 0.20
+    ci:
+      level: 0.95
+      low: -0.12
+      high: 0.48
+    n: 40 participants
+  - about: beta, top 10%
+    test: ICC(3,1)
+    statistic: ICC = 0.20
+    ci:
+      level: 0.95
+      low: -0.11
+      high: 0.48
+    n: 40 participants
+  - about: beta, average
+    test: ICC(3,1)
+    statistic: ICC = 0.03
+    ci:
+      level: 0.95
+      low: -0.28
+      high: 0.33
+    n: 40 participants
+  - about: z-score, peak
+    test: ICC(3,1)
+    statistic: ICC = 0.24
+    ci:
+      level: 0.95
+      low: -0.08
+      high: 0.51
+    n: 40 participants
+  - about: z-score, top 10%
+    test: ICC(3,1)
+    statistic: ICC = 0.17
+    ci:
+      level: 0.95
+      low: -0.14
+      high: 0.46
+    n: 40 participants
+  - about: z-score, average
+    test: ICC(3,1)
+    statistic: ICC = 0.10
+    ci:
+      level: 0.95
+      low: -0.22
+      high: 0.39
+    n: 40 participants
+  expected:
+  - quantity: ICC(3,1), beta, peak
+    value: 0.2
+    tolerance: 0.28
+  - quantity: ICC(3,1), beta, top 10%
+    value: 0.2
+    tolerance: 0.28
+  - quantity: ICC(3,1), beta, average
+    value: 0.03
+    tolerance: 0.3
+  - quantity: ICC(3,1), z-score, peak
+    value: 0.24
+    tolerance: 0.27
+  - quantity: ICC(3,1), z-score, top 10%
+    value: 0.17
+    tolerance: 0.29
+  - quantity: ICC(3,1), z-score, average
+    value: 0.1
+    tolerance: 0.29
+  criterion: Method B maps in PAM50 space, left dorsal horn mask of C6, ICC(3,1) across days of the three
+    measures. Reproduced when all six are below 0.4 and within tolerance; partially reproduced when the
+    top 10% of both maps, the measure the paper plots, is below 0.4 but another part fails.
+- id: table1-icc-dilated-dorsal-fair
+  statement: With the draining vein territory included (dilated left dorsal quadrant of C6), reliability
+    of the beta estimates was poor to fair (peak 0.53, top 10% 0.59, average 0.23), higher than in the
+    left dorsal horn.
+  source: Results, fMRI test-retest reliability, paragraph 1; Figure 7; Table 1
+  quote: when assessing a larger region (including draining vein territory), reliability was in the poor
+    to fair range (ICC between 0.23 and 0.59)
+  statistics:
+  - about: peak
+    test: ICC(3,1)
+    statistic: ICC = 0.53
+    ci:
+      level: 0.95
+      low: 0.26
+      high: 0.72
+    n: 40 participants
+  - about: top 10%
+    test: ICC(3,1)
+    statistic: ICC = 0.59
+    ci:
+      level: 0.95
+      low: 0.35
+      high: 0.76
+    n: 40 participants
+  - about: average
+    test: ICC(3,1)
+    statistic: ICC = 0.23
+    ci:
+      level: 0.95
+      low: -0.08
+      high: 0.51
+    n: 40 participants
+  expected:
+  - quantity: ICC(3,1), beta, peak
+    value: 0.53
+    tolerance: 0.19
+  - quantity: ICC(3,1), beta, top 10%
+    value: 0.59
+    tolerance: 0.17
+  - quantity: ICC(3,1), beta, average
+    value: 0.23
+    tolerance: 0.28
+  depends_on:
+  - table1-icc-dorsal-horn-poor
+  criterion: As table1-icc-dorsal-horn-poor, in the dilated left dorsal quadrant of C6. Reproduced when the
+    top 10% ICC is 0.4 or more, each of the three exceeds its value in the left dorsal horn, and all are
+    within tolerance; partially reproduced when the top 10% ICC exceeds that of the left dorsal horn
+    but another part fails. The paper compares the regions by their ICCs, without a test.
+- id: table1-icc-ventral-horn-poor
+  statement: In the gray matter control region, the right ventral horn of C6, reliability of the beta
+    estimates was poor for all measures (0.18, 0.17, 0.17).
+  source: Results, fMRI test-retest reliability, paragraph 1; Figure 7; Table 1
+  quote: For the control areas, reliability in the gray matter region was consistently in the poor range
+    (all ICC < 0.4)
+  statistics:
+  - about: peak
+    test: ICC(3,1)
+    statistic: ICC = 0.18
+    ci:
+      level: 0.95
+      low: -0.13
+      high: 0.46
+    n: 40 participants
+  - about: top 10%
+    test: ICC(3,1)
+    statistic: ICC = 0.17
+    ci:
+      level: 0.95
+      low: -0.14
+      high: 0.46
+    n: 40 participants
+  - about: average
+    test: ICC(3,1)
+    statistic: ICC = 0.17
+    ci:
+      level: 0.95
+      low: -0.15
+      high: 0.45
+    n: 40 participants
+  expected:
+  - quantity: ICC(3,1), beta, peak
+    value: 0.18
+    tolerance: 0.28
+  - quantity: ICC(3,1), beta, top 10%
+    value: 0.17
+    tolerance: 0.29
+  - quantity: ICC(3,1), beta, average
+    value: 0.17
+    tolerance: 0.28
+  criterion: As table1-icc-dorsal-horn-poor, in the right ventral horn of C6, beta estimates. Reproduced
+    when all three are below 0.4 and within tolerance; partially reproduced when the top 10% is below
+    0.4 but another part fails.
+- id: table1-icc-dilated-ventral
+  statement: In the dilated control region (dilated right ventral quadrant of C6), ICCs of the beta
+    estimates were between 0.41 and 0.53, higher than in the right ventral horn.
+  source: Results, fMRI test-retest reliability, paragraph 1; Figure 7; Table 1
+  quote: in the poor to fair range (ICC between 0.41 and 0.53) in the dilated control region (as shown in
+    Fig. 7 )
+  statistics:
+  - about: peak
+    test: ICC(3,1)
+    statistic: ICC = 0.53
+    ci:
+      level: 0.95
+      low: 0.02
+      high: 0.58
+    n: 40 participants
+  - about: top 10%
+    test: ICC(3,1)
+    statistic: ICC = 0.45
+    ci:
+      level: 0.95
+      low: 0.14
+      high: 0.46
+    n: 40 participants
+  - about: average
+    test: ICC(3,1)
+    statistic: ICC = 0.41
+    ci:
+      level: 0.95
+      low: 0.12
+      high: 0.64
+    n: 40 participants
+  expected:
+  - quantity: ICC(3,1), beta, peak
+    value: 0.53
+    tolerance: 0.28
+  - quantity: ICC(3,1), beta, top 10%
+    value: 0.45
+    tolerance: 0.16
+  - quantity: ICC(3,1), beta, average
+    value: 0.41
+    tolerance: 0.23
+  depends_on:
+  - table1-icc-ventral-horn-poor
+  criterion: As table1-icc-dorsal-horn-poor, in the dilated right ventral quadrant of C6, beta estimates.
+    The sentence says "poor to fair", while all three printed values are in the fair band, so the band
+    is not used. Reproduced when all three exceed their values in the right ventral horn and are within
+    tolerance; partially reproduced when the top 10% exceeds its value in the right ventral horn but
+    another part fails. The printed intervals of the peak and the top 10% are lopsided and may be
+    misprints, so their tolerance is half the width of the interval.
+- id: dice-group-level
+  statement: The group maps of the two days overlapped little in the left dorsal horn of C6 even at
+    liberal thresholds, with a Dice coefficient of 0.009 at uncorrected p < 0.01 and 0.26 at
+    uncorrected p < 0.05.
+  source: Results, fMRI spatial consistency, paragraph 1
+  quote: Using a more liberal thresholding increased the DC slightly (uncorrected p < 0.01 ... DC = 0.009,
+    uncorrected p < 0.05 ... DC = 0.26)
+  expected:
+  - quantity: Dice coefficient at uncorrected p < 0.01
+    value: 0.009
+    tolerance: 0.0009
+  - quantity: Dice coefficient at uncorrected p < 0.05
+    value: 0.26
+    tolerance: 0.026
+  criterion: Dice as twice the overlap over the sum of active voxels (Methods, BOLD responses), on the
+    uncorrected voxel p-maps of each day's group test in the left dorsal horn of C6 (03_DiceCoeff.py).
+    The Methods print the second threshold as 0.5; the Results and the code have 0.05, which is used.
+    Reproduced when both values are within tolerance. Partially reproduced when a value is outside but
+    the coefficient at 0.01 is below that at 0.05 and both are below 0.5. The paper sets no bound for
+    little overlap; 0.5 is a choice of this file.
+- id: dice-individual-level
+  statement: In single participants (z maps at uncorrected p < 0.05), 35 had active voxels in the left
+    dorsal horn of C6 but these overlapped across days in only 5. The mean Dice coefficient was 0.05
+    over the 35 and 0.33 over the 5 (range 0.02 to 0.65).
+  source: Results, fMRI spatial consistency, paragraph 1
+  quote: z-maps of 35 participants held suprathreshold voxels in the left dorsal horn (C6), but in only 5
+    participants these overlapped across days (mean DC across all 35 participants with suprathreshold
+    voxels in ROI on both days ... 0.05, mean DC of 5 participants with overlap ... 0.33, range
+    0.02–0.65)
+  expected:
+  - quantity: participants with active voxels
+    value: 35
+    tolerance: 3.5
+    unit: participants
+  - quantity: participants with overlap across days
+    value: 5
+    tolerance: 0.5
+    unit: participants
+  - quantity: mean Dice over participants with active voxels
+    value: 0.05
+    tolerance: 0.005
+  - quantity: mean Dice over participants with overlap
+    value: 0.33
+    tolerance: 0.033
+  criterion: Normalized z maps in the left dorsal horn of C6, active when z is above 1.96 or below -1.96
+    (Methods, BOLD responses; 03_DiceCoeff.py), Dice per participant. Who belongs to the 35 can be read
+    as (a) participants with an active voxel on both days, as the Results say in brackets, or (b) on at
+    least one day, as the code counts them, with a Dice of 0 when one day is empty. Reproduced when,
+    under one reading, all four values are within tolerance. Partially reproduced when fewer than half
+    of the participants with active voxels overlap but a value is outside. The range is reported.
+- id: combined-runs-stronger-response
+  statement: With four runs per day, the group response in the left dorsal horn of C6 was stronger than
+    with one, for the average across days (t(39) = 6.64, 331 voxels), for Day 1 (t(39) = 4.77, 94
+    voxels) and for Day 2 (t(39) = 5.55, 285 voxels).
+  source: Results, Increased number of runs, paragraph 1; Supplementary Figure 2
+  quote: this led to a clear enhancement in the strength of the group-level BOLD response, not only in the
+    average across days (t(39) = 6.64, p corr < 0.001, 331 suprathreshold voxels), but also for Day 1
+    (t(39) = 4.77, p corr = 0.002, 94 suprathreshold voxels) and for Day 2 separately (t(39) = 5.55, p
+    corr < 0.001, 285 suprathreshold voxels
+  statistics:
+  - about: average across days
+    test: one-sample t-test, voxel-wise permutation (FSL randomise)
+    statistic: t(39) = 6.64
+    p: 0.001
+    p_relation: "<"
+    corrected: family-wise error over the left dorsal horn mask of C6
+    n: 40 participants
+  - about: Day 1
+    test: one-sample t-test, voxel-wise permutation (FSL randomise)
+    statistic: t(39) = 4.77
+    p: 0.002
+    corrected: family-wise error over the left dorsal horn mask of C6
+    n: 40 participants
+  - about: Day 2
+    test: one-sample t-test, voxel-wise permutation (FSL randomise)
+    statistic: t(39) = 5.55
+    p: 0.001
+    p_relation: "<"
+    corrected: family-wise error over the left dorsal horn mask of C6
+    n: 40 participants
+  depends_on:
+  - fig3-average-response
+  - fig3-daywise-responses
+  expected:
+  - quantity: largest t, average of both days
+    value: 6.64
+    tolerance: 0.66
+  - quantity: voxels with corrected p < 0.05, average of both days
+    value: 331
+    tolerance: 33.1
+    unit: voxels
+  - quantity: largest t, Day 1
+    value: 4.77
+    tolerance: 0.48
+  - quantity: voxels with corrected p < 0.05, Day 1
+    value: 94
+    tolerance: 9.4
+    unit: voxels
+  - quantity: largest t, Day 2
+    value: 5.55
+    tolerance: 0.56
+  - quantity: voxels with corrected p < 0.05, Day 2
+    value: 285
+    tolerance: 28.5
+    unit: voxels
+  criterion: Combined Runs (Methods, Increasing the number of runs). The four TR 1800 ms runs of a day are
+    denoised singly, concatenated and motion corrected together; one GLM per run; registration from the
+    mean of all; beta maps averaged over the runs of a day, then as fig3-average-response. Reproduced
+    when all three maps have a voxel with corrected p < 0.05, each has a larger peak t and more such
+    voxels than the same map of the Reliability Run, and the six values are within tolerance. Partially
+    reproduced when the average across days is stronger in both respects but another part fails.
+- id: combined-runs-overlap
+  statement: With four runs per day, the corrected group maps of the two days overlapped in the left
+    dorsal horn of C6 (94 voxels), and the Dice coefficient rose to 0.80.
+  source: Results, Increased number of runs, paragraph 1; Supplementary Figure 2
+  quote: we now observed an overlap of activation across both days (94 suprathreshold voxels at p < 0.05
+    corrected), leading to an improved Dice coefficient (DC = 0.80 for group-level p-maps at p corr <
+    0.05), meaning that spatial consistency improved substantially
+  depends_on:
+  - combined-runs-stronger-response
+  expected:
+  - quantity: voxels with corrected p < 0.05 on both days
+    value: 94
+    tolerance: 9.4
+    unit: voxels
+  - quantity: Dice coefficient of the two days
+    value: 0.8
+    tolerance: 0.08
+  criterion: Day maps of combined-runs-stronger-response, left dorsal horn of C6. The printed voxel counts
+    (94 on Day 1, 285 on Day 2, 94 shared) give a Dice of 0.50 at corrected p < 0.05, not 0.80, and the
+    combined 03_DiceCoeffCombined.py computes Dice on uncorrected p-maps only. So the map behind the
+    0.80 is open. The readings are (a) corrected p < 0.05, as printed; (b) uncorrected p < 0.05; (c)
+    uncorrected p < 0.01; the last two are the liberal thresholds of the Results. Reproduced when the
+    overlap is within tolerance and the Dice is within tolerance under one reading. Partially
+    reproduced when the days overlap at corrected p < 0.05, where the Reliability Run shows none, but a
+    value is outside. The Dice under every reading is shown for both analyses.
+- id: combined-runs-no-icc-gain
+  statement: Using four runs per day did not improve the reliability of ratings or peripheral responses,
+    or of the BOLD amplitude in the left dorsal horn of C6, which stayed poor.
+  source: Results, Increased number of runs, paragraph 1; Supplementary Figure 3; Supplementary Table 2,
+    Combined runs average
+  quote: Contrary to our expectations, increasing the number of trials did not lead to improvements in the
+    reliability of the non-BOLD data or the BOLD response amplitude in the target region
+  statistics:
+  - about: ratings
+    test: ICC(3,1)
+    statistic: ICC = 0.71
+    ci:
+      level: 0.95
+      low: 0.51
+      high: 0.83
+  - about: SCR
+    test: ICC(3,1)
+    statistic: ICC = 0.61
+    ci:
+      level: 0.95
+      low: 0.36
+      high: 0.78
+  - about: PDR
+    test: ICC(3,1)
+    statistic: ICC = 0.19
+    ci:
+      level: 0.95
+      low: -0.16
+      high: 0.81
+  - about: HPR
+    test: ICC(3,1)
+    statistic: ICC = 0.73
+    ci:
+      level: 0.95
+      low: 0.54
+      high: 0.85
+  - about: left dorsal horn, beta, peak
+    test: ICC(3,1)
+    statistic: ICC = 0.20
+    ci:
+      level: 0.95
+      low: -0.12
+      high: 0.48
+  - about: left dorsal horn, beta, top 10%
+    test: ICC(3,1)
+    statistic: ICC = 0.09
+    ci:
+      level: 0.95
+      low: -0.22
+      high: 0.39
+  - about: left dorsal horn, beta, average
+    test: ICC(3,1)
+    statistic: ICC = -0.08
+    ci:
+      level: 0.95
+      low: -0.38
+      high: 0.23
+  - about: left dorsal horn, z-score, peak
+    test: ICC(3,1)
+    statistic: ICC = 0.07
+    ci:
+      level: 0.95
+      low: -0.24
+      high: 0.37
+  - about: left dorsal horn, z-score, top 10%
+    test: ICC(3,1)
+    statistic: ICC = -0.01
+    ci:
+      level: 0.95
+      low: -0.31
+      high: 0.3
+  - about: left dorsal horn, z-score, average
+    test: ICC(3,1)
+    statistic: ICC = 0.03
+    ci:
+      level: 0.95
+      low: -0.28
+      high: 0.34
+  depends_on:
+  - table1-icc-ratings-scr-hpr
+  - table1-icc-pdr-poor
+  - table1-icc-dorsal-horn-poor
+  expected:
+  - quantity: ICC(3,1) of ratings
+    value: 0.71
+    tolerance: 0.12
+  - quantity: ICC(3,1) of SCR
+    value: 0.61
+    tolerance: 0.17
+  - quantity: ICC(3,1) of PDR
+    value: 0.19
+    tolerance: 0.35
+  - quantity: ICC(3,1) of HPR
+    value: 0.73
+    tolerance: 0.12
+  - quantity: ICC(3,1), beta, peak
+    value: 0.2
+    tolerance: 0.28
+  - quantity: ICC(3,1), beta, top 10%
+    value: 0.09
+    tolerance: 0.3
+  - quantity: ICC(3,1), beta, average
+    value: -0.08
+    tolerance: 0.3
+  - quantity: ICC(3,1), z-score, peak
+    value: 0.07
+    tolerance: 0.3
+  - quantity: ICC(3,1), z-score, top 10%
+    value: -0.01
+    tolerance: 0.3
+  - quantity: ICC(3,1), z-score, average
+    value: 0.03
+    tolerance: 0.31
+  criterion: Ratings and trial responses of the four runs of a day are averaged (Methods, Increasing the
+    number of runs), BOLD maps are as in combined-runs-stronger-response, with z maps averaged over runs
+    (03_GroupLevelCombined.sh), and ICC(3,1) is taken across days. The paper compares ICCs without a
+    test, so improvement is judged on the Cicchetti bands it uses. Reproduced when no measure is in a
+    higher band than in the Reliability Run, the six BOLD values are below 0.4, and all values are
+    within tolerance. Partially reproduced when the top 10% of the beta estimates stays below 0.4 but
+    another part fails. Variant from the code for HPR, which takes the maximum where the Methods have
+    the minimum, over all four trials of a day that share a trial number. The printed interval of PDR,
+    -0.16 to 0.81, is lopsided at its upper end, so the tolerance rests on the lower end.
+    Differences in ICC from the Reliability Run are reported.
+- id: contralateral-regressor-no-icc-gain
+  statement: Adding the right dorsal horn time course to the GLM, to remove spontaneous fluctuations, did
+    not increase the reliability of the BOLD amplitude in the left dorsal horn of C6.
+  source: Results, Accounting for spontaneous activity, paragraph 1; Supplementary Figure 3;
+    Supplementary Table 2, DHR regressor
+  quote: When accounting for spontaneous fluctuations of BOLD activity in the left dorsal horn by adding
+    the time course of the right dorsal horn as a slice-wise regressor to the GLM, we did not observe an
+    increase in test–retest reliability
+  statistics:
+  - about: beta, peak
+    test: ICC(3,1)
+    statistic: ICC = 0.11
+    ci:
+      level: 0.95
+      low: -0.21
+      high: 0.4
+  - about: beta, top 10%
+    test: ICC(3,1)
+    statistic: ICC = 0.08
+    ci:
+      level: 0.95
+      low: -0.25
+      high: 0.37
+  - about: beta, average
+    test: ICC(3,1)
+    statistic: ICC = -0.07
+    ci:
+      level: 0.95
+      low: -0.37
+      high: 0.24
+  - about: z-score, peak
+    test: ICC(3,1)
+    statistic: ICC = 0.11
+    ci:
+      level: 0.95
+      low: -0.2
+      high: 0.41
+  - about: z-score, top 10%
+    test: ICC(3,1)
+    statistic: ICC = 0.06
+    ci:
+      level: 0.95
+      low: -0.25
+      high: 0.36
+  - about: z-score, average
+    test: ICC(3,1)
+    statistic: ICC = 0.025
+    ci:
+      level: 0.95
+      low: -0.29
+      high: 0.33
+  depends_on:
+  - table1-icc-dorsal-horn-poor
+  expected:
+  - quantity: ICC(3,1), beta, peak
+    value: 0.11
+    tolerance: 0.29
+  - quantity: ICC(3,1), beta, top 10%
+    value: 0.08
+    tolerance: 0.29
+  - quantity: ICC(3,1), beta, average
+    value: -0.07
+    tolerance: 0.3
+  - quantity: ICC(3,1), z-score, peak
+    value: 0.11
+    tolerance: 0.3
+  - quantity: ICC(3,1), z-score, top 10%
+    value: 0.06
+    tolerance: 0.3
+  - quantity: ICC(3,1), z-score, average
+    value: 0.025
+    tolerance: 0.305
+  criterion: Method B with one more slice-wise regressor, the mean over the right dorsal horn voxels of each
+    slice of the motion-corrected series (Methods, Accounting for spontaneous activations), from the
+    PAM50 right dorsal horn mask of all levels warped to native space with nearest neighbour
+    interpolation (1_ExtractDHR.sh, 2_RegressorDHR.py). The paper compares ICCs without a test.
+    Reproduced when no measure is in a higher Cicchetti band than without the regressor and all values
+    are within tolerance; partially reproduced when the top 10% of the beta estimates stays in the same
+    or a lower band but another part fails. Differences in ICC are reported.
+- id: within-run-odd-even-good
+  statement: Within a run, reliability between odd and even trials in the left dorsal horn of C6 was good
+    for the top 10% of beta estimates (ICC 0.69) and fair for the average (0.52).
+  source: Results, Within-run reliability, paragraph 1; Supplementary Figure 3; Supplementary Table 2,
+    Odd-even
+  quote: Between odd and even trials, reliability in the target region (left dorsal horn, C6) reached the
+    level “good” (ICC = 0.69; Supplementary Fig. 3 ; Supplementary Table 2 ) for the top 10%
+    β-estimates, and still “fair” for the ROI average (ICC = 0.52)
+  statistics:
+  - about: peak
+    test: ICC(3,1), averaged over days
+    statistic: ICC = 0.63
+    ci:
+      level: 0.95
+      low: 0.41
+      high: 0.79
+  - about: top 10%
+    test: ICC(3,1), averaged over days
+    statistic: ICC = 0.69
+    ci:
+      level: 0.95
+      low: 0.49
+      high: 0.83
+  - about: average
+    test: ICC(3,1), averaged over days
+    statistic: ICC = 0.52
+    ci:
+      level: 0.95
+      low: 0.27
+      high: 0.71
+  expected:
+  - quantity: odd-even ICC, beta, peak
+    value: 0.63
+    tolerance: 0.16
+  - quantity: odd-even ICC, beta, top 10%
+    value: 0.69
+    tolerance: 0.14
+  - quantity: odd-even ICC, beta, average
+    value: 0.52
+    tolerance: 0.19
+  criterion: Method B on the Reliability Run with two heat regressors, odd and even trials, each with its
+    temporal derivative, in one GLM (Methods, Within-run reliability; 01_FeatWithinRun.sh,
+    design_withinRun.fsf). ICC(3,1) between the two beta maps' measures for each day, then the mean of
+    the two days. Reproduced when the top 10% is 0.6 or more, the average is 0.4 or more, and all three
+    are within tolerance; partially reproduced when the top 10% is 0.4 or more but another part fails.
+- id: within-run-early-late-poor
+  statement: Within a run, reliability between the first and second half of the trials in the left dorsal
+    horn of C6 was poor (ICC 0.36 for the top 10% of beta estimates).
+  source: Results, Within-run reliability, paragraph 1; Supplementary Figure 3; Supplementary Table 2,
+    Early-late
+  quote: whereas comparing the first half of trials with the second resulted in poor reliability (ICC =
+    0.36, top 10% β)
+  statistics:
+  - about: peak
+    test: ICC(3,1), averaged over days
+    statistic: ICC = 0.31
+    ci:
+      level: 0.95
+      low: 0.02
+      high: 0.56
+  - about: top 10%
+    test: ICC(3,1), averaged over days
+    statistic: ICC = 0.36
+    ci:
+      level: 0.95
+      low: 0.07
+      high: 0.59
+  - about: average
+    test: ICC(3,1), averaged over days
+    statistic: ICC = -0.003
+    ci:
+      level: 0.95
+      low: -0.31
+      high: 0.31
+  expected:
+  - quantity: early-late ICC, beta, peak
+    value: 0.31
+    tolerance: 0.25
+  - quantity: early-late ICC, beta, top 10%
+    value: 0.36
+    tolerance: 0.23
+  - quantity: early-late ICC, beta, average
+    value: -0.003
+    tolerance: 0.307
+  criterion: As within-run-odd-even-good, with trials 1 to 10 and 11 to 20 as the two regressors. Reproduced
+    when all three are below 0.4 and within tolerance; partially reproduced when the top 10% is below
+    0.4 but another part fails. Whether the top 10% is lower than between odd and even trials is
+    reported.
+- id: within-run-physiology
+  statement: Within a run, reliability of the peripheral responses was excellent between odd and even
+    trials (SCR 0.81, PDR 0.82, HPR 0.86) and lower, but fair to excellent, between the first and second
+    half (0.56, 0.61, 0.79).
+  source: Results, Within-run reliability, paragraph 1; Supplementary Table 2, Within-run reliability
+  quote: Odd-even reliability was excellent for all three peripheral measures ( Supplementary Fig. 3 ;
+    Supplementary Table 2 ), and slightly lower, but still fair to excellent, for the first versus second
+    half of trials
+  statistics:
+  - about: odd-even, SCR
+    test: ICC(3,1), averaged over days
+    statistic: ICC = 0.81
+    ci:
+      level: 0.95
+      low: 0.67
+      high: 0.9
+    n: 38 participants
+  - about: odd-even, PDR
+    test: ICC(3,1), averaged over days
+    statistic: ICC = 0.82
+    ci:
+      level: 0.95
+      low: 0.66
+      high: 0.9
+    n: 34 participants
+  - about: odd-even, HPR
+    test: ICC(3,1), averaged over days
+    statistic: ICC = 0.86
+    ci:
+      level: 0.95
+      low: 0.76
+      high: 0.93
+    n: 40 participants
+  - about: early-late, SCR
+    test: ICC(3,1), averaged over days
+    statistic: ICC = 0.56
+    ci:
+      level: 0.95
+      low: 0.31
+      high: 0.74
+    n: 38 participants
+  - about: early-late, PDR
+    test: ICC(3,1), averaged over days
+    statistic: ICC = 0.61
+    ci:
+      level: 0.95
+      low: 0.35
+      high: 0.78
+    n: 34 participants
+  - about: early-late, HPR
+    test: ICC(3,1), averaged over days
+    statistic: ICC = 0.79
+    ci:
+      level: 0.95
+      low: 0.64
+      high: 0.89
+    n: 40 participants
+  expected:
+  - quantity: odd-even ICC of SCR
+    value: 0.81
+    tolerance: 0.09
+  - quantity: odd-even ICC of PDR
+    value: 0.82
+    tolerance: 0.08
+  - quantity: odd-even ICC of HPR
+    value: 0.86
+    tolerance: 0.07
+  - quantity: early-late ICC of SCR
+    value: 0.56
+    tolerance: 0.18
+  - quantity: early-late ICC of PDR
+    value: 0.61
+    tolerance: 0.17
+  - quantity: early-late ICC of HPR
+    value: 0.79
+    tolerance: 0.1
+  criterion: Method P trial values of the Reliability Run averaged over odd and even trials, or trials 1 to
+    10 and 11 to 20; ICC(3,1) between the two sets for each day, then the mean of the two days (Methods,
+    Within-run reliability; 03_StatsinPyWithinRun.py). Reproduced when the three odd-even values are
+    0.75 or more, the three early-late values are 0.4 or more and lower than the odd-even value of the
+    same measure, and all are within tolerance. Partially reproduced when at least two measures meet the
+    bands for both splits.
+- id: supp-table3-bold-scr-hpr
+  statement: Across participants, stronger BOLD responses in the left dorsal horn of C6 went with larger
+    skin conductance responses (r = 0.34 for beta, 0.36 for z) and with more negative heart period
+    responses (r = -0.28 for both).
+  source: Supplementary Table 3, SCR and HPR; Methods, Correlations between BOLD and non-BOLD response
+    measures
+  inferred: The numbers are in Supplementary Table 3 only. The Methods describe the analysis and point to
+    the table, and no sentence states the result.
+  statistics:
+  - about: SCR with beta
+    test: Pearson correlation, one-tailed
+    statistic: r = 0.34
+    p: 0.017
+  - about: SCR with z-score
+    test: Pearson correlation, one-tailed
+    statistic: r = 0.36
+    p: 0.014
+  - about: HPR with beta
+    test: Pearson correlation, one-tailed
+    statistic: r = -0.28
+    p: 0.038
+  - about: HPR with z-score
+    test: Pearson correlation, one-tailed
+    statistic: r = -0.28
+    p: 0.039
+  expected:
+  - quantity: r of SCR and beta
+    value: 0.34
+    tolerance: 0.034
+  - quantity: r of SCR and z-score
+    value: 0.36
+    tolerance: 0.036
+  - quantity: r of HPR and beta
+    value: -0.28
+    tolerance: 0.028
+  - quantity: r of HPR and z-score
+    value: -0.28
+    tolerance: 0.028
+  criterion: Per participant, the top 10% of beta or z values in the left dorsal horn of C6 and the Method P
+    value, each averaged over the two days of the Reliability Run; Pearson's r over participants with
+    both, one-tailed in the expected direction, positive for SCR and negative for HPR (Methods,
+    Correlations between BOLD and non-BOLD response measures; 4_correlationTables.py). Reproduced when
+    all four have one-tailed p < 0.05 and r within tolerance; partially reproduced when at least two
+    have one-tailed p < 0.05.
+- id: supp-table3-bold-ratings-pdr-none
+  statement: Across participants, BOLD responses in the left dorsal horn of C6 were not positively
+    correlated with pain ratings (r = -0.18 and -0.30) or with pupil dilation responses (r = -0.11 and
+    -0.05).
+  source: Supplementary Table 3, Ratings and PDR; Methods, Correlations between BOLD and non-BOLD response
+    measures
+  inferred: The numbers are in Supplementary Table 3 only, where these four carry no mark of
+    significance. No sentence states the result.
+  statistics:
+  - about: ratings with beta
+    test: Pearson correlation, one-tailed
+    statistic: r = -0.18
+    p: 0.855
+  - about: ratings with z-score
+    test: Pearson correlation, one-tailed
+    statistic: r = -0.30
+    p: 0.965
+  - about: PDR with beta
+    test: Pearson correlation, one-tailed
+    statistic: r = -0.11
+    p: 0.722
+  - about: PDR with z-score
+    test: Pearson correlation, one-tailed
+    statistic: r = -0.05
+    p: 0.611
+  criterion: A claim of absence, judged on the paper's test, as supp-table3-bold-scr-hpr with the positive
+    direction for both measures. Reproduced when none of the four has one-tailed p < 0.05; not
+    reproduced when any does. The four r values are reported.
+- id: supp-table4-angulation
+  statement: Participants whose slice angulation relative to B0 differed more between days also had larger
+    differences in BOLD estimates between days (r = 0.41 for beta, 0.40 for z).
+  source: Supplementary Table 4, Angulation relative to B0; Discussion, Test-retest reliability across
+    consecutive days, paragraph 5
+  quote: which is supported by the moderate correlation between differences in BOLD parameter estimates and
+    the angulation of the slice stack relative to the static magnetic field (as a proxy for neck
+    positioning)
+  statistics:
+  - about: angulation with beta
+    test: Pearson correlation, one-tailed
+    statistic: r = 0.41
+    p: 0.004
+  - about: angulation with z-score
+    test: Pearson correlation, one-tailed
+    statistic: r = 0.40
+    p: 0.005
+  expected:
+  - quantity: r of absolute day differences, angulation and beta
+    value: 0.41
+    tolerance: 0.041
+  - quantity: r of absolute day differences, angulation and z-score
+    value: 0.4
+    tolerance: 0.04
+  criterion: Angle between the normal of the Reliability Run's slice stack, from the DICOM image orientation,
+    and the scanner's z axis, folded to 90 degrees or less (Methods, Correlations between BOLD parameter
+    estimates and indicators of data quality; 1_calculate_angle_tob0.py). The absolute difference
+    between days is correlated over participants with the absolute difference of the top 10% of beta or
+    z values in the left dorsal horn of C6, Pearson, one-tailed for a positive r. Reproduced when both
+    have p < 0.05 and r within tolerance; partially reproduced when at least one has p < 0.05.
+- id: supp-table4-normalization-none
+  statement: Differences between days in the quality of normalization were not positively correlated with
+    differences in BOLD estimates (r = -0.25 and -0.14).
+  source: Supplementary Table 4, Normalization quality; Discussion, Test-retest reliability across
+    consecutive days, paragraph 5
+  quote: One such factor is the quality of the spatial normalization, since differences thereof between days
+    could have adverse effects on reliability (especially for a small structure such as the DH), yet this
+    did not receive support by our analyses based on EPI-template Dice coefficients
+  statistics:
+  - about: normalization quality with beta
+    test: Pearson correlation, one-tailed
+    statistic: r = -0.25
+    p: 0.939
+  - about: normalization quality with z-score
+    test: Pearson correlation, one-tailed
+    statistic: r = -0.14
+    p: 0.8
+  criterion: A claim of absence, judged on the paper's test, as supp-table4-angulation with the Dice
+    coefficient between the segmentation of the normalized mean EPI and the PAM50 cord mask, both cut to
+    z 763 to 876 (2_segmentation_overlap.sh, 3_get_DCsegmentations_Moco.py). Reproduced when neither
+    correlation has one-tailed p < 0.05 for a positive r; not reproduced when one does. Both r values
+    are reported.
+- id: supp-table4-motion-none
+  statement: Differences between days in motion were not significantly correlated with differences in BOLD
+    estimates (r = 0.16 and 0.19).
+  source: Supplementary Table 4, Motion
+  inferred: The numbers are in Supplementary Table 4 only, where they carry no mark of significance. No
+    sentence states the result.
+  statistics:
+  - about: motion with beta
+    test: Pearson correlation, one-tailed
+    statistic: r = 0.16
+    p: 0.159
+  - about: motion with z-score
+    test: Pearson correlation, one-tailed
+    statistic: r = 0.19
+    p: 0.118
+  criterion: A claim of absence, judged on the paper's test, as supp-table4-angulation with the mean refRMS
+    of fig6d-motion-no-difference per participant and day. Reproduced when neither correlation has
+    one-tailed p < 0.05 for a positive r; not reproduced when one does. Both r values are reported.
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Read against the full text, the supplement PDF and the code files the criteria rest on, in large part, at commit 9d49bcd. The 41 values the checker does not find are all in Supplementary Tables 2 to 4, where each was confirmed by reading; they are not errors.
+  - Header, METHOD P. The 0 to 8 s pupil window was given as the code's without limit. It is in 02_pupil.py only; 02_pupilCombined.py and 03_StatsinPyWithinRun.py use 0 to 4 s, as the Methods do.
+  - Header, MASKS. Added that the code's quadrants share the planes at x = 70 and y = 70, and that the Methods dilate slice by slice while the code names no shape.
+  - Header, printed values that do not fit. Added that the Results find no active voxels in the ventral horns of C6 while the Discussion speaks of smaller numbers in all horns.
+  - fig4-segment-order, criterion. The sum of four quadrants counts midline voxels more than once, while the legend of Figure 4 speaks of active voxels in the cord mask. Both readings are now named.
+  - fig4-c6-c5-left-dorsal, criterion. The statement puts C5 second in specificity and the criterion did not test it; added. Also said that specificity is read as the left dorsal share, and which totals are used.
+  - fig5a-gray-matter-horns, criterion. Named the conflict between Results and Discussion, and that the Results are followed.
+  - table1-icc-ratings-scr-hpr, HPR tolerance 0.08 changed to 0.15. The header calls the printed interval lopsided and says the claim deals with it, which it did not. Half the interval's width is used, as for the dilated ventral quadrant.
+  - table1-icc-dilated-dorsal-fair and table1-icc-dilated-ventral. Added depends_on, as both criteria compare with the ICCs of the gray matter horn claims.
+  - dice-group-level, criterion. The bound of 0.5 for a partial outcome is in no source; now marked as a choice of this file.
+  - combined-runs-no-icc-gain, criterion. Said how the lopsided PDR interval is treated, which the header promised.
+  - Not settled, combined-runs-overlap. The printed Dice of 0.80 cannot come from the printed voxel counts, which give 0.50. The readings in the criterion stand.
+  - Not settled, fig6e-tsnr-no-difference. The paper does not name the test behind F(1,38), and the code holds a paired t-test over slices. The reading as a repeated measures ANOVA is an assumption.
+  - Not settled, fig5b-draining-veins. The paper gives no measure for the strongest responses or the dorsal surface; the readings are this file's. The remark there that gray matter responses run through all of C6 has no claim of its own.
