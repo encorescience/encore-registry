@@ -20,7 +20,12 @@ from concurrent.futures import ProcessPoolExecutor
 for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS",
            "ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS"):
     os.environ.setdefault(_k, "1")
-os.environ.setdefault("OPENBLAS_L2_SIZE", "2048")
+# One instruction set (AVX2) for OpenBLAS, numba and numpy on every processor, so that the last digits, and with them the
+# voxel counts, do not depend on the machine: with the native settings two processor types gave counts that differed by up
+# to 63 voxels. Set before numpy is imported and inherited by the workers. A standard choice that changes no method.
+for _k, _v in (("OPENBLAS_CORETYPE", "Haswell"), ("OPENBLAS_L2_SIZE", "2048"), ("NUMBA_CPU_NAME", "haswell"), ("NUMBA_CPU_FEATURES", ""),
+               ("NPY_DISABLE_CPU_FEATURES", "AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR")):
+    os.environ[_k] = _v
 
 import numpy as np
 import pandas as pd
@@ -47,6 +52,13 @@ TEMPLATEFLOW = "https://templateflow.s3.amazonaws.com/tpl-MNI152NLin6Asym/tpl-MN
 TEMPLATE_VERSIONS = {}              # filled by template(): the S3 version ids that were read
 
 _session = requests.Session()
+
+
+def arithmetic():
+    """The instruction sets in force, as the libraries report them."""
+    from threadpoolctl import threadpool_info
+    off = np.show_config(mode="dicts")["SIMD Extensions"].get("found", [])
+    return {"OpenBLAS": sorted({i["architecture"] for i in threadpool_info() if i["internal_api"] == "openblas"}), "numba": nb.config.CPU_NAME, "numpy uses": off}
 
 
 def get(url, **kw):
@@ -715,8 +727,7 @@ def smooth8(v):
 
 def process(s, outliers, url_bold, url_json, url_t1, url_events, template, icv, four=True):
     """Everything from the raw images of one subject to the maps in MNI space. outliers maps the name of an
-    outlier-trial rule to a (15, 17) array; the first is the main one, and only it gets the four-direction maps
-    and the context-switch variant of G1."""
+    outlier-trial rule to a (15, 17) array; the first is the main one, and only it gets the context-switch variant of G1."""
     times = np.array(get(url_json).json()["SliceTiming"])
     ev = pd.read_csv(io.StringIO(get(url_events).text), sep="\t")
     bold, A = read_bold(url_bold); n = bold.shape[3]
@@ -766,7 +777,7 @@ def process(s, outliers, url_bold, url_json, url_t1, url_events, template, icv, 
         b, rho, nsel = fit_glm(S, X, conf, keep, X.shape[1])
         res["rho"][rule, "g2"] = rho; res["empty"][rule] = int((era < 0).sum())
         betas = np.zeros((X.shape[1], *region.shape), np.float32); betas[:, region] = b.T
-        for name, m in decode(betas, mask, era, prep, four and k == 0).items():
+        for name, m in decode(betas, mask, era, prep, four).items():
             w = warp(m, coords); res["maps"][rule, name] = smooth8(w)[icv]
             if name == "rot_mirror_cv" or name.startswith("four"):
                 res["raw"][rule, name] = w[icv]

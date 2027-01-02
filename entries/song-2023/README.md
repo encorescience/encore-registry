@@ -43,12 +43,16 @@ called significant. The notebook shows the other readings.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 The correlations of Figure 10 use accuracies whose training and test data come from the same blocks. The notebook also
-runs them with held-out blocks, where most of the effect is gone, and shows with simulated data that signals of single blocks alone raise
+runs them with held-out blocks, where most of the effect is gone (those maps are also noisier, so this does not show that the correlation is
+absent), and shows with simulated data that signals of single blocks alone raise
 such accuracies (section "Figure 10 uses maps without held-out blocks").
 
-Other limits: the absence of a result for rotation against mirror is near the threshold, though it holds under every variant that keeps the
+Other limits: the absence of a result for rotation against mirror is near the threshold, though it holds under every variant run that keeps the
 performance difference in the model. The cerebellar voxels of the preparation map look like the edge of the occipital cluster. Several maps are so large that they touch nearly every region
 of the atlas, so a listed region is easily found.
+
+No outcome changes under the code's rule for outlier trials, which differs from that of the Methods. The arithmetic is fixed to one instruction
+set, because voxel counts differed slightly between two types of processor.
 
 Checks of the data against their description: counts of subjects, blocks, trials and volumes, the direction sequence,
 the range of trial durations, the match of the raw files to the events tables, the start positions and range of the cursor,
