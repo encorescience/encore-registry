@@ -1,0 +1,591 @@
+schema_version: 3
+id: bravo-2024-01
+datasets:
+- archive: openneuro
+  id: ds006564
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds006564.v1.0.1
+  relation: primary
+paper: doi:10.1073/pnas.2320378121
+date: 2027-01-02
+entry: bravo-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53329515187
+inputs:
+- what: Onsets and durations of the events of each condition, the order of each subject, which 38 subjects
+    the paper used, and the first and last volume of each run for the link claim. The paper's authors
+    deposited this archive for the paper.
+  source: https://doi.org/10.6084/m9.figshare.21345240.v1
+- what: Ratings, order and sex of each subject, from the General Behavioural Table linked from the README
+    of ds006564. The sheet has no version. The sha256 of the columns used is f4846c24bbfb36d19cbc3ebb88ad5e48493f7fad4fd6e359c6dabcc065506507.
+  source: https://docs.google.com/spreadsheets/d/1RtUboA4nd4tg-X9HG_LaLM2eXA8GFAXzZ7xLzVXM2zE (gid 1356882045),
+    read 2027-01-02
+- what: The AAL atlas, for the region names the paper's tables use.
+  source: https://github.com/brainspaces/aal116 at commit 17d4249f02e4acd517ad2a12da9fb8689457c605
+- what: SPM12 source code, which the Python statistics follow.
+  source: https://github.com/spm/spm12 at commit 03ac9473cad402407b6472228377c0167fdc54b8
+outcomes:
+- claim: link-figshare-subjects
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:link-figshare-subjects
+  notes: Best match has the same number for 38 of 38. The first and last volumes differ by at most 0.0025%
+    of the brain mean, against at least 110% for the nearest other subject. 403 volumes in both.
+  deviations:
+  - The archive is not complete for the dataset. Subjects 8, 14, 23, 30 and 38 are not in it.
+- claim: link-ratings-subjects
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:link-ratings-subjects
+  notes: 43 rows for 43 subjects. The order agrees with the timing file for 38 of 38, and the sex codes
+    of the 38 count 20 and 18. sub-28 has no ratings. The order is the only property of single subjects
+    that both sources hold, so the match is supported and not proven. The table is an online sheet without
+    a version; the notebook prints a sha256 of the columns used.
+- claim: table1-valence-condition-effect
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:table1-valence-condition-effect
+  notes: 37 subjects, Wilks' lambda 0.523, F(2, 35) = 15.98, p = 1.2e-05 (paper 0.509, F(2, 36) = 17.348).
+    With ratings 3, 2, 1 for sub-28 the means, SDs, lambda (0.509) and F (17.348) are exactly the paper's,
+    and no other ratings give its means. All 42 rated subjects, lambda 0.501, p = 1e-06.
+  deviations:
+  - One of the paper's 38 subjects, sub-28, has no ratings in the table, so the test uses 37 (O11).
+- claim: table1-mean-ratings
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:table1-mean-ratings
+  measured:
+  - 3.054
+  - 2.703
+  - 2.189
+  notes: Means of 37 subjects, all within tolerance. SDs 0.815, 0.618 and 0.967 (paper 0.804, 0.620, 0.973).
+    All 42 rated subjects, 3.048, 2.667 and 2.119, also within.
+  deviations:
+  - One of the paper's 38 subjects, sub-28, has no ratings in the table, so the test uses 37 (O11).
+- claim: valence-dissonant-vs-consonant
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:valence-dissonant-vs-consonant
+  measured: 0.865
+  notes: Difference 0.865 (reading a), Cohen's d 0.942 of the differences and 0.967 on the pooled SD (reading
+    b), both readings within tolerance. Corrected p = 4.8e-06.
+  deviations:
+  - One of the paper's 38 subjects, sub-28, has no ratings in the table, so the test uses 37 (O11).
+  - The printed d can be read in two ways. Both match.
+- claim: valence-dissonant-vs-visual-alone
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:valence-dissonant-vs-visual-alone
+  measured: 0.351
+  notes: Difference 0.351 (reading a, within tolerance). Cohen's d 0.466 or 0.486 (reading b, outside).
+    Corrected p = 0.022 (paper 0.013).
+  deviations:
+  - One of the paper's 38 subjects, sub-28, has no ratings in the table, so the test uses 37 (O11).
+  - The printed d can be read in two ways. Only reading (a), the difference of the means, matches.
+- claim: valence-consonant-vs-visual-alone
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:valence-consonant-vs-visual-alone
+  measured: 0.514
+  notes: Difference 0.514 (reading a, within tolerance). Cohen's d 0.613 or 0.633 (reading b, outside).
+    Corrected p = 0.0020, where the paper prints p < 0.001.
+  deviations:
+  - One of the paper's 38 subjects, sub-28, has no ratings in the table, so the test uses 37 (O11).
+  - The printed d can be read in two ways. Only reading (a), the difference of the means, matches.
+- claim: valence-linear-trend
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:valence-linear-trend
+  notes: Linear contrast F(1, 36) = 32.86, p = 1.6e-06, means in the stated order. Quadratic contrast
+    p = 0.45. With sub-28 at 3, 2, 1 the F is 35.64, so the printed F(1, 5.263) = 15.289 is not this contrast's.
+  deviations:
+  - One of the paper's 38 subjects, sub-28, has no ratings in the table, so the test uses 37 (O11).
+- claim: fig1c-dissonance-visual-cortex
+  outcome: not_reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:fig1c-dissonance-visual-cortex
+  notes: No significant cluster. The largest has 29 voxels (peak t 4.36 at -27 -91 8, mostly left middle
+    occipital gyrus, p = 0.19). t at the paper's peaks is 3.33 and 4.30 (paper 5.70 and 5.51). None of
+    seven variants (zero duration, visual alone as a block, first slice, no whitening, clock of sub-12
+    and sub-42 corrected, or both left out, all 43 subjects) gives a significant cluster (smallest p 0.18).
+    In the 22 subjects who saw the dissonant film second there are two visual clusters (167 and 133 voxels,
+    p = 1.2e-05 and 8.5e-05), and in the 16 who saw it first none. The second film gives a larger visual
+    response than the first whatever its music (329 voxels, p = 1.7e-08). Open for the paper's authors,
+    whether realignment parameters, a correction of sub-12's onsets or an order term were in the model.
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+- claim: fig1c-dissonance-primary-visual-cortex
+  outcome: not_reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:fig1c-dissonance-primary-visual-cortex
+  notes: No calcarine voxel in a significant cluster, in any variant. Highest t 3.75 right and 3.30 left.
+    The only cluster with calcarine voxels has 6 (p = 0.94). Subjects who saw the dissonant film second
+    show 23 left and 74 right voxels, those who saw it first none.
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+- claim: consonance-over-dissonance-none
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:consonance-over-dissonance-none
+  notes: No significant cluster. Largest 3 voxels, p = 0.99, highest t 3.71. No variant has one (smallest
+    p 0.80).
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+- claim: fig1a-consonance-auditory-cortex
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:fig1a-consonance-auditory-cortex
+  notes: Temporal_Sup 353 left and 448 right voxels, Heschl 40 and 42 (paper 177, 237, 25, 44). Peak t
+    9.87 and 9.70. Holds under every variant. Four further clusters that Table 2A does not list are significant.
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+- claim: fig1b-dissonance-auditory-cortex
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:fig1b-dissonance-auditory-cortex
+  notes: Temporal_Sup 339 left and 501 right voxels, Heschl 38 and 45 (paper 296, 399, 42, 56). Peak t
+    12.12 and 9.03. Holds under every variant.
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+- claim: fig1b-dissonance-over-visual-occipital
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:fig1b-dissonance-over-visual-occipital
+  notes: Reading (a) is met and (b) is not. Voxels left and right, Occipital_Inf 72 and 0, Occipital_Mid
+    177 and 26, Occipital_Sup 50 and 45, Calcarine 77 and 68. The highest t in the right inferior occipital
+    gyrus is 3.93. Reading (a) holds under every variant.
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+  - The sentence can be read in two ways. Only reading (a) is met.
+- claim: consonance-visual-cortex-none
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:consonance-visual-cortex-none
+  notes: No voxel of a significant cluster in the eight regions. Highest t 3.78 (Occipital_Mid_L), 3.62
+    (Occipital_Inf_L), 3.55 (Calcarine_L). Holds in every variant with the paper's subjects. With all
+    43 subjects of the dataset 50 voxels of Occipital_Inf_L and 20 of Occipital_Mid_L respond.
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+- claim: table2a-dissonance-attention-salience
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:table2a-dissonance-attention-salience
+  notes: All eight regions respond under both readings of O5. Parietal_Sup_L 47 voxels, Parietal_Inf_L
+    17, Frontal_Inf_Tri_L 2, Frontal_Inf_Tri_R 38, Frontal_Inf_Oper_R 43, Insula_L 3, Insula_R 39, Frontal_Sup_Medial_R
+    3 (reading a), Frontal_Mid_R 87 (reading b), Cingulum_Ant_R 25. With zero duration six or seven of
+    eight respond, and with visual alone as a block six.
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+- claim: table2a-dissonance-precentral
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:table2a-dissonance-precentral
+  notes: Precentral_L 62 voxels and Supp_Motor_Area_L 61 (paper 144 and 84). They are not one cluster
+    as in Table 2A. 54 precentral voxels are in a cluster of their own. Neither responds with events of
+    zero duration.
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+- claim: attention-salience-absent-for-consonance
+  outcome: not_reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:attention-salience-absent-for-consonance
+  notes: Insula_R has 23 voxels (highest t 5.18) and Insula_L 4. 22 of the right voxels belong to the
+    auditory cluster. Parietal_Sup_L, Parietal_Inf_L and the right medial prefrontal regions (reading
+    a) have none; reading (b) has 3. Insula_R responds in every variant. Apart from the sentence's list,
+    the right inferior frontal gyrus has 69 voxels and the anterior cingulate none. The paper counts one
+    voxel of the right insula as a response to dissonance.
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+- claim: fig1d-tom-over-control
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:fig1d-tom-over-control
+  notes: With the mean of both conditions and the inferior parietal gyrus in the mask, SupraMarginal 8
+    left and 15 right, Parietal_Inf 130 and 26 voxels. Both readings of the sentence are met under both
+    contrasts (O8) with masks O7 (b) and (c). Under O7 (a) only the supramarginal part can show, and does
+    on both sides. The control film is always last, so the contrast also holds repetition.
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+  - The mask is not settled by the paper (O7) nor the contrast (O8). All six combinations were run.
+- claim: tables6-control-dissonance-auditory-only
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:tables6-control-dissonance-auditory-only
+  notes: 16 subjects. Two significant clusters, both auditory. Temporal_Sup 230 left and 213 right voxels,
+    Heschl 31 and 30. No significant voxel in visual regions, highest t 2.19. Holds in every variant.
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+- claim: tables6-control-consonance-auditory
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:tables6-control-consonance-auditory
+  notes: 22 subjects. Temporal_Sup 143 left and 192 right voxels, Heschl 23 and 38. Holds in every variant.
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+- claim: control-dissonance-vs-consonance-none
+  outcome: reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:control-dissonance-vs-consonance-none
+  notes: No significant cluster in either reading. Largest 17 voxels (p = 0.49) for the control images
+    and 3 (p = 0.99) for control > visual alone. With zero duration 9 (p = 0.84) and 1 (p = 1).
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+  - The test is not described in the paper. A two-sample t-test with unequal variances, 16 against 22
+    subjects, was run on both kinds of image the criterion names.
+- claim: fig2-ppi-calcarine-right-temporal
+  outcome: not_reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:fig2-ppi-calcarine-right-temporal
+  notes: No significant cluster. Deconvolved, largest 3 voxels, p = 0.99, t -0.98 at 51 -70 -1. Product,
+    24 voxels, p = 0.23, t 0.48 (paper 7.86 at 51 -70 -4). All 38 subjects have a seed. The same code
+    finds a simulated interaction with t of 8 to 16 in single runs. Open for the paper's authors, the
+    form of the interaction and the contrast that gave the seeds.
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+  - The contrast that gives each subject's peak is dissonance > consonance, without a threshold, and the
+    first level holds the interaction, the seed and the psychological variable (O9). Both forms of the
+    interaction were run.
+- claim: fig2-ppi-occipital-right-temporal
+  outcome: not_reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:fig2-ppi-occipital-right-temporal
+  notes: No significant cluster. Deconvolved, largest 7 voxels, p = 0.91, t 0.64 at 51 -70 -1. Product,
+    42 voxels in the right superior and middle occipital gyrus, p = 0.052, t -0.03 (paper 6.33). All 38
+    subjects have a seed. The same code finds a simulated interaction with t of 8 to 16 in single runs.
+    Open for the paper's authors, the form of the interaction and the contrast that gave the seeds.
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+  - The contrast that gives each subject's peak is dissonance > consonance, without a threshold, and the
+    first level holds the interaction, the seed and the psychological variable (O9). Both forms of the
+    interaction were run.
+- claim: table2b-ppi-middle-occipital
+  outcome: not_reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:table2b-ppi-middle-occipital
+  notes: Occipital_Mid is in no significant cluster for either seed or form of the interaction. Highest
+    t 4.46 (right, calcarine seed, product). At the peaks of the paper's left clusters t is 0.94 to 1.68
+    (paper 5.40 and 5.77).
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+  - The contrast that gives each subject's peak is dissonance > consonance, without a threshold, and the
+    first level holds the interaction, the seed and the psychological variable (O9). Both forms of the
+    interaction were run.
+- claim: table2b-ppi-left-temporal
+  outcome: not_reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:table2b-ppi-left-temporal
+  notes: Temporal_Mid_L is in no significant cluster. Highest t 2.29 with the calcarine and 3.20 with
+    the occipital seed.
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+  - The contrast that gives each subject's peak is dissonance > consonance, without a threshold, and the
+    first level holds the interaction, the seed and the psychological variable (O9). Both forms of the
+    interaction were run.
+- claim: table2c-dcm-feedback-model-wins
+  outcome: partially_reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:table2c-dcm-feedback-model-wins
+  assumed: true
+  measured:
+  - 0.4635
+  - 0.5003
+  notes: Model 1 is first by a margin that amounts to a tie. Expected probabilities 0.4635, 0.4634 and
+    0.0730 for models 1 to 3, exceedance 0.5003, 0.4997 and 0.0000 (0.50034 and 0.49965 without sampling).
+    Over the five seeds the exceedance of model 1 is 0.50002 to 0.50122, always the highest. Both values
+    are outside tolerance. Stochastic readings, model 1 first with VOIs at the group coordinates (expected
+    0.780, exceedance 1.000; 0.463 and 0.847 with structure b), model 2 first with own peaks and structure
+    b (0.656). In all 12 readings with the film as driving input (deterministic) model 2 or 3 is first.
+    On simulated runs the stochastic scheme prefers the right one of models 1 and 2 in 7 of 8, but gives
+    model 3 the most evidence in all 12 runs, whatever the truth. Open for the paper's authors, the driving
+    input, the structure of the models, the VOIs and the estimation options.
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+  - Assumed, no driving input. The SI Appendix says "Extrinsic parameters were not estimated", and SPM12
+    then estimates a stochastic DCM. Inputs to lMOG, rMTG and both were run with deterministic DCM.
+  - Assumed, each model has only the connections its name gives (O10 structure a), as dissonance was included
+    "allowing it to change any connection in the model" (SI Appendix, DCM analysis). Structure b was run.
+  - Assumed, VOIs are 6 mm spheres at each subject's own peak within 24 mm of the coordinates of Table
+    S5, as in the PPI. Spheres at the group coordinates were run.
+  - The estimation is a Python port of SPM12's spm_LAP.m and spm_nlsi_GN.m with its defaults. It was tested
+    on simulated data and not against SPM12's output.
+- claim: dcm-modulation-negative
+  outcome: not_reproduced
+  notebook: reproduce_bravo_2024.ipynb
+  output: claim:dcm-modulation-negative
+  assumed: true
+  measured:
+  - 0.0035
+  - 0.0452
+  notes: Average over the three models (reading a), modulation 0.0035 and intrinsic connection 0.0452
+    Hz. Model 1 only (reading b), 0.0361 and 0.0948, the modulation negative in 11 of 38 subjects. The
+    modulation is positive in all four stochastic readings. In 9 of 12 deterministic readings its average
+    is negative (-0.0024 to -0.2335), and with the film driving lMOG, or both regions at own peaks, the
+    intrinsic connection is also positive, which would be partially reproduced. No reading has both values
+    within tolerance. The same questions as for table2c-dcm-feedback-model-wins are open.
+  deviations:
+  - Onsets and durations of the events come from the authors' timing files in the figshare archive named
+    in the Methods ("model specification timings are available together with the fMRI data in the figshare
+    repository"). Durations are 1.5, 3.5 and 16 s, and visual alone has the same 37 events, which settles
+    O1.
+  - No nuisance regressors (O2 reading a, "the following four regressors"). Reading (b) could not be run,
+    as the realignment parameters are in neither archive.
+  - The statistics are a Python port of SPM12 (commit 03ac9473cad402407b6472228377c0167fdc54b8), as SPM12
+    needs MATLAB. SPM12's defaults are used for microtime, AR(1) noise model, masking and cluster inference,
+    which the paper does not state.
+  - Preprocessing (M1, O3) was not repeated. The dataset holds the authors' normalized and smoothed images.
+  - Assumed, no driving input. The SI Appendix says "Extrinsic parameters were not estimated", and SPM12
+    then estimates a stochastic DCM. Inputs to lMOG, rMTG and both were run with deterministic DCM.
+  - Assumed, each model has only the connections its name gives (O10 structure a), as dissonance was included
+    "allowing it to change any connection in the model" (SI Appendix, DCM analysis). Structure b was run.
+  - Assumed, VOIs are 6 mm spheres at each subject's own peak within 24 mm of the coordinates of Table
+    S5, as in the PPI. Spheres at the group coordinates were run.
+  - The estimation is a Python port of SPM12's spm_LAP.m and spm_nlsi_GN.m with its defaults. It was tested
+    on simulated data and not against SPM12's output.
+findings:
+- kind: metadata_insufficient
+  severity: major
+  statement: The dataset has no events files, and nothing in it says when each condition ran, or which
+    subjects saw the consonant and which the dissonant film first. The sidecars of the film's runs are
+    identical for all 43 subjects. The analysis needs the authors' figshare archive, or the online table
+    that the README links to.
+  notebook: reproduce_bravo_2024.ipynb
+  output: finding-no-events
+- kind: data_missing
+  severity: major
+  statement: The ratings of the film, and age and sex, are not in the dataset (no participants.tsv or
+    behavioural file). The README links to an online sheet, which is outside the archive and can change.
+    In that sheet sub-28, one of the paper's 38 subjects, has no ratings of this film.
+  notebook: reproduce_bravo_2024.ipynb
+  output: finding-no-ratings
+- kind: metadata_error
+  severity: major
+  statement: The BOLD runs are normalized to MNI space at 3 mm and smoothed (the NIfTI header says "Warped
+    - conv(6,6,6)"), but dataset_description.json labels the dataset as raw and the sidecars do not mention
+    any processing. Preprocessing them as raw data would normalize and smooth them twice.
+  notebook: reproduce_bravo_2024.ipynb
+  output: finding-preprocessed
+- kind: other
+  about: data
+  severity: major
+  statement: The film runs of sub-12 and sub-42 are about two volumes late and early against the other
+    subjects. The correlation of the visual response with the mean of the others peaks at +4 s (0.58,
+    0.46 as stored) and -4 s (0.39, 0.05 as stored). The released onsets are the same for all subjects
+    of an order and do not correct for it. The table linked from the README says that the paradigm of
+    sub-12 started three scans late; the offset of sub-42 is measured here only. For sub-4, sub-22, sub-33
+    and sub-39 the clock could not be established this way.
+  notebook: reproduce_bravo_2024.ipynb
+  output: finding-clock
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  statement: The dataset holds 43 subjects and the paper reports 38. Subjects 8, 14, 23, 30 and 38 are
+    not in the authors' figshare archive, and nothing in the dataset says so or why.
+  notebook: reproduce_bravo_2024.ipynb
+  output: finding-extra-subjects
+- kind: methods_unavailable
+  statement: Question to the authors on the first level. Did it include regressors beyond the four named,
+    such as the realignment parameters? Were the onsets of sub-12 corrected, and was the order of the
+    films taken into account? As described, the model gives no significant cluster for dissonance > consonance
+    on the authors' own images.
+- kind: methods_unavailable
+  statement: Question to the authors on the DCM. The SI Appendix says that extrinsic parameters were not
+    estimated. Was there a driving input, and was the DCM stochastic? Did the three models differ in the
+    intrinsic connections or only in the modulated ones, and how were the VOIs placed? The winning model
+    depends on these choices.
+- kind: methods_unavailable
+  statement: Question to the authors on the PPI. Which contrast and threshold gave each subject's seed,
+    was the interaction formed after deconvolution, and which regressors were in the model? Neither form
+    of the interaction gives a significant cluster here.
+- kind: methods_unavailable
+  statement: Question to the authors on two group tests. Which mask was used for ToM > control (Table
+    2A reports voxels outside the regions of Table S4), and which test compared control dissonance with
+    control consonance, which different subjects saw?
+- kind: other
+  about: paper
+  statement: The order of the films is not balanced in the 38 subjects (22 saw the consonant film first,
+    16 the dissonant one), and the visual response is larger to the second film whatever its music. Dissonance
+    > consonance is significant in visual cortex only in the subjects who saw the dissonant film second.
+    The paper's contrast does not separate dissonance from order.
+- kind: paper_inconsistency
+  statement: The linear trend is printed as F(1, 5.263) = 15.289. With ratings that give the paper's means,
+    SDs, Wilks' lambda and F exactly, the linear contrast has F(1, 37) = 35.64.
