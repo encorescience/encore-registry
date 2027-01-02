@@ -12,6 +12,13 @@ import os
 # One linear-algebra thread per process; the recordings are processed in parallel.
 for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_k, "1")
+# The same arithmetic on every machine. OpenBLAS, numba and numpy choose code by the type of processor, and the choices
+# round differently in the last digits. The ICA is iterative and amplifies that: some recordings then lose another
+# number of components (see `cleaning_check`). These settings, read when the libraries load, fix the choice to AVX2 code.
+# The second keeps OpenBLAS 0.3.34 from crashing on some processors under the first (docs/protocol.md, Author, step 3).
+# ICLabel's network runs in onnxruntime, which has no such setting; it only labels components and is not iterative.
+os.environ.update(OPENBLAS_CORETYPE="Haswell", OPENBLAS_L2_SIZE="2048", NUMBA_CPU_NAME="haswell",
+                  NUMBA_CPU_FEATURES="+avx2,+fma", NPY_DISABLE_CPU_FEATURES="X86_V4,AVX512_ICL,AVX512_SPR")
 
 import io
 import json
@@ -20,6 +27,7 @@ import urllib.request
 import warnings
 import zlib
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from functools import lru_cache
 
 import numba
 import numpy as np
@@ -44,10 +52,10 @@ def _get(url, data=None, tries=5):
             time.sleep(2 * (k + 1))
 
 
-def list_files():
-    """{filename: {size, id, url}} of the pinned snapshot, from OpenNeuro's GraphQL API."""
+def list_files(tag=TAG):
+    """{filename: {size, id, url}} of a snapshot, the pinned one by default, from OpenNeuro's GraphQL API."""
     query = ('{ snapshot(datasetId: "%s", tag: "%s") { files(recursive: true) '
-             '{ filename size annexed id urls } } }' % (DATASET, TAG))
+             '{ filename size annexed id urls } } }' % (DATASET, tag))
     d = json.loads(_get("https://openneuro.org/crn/graphql", json.dumps({"query": query}).encode()))
     return {f["filename"]: {"size": f["size"], "id": f["id"], "url": f["urls"][0]}
             for f in d["data"]["snapshot"]["files"]}
@@ -57,7 +65,7 @@ def name_of(sub, acq, kind, ses=1, task="EyesClosed"):
     return f"{sub}/ses-{ses}/eeg/{sub}_ses-{ses}_task-{task}_acq-{acq}_{kind}"
 
 
-def read_text(files, names, threads=24):
+def read_text(files, names, threads=48):
     with ThreadPoolExecutor(threads) as ex:
         return dict(zip(names, (b.decode() for b in ex.map(lambda n: _get(files[n]["url"]), names))))
 
@@ -66,7 +74,7 @@ def read_tsv(files, name):
     return pd.read_csv(io.BytesIO(_get(files[name]["url"])), sep="\t")
 
 
-def read_edf(url):
+def read_edf(url, cut_padding=True):
     """All EEG channels of an EDF file as int16 (channels, samples), with the header fields used."""
     b = _get(url)
     n_signals, n_records, header_bytes = int(b[252:256]), int(b[236:244]), int(b[184:192])
@@ -87,7 +95,7 @@ def read_edf(url):
     while end > 0 and full[end - 1]:
         end -= 1
     padded = x.shape[1] - end
-    x = x[:, :end]
+    x = x[:, :end] if cut_padding else x
     labels = [field["label"][i] for i in eeg]
     if labels != ELECTRODES:
         x = x[[labels.index(c) for c in ELECTRODES]]
@@ -331,7 +339,7 @@ def _one_thread(network):
             options = onnxruntime.SessionOptions()
             options.intra_op_num_threads = options.inter_op_num_threads = 1
             super().__init__(path, options, providers=["CPUExecutionProvider"])
-    network.ort = type("ort", (), {"InferenceSession": Session})
+    network.ort = type("ort", (), {"InferenceSession": staticmethod(lru_cache(None)(Session))})   # loaded once
 
 
 def _labels_as_developed(ica, wide, info):
@@ -937,14 +945,16 @@ def process(job):
 
 
 def cleaning_check(job):
-    """One recording cleaned in two other ways: with the ICA fitted on every sample, and with ICLabel given the data
-    as recorded (FCz reference, 0.5 to 45 Hz). Spectral measures and wPLI under the adopted readings, and counts."""
+    """One recording cleaned in three other ways: with the ICA fitted on every sample; with ICLabel given the data as
+    recorded (FCz reference, 0.5 to 45 Hz); and as adopted, but with the data multiplied by 1.000001, which changes
+    nothing but the rounding. Spectral measures and wPLI under the adopted readings, and counts."""
     sub, acq, url, cuts = job
     edf = read_edf(url)
     x, starts, wide = filtered(edf, cuts, wide=True)
     keep, res = gross_mask(x), {"participant": sub, "acq": acq}
-    for name, how in (("every sample", {"decim": 1}), ("labelled as recorded", {"as_recorded": True})):
-        clean, counts = remove_components(x, wide, list(ELECTRODES), keep, **how)
+    for name, how, scale in (("every sample", {"decim": 1}, 1), ("labelled as recorded", {"as_recorded": True}, 1),
+                             ("rounding alone", {}, np.float32(1.000001))):
+        clean, counts = remove_components(x * scale, wide * scale, list(ELECTRODES), keep, **how)
         res[name] = counts | measures(average_reference(clean), starts, keep, only_windows=True)
     return res
 

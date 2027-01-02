@@ -52,13 +52,18 @@ in both groups, and more in older adults, so nothing steepens.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-The age effects match the paper. The task effects run opposite to it: in these files low-alpha power rises after the task,
-and the aperiodic offset and exponent fall. With pre and post exchanged, the task effects of the paper's Table 1 match in
-direction and roughly in size. The electrode offsets support the files' labels, and the files hold no recording times that
+Most age effects match the paper: older adults have lower high-alpha power, aperiodic offset, exponent, high-alpha wPLI and high-alpha
+efficiency. The exceptions are low-alpha power, lower in older adults in the middle region only in the mixed model and also in one post hoc
+test where the paper finds no difference, and high-alpha wPLI, which still differs by age after the task. The task effects run opposite to the
+paper: in these files low-alpha power rises after the task, and the aperiodic offset and exponent fall. With pre and post exchanged, 10 of the 12
+task effects of the paper's Table 1 match in direction, and roughly in size. The other two are high-alpha terms near zero. The electrode offsets support the files' labels, and the files hold no recording times that
 would settle which is right.
 
 The paper links no code and removes artifacts by eye. Fixed rules stand in for that here, and every claim is also tested
 without removing ICA components, under each reading of the open method details, and with other limits on who is kept.
+
+The ICA amplifies rounding, which differs between types of processor, so the helper fixes the code the numerical libraries use. With other code
+all 38 outcomes were the same, but some p values near 0.05 crossed it. The notebook shows the effect on single recordings.
 
 Checks made on the data: participant counts, ages and sex against the paper; sampling rate, units, reference, duration and electrode
 names of each EDF file against its sidecars; the EDF scale against the 0.5 uV steps of the original recordings; flat and saturated
@@ -67,6 +72,6 @@ channels; recordings deposited twice; breaks in the recordings, from the events 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/yang-2025-differential-01.yaml`](../../attempts/yang-2025-differential-01.yaml).
 
-- `reproduce_yang_2025_differential.ipynb`: the analysis. It takes about 55 minutes, nearly all of it reading and cleaning 866 recordings.
+- `reproduce_yang_2025_differential.ipynb`: the analysis. It takes just under an hour, most of it reading and cleaning 866 recordings. Its last cell prints the time.
 - `alpha_fatigue.py`: reading the EDF files from the snapshot, cleaning, spectra, wPLI, network efficiency and the beta mixed
   model. Other notebooks on this dataset can import it.
