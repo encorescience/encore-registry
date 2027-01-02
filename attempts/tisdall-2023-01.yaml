@@ -1,0 +1,875 @@
+schema_version: 3
+id: tisdall-2023-01
+datasets:
+  - archive: openneuro
+    id: ds004711
+    version: 1.0.0
+    doi: 10.18112/openneuro.ds004711.v1.0.0
+    relation: primary
+paper: doi:10.3758/s13415-022-01060-6
+date: 2027-01-01
+entry: tisdall-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53199106889
+inputs:
+  - what: The paper's table of participants, cabn_wide_175.Rdata, version 1 (md5 e1c659c4ca1a0ea9d4ef2a62d1e2f016).
+      Used for education, income, numeracy and working memory, and for which participants are in the
+      sample. Its activation values and task indices are used only to link rows and to check the pipeline.
+    source: https://osf.io/download/aj5v4/?version=1 (OSF project fwezy, /data)
+  - what: Harvard-Oxford cortical and subcortical probability atlases at 2 mm, for the volumes of interest.
+    source: https://git.fmrib.ox.ac.uk/fsl/data_atlases at commit b3ad6133f723052d8295c48c68bbc8ab05961874
+  - what: Neuromorphometrics labels (tpm/labels_Neuromorphometrics), for naming regions of the group
+      maps.
+    source: https://github.com/spm/spm12 at commit 3085dac00ac804adb190a7e82c6ef11866c8af02 (r7771)
+  - what: MNI152 2009a template, the target of the normalization, as bundled with the Python package
+      nilearn.
+    source: https://pypi.org/project/nilearn/0.14.1/
+outcomes:
+  - claim: osf-participant-link
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:osf-participant-link
+    notes: All 175 rows match exactly one participant and none is matched twice. Largest differences
+      are 0.25 years in age and 0.00044 in a task index. The matched group has 93 women and, in the
+      table, a mean age of 44.88 (SD 19.02), as the paper states. Complete participants without a row
+      are sub-042, sub-147 and sub-148.
+    deviations:
+      - The table has no identifier in common with the dataset, so rows are matched on values.
+  - claim: tableb1-risk-taking-no-difference
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:tableb1-risk-taking-no-difference
+    measured:
+      - 6.24
+      - 6.19
+      - 106.78
+      - 107.3
+      - 8.7
+      - 8.36
+    notes: Linear against exponential, adjusted pumps 6.24 and 6.19 (t(174) = 0.49, p = 0.62, d = 0.04),
+      total pumps 106.78 and 107.30 (t = -0.29, p = 0.77, d = -0.02), explosions 8.70 and 8.36 (t =
+      1.47, p = 0.14, d = 0.11). Successful pumps only give p = 0.64. Trials 20.50 and 20.45 (p = 0.47),
+      reaction time 0.62 and 0.61 s (p = 0.19).
+    deviations:
+      - Adjusted pumps are the mean over trials, as the Methods define them. The paper's table holds
+        the mean of the two run means, which gives its printed 6.24, 6.21 and t = 0.34.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: tableb1-earnings
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:tableb1-earnings
+    measured:
+      - 7.0
+      - 5.9
+      - 1.1
+    notes: Recorded payoffs give 7.00 CHF on linear and 5.90 CHF on exponential balloons, difference
+      1.10 CHF, t(174) = 4.43, p = 1.6e-05, mean of the two 6.45 CHF. With the Supplement's equations
+      the values are 3.50 and 5.90 CHF and the difference has the opposite sign (-2.40 CHF), so reading
+      (b) gives not reproduced.
+    deviations:
+      - The criterion's reading (a), the recorded earnings, matches; reading (b) does not.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: figb1-earnings-by-age-group
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:figb1-earnings-by-age-group
+    measured:
+      - 6.4
+      - 6.45
+      - 6.5
+    notes: Recorded earnings 6.40 (n = 59), 6.45 (n = 58) and 6.50 CHF (n = 58). With the equations
+      4.61, 4.73 and 4.77 CHF, outside tolerance.
+    deviations:
+      - Reading (a), the recorded earnings, matches; reading (b) does not.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+  - claim: figb2-bart-index-correlations
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:figb2-bart-index-correlations
+    measured:
+      - 0.84
+      - 0.7
+      - 0.43
+      - -0.73
+    notes: Adjusted pumps correlate 0.836 with pumps, 0.698 with earnings, 0.430 with explosions, -0.730
+      with trials and -0.086 with reaction time (-0.101 over pump displays only). All 12 combinations
+      of readings E1, E2, payoff and run means hold.
+    deviations:
+      - Readings E1, E2 and the two payoffs are run and agree.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig4a-immediacy-choice
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig4a-immediacy-choice
+    measured:
+      - 0.545
+      - 0.465
+    notes: With trials without a response kept, 0.545 with a today option and 0.465 without; left out,
+      0.548 and 0.468. Per pairing (kept) today v 2 weeks 0.507, today v 4 0.583, 2 v 4 0.458, 2 v 6
+      0.491, 4 v 6 0.445. 117 of 175 participants are higher with a today option.
+    deviations:
+      - Both readings E3 match; (b) is given as measured.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig4c-reward-difference-choice
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig4c-reward-difference-choice
+    measured:
+      - 0.873
+      - 0.808
+      - 0.738
+      - 0.583
+      - 0.411
+      - 0.235
+      - 0.211
+      - 0.113
+    notes: With trials without a response kept, the proportions for 1, 3, 5, 10, 15, 25, 35 and 50%
+      are 0.873, 0.808, 0.738, 0.583, 0.411, 0.235, 0.211 and 0.113. They fall in order and cross 0.5
+      between 10 and 15%. The same holds with these trials left out.
+    deviations:
+      - Both readings E3 match; (b) is given as measured.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig4def-reaction-times-flat
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig4def-reaction-times-flat
+    measured:
+      - 2.064
+      - 2.025
+      - 2.091
+      - 2.16
+      - 1.954
+    notes: Mean over all trials 2.064 s, with a today option 2.025 s, without 2.091 s, largest condition
+      2.160 s (15% difference), smallest 1.954 s (50% difference).
+    deviations:
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: figb4-dd-index-correlations
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:figb4-dd-index-correlations
+    measured:
+      - 1.0
+      - 0.91
+    notes: Number with proportion of sooner choices r = 1.000, proportion with proportion of immediate
+      choices r = 0.911. With reaction time 0.072, 0.079 and 0.062. With trials without a response left
+      out 0.999, 0.910 and 0.072, 0.093, 0.081.
+    deviations:
+      - Both readings E3 match; (b) is given as measured.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: figb5-bart-average-map
+    outcome: partially_reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:figb5-bart-average-map
+    notes: Threshold t = 5.18 over 177097 voxels. Largest t 18.8 in anterior insula and 13.2 in anterior
+      cingulate; lowest -11.9 in medial frontal cortex and gyrus rectus. In nucleus accumbens the largest
+      t is 4.15, so three of four effects are found. All four readings agree. With the 0.8 mask no accumbens
+      voxel has data in all participants.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Readings B1 and B2 of the claims file are run; (a) of each is given as measured.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: figb5-bart-parametric-map
+    outcome: partially_reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:figb5-bart-parametric-map
+    notes: Threshold t = 5.19. Largest t 18.8 in anterior insula and 14.2 in anterior cingulate. Medial
+      frontal cortex and gyrus rectus show a decrease (-8.9) and no increase (largest t 3.33). Nucleus
+      accumbens shows no increase (largest t 0.82) and a decrease (-6.4). All four readings agree.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Readings B1 and B2 of the claims file are run; (a) of each is given as measured.
+      - The sign for ventromedial prefrontal cortex is open in the paper; a decrease is found, as in
+        Figure B5.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: figb5-linear-exponential-no-difference
+    outcome: not_reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:figb5-linear-exponential-no-difference
+    assumed: true
+    notes: Four voxels exceed the threshold of t = 5.20 (linear higher), three in precuneus and one
+      in medial frontal cortex. Largest t 5.47 at (-4, -56, 22), FWE p = 0.018; largest decrease t =
+      -3.60. Reading B1b|B2a gives 11 voxels, B1a|B2b none (t 5.13, FWE p = 0.073), B1b|B2b 3, and the
+      0.8 mask 1. At p < 0.001 uncorrected 67 voxels of medial frontal cortex and gyrus rectus are higher
+      for linear balloons and none lower, as the paper reports. The result is close to the threshold
+      and may depend on the pipeline.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Readings B1 and B2 differ. The criterion names (a) of each as deciding, which is taken as an
+        assumption.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: figb5-immediacy-map
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:figb5-immediacy-map
+    notes: Threshold t = 5.19. Largest t 8.7 in precuneus, 7.9 in angular gyrus, 5.9 in posterior cingulate;
+      lowest -7.4 in the occipital pole. All six readings and the 0.8 mask agree.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Readings C1 and C2 of the claims file are run; C1 (c) and C2 (b) are given.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: figb5-delay-no-difference
+    outcome: not_reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:figb5-delay-no-difference
+    assumed: true
+    notes: Four voxels exceed the threshold of t = 5.19 (two weeks higher), all in white matter. Largest
+      t 5.45 at (24, -10, 4), FWE p = 0.021; largest decrease t = -4.03. C1a|C2b gives none (t 5.12,
+      FWE p = 0.082), the other readings 1 to 5 voxels, the 0.8 mask 1. Effects in white matter are
+      no evidence that the delays differ.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Readings C1 and C2 differ. C1 (c) and C2 (b) decide, as the criterion says, which is taken as
+        an assumption.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig5-behaviour-converges-within-task
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig5-behaviour-converges-within-task
+    measured:
+      - 0.907
+      - 0.929
+      - 0.699
+    notes: Both with linear 0.907, both with exponential 0.929, linear with exponential 0.699. With
+      the proportion of immediate choices 0.024, 0.053 and -0.002. All readings agree.
+    deviations:
+      - Readings E1, E3 and both treatments of missing values are run and agree.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig5-average-and-parametric-similar
+    outcome: partially_reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig5-average-and-parametric-similar
+    measured:
+      - 0.317
+      - 0.473
+      - 0.269
+      - 0.341
+    assumed: true
+    notes: Average with parametric contrast, nacc 0.317, ains 0.473, mpfc 0.269, thal 0.341, all positive,
+      at least 0.15 and larger than the correlations with linear against exponential (up to 0.22), but
+      more than 10% below the expected values. Readings B1b|B2a (both treatments of missing values),
+      B1b|B2b (168 participants) and seven of eight combinations with the 0.8 mask give not reproduced.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Assumption. The readings differ. B1 (a) and B2 (a) are taken, since the main text says a value
+        of zero codes for the participant's own average number of pumps across trials, and that the
+        two runs were concatenated.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig5-dd-contrasts-separate
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig5-dd-contrasts-separate
+    assumed: true
+    notes: Within immediacy 0.27 to 0.65, within delay 0.19 to 0.67. Across, -0.22 to 0.17, with 12
+      of 16 pairs below 0.15. Over all readings and both masks 10 to 13 pairs are below 0.15, so 11
+      of 24 combinations are only partial, 4 of 12 with the main mask.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Assumption. The readings differ. C1 (c) and C2 (b) are taken, as the header of the claims file
+        argues from the Supplement.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig5-pumps-sporadic-dd-choice-uncorrelated
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig5-pumps-sporadic-dd-choice-uncorrelated
+    notes: 16 of 36 pairs reach 0.15 in the BART, among them the five the criterion lists for pumps
+      (ains_avg -0.17, mpfc_avg 0.23, thal_avg -0.18, ains_par -0.27, thal_par -0.22). One of eight
+      pairs does in delay discounting (nacc_del). All 72 combinations of readings agree (14 to 17 and
+      1).
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig5-age-bart-activation
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig5-age-bart-activation
+    measured:
+      - -0.164
+      - 0.168
+      - -0.232
+      - 0.185
+    notes: Age with ains_avg -0.164, mpfc_avg 0.168, ains_par -0.232, mpfc_par 0.185; the paper prints
+      -0.18, 0.24, -0.28 and 0.33. mpfc_lex is -0.149. Under B2 (b) with the main mask ains_avg is -0.146
+      to -0.148, so three of four reach 0.15.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - The criterion asks for one reading; B1 (a) and B2 (a) match, B2 (b) gives partially reproduced.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig5-age-no-association
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig5-age-no-association
+    notes: The largest of 12 absolute correlations is 0.127 (adjusted pumps, exponential). Over 96 combinations
+      of readings the largest is just under 0.15.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Readings C1 and C2 of the claims file are run; C1 (c) and C2 (b) are given.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig5-age-covariates
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig5-age-covariates
+    measured:
+      - -0.227
+      - -0.447
+      - 0.555
+    notes: Without the seven participants who lack income, numeracy -0.227, working memory -0.447, income
+      0.555. With all 175, -0.204, -0.410 and 0.555, where the first two are just outside tolerance.
+      The covariates are the paper's own, so this tests the link and the age only.
+    deviations:
+      - Matches under reading (b), the 168 participants of the code of Figure B6, and only in part under
+        (a), the pairwise cases of the Methods.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+  - claim: table1-mostly-null
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:table1-mostly-null
+    measured:
+      - 646
+      - 0.0071
+    notes: 646 of 768 specifications are null and the median age effect is 0.0071. Over all combinations
+      of readings 633 to 648 are null. The paper's own table run through the same code gives exactly
+      624 and 0.0078.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: table1-significant-effects
+    outcome: partially_reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:table1-significant-effects
+    measured:
+      - 26
+      - 96
+    notes: Deciding readings give 26 positive and 96 negative effects, both outside tolerance. The negative
+      count is within tolerance (77.4 to 94.6) in 64 of 96 combinations of readings with the main mask
+      and 72 of 96 with the 0.8 mask; the positive count, at most 44, never is. The paper's own table
+      run through the same code gives exactly 58 and 86, so the difference comes from the activation
+      values. MPFC has 6 (avg) and 16 (par) positive effects against 22 and 32. Negative effects are
+      nacc_avg 24 (paper 6), ains_avg 11 (8), ains_par 32 (24), nacc_lex 20 (0), mpfc_lex 7 (16), mpfc_del
+      2 (32).
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - The criterion asks for a count within tolerance under one combination of readings. The values
+        given as measured are those of the deciding readings, under which neither count is within tolerance.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: table1-permutation
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:table1-permutation
+    notes: 22 of 500 shuffled sets have more than the 122 significant effects found here, p = 0.044.
+      The five seeds give 0.044, 0.032, 0.038, 0.040 and 0.046. Without replacement 0.036 to 0.050.
+      9 of 500 sets exceed the paper's 144 (paper 7). The result is close to 0.05. Shuffled curves are
+      run for the deciding readings only.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Seeds follow the protocol, not the paper's 999.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig6-age-insula-average
+    outcome: partially_reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig6-age-insula-average
+    measured:
+      - 11
+      - 0.0153
+    notes: 11 of 32 specifications are significant, all in the claimed direction, with a median adjusted
+      R2 of 0.0153 (paper 8 and 0.02). Age effects are -0.185 to -0.121. Other readings give 3 to 12.
+      The paper's own values run through the same code give its counts exactly, so the difference comes
+      from the activation values computed from the images, which correlate 0.85 with the paper's for
+      this outcome.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Readings B1 and B2 of the claims file are run; (a) of each is given as measured.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig6-age-insula-parametric
+    outcome: partially_reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig6-age-insula-parametric
+    measured:
+      - 32
+      - 0.048
+    notes: 32 of 32 specifications are significant, all in the claimed direction, with a median adjusted
+      R2 of 0.048 (paper 24 and 0.07). Age effects are -0.267 to -0.181. Every reading gives 32; the
+      R2 is 0.065 to 0.070 under B2 (b), within tolerance. The paper's own values run through the same
+      code give its counts exactly, so the difference comes from the activation values computed from
+      the images, which correlate 0.84 with the paper's for this outcome.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Readings B1 and B2 of the claims file are run; (a) of each is given as measured.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig6-age-mpfc-average
+    outcome: partially_reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig6-age-mpfc-average
+    measured:
+      - 6
+      - 0.0176
+    notes: 6 of 32 specifications are significant, all in the claimed direction, with a median adjusted
+      R2 of 0.0176 (paper 22 and 0.05). Age effects are 0.048 to 0.169. Other readings give 6 to 11.
+      The paper's own values run through the same code give its counts exactly, so the difference comes
+      from the activation values computed from the images, which correlate 0.79 with the paper's for
+      this outcome.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Readings B1 and B2 of the claims file are run; (a) of each is given as measured.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig6-age-mpfc-parametric
+    outcome: partially_reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig6-age-mpfc-parametric
+    measured:
+      - 16
+      - 0.0225
+    notes: 16 of 32 specifications are significant, all in the claimed direction, with a median adjusted
+      R2 of 0.0225 (paper 32 and 0.12). Age effects are 0.138 to 0.208. B1 (b) gives 30 to 32, with
+      an R2 of at most 0.078. The paper's own values run through the same code give its counts exactly,
+      so the difference comes from the activation values computed from the images, which correlate 0.74
+      with the paper's for this outcome.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Readings B1 and B2 of the claims file are run; (a) of each is given as measured.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig6-age-nacc-average
+    outcome: partially_reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig6-age-nacc-average
+    measured:
+      - 24
+      - 0.0051
+    notes: 24 of 32 specifications are significant, all in the claimed direction, with a median adjusted
+      R2 of 0.0051 (paper 6 and 0.01). Age effects are -0.224 to -0.146. Every other reading gives 32.
+      The paper's own values run through the same code give its counts exactly, so the difference comes
+      from the activation values computed from the images, which correlate 0.46, the lowest of all outcomes,
+      with the paper's for this outcome.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Readings B1 and B2 of the claims file are run; (a) of each is given as measured.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig6-age-mpfc-linear-exponential
+    outcome: partially_reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig6-age-mpfc-linear-exponential
+    measured:
+      - 7
+      - 0.0089
+    notes: 7 of 32 specifications are significant, all in the claimed direction, with a median adjusted
+      R2 of 0.0089 (paper 16 and 0.01). Age effects are -0.163 to -0.040. Other readings give 2 to 13.
+      The paper's own values run through the same code give its counts exactly, so the difference comes
+      from the activation values computed from the images, which correlate 0.73 with the paper's for
+      this outcome.
+    deviations:
+      - The Results call this association positive. The negative sign of the Discussion, Figure B6 and
+        Table 1 is tested, as the claims file says.
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Readings B1 and B2 of the claims file are run; (a) of each is given as measured.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig6-age-mpfc-delay
+    outcome: partially_reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig6-age-mpfc-delay
+    measured:
+      - 2
+      - 0.011
+    assumed: true
+    notes: 2 of 32 specifications are significant, all in the claimed direction, with a median adjusted
+      R2 of 0.011 (paper 32 and 0.03). All 32 effects are negative, -0.171 to -0.085. C1a|C2b with the
+      main mask gives 2 and C1c|C2a with the 0.8 mask 1; the other nine give none, which would be not
+      reproduced. The paper's own values run through the same code give its counts exactly, so the difference
+      comes from the activation values computed from the images, which correlate 0.69 with the paper's
+      for this outcome.
+    deviations:
+      - Assumption. The readings differ. C1 (c) and C2 (b) are taken, as the header of the claims file
+        argues from the Supplement.
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Readings C1 and C2 of the claims file are run; C1 (c) and C2 (b) are given.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig6-age-exponential-pumps
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig6-age-exponential-pumps
+    measured:
+      - 4
+    notes: 4 of 32 specifications are significant, all positive, smallest p 0.038, age effects 0.066
+      to 0.164. The mean of run means gives 4 too.
+    deviations:
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig6-no-age-effect-bart-pumps
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig6-no-age-effect-bart-pumps
+    notes: 0 of 64 specifications are significant, smallest p 0.070, median effect 0.082, range 0.043
+      to 0.144. Readings E1 (b) and run means give 0 too.
+    deviations:
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig6-no-age-effect-immediate-choice
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig6-no-age-effect-immediate-choice
+    notes: 0 of 32 specifications are significant, smallest p 0.167, median effect 0.064, range -0.005
+      to 0.145. Reading E3 (a) gives 0 too.
+    deviations:
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig6-no-age-effect-immediacy
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig6-no-age-effect-immediacy
+    notes: 0 of 128 specifications are significant, smallest p 0.086, median effect 0.008, range -0.054
+      to 0.171. All readings and both masks give 0.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Readings C1 and C2 of the claims file are run; C1 (c) and C2 (b) are given.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig6-no-age-effect-nacc-dd
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig6-no-age-effect-nacc-dd
+    notes: 0 of 64 specifications are significant, smallest p 0.086, median effect 0.082, range 0.013
+      to 0.171. All readings and both masks give 0.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Readings C1 and C2 of the claims file are run; C1 (c) and C2 (b) are given.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig6-no-age-effect-nacc-parametric
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig6-no-age-effect-nacc-parametric
+    notes: 0 of 32 specifications are significant, smallest p 0.709, median effect -0.009, range -0.037
+      to 0.028. All readings and both masks give 0. In the average contrast 24 of 32 are significant
+      (fig6-age-nacc-average).
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Readings B1 and B2 of the claims file are run; (a) of each is given as measured.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig6-no-age-effect-thalamus
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig6-no-age-effect-thalamus
+    assumed: true
+    notes: 0 of 160 specifications are significant under the deciding readings, but the smallest p is
+      0.051 (parametric contrast). B2 (b) gives 3 or 4 significant, negative effects in that contrast
+      and the 0.8 mask 4, which would be not reproduced. Median effect -0.030, range -0.154 to 0.055.
+      The three BART contrasts alone give 0. Before the coregistration of one participant (sub-013)
+      was corrected, one specification was significant (p = 0.050), a run not shown in the notebook.
+    deviations:
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Readings B1 and B2 differ. The criterion names B1 (a), B2 (a), C1 (c) and C2 (b) as deciding,
+        which is taken as an assumption.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+  - claim: fig6-outcome-matters-more-than-covariates
+    outcome: reproduced
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:fig6-outcome-matters-more-than-covariates
+    notes: Standard deviation of the age effect 0.112 over outcomes and 0.008 over covariate sets; of
+      the share of significant specifications 0.281 and 0.067. All combinations of readings agree.
+    deviations:
+      - The paper names no measure; both readings of the criterion agree.
+      - SPM12 is replaced by a pipeline in Python with the same steps in the same order (Supplement,
+        Preprocessing of neuroimaging data). Normalization uses ANTs SyN to the MNI152 template, not
+        unified segmentation. Settings the paper does not state follow SPM12's defaults.
+      - Assumption. The analysis mask keeps voxels above 0.2 of the global mean in every scan, where
+        SPM12's default is 0.8. The paper does not mention the setting. The deposited images are skull-stripped,
+        so the default would drop most of nucleus accumbens. The 0.8 mask is shown as a variant.
+      - Age is the dataset's (at the scan). The paper's table has the age at the laboratory session,
+        up to 0.25 years different.
+      - The paper's 175 participants are taken from its table through osf-participant-link, as the dataset
+        does not say who was excluded.
+findings:
+  - kind: metadata_insufficient
+    about: data
+    statement: The functional and T1w images are skull-stripped. With SPM12's default analysis mask
+      (0.8 of the global mean), only 28% of nucleus accumbens, 59% of frontal medial cortex and 69%
+      of thalamus voxels are kept on average, and one participant keeps no accumbens voxel. Neither
+      the consequence nor the mask that was used for the stripping is described, and images with the
+      skull are not in the dataset.
+    severity: major
+    notebook: reproduce_tisdall_2023.ipynb
+    output: finding-skull-stripping
+  - kind: metadata_error
+    about: data
+    statement: The events column pumps_demean_type is described as the demeaned number of pumps administered
+      on a balloon. It holds the running index of the display (balloon_idx) minus the run's mean pumps
+      per balloon of that type. The two agree on 12% of displays. It is missing on 7643 displays (cash-outs
+      and displays that explode), and its mean is -2.28, not 0.
+    severity: major
+    notebook: reproduce_tisdall_2023.ipynb
+    output: finding-pump-columns
+  - kind: selection_undocumented
+    about: data
+    statement: Nothing in the dataset says which participants the paper excluded or why. sub-042, sub-147
+      and sub-148 have all images but are not among the paper's 175. Two of them exceed its motion limit,
+      and the third has little motion.
+    severity: major
+    notebook: reproduce_tisdall_2023.ipynb
+    output: finding-sample-and-covariates
+  - kind: data_missing
+    about: data
+    statement: Education, income, numeracy and working memory, which the paper's specification curve
+      uses, are not in the dataset.
+    severity: major
+    notebook: reproduce_tisdall_2023.ipynb
+    output: finding-sample-and-covariates
+  - kind: identifier_missing
+    about: data
+    statement: The dataset's participant labels differ from the identifiers of the paper's table on
+      OSF and no mapping is given. Rows could be matched only through age, gender and task indices.
+    severity: major
+    notebook: reproduce_tisdall_2023.ipynb
+    output: finding-sample-and-covariates
+  - kind: data_missing
+    about: data
+    statement: Five participants have fewer than 80 delay discounting trials (sub-041 78, sub-062 75,
+      sub-128 79, sub-161 75, sub-180 75), and their trial numbers run without a gap, so the missing
+      trials cannot be seen in the numbering. The dataset does not say why.
+    severity: minor
+    notebook: reproduce_tisdall_2023.ipynb
+    output: finding-missing-trials
+  - kind: paper_inconsistency
+    about: paper
+    statement: The Main text and equation A1 give 0.05 CHF per pump on linear balloons. The task paid
+      0.10 CHF on all 2213 cashed-out linear balloons, which gives the 7.00 CHF of Table B1.
+    notebook: reproduce_tisdall_2023.ipynb
+    output: finding-linear-payoff
+  - kind: code_mismatch
+    about: paper
+    statement: Adjusted pumps in the table the paper's code starts from are the mean of the two run
+      means. The Methods define the mean over trials that did not explode. The difference is small (6.21
+      against 6.19 for exponential balloons). Which was meant?
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:tableb1-risk-taking-no-difference
+  - kind: code_mismatch
+    about: paper
+    statement: The proportion of immediate choices in that table leaves trials without a response out
+      of the denominator, while the text says out of all trials with a today option.
+    notebook: reproduce_tisdall_2023.ipynb
+    output: claim:osf-participant-link
+  - kind: paper_inconsistency
+    about: paper
+    statement: The Results say age is positively associated with MPFC activation for linear against
+      exponential balloons. The Discussion, Figure B6 (r = -0.15) and the counts of Table 1 make it
+      negative.
+  - kind: methods_unavailable
+    about: paper
+    statement: The first-level models and SPM batches are not shared. Question for the authors. Was
+      the pump number demeaned over all displays of a balloon type of the participant, within each run,
+      or within each trial, and is the dataset's pumps_demean_type the modulator that was used?
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the authors. Were the two BART runs modelled as one concatenated session
+      or as two sessions, and how were run effects, the high-pass filter and autocorrelation handled?
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the authors. Which onset vectors did the delay discounting model have (one
+      for each pairing, or immediate, delayed, two-week and four-week), and were the removed 4 against
+      6 week trials modelled or left out?
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the authors. Which analysis mask and masking threshold, and which voxel
+      size after normalization, were used, and were the images skull-stripped before or after the published
+      analysis?
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the authors. Which atlas labels stand for ventral striatum and ventromedial
+      prefrontal cortex in the group maps, and is the effect of pump number in ventromedial prefrontal
+      cortex a decrease, as Figure B5 shows?
