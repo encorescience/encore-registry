@@ -37,7 +37,9 @@
 #    Offset and exponent are the fit's. Alpha power is "1/f-corrected" (Results 3.1). Open, its
 #    formula. Readings (a) the spectrum divided by the aperiodic fit in linear units (10 to the power
 #    of log spectrum minus log fit), over the band; Figure 2b draws the corrected spectrum on a
-#    baseline near 1; (b) the same from the fitted peaks alone; the hard lower edge of the values in
+#    baseline near 1, but its peak there is only about 1.2, while the uncorrected and aperiodic
+#    curves of the same figure lie almost 1 log unit apart at the peak, a ratio near 9, so the
+#    figure does not confirm this formula; (b) the same from the fitted peaks alone; the hard lower edge of the values in
 #    Figure 3a and 3b suggests it; (c) log spectrum minus log fit, over the band. Sum, mean or
 #    integral over the band differ by a near-constant factor and change no test here. The plotted
 #    levels (about 2.6 to 2.9 low alpha, 4.0 to 4.4 high alpha, a.u.) follow from no formula given.
@@ -77,12 +79,18 @@
 # M8 Efficiency (Methods 2.5). Brain Connectivity Toolbox, weighted, on each participant's wPLI matrix
 #    thresholded from 0.20 to 0.45 in steps of 0.01, Eglob and Eloc averaged over thresholds. Open,
 #    what the threshold is; readings (a) the proportion of strongest edges kept (the paper cites van
-#    den Heuvel 2017 on proportional thresholding and Ginestet 2011 on cost integration), (b) an
-#    absolute wPLI value. Open, which weighted Eloc of the toolbox; readings (a) the plain mean
+#    den Heuvel 2017, on proportional thresholding, for what the two efficiencies measure, and
+#    Ginestet 2011, on cost integration, for the averaging), (b) an absolute wPLI value. The sentence
+#    that gives the range cites a review (Ismail and Karwowski 2020) and does not say which. Open, which weighted Eloc of the toolbox; readings (a) the plain mean
 #    efficiency of each node's neighbourhood subgraph, as Equation 8, (b) the toolbox's other
 #    weighted version.
-# Readings. A claim of presence is reproduced if it holds under any one combination of the readings,
-# used alike in all its regions or metrics; all are shown. A claim of absence is judged on the paper's
+# Readings. The readings in M2 to M8 are of method details the paper leaves open, so for a claim of
+# presence the outcome is the one they all give, each used alike in all the claim's regions or metrics.
+# When they give different outcomes, the author adopts the reading the paper best supports, as an
+# assumption, or blocks the claim as methods_underspecified when none is defensible; every result is
+# shown (docs/protocol.md, reader, step 3). The two directions named in fig3b-high-alpha-older-middle-change
+# and fig3c-offset-older-change are readings of the finding itself, and either counts. The grades of
+# partial reproduction are the registry's, not the paper's. A claim of absence is judged on the paper's
 # test as written, M5 coding (a) and scaling (a), M6 families (a) and rank-sum (i), M7 family (a);
 # the others are variants. Where the measure itself is open (M2, M3, M7 segments, M8) an absence must
 # hold under every reading, or the author adopts one as an assumption.
@@ -159,7 +167,7 @@ claims:
 - id: table1-low-alpha-interaction
   statement: Age and task interact in low-alpha power in all three regions, the post-task decrease being
     smaller in older adults.
-  source: Results 3.1, paragraph 2; Table 1
+  source: Results 3.1, paragraph 2; Table 1; Discussion 4.1, paragraph 2 (the direction)
   quote: GLMM analysis of spectral metrics showed significant reductions in low-alpha power ... with
     a significant interaction effect between age and task (all Pr values < 0.05)
   statistics:
@@ -712,7 +720,7 @@ claims:
     p: 0.05
     p_relation: <
     corrected: Bonferroni
-    n: 198 younger and 227 older adults, pre and post
+    n: 198 younger and 227 older adults, pre
   data: dataset
   criterion: Measure and edge tests as M1, M2 and M7. Older against younger at pre (independent groups,
     rank-sum). Every edge in Figure 4g is a decrease; the count is not given. Reproduced when significant
@@ -928,3 +936,34 @@ claims:
     the text gives none (the means in Figure 5b are slightly lower post-task); partially reproduced
     for one; not reproduced for none. Uncorrected p values are shown as a variant, since a missing correction
     could explain the conflict.
+checks:
+- date: 2027-01-02
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Read against the full text and, for Figures 1 to 5 and Equation 6, the publisher's PDF. All z and
+    p values match Tables 1 and 2 and the Results, and the electrode groups, significance marks and
+    directions of the means match the figures.
+  - Opening comment, Readings. It let a claim of presence pass under any one combination of open method
+    details. The protocol allows that only for readings of a reported number; for open methods the
+    outcome is the one all readings give, or rests on an adopted assumption. Corrected.
+  - Opening comment, Readings. Said that the grades of partial reproduction are the registry's, as the
+    paper gives none.
+  - Opening comment, M3. Figure 2b was given as support for dividing the spectrum by the aperiodic fit.
+    Its baseline near 1 fits, but its peak of about 1.2 does not fit the gap of almost 1 log unit
+    between the curves beside it. Added.
+  - Opening comment, M8. Said where the paper cites the two thresholding references. Van den Heuvel
+    2017 is cited for the efficiency metrics, not for the threshold range, so it supports the proportional
+    reading less than the comment implied.
+  - table1-low-alpha-interaction, source. Added Discussion 4.1, paragraph 2, which states the direction
+    (a larger change in younger adults) that the quoted sentence lacks.
+  - fig4g-high-alpha-wpli-age-pre, statistics. n said pre and post; the comparison is at pre only.
+  - Not settled, the formula of 1/f-corrected alpha power. No reading in M3 explains both the height
+    of the peak in Figure 2b and the levels in Figure 3.
+  - Not settled, the rescaling of spectral metrics for the beta model, the contrast coding, the Bonferroni
+    families, the wPLI segments and the meaning of the network threshold. The readings are in M5 to
+    M8, and the paper links no code.
+  - Not settled, the paper's contradictions with itself listed in the opening comment (directions in
+    older adults, the exponent interaction, high-alpha efficiency in older adults, the repeated age
+    z values). Only its authors can resolve them.
