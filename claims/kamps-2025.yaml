@@ -1,0 +1,1301 @@
+# Claims for Kamps, Chen, Kanwisher & Saxe (2025), "Representation of navigational affordances and
+# ego-motion in the occipital place area", Imaging Neuroscience, doi:10.1162/imag_a_00424,
+# tested on OPENNEURO:ds005783.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2027-01-02,
+# protocol as stated in docs/protocol.md.
+#
+# TEXT READ. The article as served by PubMed Central (PMC12319941, JATS flattened to text), with
+# Methods, and its supplement (PDF, 6 pages: deviations from the preregistration, Supplemental
+# Figures 1 to 4 and the preregistered analyses). No PDF of the article was supplied; Figures 2 to 6
+# were viewed on PubMed Central. The supplement exists only as a PDF, so quotes whose source starts
+# with "Supplement" are checked against text extracted from that PDF, not against the article text.
+#
+# CODE READ. OSF project 6yehp, component 6mbrc (no commits; files by name, date and sha256):
+# stats_affordance.R (2024-04-30, 0827ad92), stats_egomotion.R (2024-04-30, 70b42e39),
+# stats_expectation.R (2024-04-30, 198f579c), runANA.m (stimulus presentation, 2024-03-05, 03183e19),
+# data_dictionary.xlsx (2024-03-06, 13d3e89e) and the preregistration with both amendments
+# (PreregExp1_3-1-23.docx, 1253cfc4). The R scripts hold the t-tests and ANOVAs only. They start from
+# per-participant tables; no code for preprocessing, the GLM, ROI definition or the distances is there.
+# Those tables (data/univariate_results.csv, data/multivariate_results.csv) and
+# metadata/participant_info.xlsx (the excluded runs of each participant) are in the same component.
+# They are data of the paper and were not opened.
+#
+# DATASET. The paper prints OpenNeuro ds005374 as its data, which is an unrelated study of healthy
+# aging. ds005783 carries the paper's title and authors. Only its title and description were read.
+# The description says 17 participants; the paper reports 16.
+#
+# DATA THE PAPER USED. 16 adults (9 female, mean age 29.3), 3 T Siemens Prisma, 2 mm isotropic BOLD,
+# 46 slices, TR 2 s, one T1w image each. Two tasks. Localizer: 3 runs of 158 volumes, 15 s blocks of
+# dynamic Scenes, Objects, Faces and Scrambled Objects. Experimental: 8 runs of 228 volumes,
+# event-related, 14 conditions x 4 repetitions per run, one-back task. Usable runs (Data exclusion;
+# the preregistration lists them as experimental/localizer by participant number): 1002 6/3,
+# 1007 5/1, 1012 5/3, 1013 5/2, and 8/3 for 1003 to 1006, 1008 to 1011 and 1014 to 1017. In five
+# participants one run froze near its end and was kept, with events modelled up to that point.
+#
+# CONDITION NUMBERS. The Methods and Results number the conditions one way; Figure 2 as published,
+# the preregistration and the stimulus script (runANA.m) number them another way. Criteria therefore
+# name conditions by content. Text number (figure and script number): two doors forward 1 (1), left
+# door forward 2 (2), right door forward 3 (3), two doors backward 4 (6), left door backward 5 (7),
+# right door backward 6 (8), left door left turn 7 (11), right door left turn 8 (13), left door right
+# turn 9 (12), right door right turn 10 (14), left door with inverted right door, forward 11 (4),
+# right door with inverted left door, forward 12 (5), the same two in the other room layout 13 (9)
+# and 14 (10). The author must establish which numbering the dataset's event codes follow. In the
+# script, code 16 is a one-back repeat of the previous movie and 0 and 15 are fixation.
+#
+# SHARED METHOD, named in the criteria by letter.
+# A  Preprocessing (Methods, Functional data preprocessing): fMRIPrep 21.0.1, BOLD in
+#    MNI152NLin6Asym space.
+# B  GLM per run (Methods, Modeling): condition boxcars convolved with a double-gamma HRF; nuisance
+#    regressors for frame-wise motion, anatomical CompCor from white matter and CSF, and one impulse
+#    per volume flagged by ART (0.4 mm total displacement, or intensity more than 3 s.d. from the
+#    mean); high-pass filter on design and smoothed data; FSL FILM. Raw betas, not percent signal
+#    change (Supplement, Deviations).
+# C  ROIs (Methods, ROI definition; Figure 1 legend), from localizer runs only: OPA, PPA and MPA are
+#    the top 50 voxels per hemisphere for scenes > objects, within a hand-defined cluster
+#    thresholded at p < 10^-3, not required to be contiguous. EVC is the top 50 voxels per hemisphere
+#    for all conditions > fixation within a search space from Wang et al. (2015). One participant
+#    lacks OPA and a second lacks PPA and MPA. The preregistration (Amendment 2) says a region needs
+#    at least 50 significant voxels in each hemisphere.
+# D  Univariate response (Methods, Univariate analyses): mean beta over the ROI's voxels per run, then
+#    over runs, then over hemispheres. For contralateral and ipsilateral measures each hemisphere is
+#    taken first (left is contralateral for a right-hemisphere ROI), then the two are averaged.
+# E  Multivariate distance (Methods, Multivariate analyses): runs split in half in every possible way
+#    (2 against 3 runs when five are usable); mean beta per voxel in each half; Euclidean distance
+#    between every condition in one half and every condition in the other; mean over splits. The two
+#    hemispheres' voxels are concatenated into one 100-voxel pattern (preregistration, Amendment 2).
+#    "Within" and "between" are the plain means of the distances over the named condition pairs
+#    (data_dictionary.xlsx; cells in Figure 3A). Decoding is between minus within. No normalisation
+#    of patterns is described.
+# F  Tests (Results; the R scripts): paired t-tests over participants who have the region, one-tailed
+#    in the predicted direction unless stated, alpha 0.05, no correction for multiple comparisons.
+#    Region effects are the interaction in a repeated measures ANOVA (rstatix anova_test, region x
+#    condition) over participants who have all regions compared, with the default of
+#    get_anova_table: Greenhouse-Geisser correction when Mauchly's test is significant.
+#
+# OPEN DETAILS that neither the paper nor its code fixes, with the readings the text allows. They
+# apply to every claim unless a claim is named. The outcome is the one all readings give; otherwise
+# the author follows docs/protocol.md, Reader, step 3.
+# O1 The hand-drawn clusters are not described further and no masks are named as shared. The
+#    preregistration says the original parcels (Julian et al., 2012) were "a loose anatomical guide"
+#    and the supplement says peak OPA activation often fell outside them. Readings: (a) per hemisphere
+#    the contiguous suprathreshold cluster that overlaps or lies nearest to the parcel, allowed to
+#    extend beyond it; (b) all suprathreshold voxels within the parcel after enlarging it to take in
+#    the nearby peak. The unenlarged parcel is the plan the authors rejected, a variant only.
+# O2 Ranking of the top 50 voxels: (a) by the contrast's t or z statistic; (b) by its beta estimate.
+# O3 Smoothing. Modeling says "the smoothed data" without a kernel; the only kernel in the paper is
+#    the 6 mm FWHM of fMRIPrep's ICA-AROMA step. Readings: (a) the preprocessed BOLD smoothed at 6 mm;
+#    (b) the non-aggressively denoised ICA-AROMA series, smoothed at 6 mm by fMRIPrep.
+# O4 The high-pass filter is printed as "120 Hz", impossible at TR 2 s. Read as a 120 s cutoff.
+# O5 Motion regressors: (a) the six realignment parameters; (b) framewise displacement. The number of
+#    CompCor components is not given; fMRIPrep's retained set (50% of variance) is what is described.
+# O6 Event duration: (a) 2.5 s, the stated presentation time; (b) 3 s, the stated clip length.
+# O7 One-back repeats: (a) modelled with the condition they repeat; (b) a regressor of no interest.
+# O8 EVC search space within the Wang et al. atlas: (a) V1 (dorsal and ventral); (b) V1, V2 and V3.
+#    Applies to claims on EVC.
+# O9 Room texture (fig5b claims): how responses to room types were estimated is not said. Readings:
+#    a separate GLM with one regressor per room type, over (a) trials of the ten main conditions, as
+#    the Results say, with the inverted-door trials in their own regressor; (b) all 14 conditions, as
+#    the Methods say.
+# O10 Which participants enter which test. The printed degrees of freedom disagree: PPA and MPA have
+#    t(14) in most tests but t(15) for turns and conflict, and some region ANOVAs have n = 15, not 14.
+#    The Methods (one participant without PPA and MPA) are followed: 15 participants for OPA, PPA and
+#    MPA, 16 for EVC, 14 for all three scene regions. Keeping the participant who lacks PPA and MPA
+#    where enough voxels exist is a variant.
+#
+# EXPECTED VALUES. Each finding is that a test is or is not significant in a given direction, so the
+# criteria rest on that. The paper's t, F and p are under `statistics`; no effect sizes or means are
+# printed as numbers, so `expected` is left out.
+schema_version: 2
+paper: doi:10.1162/imag_a_00424
+claims:
+- id: fig3b-affordance-overall-opa
+  statement: Activity patterns in OPA carry information about navigational affordances. Patterns are
+    more similar between conditions with the same door layout (left, right or both) than between conditions
+    with different layouts.
+  source: Results, OPA represents navigational affordances in dynamic scenes, Multivariate analyses,
+    paragraph 2; Figure 3B
+  quote: paired samples t-tests (one tailed) revealed significant navigational affordance decoding
+    in OPA (t (14) = 3.42, p = 0.002)
+  statistics:
+  - test: paired samples t-test, one-tailed
+    statistic: t(14) = 3.42
+    p: 0.002
+    n: 15 participants
+  criterion: Shared method A to C, E and F. Conditions with forward or backward motion only (two doors,
+    left door, right door). Within is the mean distance over pairs with the same door layout, including
+    pairs that differ in motion direction; between is the mean over pairs with different layouts (Figure
+    3A, first matrix). One-tailed paired t-test in OPA, within < between. Reproduced when p < 0.05
+    in that direction.
+- id: fig3b-affordance-overall-ppa
+  statement: Navigational affordance decoding over all condition pairs is also significant in PPA,
+    with a smaller effect than in OPA.
+  source: Results, OPA represents navigational affordances in dynamic scenes, Multivariate analyses,
+    paragraph 2; Figure 3B
+  quote: a smaller but significant effect in PPA (t (14) = 2.15, p = 0.03)
+  statistics:
+  - test: paired samples t-test, one-tailed
+    statistic: t(14) = 2.15
+    p: 0.03
+    n: 15 participants
+  criterion: Shared method A to C, E and F. Conditions with forward or backward motion only (two doors,
+    left door, right door). Within is the mean distance over pairs with the same door layout, including
+    pairs that differ in motion direction; between is the mean over pairs with different layouts (Figure
+    3A, first matrix). One-tailed paired t-test in PPA, within < between. Reproduced when p < 0.05
+    and the mean of between minus within is smaller in PPA than in OPA; partially reproduced when
+    only the test holds.
+  depends_on:
+  - fig3b-affordance-overall-opa
+- id: fig3b-affordance-overall-mpa-absent
+  statement: Navigational affordance decoding over all condition pairs is not significant in MPA.
+  source: Results, OPA represents navigational affordances in dynamic scenes, Multivariate analyses,
+    paragraph 2; Figure 3B
+  quote: no significant effect in MPA (t (14) = 1.28, p = 0.11)
+  statistics:
+  - test: paired samples t-test, one-tailed
+    statistic: t(14) = 1.28
+    p: 0.11
+    n: 15 participants
+  criterion: Shared method A to C, E and F. Conditions with forward or backward motion only (two doors,
+    left door, right door). Within is the mean distance over pairs with the same door layout, including
+    pairs that differ in motion direction; between is the mean over pairs with different layouts (Figure
+    3A, first matrix). One-tailed paired t-test in MPA, within < between. A claim of absence, judged
+    on the paper's own test. Reproduced when p is 0.05 or more; not reproduced otherwise. The size
+    of the effect is given either way.
+- id: fig3b-affordance-overall-regions
+  statement: Overall navigational affordance decoding differs between the scene regions and is stronger
+    in OPA than in PPA and in MPA.
+  source: Results, OPA represents navigational affordances in dynamic scenes, Multivariate analyses,
+    paragraph 2; Figure 3B
+  quote: 'a 3 (region: OPA, PPA, MPA) x 2 (affordance: within, between) repeated measures ANOVA revealed
+    a significant region x affordance interaction (F (1.22,15.85) = 5.65, p = 0.03), driven by stronger
+    responses to affordance information in OPA than in both PPA ... and MPA'
+  statistics:
+  - about: OPA, PPA and MPA
+    test: repeated measures ANOVA, interaction
+    statistic: F(1.22,15.85) = 5.65
+    p: 0.03
+  - about: OPA against PPA
+    test: repeated measures ANOVA, interaction
+    statistic: F(1,13) = 5.76
+    p: 0.03
+  - about: OPA against MPA
+    test: repeated measures ANOVA, interaction
+    statistic: F(1,13) = 6.21
+    p: 0.03
+  criterion: Shared method A to C, E and F. Conditions with forward or backward motion only (two doors,
+    left door, right door). Within is the mean distance over pairs with the same door layout, including
+    pairs that differ in motion direction; between is the mean over pairs with different layouts (Figure
+    3A, first matrix). Reproduced when the region x condition interaction (F) over OPA, PPA and MPA
+    has p < 0.05 and the 2 x 2 interactions of OPA with PPA and of OPA with MPA each have p < 0.05
+    with the larger effect in OPA; partially reproduced when the three-region interaction and one
+    of the two hold. The paper also reports no difference between PPA and MPA (F(1,14) = 1.48, p =
+    0.24), which is shown.
+- id: fig3b-affordance-generalize-opa
+  statement: Affordance decoding in OPA generalizes over ego-motion. It holds when only pairs that
+    differ in motion direction (forward against backward) are compared.
+  source: Results, OPA represents navigational affordances in dynamic scenes, Multivariate analyses,
+    paragraph 2; Figure 3B
+  quote: Paired samples t-tests (one tailed) again revealed significant navigational affordance decoding
+    in OPA (t (14) = 3.45, p = 0.002)
+  statistics:
+  - test: paired samples t-test, one-tailed
+    statistic: t(14) = 3.45
+    p: 0.002
+    n: 15 participants
+  criterion: Shared method A to C, E and F. Conditions with forward or backward motion (two doors,
+    left door, right door), using only pairs in which one condition moves forward and the other backward.
+    Within is the mean distance over such pairs with the same door layout, between is the mean over
+    such pairs with different layouts (Figure 3A, second matrix). One-tailed paired t-test in OPA,
+    within < between. Reproduced when p < 0.05 in that direction.
+- id: fig3b-affordance-generalize-ppa
+  statement: Affordance decoding that generalizes over ego-motion is also significant in PPA, with
+    a smaller effect than in OPA.
+  source: Results, OPA represents navigational affordances in dynamic scenes, Multivariate analyses,
+    paragraph 2; Figure 3B
+  quote: a smaller but significant effect in PPA (t (14) = 2.80, p = 0.007)
+  statistics:
+  - test: paired samples t-test, one-tailed
+    statistic: t(14) = 2.8
+    p: 0.007
+    n: 15 participants
+  criterion: Shared method A to C, E and F. Conditions with forward or backward motion (two doors,
+    left door, right door), using only pairs in which one condition moves forward and the other backward.
+    Within is the mean distance over such pairs with the same door layout, between is the mean over
+    such pairs with different layouts (Figure 3A, second matrix). One-tailed paired t-test in PPA,
+    within < between. Reproduced when p < 0.05 and the mean of between minus within is smaller in
+    PPA than in OPA; partially reproduced when only the test holds.
+  depends_on:
+  - fig3b-affordance-generalize-opa
+- id: fig3b-affordance-generalize-mpa-absent
+  statement: Affordance decoding that generalizes over ego-motion is not significant in MPA.
+  source: Results, OPA represents navigational affordances in dynamic scenes, Multivariate analyses,
+    paragraph 2; Figure 3B
+  quote: no significant effect in MPA (t (14) = 0.22, p = 0.42)
+  statistics:
+  - test: paired samples t-test, one-tailed
+    statistic: t(14) = 0.22
+    p: 0.42
+    n: 15 participants
+  criterion: Shared method A to C, E and F. Conditions with forward or backward motion (two doors,
+    left door, right door), using only pairs in which one condition moves forward and the other backward.
+    Within is the mean distance over such pairs with the same door layout, between is the mean over
+    such pairs with different layouts (Figure 3A, second matrix). One-tailed paired t-test in MPA,
+    within < between. A claim of absence, judged on the paper's own test. Reproduced when p is 0.05
+    or more; not reproduced otherwise. The size of the effect is given either way.
+- id: fig3b-affordance-generalize-regions
+  statement: Affordance decoding that generalizes over ego-motion differs between the scene regions
+    and is stronger in OPA than in PPA and in MPA.
+  source: Results, OPA represents navigational affordances in dynamic scenes, Multivariate analyses,
+    paragraph 2; Figure 3B
+  quote: a significant region x affordance interaction (F (2,26) = 6.67, p < 0.001), driven by stronger
+    responses to affordance information in OPA than in both PPA ... and MPA
+  statistics:
+  - about: OPA, PPA and MPA
+    test: repeated measures ANOVA, interaction
+    statistic: F(2,26) = 6.67
+    p: 0.001
+    p_relation: <
+  - about: OPA against PPA
+    test: repeated measures ANOVA, interaction
+    statistic: F(1,13) = 6.64
+    p: 0.02
+  - about: OPA against MPA
+    test: repeated measures ANOVA, interaction
+    statistic: F(1,13) = 8.21
+    p: 0.01
+  criterion: Shared method A to C, E and F. Conditions with forward or backward motion (two doors,
+    left door, right door), using only pairs in which one condition moves forward and the other backward.
+    Within is the mean distance over such pairs with the same door layout, between is the mean over
+    such pairs with different layouts (Figure 3A, second matrix). Reproduced when the region x condition
+    interaction (F) over OPA, PPA and MPA has p < 0.05 and the 2 x 2 interactions of OPA with PPA
+    and of OPA with MPA each have p < 0.05 with the larger effect in OPA; partially reproduced when
+    the three-region interaction and one of the two hold. The printed p < 0.001 does not follow from
+    F(2,26) = 6.67, which gives about 0.005; the criterion uses 0.05.
+- id: fig4a-doors-opa
+  statement: OPA responds more when an open doorway, and not a painting, is in the contralateral visual
+    field.
+  source: Results, OPA represents navigational affordances in dynamic scenes, Univariate analyses,
+    paragraph 1; Figure 4A
+  quote: We found stronger responses to contralateral doors than paintings in OPA (t (14) = 3.84,
+    p < 0.001)
+  statistics:
+  - test: paired samples t-test, one-tailed
+    statistic: t(14) = 3.84
+    p: 0.001
+    p_relation: <
+    n: 15 participants
+  criterion: Shared method A to D and F. Conditions with one door and a painting, moving forward or
+    backward. For each hemisphere, the mean response when the door is in the contralateral field and
+    when it is in the ipsilateral field (the painting is then contralateral), averaged over hemispheres.
+    One-tailed paired t-test in OPA, contralateral door > ipsilateral door. Reproduced when p < 0.05
+    in that direction.
+- id: fig4a-doors-ppa-mpa-absent
+  statement: A greater response to contralateral doors than paintings is not significant in PPA or
+    in MPA.
+  source: Results, OPA represents navigational affordances in dynamic scenes, Univariate analyses,
+    paragraph 1; Figure 4A
+  quote: but not in PPA (t (14) = 1.73, p = 0.05) or MPA (t (14) = 1.57, p = 0.07)
+  statistics:
+  - about: PPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 1.73
+    p: 0.05
+    n: 15 participants
+  - about: MPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 1.57
+    p: 0.07
+    n: 15 participants
+  criterion: Shared method A to D and F. Conditions with one door and a painting, moving forward or
+    backward. For each hemisphere, the mean response when the door is in the contralateral field and
+    when it is in the ipsilateral field (the painting is then contralateral), averaged over hemispheres.
+    One-tailed paired t-test in each region, contralateral door > ipsilateral door. The PPA value
+    is at the threshold (t(14) = 1.73 gives p = 0.053). A claim of absence, judged on the paper's
+    own test. Reproduced when p is 0.05 or more in both regions; partially reproduced when that holds
+    in one region only; not reproduced otherwise. The size of the effect is given either way.
+- id: fig4a-doors-regions
+  statement: The preference for contralateral doors differs between the scene regions and is stronger
+    in OPA than in PPA and in MPA.
+  source: Results, OPA represents navigational affordances in dynamic scenes, Univariate analyses,
+    paragraph 1; Figure 4A
+  quote: revealed a significant region x affordance interaction (F (1.13,15.85) = 8.73, p = 0.008),
+    with a stronger contralateral affordance preference in OPA than in both PPA ... and MPA
+  statistics:
+  - about: OPA, PPA and MPA
+    test: repeated measures ANOVA, interaction
+    statistic: F(1.13,15.85) = 8.73
+    p: 0.008
+  - about: OPA against PPA
+    test: repeated measures ANOVA, interaction
+    statistic: F(1,14) = 10.1
+    p: 0.007
+  - about: OPA against MPA
+    test: repeated measures ANOVA, interaction
+    statistic: F(1,14) = 8.4
+    p: 0.01
+  criterion: Shared method A to D and F. Conditions with one door and a painting, moving forward or
+    backward. For each hemisphere, the mean response when the door is in the contralateral field and
+    when it is in the ipsilateral field (the painting is then contralateral), averaged over hemispheres.
+    Reproduced when the region x condition interaction (F) over OPA, PPA and MPA has p < 0.05 and
+    the 2 x 2 interactions of OPA with PPA and of OPA with MPA each have p < 0.05 with the larger
+    effect in OPA; partially reproduced when the three-region interaction and one of the two hold.
+    The paper also reports no difference between PPA and MPA (F(1,15) = 0.27, with p misprinted as
+    6.13), which is shown.
+- id: fig3b-affordance-evc-absent
+  statement: Navigational affordance decoding is not significant in EVC, over all pairs or when generalizing
+    over ego-motion.
+  source: Results, OPA responses to navigational affordances are dissociable from those in EVC, paragraph
+    1; Figure 3B
+  quote: we first tested overall navigational affordance decoding, and failed to find a significant
+    effect in EVC (t (15) = 1.63, p = 0.06) ... navigational affordance decoding in EVC was again
+    not significant (t (15) = 1.62, p = 0.06)
+  statistics:
+  - about: overall
+    test: paired samples t-test, one-tailed
+    statistic: t(15) = 1.63
+    p: 0.06
+    n: 16 participants
+  - about: generalizing over ego-motion
+    test: paired samples t-test, one-tailed
+    statistic: t(15) = 1.62
+    p: 0.06
+    n: 16 participants
+  criterion: Shared method A to C, E and F. Conditions with forward or backward motion only (two doors,
+    left door, right door). Within is the mean distance over pairs with the same door layout, including
+    pairs that differ in motion direction; between is the mean over pairs with different layouts (Figure
+    3A, first matrix). The generalizing test uses only pairs in which one condition moves forward
+    and the other backward. One-tailed paired t-tests in EVC, within < between. A claim of absence,
+    judged on the paper's own test. Reproduced when p is 0.05 or more in both tests; partially reproduced
+    when that holds in one test only; not reproduced otherwise. The size of the effect is given either
+    way.
+- id: fig3b-affordance-opa-evc-no-difference
+  statement: Affordance decoding in OPA does not differ significantly from that in EVC, over all pairs
+    or when generalizing over ego-motion.
+  source: Results, OPA responses to navigational affordances are dissociable from those in EVC, paragraph
+    1
+  quote: failed to reveal a significant affordance x region interaction (F (1,14) = 1.10, p = 0.31)
+    ... failed to reveal a significant affordance x region interaction (F (1,14) = 2.20, p = 0.16)
+  statistics:
+  - about: overall
+    test: repeated measures ANOVA, interaction
+    statistic: F(1,14) = 1.10
+    p: 0.31
+  - about: generalizing over ego-motion
+    test: repeated measures ANOVA, interaction
+    statistic: F(1,14) = 2.20
+    p: 0.16
+  criterion: Shared method A to C, E and F. Conditions with forward or backward motion only (two doors,
+    left door, right door). Within is the mean distance over pairs with the same door layout, including
+    pairs that differ in motion direction; between is the mean over pairs with different layouts (Figure
+    3A, first matrix). The generalizing test uses only pairs in which one condition moves forward
+    and the other backward. 2 x 2 ANOVA (F) over OPA and EVC. A claim of absence, judged on the paper's
+    own test. Reproduced when the region x affordance interaction has p of 0.05 or more in both tests;
+    partially reproduced when that holds in one test only; not reproduced otherwise. The size of the
+    effect is given either way.
+- id: fig4a-doors-evc-absent
+  statement: A greater response to contralateral doors than paintings is not found in EVC.
+  source: Results, OPA responses to navigational affordances are dissociable from those in EVC, paragraph
+    1; Figure 4A
+  quote: greater responses to contralateral doors than paintings were not detected in EVC (t (15)
+    = -0.10, p = 0.54)
+  statistics:
+  - test: paired samples t-test, one-tailed
+    statistic: t(15) = -0.1
+    p: 0.54
+    n: 16 participants
+  criterion: Shared method A to D and F. Conditions with one door and a painting, moving forward or
+    backward. For each hemisphere, the mean response when the door is in the contralateral field and
+    when it is in the ipsilateral field (the painting is then contralateral), averaged over hemispheres.
+    One-tailed paired t-test in EVC, contralateral door > ipsilateral door. A claim of absence, judged
+    on the paper's own test. Reproduced when p is 0.05 or more; not reproduced otherwise. The size
+    of the effect is given either way.
+- id: fig4a-doors-opa-evc
+  statement: The preference for contralateral doors over paintings is stronger in OPA than in EVC.
+  source: Results, OPA responses to navigational affordances are dissociable from those in EVC, paragraph
+    1; Figure 4A
+  quote: revealed a significant region x affordance interaction (F (1,14) = 7.31, p = 0.02), with
+    stronger responses to contralateral affordance information in OPA than EVC
+  statistics:
+  - test: repeated measures ANOVA, interaction
+    statistic: F(1,14) = 7.31
+    p: 0.02
+  criterion: Shared method A to D and F. Conditions with one door and a painting, moving forward or
+    backward. For each hemisphere, the mean response when the door is in the contralateral field and
+    when it is in the ipsilateral field (the painting is then contralateral), averaged over hemispheres.
+    2 x 2 ANOVA (F) over OPA and EVC. Reproduced when the interaction has p < 0.05 and the preference
+    is larger in OPA.
+- id: fig5b-texture-all-regions
+  statement: Activity patterns carry information about room texture (which of eight room types was
+    shown) in EVC and in all three scene regions.
+  source: Results, OPA responses to navigational affordances are dissociable from those in EVC, paragraph
+    2; Figure 5B
+  quote: 'showed significant decoding in EVC as well as all three scene regions (EVC: t (15) = 4.15,
+    p < 0.001; OPA: t (14) = 2.90, p = 0.006; PPA: t (14) = 2.34, p = 0.02; MPA: t (14) = 1.93, p
+    = 0.04)'
+  statistics:
+  - about: EVC
+    test: paired samples t-test, one-tailed
+    statistic: t(15) = 4.15
+    p: 0.001
+    p_relation: <
+    n: 16 participants
+  - about: OPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 2.90
+    p: 0.006
+    n: 15 participants
+  - about: PPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 2.34
+    p: 0.02
+    n: 15 participants
+  - about: MPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 1.93
+    p: 0.04
+    n: 15 participants
+  criterion: Shared method A to C, E and F, with patterns per room type (eight) in place of conditions;
+    open detail O9 applies. Within is the mean distance between a room type and itself across halves,
+    between is the mean over different room types. One-tailed paired t-test per region, within < between.
+    Reproduced when p < 0.05 in all four regions; partially reproduced when it holds in EVC and in
+    one or two scene regions. Figure 5B labels its axis same minus different, but its legend and positive
+    values mean different minus same.
+- id: fig5b-texture-evc-stronger
+  statement: Sensitivity to room texture is stronger in EVC than in OPA, PPA and MPA.
+  source: Results, OPA responses to navigational affordances are dissociable from those in EVC, paragraph
+    2; Figure 5B
+  quote: 'significantly stronger sensitivity to room texture information in EVC than in OPA (repeated
+    measures ANOVA, region x room type interaction: F (1,14) = 7.49, p = 0.02), as well as in PPA
+    (region x room type interaction: F (1,14) = 13.54, p = 0.002) and in MPA'
+  statistics:
+  - about: EVC against OPA
+    test: repeated measures ANOVA, interaction
+    statistic: F(1,14) = 7.49
+    p: 0.02
+  - about: EVC against PPA
+    test: repeated measures ANOVA, interaction
+    statistic: F(1,14) = 13.54
+    p: 0.002
+  - about: EVC against MPA
+    test: repeated measures ANOVA, interaction
+    statistic: F(1,14) = 13.12
+    p: 0.003
+  criterion: Shared method A to C, E and F, with patterns per room type (eight) in place of conditions;
+    open detail O9 applies. Within is the mean distance between a room type and itself across halves,
+    between is the mean over different room types. A 2 x 2 ANOVA (F) for EVC with each scene region.
+    Reproduced when all three interactions have p < 0.05 with the larger effect in EVC; partially
+    reproduced when the one with OPA holds and another does not.
+- id: fig3b-egomotion-overall-scene-regions
+  statement: Activity patterns carry information about ego-motion direction (forward, backward, left
+    turn, right turn) in OPA, PPA and MPA.
+  source: Results, OPA represents ego-motion in dynamic scenes, Multivariate analyses, paragraph 2;
+    Figure 3B
+  quote: Paired samples t-tests revealed significant ego-motion decoding in OPA (t (14) = 2.43, p
+    = 0.01), as well as in PPA (t (14) = 2.71, p = 0.008) and in MPA (t (14) = 2.25, p = 0.02)
+  statistics:
+  - about: OPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 2.43
+    p: 0.01
+    n: 15 participants
+  - about: PPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 2.71
+    p: 0.008
+    n: 15 participants
+  - about: MPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 2.25
+    p: 0.02
+    n: 15 participants
+  criterion: Shared method A to C, E and F. The ten main conditions, grouped as forward, backward,
+    left turn and right turn. Within is the mean distance over pairs with the same ego-motion, whatever
+    the doors; between is the mean over forward against backward pairs and left against right turn
+    pairs only (Results; Figure 3A, third matrix). One-tailed paired t-test per region, within < between
+    (one-tailed in stats_egomotion.R). Reproduced when p < 0.05 in all three regions; partially reproduced
+    when it holds in OPA and not in all.
+- id: fig3b-egomotion-overall-regions-no-difference
+  statement: Overall ego-motion decoding does not differ significantly between OPA, PPA and MPA.
+  source: Results, OPA represents ego-motion in dynamic scenes, Multivariate analyses, paragraph 2;
+    Figure 3B
+  quote: failed to reveal a significant interaction between region and ego-motion (F (2,26) = 1.16,
+    p = 0.33)
+  statistics:
+  - test: repeated measures ANOVA, interaction
+    statistic: F(2,26) = 1.16
+    p: 0.33
+  criterion: Shared method A to C, E and F. The ten main conditions, grouped as forward, backward,
+    left turn and right turn. Within is the mean distance over pairs with the same ego-motion, whatever
+    the doors; between is the mean over forward against backward pairs and left against right turn
+    pairs only (Results; Figure 3A, third matrix). 3 x 2 ANOVA (F). A claim of absence, judged on
+    the paper's own test. Reproduced when the region x ego-motion interaction has p of 0.05 or more;
+    not reproduced otherwise. The size of the effect is given either way.
+- id: fig3b-egomotion-generalize-opa-ppa
+  statement: Ego-motion decoding that generalizes over door layout is significant in OPA and in PPA.
+  source: Results, OPA represents ego-motion in dynamic scenes, Multivariate analyses, paragraph 2;
+    Figure 3B
+  quote: Paired samples t-tests revealed significant ego-motion decoding in OPA (t (14) = 1.99, p
+    = 0.03) and PPA (t (14) = 2.41, p = 0.02)
+  statistics:
+  - about: OPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 1.99
+    p: 0.03
+    n: 15 participants
+  - about: PPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 2.41
+    p: 0.02
+    n: 15 participants
+  criterion: Shared method A to C, E and F. The ten main conditions, grouped as forward, backward,
+    left turn and right turn, using only pairs with different door layouts. Within is the mean distance
+    over such pairs with the same ego-motion; between is the mean over such pairs that are forward
+    against backward or left against right turn (Figure 3A, fourth matrix; data_dictionary.xlsx).
+    One-tailed paired t-test per region, within < between. Reproduced when p < 0.05 in both; partially
+    reproduced when it holds in one.
+- id: fig3b-egomotion-generalize-mpa-absent
+  statement: Ego-motion decoding that generalizes over door layout is not significant in MPA.
+  source: Results, OPA represents ego-motion in dynamic scenes, Multivariate analyses, paragraph 2;
+    Figure 3B
+  quote: but not in MPA (t (14) = 1.57, p = 0.07)
+  statistics:
+  - test: paired samples t-test, one-tailed
+    statistic: t(14) = 1.57
+    p: 0.07
+    n: 15 participants
+  criterion: Shared method A to C, E and F. The ten main conditions, grouped as forward, backward,
+    left turn and right turn, using only pairs with different door layouts. Within is the mean distance
+    over such pairs with the same ego-motion; between is the mean over such pairs that are forward
+    against backward or left against right turn (Figure 3A, fourth matrix; data_dictionary.xlsx).
+    One-tailed paired t-test in MPA, within < between. A claim of absence, judged on the paper's own
+    test. Reproduced when p is 0.05 or more; not reproduced otherwise. The size of the effect is given
+    either way.
+- id: fig3b-egomotion-generalize-regions-no-difference
+  statement: Ego-motion decoding that generalizes over door layout does not differ significantly between
+    OPA, PPA and MPA.
+  source: Results, OPA represents ego-motion in dynamic scenes, Multivariate analyses, paragraph 2;
+    Figure 3B
+  quote: failed to reveal a significant interaction between region and ego-motion (F (2,26) = 2.18,
+    p = 0.13)
+  statistics:
+  - test: repeated measures ANOVA, interaction
+    statistic: F(2,26) = 2.18
+    p: 0.13
+  criterion: Shared method A to C, E and F. The ten main conditions, grouped as forward, backward,
+    left turn and right turn, using only pairs with different door layouts. Within is the mean distance
+    over such pairs with the same ego-motion; between is the mean over such pairs that are forward
+    against backward or left against right turn (Figure 3A, fourth matrix; data_dictionary.xlsx).
+    3 x 2 ANOVA (F). A claim of absence, judged on the paper's own test. Reproduced when the region
+    x ego-motion interaction has p of 0.05 or more; not reproduced otherwise. The size of the effect
+    is given either way.
+- id: fig4b-forward-scene-regions
+  statement: OPA, PPA and MPA each respond more to forward than to backward ego-motion.
+  source: Results, OPA represents ego-motion in dynamic scenes, Univariate analyses, paragraph 1;
+    Figure 4B
+  quote: we found a significantly greater response to forward motion than backward motion in OPA,
+    as well as in PPA and MPA (all t’s > 2.52, all p’s < 0.03)
+  statistics:
+  - about: each of OPA, PPA and MPA
+    test: paired samples t-test, two-tailed
+    statistic: t > 2.52
+    p: 0.03
+    p_relation: <
+  criterion: Shared method A to D and F. Mean response to the three forward conditions (two doors,
+    left door, right door) and to the three backward conditions. Two-tailed paired t-test per region.
+    Reproduced when p < 0.05 with forward higher in all three; partially reproduced when it holds
+    in OPA and not in all.
+- id: fig4b-forward-regions
+  statement: The preference for forward over backward ego-motion differs between the scene regions
+    and is stronger in OPA than in PPA and in MPA.
+  source: Results, OPA represents ego-motion in dynamic scenes, Univariate analyses, paragraph 1;
+    Figure 4B
+  quote: revealed a significant region by ego-motion interaction (F (2,26) = 6.22, p = 0.006), driven
+    by a stronger forward ego-motion preference in OPA than in both PPA ... and MPA
+  statistics:
+  - about: OPA, PPA and MPA
+    test: repeated measures ANOVA, interaction
+    statistic: F(2,26) = 6.22
+    p: 0.006
+  - about: OPA against PPA
+    test: repeated measures ANOVA, interaction
+    statistic: F(1,13) = 8.92
+    p: 0.01
+  - about: OPA against MPA
+    test: repeated measures ANOVA, interaction
+    statistic: F(1,13) = 5.36
+    p: 0.04
+  criterion: Shared method A to D and F. Mean response to the three forward conditions (two doors,
+    left door, right door) and to the three backward conditions. Reproduced when the region x condition
+    interaction (F) over OPA, PPA and MPA has p < 0.05 and the 2 x 2 interactions of OPA with PPA
+    and of OPA with MPA each have p < 0.05 with the larger effect in OPA; partially reproduced when
+    the three-region interaction and one of the two hold. The paper also reports no difference between
+    PPA and MPA (F(1,14) = 0.55, p = 0.47), which is shown.
+- id: fig4c-turns-scene-regions
+  statement: OPA, PPA and MPA each respond more to turns toward the contralateral than toward the
+    ipsilateral visual field.
+  source: Results, OPA represents ego-motion in dynamic scenes, Univariate analyses, paragraph 2;
+    Figure 4C
+  quote: We found stronger responses to contralateral than to ipsilateral turns in OPA (t (14) = 4.27,
+    p < 0.001), as well as in PPA (t (15) = 4.22, p < 0.001) and MPA (t (15) = 4.21, p < 0.001)
+  statistics:
+  - about: OPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 4.27
+    p: 0.001
+    p_relation: <
+    n: 15 participants
+  - about: PPA
+    test: paired samples t-test, one-tailed
+    statistic: t(15) = 4.22
+    p: 0.001
+    p_relation: <
+    n: 16 participants
+  - about: MPA
+    test: paired samples t-test, one-tailed
+    statistic: t(15) = 4.21
+    p: 0.001
+    p_relation: <
+    n: 16 participants
+  criterion: Shared method A to D and F. The four turn conditions. For each hemisphere, the mean response
+    to turns toward the contralateral side and toward the ipsilateral side, whatever the door, averaged
+    over hemispheres. One-tailed paired t-test per region, contralateral > ipsilateral. Reproduced
+    when p < 0.05 in all three; partially reproduced when it holds in OPA and not in all.
+- id: fig4c-turns-regions-no-difference
+  statement: The preference for contralateral turns does not differ significantly between OPA, PPA
+    and MPA.
+  source: Results, OPA represents ego-motion in dynamic scenes, Univariate analyses, paragraph 2
+  quote: did not reveal a significant region by ego-motion interaction (F (2,26) = 2.70, p = 0.09)
+  statistics:
+  - test: repeated measures ANOVA, interaction
+    statistic: F(2,26) = 2.70
+    p: 0.09
+  criterion: Shared method A to D and F. The four turn conditions. For each hemisphere, the mean response
+    to turns toward the contralateral side and toward the ipsilateral side, whatever the door, averaged
+    over hemispheres. 3 x 2 ANOVA (F). A claim of absence, judged on the paper's own test. Reproduced
+    when the region x turn interaction has p of 0.05 or more; not reproduced otherwise. The size of
+    the effect is given either way.
+- id: fig3b-egomotion-overall-evc
+  statement: Overall ego-motion decoding is significant in EVC.
+  source: Results, OPA responses to ego-motion are dissociable from those in EVC, paragraph 1; Figure
+    3B
+  quote: found significant sensitivity to ego-motion direction in EVC (t (15) = 2.94, p = 0.005)
+  statistics:
+  - test: paired samples t-test, one-tailed
+    statistic: t(15) = 2.94
+    p: 0.005
+    n: 16 participants
+  criterion: Shared method A to C, E and F. The ten main conditions, grouped as forward, backward,
+    left turn and right turn. Within is the mean distance over pairs with the same ego-motion, whatever
+    the doors; between is the mean over forward against backward pairs and left against right turn
+    pairs only (Results; Figure 3A, third matrix). One-tailed paired t-test in EVC, within < between.
+    Reproduced when p < 0.05 in that direction.
+- id: fig3b-egomotion-generalize-evc-absent
+  statement: Ego-motion decoding is not significant in EVC when it must generalize over door layout.
+  source: Results, OPA responses to ego-motion are dissociable from those in EVC, paragraph 1; Figure
+    3B
+  quote: decoding of ego-motion direction was no longer significant in EVC (t (15) = 0.80, p = 0.22)
+  statistics:
+  - test: paired samples t-test, one-tailed
+    statistic: t(15) = 0.80
+    p: 0.22
+    n: 16 participants
+  criterion: Shared method A to C, E and F. The ten main conditions, grouped as forward, backward,
+    left turn and right turn, using only pairs with different door layouts. Within is the mean distance
+    over such pairs with the same ego-motion; between is the mean over such pairs that are forward
+    against backward or left against right turn (Figure 3A, fourth matrix; data_dictionary.xlsx).
+    One-tailed paired t-test in EVC, within < between. A claim of absence, judged on the paper's own
+    test. Reproduced when p is 0.05 or more; not reproduced otherwise. The size of the effect is given
+    either way.
+- id: fig3b-egomotion-opa-evc-no-difference
+  statement: Ego-motion decoding does not differ significantly between OPA and EVC, overall or when
+    generalizing over door layout.
+  source: Results, OPA responses to ego-motion are dissociable from those in EVC, paragraph 1; Figure
+    3B
+  quote: failed to find a significant ego-motion by region interaction (F (1,14) = 0.03, p = 0.88)
+    ... failed to reveal a significant region by ego-motion interaction (F (1,14) = 2.30, p = 0.15)
+  statistics:
+  - about: overall
+    test: repeated measures ANOVA, interaction
+    statistic: F(1,14) = 0.03
+    p: 0.88
+  - about: generalizing over door layout
+    test: repeated measures ANOVA, interaction
+    statistic: F(1,14) = 2.30
+    p: 0.15
+  criterion: Shared method A to C, E and F. The ten main conditions, grouped as forward, backward,
+    left turn and right turn. Within is the mean distance over pairs with the same ego-motion, whatever
+    the doors; between is the mean over forward against backward pairs and left against right turn
+    pairs only (Results; Figure 3A, third matrix). The generalizing test uses only pairs with different
+    door layouts. 2 x 2 ANOVA (F) over OPA and EVC. A claim of absence, judged on the paper's own
+    test. Reproduced when the region x ego-motion interaction has p of 0.05 or more in both tests;
+    partially reproduced when that holds in one test only; not reproduced otherwise. The size of the
+    effect is given either way.
+- id: fig4b-forward-evc
+  statement: EVC also responds more to forward than to backward ego-motion.
+  source: Results, OPA responses to ego-motion are dissociable from those in EVC, paragraph 2; Figure
+    4B
+  quote: we found a preference for forward over backward motion in EVC (paired samples t-test, t (15)
+    = 2.70, p = 0.02)
+  statistics:
+  - test: paired samples t-test, two-tailed
+    statistic: t(15) = 2.70
+    p: 0.02
+    n: 16 participants
+  criterion: Shared method A to D and F. Mean response to the three forward conditions (two doors,
+    left door, right door) and to the three backward conditions. Two-tailed paired t-test in EVC.
+    Reproduced when p < 0.05 with forward higher.
+- id: fig4b-forward-opa-evc-no-difference
+  statement: The preference for forward motion does not differ significantly between OPA and EVC.
+  source: Results, OPA responses to ego-motion are dissociable from those in EVC, paragraph 2; Figure
+    4B
+  quote: with no difference in response between OPA and EVC (region by ego-motion interaction; F (1,14)
+    = 0.42, p = 0.53)
+  statistics:
+  - test: repeated measures ANOVA, interaction
+    statistic: F(1,14) = 0.42
+    p: 0.53
+  criterion: Shared method A to D and F. Mean response to the three forward conditions (two doors,
+    left door, right door) and to the three backward conditions. 2 x 2 ANOVA (F) over OPA and EVC.
+    A claim of absence, judged on the paper's own test. Reproduced when the region x ego-motion interaction
+    has p of 0.05 or more; not reproduced otherwise. The size of the effect is given either way.
+- id: fig4c-turns-evc-absent
+  statement: EVC shows no significantly greater response to contralateral than to ipsilateral turns.
+  source: Results, OPA responses to ego-motion are dissociable from those in EVC, paragraph 2; Figure
+    4C
+  quote: we found no significant difference in the response to contra- than to ipsilaterally presented
+    turns in EVC (t (15) = 0.55, p = 0.70)
+  statistics:
+  - test: paired samples t-test, one-tailed
+    statistic: t(15) = 0.55
+    p: 0.7
+    n: 16 participants
+  criterion: Shared method A to D and F. The four turn conditions. For each hemisphere, the mean response
+    to turns toward the contralateral side and toward the ipsilateral side, whatever the door, averaged
+    over hemispheres. One-tailed paired t-test in EVC, contralateral > ipsilateral (stats_egomotion.R).
+    The printed p = 0.70 and the negative bar in Figure 4C mean that t is -0.55. A claim of absence,
+    judged on the paper's own test. Reproduced when p is 0.05 or more; not reproduced otherwise. The
+    size of the effect is given either way.
+- id: fig4c-turns-opa-evc
+  statement: The preference for contralateral over ipsilateral turns is stronger in OPA than in EVC.
+  source: Results, OPA responses to ego-motion are dissociable from those in EVC, paragraph 2; Figure
+    4C
+  quote: revealed a significant region x turn interaction (F (1,14) = 10.95, p = 0.005)
+  statistics:
+  - test: repeated measures ANOVA, interaction
+    statistic: F(1,14) = 10.95
+    p: 0.005
+  criterion: Shared method A to D and F. The four turn conditions. For each hemisphere, the mean response
+    to turns toward the contralateral side and toward the ipsilateral side, whatever the door, averaged
+    over hemispheres. 2 x 2 ANOVA (F) over OPA and EVC. Reproduced when the interaction has p < 0.05
+    and the contralateral preference is larger in OPA.
+- id: fig6b-conflict-opa-ppa
+  statement: Activity patterns in OPA and in PPA distinguish turns toward an open doorway (consistent)
+    from turns away from it (inconsistent).
+  source: Results, Integration of navigational affordances and ego-motion, paragraph 2; Figure 6B
+  quote: Paired samples t-tests revealed a significant effect in OPA (t (14) = 2.20, p = 0.02) and
+    PPA (t (14) = 2.56, p = 0.01)
+  statistics:
+  - about: OPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 2.20
+    p: 0.02
+    n: 15 participants
+  - about: PPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 2.56
+    p: 0.01
+    n: 15 participants
+  criterion: Shared method A to C, E and F. The four turn conditions, labelled consistent (left door
+    with left turn, right door with right turn) or inconsistent (left door with right turn, right
+    door with left turn). Within is the mean distance over consistent-consistent and inconsistent-inconsistent
+    pairs, between is the mean over consistent-inconsistent pairs. The paper does not show the cells.
+    Readings of within are (a) all such pairs, including a condition with itself, as in Figure 3A
+    and the preregistration; (b) only pairs of different conditions. One-tailed paired t-test per
+    region, within < between (stats_expectation.R). Reproduced when p < 0.05 in both; partially reproduced
+    when it holds in one.
+- id: fig6b-conflict-mpa-evc-absent
+  statement: Patterns in MPA and in EVC do not significantly distinguish consistent from inconsistent
+    turns.
+  source: Results, Integration of navigational affordances and ego-motion, paragraph 2; Figure 6B
+  quote: but not in MPA (t (14) = 0.65, p = 0.26) ... no significant effect was found in EVC (paired
+    samples t-test, t (15) = 0.56, p = 0.29)
+  statistics:
+  - about: MPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 0.65
+    p: 0.26
+    n: 15 participants
+  - about: EVC
+    test: paired samples t-test, one-tailed
+    statistic: t(15) = 0.56
+    p: 0.29
+    n: 16 participants
+  criterion: Shared method A to C, E and F. The four turn conditions, labelled consistent (left door
+    with left turn, right door with right turn) or inconsistent (left door with right turn, right
+    door with left turn). Within is the mean distance over consistent-consistent and inconsistent-inconsistent
+    pairs, between is the mean over consistent-inconsistent pairs. The paper does not show the cells.
+    Readings of within are (a) all such pairs, including a condition with itself, as in Figure 3A
+    and the preregistration; (b) only pairs of different conditions. One-tailed paired t-test per
+    region, within < between. A claim of absence, judged on the paper's own test. Reproduced when
+    p is 0.05 or more in both regions; partially reproduced when that holds in one region only; not
+    reproduced otherwise. The size of the effect is given either way.
+- id: fig6b-conflict-regions-no-difference
+  statement: Decoding of consistent against inconsistent turns does not differ significantly between
+    the three scene regions, or between OPA and EVC.
+  source: Results, Integration of navigational affordances and ego-motion, paragraph 2
+  quote: did not find a significant region x decoding interaction (F (1.26,16.4) = 1.96, p = 0.18)
+    ... direct comparison between EVC and OPA did not reveal a significant region x decoding interaction
+    (F (1,14) = 0.44, p = 0.52)
+  statistics:
+  - about: OPA, PPA and MPA
+    test: repeated measures ANOVA, interaction
+    statistic: F(1.26,16.4) = 1.96
+    p: 0.18
+  - about: OPA against EVC
+    test: repeated measures ANOVA, interaction
+    statistic: F(1,14) = 0.44
+    p: 0.52
+  criterion: Shared method A to C, E and F. The four turn conditions, labelled consistent (left door
+    with left turn, right door with right turn) or inconsistent (left door with right turn, right
+    door with left turn). Within is the mean distance over consistent-consistent and inconsistent-inconsistent
+    pairs, between is the mean over consistent-inconsistent pairs. The paper does not show the cells.
+    Readings of within are (a) all such pairs, including a condition with itself, as in Figure 3A
+    and the preregistration; (b) only pairs of different conditions. 3 x 2 ANOVA over the scene regions
+    and 2 x 2 ANOVA over OPA and EVC (F). A claim of absence, judged on the paper's own test. Reproduced
+    when the region x decoding interaction has p of 0.05 or more in both; partially reproduced when
+    that holds in one only; not reproduced otherwise. The size of the effect is given either way.
+- id: fig6c-contralateral-opa
+  statement: For turns toward the contralateral visual field, OPA responds more to consistent turns
+    (toward a doorway) than to inconsistent turns (toward a painting).
+  source: Results, Integration of navigational affordances and ego-motion, paragraph 3; Figure 6C
+  quote: we found greater OPA responses to consistent than to inconsistent turns toward the contralateral
+    visual field (paired samples t-test, t (14) = 4.48, p < 0.001)
+  statistics:
+  - test: paired samples t-test, one-tailed
+    statistic: t(14) = 4.48
+    p: 0.001
+    p_relation: <
+    n: 15 participants
+  criterion: Shared method A to D and F. The four turn conditions. For each hemisphere, responses
+    to turns toward its contralateral side and toward its ipsilateral side, each split into consistent
+    (turn toward the door) and inconsistent (turn toward the painting), averaged over hemispheres.
+    One-tailed paired t-test in OPA on contralateral turns, consistent > inconsistent (stats_expectation.R).
+    Reproduced when p < 0.05 in that direction.
+- id: fig6c-ipsilateral-opa-absent
+  statement: For turns toward the ipsilateral visual field, OPA responds no differently to consistent
+    and inconsistent turns.
+  source: Results, Integration of navigational affordances and ego-motion, paragraph 3; Figure 6C
+  quote: no difference in response was found for consistent vs. inconsistent ipsilateral turns (paired
+    samples t-test, t (14) = 0.05, p = 0.52)
+  statistics:
+  - test: paired samples t-test, one-tailed
+    statistic: t(14) = 0.05
+    p: 0.52
+    n: 15 participants
+  criterion: Shared method A to D and F. The four turn conditions. For each hemisphere, responses
+    to turns toward its contralateral side and toward its ipsilateral side, each split into consistent
+    (turn toward the door) and inconsistent (turn toward the painting), averaged over hemispheres.
+    One-tailed paired t-test in OPA on ipsilateral turns, consistent > inconsistent (stats_expectation.R;
+    the printed p fits that tail). The two-tailed test is shown as a variant. A claim of absence,
+    judged on the paper's own test. Reproduced when p is 0.05 or more; not reproduced otherwise. The
+    size of the effect is given either way.
+- id: fig6c-contralateral-ppa-mpa
+  statement: PPA and MPA also respond more to consistent than to inconsistent contralateral turns.
+  source: Results, Integration of navigational affordances and ego-motion, paragraph 3; Figure 6C
+  quote: 'The preference for consistent contralateral turns, but not ipsilateral turns, was also observed
+    in PPA and MPA (paired samples t-tests; contralateral: both t’s (15) > 3.68, both p’s < 0.002'
+  statistics:
+  - about: each of PPA and MPA
+    test: paired samples t-test, one-tailed
+    statistic: t(15) > 3.68
+    p: 0.002
+    p_relation: <
+    n: 16 participants
+  criterion: Shared method A to D and F. The four turn conditions. For each hemisphere, responses
+    to turns toward its contralateral side and toward its ipsilateral side, each split into consistent
+    (turn toward the door) and inconsistent (turn toward the painting), averaged over hemispheres.
+    One-tailed paired t-test per region on contralateral turns, consistent > inconsistent. Reproduced
+    when p < 0.05 in both; partially reproduced when it holds in one.
+- id: fig6c-ipsilateral-ppa-mpa-absent
+  statement: PPA and MPA show no significant preference for consistent over inconsistent ipsilateral
+    turns.
+  source: Results, Integration of navigational affordances and ego-motion, paragraph 3; Figure 6C
+  quote: 'The preference for consistent contralateral turns, but not ipsilateral turns, was also observed
+    in PPA and MPA ... ipsilateral: both t’s (15) = 1.06, p = 0.15'
+  statistics:
+  - about: each of PPA and MPA
+    test: paired samples t-test, one-tailed
+    statistic: t(15) = 1.06
+    p: 0.15
+    n: 16 participants
+  criterion: Shared method A to D and F. The four turn conditions. For each hemisphere, responses
+    to turns toward its contralateral side and toward its ipsilateral side, each split into consistent
+    (turn toward the door) and inconsistent (turn toward the painting), averaged over hemispheres.
+    One-tailed paired t-test per region on ipsilateral turns, consistent > inconsistent. A claim of
+    absence, judged on the paper's own test. Reproduced when p is 0.05 or more in both regions; partially
+    reproduced when that holds in one region only; not reproduced otherwise. The size of the effect
+    is given either way.
+- id: fig6c-field-by-region-absent
+  statement: The difference between consistent and inconsistent turns shows no significant interaction
+    between visual field and scene region.
+  source: Results, Integration of navigational affordances and ego-motion, paragraph 3; Figure 6C
+  quote: This analysis failed to reveal a significant interaction between visual field and region
+    (F (2,28) = 2.70, p = 0.09)
+  statistics:
+  - test: repeated measures ANOVA, interaction
+    statistic: F(2,28) = 2.70
+    p: 0.09
+  criterion: Shared method A to D and F. The four turn conditions. For each hemisphere, responses
+    to turns toward its contralateral side and toward its ipsilateral side, each split into consistent
+    (turn toward the door) and inconsistent (turn toward the painting), averaged over hemispheres.
+    The consistent minus inconsistent difference per visual field, in a 2 (visual field) x 3 (OPA,
+    PPA, MPA) repeated measures ANOVA (F). A claim of absence, judged on the paper's own test. Reproduced
+    when the interaction has p of 0.05 or more; not reproduced otherwise. The size of the effect is
+    given either way.
+- id: fig6c-contralateral-evc-reversed
+  statement: EVC shows the opposite pattern, with a greater response to inconsistent than to consistent
+    turns in the contralateral visual field.
+  source: Results, Integration of navigational affordances and ego-motion, paragraph 3; Figure 6C
+  quote: EVC responded more to inconsistent than to consistent turns in the contralateral visual field
+    (paired samples t-test, t (15) = 2.27, p = 0.04)
+  statistics:
+  - test: paired samples t-test
+    statistic: t(15) = 2.27
+    p: 0.04
+    n: 16 participants
+  criterion: Shared method A to D and F. The four turn conditions. For each hemisphere, responses
+    to turns toward its contralateral side and toward its ipsilateral side, each split into consistent
+    (turn toward the door) and inconsistent (turn toward the painting), averaged over hemispheres.
+    Paired t-test in EVC on contralateral turns, two-tailed, as the printed t and p imply. stats_expectation.R
+    tests the opposite direction only (consistent > inconsistent, one-tailed), shown as a variant.
+    Reproduced when p < 0.05 with inconsistent higher.
+- id: fig6c-ipsilateral-evc-absent
+  statement: EVC shows no significant difference between inconsistent and consistent turns in the
+    ipsilateral visual field.
+  source: Results, Integration of navigational affordances and ego-motion, paragraph 3; Figure 6C
+  quote: no significant difference in response to inconsistent than to consistent turns in the ipsilateral
+    visual field (paired samples t-test, t (15) = 1.88, p = 0.08)
+  statistics:
+  - test: paired samples t-test
+    statistic: t(15) = 1.88
+    p: 0.08
+    n: 16 participants
+  criterion: Shared method A to D and F. The four turn conditions. For each hemisphere, responses
+    to turns toward its contralateral side and toward its ipsilateral side, each split into consistent
+    (turn toward the door) and inconsistent (turn toward the painting), averaged over hemispheres.
+    Paired t-test in EVC on ipsilateral turns, two-tailed, as the printed t and p imply; the one-tailed
+    test of stats_expectation.R is a variant. A claim of absence, judged on the paper's own test.
+    Reproduced when p is 0.05 or more; not reproduced otherwise. The size of the effect is given either
+    way.
+- id: figs2a-two-doors-absent
+  statement: With forward motion only, responses to scenes with two doors and with one door do not
+    differ significantly in OPA, PPA, MPA or EVC.
+  source: Supplement, Additional preregistered analyses of navigational affordance representation,
+    paragraph 1; Supplemental Figure 2A
+  quote: we found no evidence of differential responses to 2-door versus 1-door scenes ... in OPA
+    (t(14) = 1.45, p = 0.17), nor in PPA (t(14) = 1.86, p = 0.08), MPA (t(14) = 0.30, p = 0.77), or
+    EVC (t(15) = 1.40, p = 0.18)
+  statistics:
+  - about: OPA
+    test: paired samples t-test, two-tailed
+    statistic: t(14) = 1.45
+    p: 0.17
+    n: 15 participants
+  - about: PPA
+    test: paired samples t-test, two-tailed
+    statistic: t(14) = 1.86
+    p: 0.08
+    n: 15 participants
+  - about: MPA
+    test: paired samples t-test, two-tailed
+    statistic: t(14) = 0.30
+    p: 0.77
+    n: 15 participants
+  - about: EVC
+    test: paired samples t-test, two-tailed
+    statistic: t(15) = 1.40
+    p: 0.18
+    n: 16 participants
+  criterion: Shared method A to D and F. Response to the forward condition with two doors against
+    the mean of the forward conditions with a left and a right door (painting opposite). Two-tailed
+    paired t-test per region. The supplement uses forward conditions only; data_dictionary.xlsx says
+    the deposited columns use forward and backward conditions, which is shown as a variant. A claim
+    of absence, judged on the paper's own test. Reproduced when p is 0.05 or more in all four regions;
+    partially reproduced when that holds in OPA and not in all; not reproduced otherwise. The size
+    of the effect is given either way.
+- id: figs2b-affordance-forward-only-absent
+  statement: With forward motion only, navigational affordance decoding is not significant in OPA,
+    PPA, MPA or EVC.
+  source: Supplement, Additional preregistered analyses of navigational affordance representation,
+    paragraph 1; Supplemental Figure 2B
+  quote: we failed to find significant results in OPA (t(14) = 1.51, p = 0.08), PPA (t(14) = 1.55,
+    p = 0.07), MPA (t(14) = 0.80, p = 0.22) and EVC (t(15) = 1.20, p = 0.12)
+  statistics:
+  - about: OPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 1.51
+    p: 0.08
+    n: 15 participants
+  - about: PPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 1.55
+    p: 0.07
+    n: 15 participants
+  - about: MPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 0.80
+    p: 0.22
+    n: 15 participants
+  - about: EVC
+    test: paired samples t-test, one-tailed
+    statistic: t(15) = 1.20
+    p: 0.12
+    n: 16 participants
+  criterion: Shared method A to C, E and F. The three forward conditions (two doors, left door, right
+    door). Within is each condition with itself across halves, between is each with the others. The
+    supplement text says correlations, but its figure and the code use Euclidean distance. One-tailed
+    paired t-test per region, within < between. A claim of absence, judged on the paper's own test.
+    Reproduced when p is 0.05 or more in all four regions; partially reproduced when that holds in
+    OPA and not in all; not reproduced otherwise. The size of the effect is given either way.
+- id: figs3b-inverted-door-direction
+  statement: When the control side is an inverted doorway, patterns distinguish left from right open
+    doors in PPA and EVC but not significantly in OPA or MPA, and the effect is weaker in OPA than
+    in EVC.
+  source: Supplement, Additional preregistered analyses of navigational affordance representation,
+    paragraph 2; Supplemental Figure 3B, left
+  quote: We failed to find a significant effect in OPA (t(14) = 1.36, p = 0.10) and MPA (t(14) = 0.66,
+    p = 0.26), but did find significant effects in PPA (t(14) = 1.93, p = 0.04) and EVC (t(15) = 2.83,
+    p = 0.006). The effect in OPA was significantly weaker than that in EVC
+  statistics:
+  - about: OPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 1.36
+    p: 0.1
+    n: 15 participants
+  - about: MPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 0.66
+    p: 0.26
+    n: 15 participants
+  - about: PPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 1.93
+    p: 0.04
+    n: 15 participants
+  - about: EVC
+    test: paired samples t-test, one-tailed
+    statistic: t(15) = 2.83
+    p: 0.006
+    n: 16 participants
+  - about: OPA against EVC
+    test: repeated measures ANOVA, interaction
+    statistic: F(1,14) = 5.23
+    p: 0.04
+  criterion: Shared method A to C, E and F. The two forward conditions with an open door on one side
+    and an inverted door on the other, in the main room layout. Within is each condition with itself
+    across halves, between is one with the other. One-tailed paired t-test per region, within < between,
+    and a 2 x 2 ANOVA (F) over OPA and EVC. Reproduced when PPA and EVC have p < 0.05, OPA and MPA
+    do not, and the interaction has p < 0.05 with the larger effect in EVC; partially reproduced when
+    OPA has p of 0.05 or more and at least one of the PPA, EVC and interaction effects holds.
+- id: figs3b-generalize-distractor
+  statement: Affordance coding that generalizes from scenes with paintings to scenes with inverted
+    doors is not significant in OPA, MPA or EVC and is significant in PPA.
+  source: Supplement, Additional preregistered analyses of navigational affordance representation,
+    paragraph 2; Supplemental Figure 3B, middle
+  quote: This analysis failed to reveal a significant effect in OPA (t(14) = 0.08, p = 0.53), MPA
+    (t(14) = 0.40, p = 0.65), and EVC (t(15) = 0.75, p = 0.77), although a significant effect was
+    observed in PPA (t(14) = 1.96, p = 0.03)
+  statistics:
+  - about: OPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 0.08
+    p: 0.53
+    n: 15 participants
+  - about: MPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 0.40
+    p: 0.65
+    n: 15 participants
+  - about: EVC
+    test: paired samples t-test, one-tailed
+    statistic: t(15) = 0.75
+    p: 0.77
+    n: 16 participants
+  - about: PPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 1.96
+    p: 0.03
+    n: 15 participants
+  criterion: Shared method A to C, E and F. Distances between forward conditions with a painting and
+    forward conditions with an inverted door, main room layout. Within is pairs with the open door
+    on the same side, between is pairs with it on opposite sides. One-tailed paired t-test per region,
+    within < between. Reproduced when PPA has p < 0.05 and OPA, MPA and EVC do not; partially reproduced
+    when OPA does not and one of the other three differs from the paper.
+- id: figs3b-other-layout
+  statement: In a second room layout with an open and an inverted doorway, patterns distinguish the
+    side of the open door in PPA but not significantly in OPA, MPA or EVC.
+  source: Supplement, Additional preregistered analyses of navigational affordance representation,
+    paragraph 2; Supplemental Figure 3B, right
+  quote: Again, we failed to find a significant effect in OPA ... (t(14) = 0.18, p = 0.43). We did
+    observe a significant effect in PPA (t(14) = 2.01, p = 0.03), but not in MPA (t(14) = 1.36, p
+    = 0.10) nor EVC (t(14) = 1.17, p = 0.13)
+  statistics:
+  - about: OPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 0.18
+    p: 0.43
+    n: 15 participants
+  - about: PPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 2.01
+    p: 0.03
+    n: 15 participants
+  - about: MPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 1.36
+    p: 0.1
+    n: 15 participants
+  - about: EVC
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 1.17
+    p: 0.13
+    n: 15 participants
+  criterion: Shared method A to C, E and F. The two forward conditions in the other room layout (open
+    door on one side, inverted door on the other). Within is each condition with itself across halves,
+    between is one with the other. One-tailed paired t-test per region, within < between. Reproduced
+    when PPA has p < 0.05 and OPA, MPA and EVC do not; partially reproduced when OPA does not and
+    one of the other three differs from the paper. EVC is printed with 14 degrees of freedom here
+    and 15 elsewhere.
+- id: figs4-forward-backward-patterns
+  statement: Patterns distinguish forward from backward motion in OPA and EVC but not significantly
+    in PPA or MPA.
+  source: Supplement, Additional preregistered analyses of ego-motion representation, paragraph 1;
+    Supplemental Figure 4, left
+  quote: revealed a significant difference in OPA (t(14) = 1.99, p = 0.03) and EVC (t(14) = 2.40,
+    p = 0.01), but not PPA or MPA (both t’s < 1.63, both p’s > 0.06)
+  statistics:
+  - about: OPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 1.99
+    p: 0.03
+    n: 15 participants
+  - about: EVC
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 2.40
+    p: 0.01
+    n: 15 participants
+  - about: each of PPA and MPA
+    test: paired samples t-test, one-tailed
+    statistic: t < 1.63
+    p: 0.06
+    p_relation: '>'
+  criterion: Shared method A to C, E and F. The three forward and three backward conditions. Within
+    is pairs with the same direction, whatever the doors, between is forward against backward pairs.
+    One-tailed paired t-test per region, within < between. Reproduced when OPA and EVC have p < 0.05
+    and PPA and MPA do not; partially reproduced when OPA holds and another region differs from the
+    paper.
+- id: figs4-left-right-patterns
+  statement: Patterns distinguish left from right turns in PPA and MPA but not significantly in OPA
+    or EVC.
+  source: Supplement, Additional preregistered analyses of ego-motion representation, paragraph 2;
+    Supplemental Figure 4, middle
+  quote: failed to find a significant difference in OPA (t(14) = 1.61, p = 0.07) and ... EVC (t(15)
+    = 1.74, p = 0.051), but did find significant differences in PPA (t(14) = 2.56, p = 0.01) and MPA
+    (t(14) = 2.42, = 0.01)
+  statistics:
+  - about: OPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 1.61
+    p: 0.07
+    n: 15 participants
+  - about: EVC
+    test: paired samples t-test, one-tailed
+    statistic: t(15) = 1.74
+    p: 0.051
+    n: 16 participants
+  - about: PPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 2.56
+    p: 0.01
+    n: 15 participants
+  - about: MPA
+    test: paired samples t-test, one-tailed
+    statistic: t(14) = 2.42
+    p: 0.01
+    n: 15 participants
+  criterion: Shared method A to C, E and F. The four turn conditions. Within is pairs with the same
+    turn direction, between is left against right turns. The supplement numbers these conditions 2,
+    3, 5 and 6, which are not turns in any numbering; the column names and the preregistration show
+    that the turn conditions are meant. One-tailed paired t-test per region, within < between. Reproduced
+    when PPA and MPA have p < 0.05 and OPA and EVC do not; partially reproduced when three of the
+    four regions agree with the paper.
+- id: figs4-affordance-forward-vs-backward-absent
+  statement: Affordance decoding is not significantly stronger during forward than during backward
+    motion in any of the four regions.
+  source: Supplement, Additional preregistered analyses of ego-motion representation, paragraph 3;
+    Supplemental Figure 4, right
+  quote: We failed to find evidence of this effect in all four regions (all t’s < 1.31, all p’s >
+    0.10)
+  statistics:
+  - about: each of OPA, PPA, MPA and EVC
+    test: paired samples t-test, one-tailed
+    statistic: t < 1.31
+    p: 0.1
+    p_relation: '>'
+  criterion: Shared method A to C, E and F. Affordance decoding (between minus within over two doors,
+    left door and right door) computed from the forward conditions alone and from the backward conditions
+    alone. One-tailed paired t-test per region, forward > backward. A claim of absence, judged on
+    the paper's own test. Reproduced when p is 0.05 or more in all four regions; partially reproduced
+    when that holds in OPA and not in all; not reproduced otherwise. The size of the effect is given
+    either way.
+- id: supp-consistent-overall-regions
+  statement: Without regard to visual field, consistent turns evoke a greater response than inconsistent
+    turns in PPA and a weaker one in EVC, with no significant difference in OPA or MPA.
+  source: Supplement, Additional preregistered analyses of the integration of navigational affordances
+    and ego-motion, paragraph 1
+  quote: We found no evidence for greater response to consistent than inconsistent turns in OPA (t(14)
+    = 2.07, p = 0.06), nor MPA (t(14) = 1.91, p = 0.08), but did find a significantly greater response
+    to consistent than inconsistent turns in PPA (t(14) = 4.24, p < 0.001), and a significantly weaker
+    response to consistent than inconsistent turns in EVC (t(15) = 2.36, p = 0.03)
+  statistics:
+  - about: OPA
+    test: paired samples t-test, two-tailed
+    statistic: t(14) = 2.07
+    p: 0.06
+    n: 15 participants
+  - about: MPA
+    test: paired samples t-test, two-tailed
+    statistic: t(14) = 1.91
+    p: 0.08
+    n: 15 participants
+  - about: PPA
+    test: paired samples t-test, two-tailed
+    statistic: t(14) = 4.24
+    p: 0.001
+    p_relation: <
+    n: 15 participants
+  - about: EVC
+    test: paired samples t-test, two-tailed
+    statistic: t(15) = 2.36
+    p: 0.03
+    n: 16 participants
+  criterion: Shared method A to D and F. Mean response, over both hemispheres, to the two consistent
+    turns (left door with left turn, right door with right turn) and to the two inconsistent turns.
+    Two-tailed paired t-test per region. Reproduced when PPA has p < 0.05 with consistent higher,
+    EVC has p < 0.05 with inconsistent higher, and OPA and MPA have p of 0.05 or more; partially reproduced
+    when three of the four agree with the paper.
+- id: supp-consistent-overall-opa-evc
+  statement: The difference in response between consistent and inconsistent turns differs between
+    OPA and EVC.
+  source: Supplement, Additional preregistered analyses of the integration of navigational affordances
+    and ego-motion, paragraph 1
+  quote: did reveal a significant region x condition interaction (F(1, 14) = 19.19, p < 0.001)
+  statistics:
+  - test: repeated measures ANOVA, interaction
+    statistic: F(1,14) = 19.19
+    p: 0.001
+    p_relation: <
+  criterion: Shared method A to D and F. Mean response, over both hemispheres, to the two consistent
+    turns (left door with left turn, right door with right turn) and to the two inconsistent turns.
+    2 x 2 ANOVA (F) over OPA and EVC. Reproduced when the interaction has p < 0.05 and consistent
+    minus inconsistent is higher in OPA.
