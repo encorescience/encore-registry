@@ -1,0 +1,1911 @@
+schema_version: 3
+id: gramann-2021-01
+datasets:
+- archive: openneuro
+  id: ds004460
+  version: 1.1.0
+  doi: 10.18112/openneuro.ds004460.v1.1.0
+  relation: primary
+paper: doi:10.1038/s41598-021-97749-8
+date: '2027-01-01'
+entry: gramann-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53156538645
+inputs:
+- what: Head model for the dipole fits, DIPFIT's standard_BEM/standard_vol.mat (meshes and conductivities),
+    read by the notebook.
+  source: https://github.com/sccn/dipfit at commit 11b264a49322bf1805d659d2415deb65dde39c80
+- what: ICLabel network weights, through the Python package mne-icalabel 0.10.0 (pinned in the lock file).
+  source: https://pypi.org/project/mne-icalabel/0.10.0/
+- what: Method details only, read and not run. The movement detector, the clustering and its ranking, the order
+    of averaging in the ERSPs, and the rule for ICLabel scores (AMICA_processing/bemobil_clean_with_iclabel.m),
+    from the authors' toolbox bemobil-pipeline.
+  source: https://github.com/BeMoBIL/bemobil-pipeline at commit 4161fd5f
+- what: Method details only, read and not run. EEGLAB functions for clustering features, k-means, time-frequency
+    transform, permutation p-values and FDR.
+  source: https://github.com/sccn/eeglab, develop branch as of 2027-01-01 (commit not recorded) and tag 2020.0
+    for the permutation p-values
+outcomes:
+- claim: fig1d-physr-smaller-error
+  outcome: reproduced
+  notebook: behaviour.ipynb
+  output: claim:fig1d-physr-smaller-error
+  notes: Mean absolute error 8.87 degrees in physR and 18.90 in joyR, smaller in physR in all 19 participants.
+    F(1,18) = 30.41, p = 3.1e-05, partial eta squared 0.63 (paper 33.78, 0.65). Over the eight readings F is
+    25.9 to 32.5.
+  deviations:
+  - Every reading of M2 was run (start yaw at the button press or over 200 ms, outliers on absolute or signed
+    errors), with errors wrapped and unwrapped.
+- claim: fig1d-eccentricity-effect
+  outcome: reproduced
+  notebook: behaviour.ipynb
+  output: claim:fig1d-eccentricity-effect
+  notes: Means over both conditions 10.52, 13.49 and 17.63 degrees at 45, 90 and 135. F(1.27,22.89) = 26.43,
+    p = 1.1e-05, partial eta squared 0.59 (paper F(1.28,23.11) = 26.59, 0.6). Over the eight readings F is
+    21.6 to 26.4.
+  deviations:
+  - Every reading of M2 was run (start yaw at the button press or over 200 ms, outliers on absolute or signed
+    errors), with errors wrapped and unwrapped.
+- claim: fig1d-interaction
+  outcome: reproduced
+  notebook: behaviour.ipynb
+  output: claim:fig1d-interaction
+  notes: F(2,36) = 4.77, p = 0.015, partial eta squared 0.21 (paper F(1.78,31.97) = 5.75, p = 0.009). p is
+    0.012 to 0.034 over the eight readings.
+  deviations:
+  - Every reading of M2 was run (start yaw at the button press or over 200 ms, outliers on absolute or signed
+    errors), with errors wrapped and unwrapped.
+  - Mauchly's test is not significant here, so no Greenhouse-Geisser correction applies, where the paper has
+    one.
+- claim: fig1d-error-by-eccentricity
+  outcome: reproduced
+  notebook: behaviour.ipynb
+  output: claim:fig1d-error-by-eccentricity
+  measured:
+  - 6.68
+  - 14.36
+  - 7.73
+  - 19.26
+  - 12.19
+  - 23.07
+  notes: All six means are within tolerance in every reading, for both ways of averaging directions. The three
+    Wilcoxon tests have p = 7.6e-06 or less in the main reading, below 0.05/9. SDs are 2.75, 2.17 and 4.61
+    in physR and 8.81, 10.14 and 7.00 in joyR, close to the paper's.
+  deviations:
+  - Every reading of M2 was run (start yaw at the button press or over 200 ms, outliers on absolute or signed
+    errors), with errors wrapped and unwrapped.
+- claim: fig1d-joyr-increases
+  outcome: reproduced
+  notebook: behaviour.ipynb
+  output: claim:fig1d-joyr-increases
+  notes: joyR means rise (14.36, 19.26, 23.07). Wilcoxon p = 0.00016 (45 against 90), 0.00021 (45 against 135)
+    and 0.0062 (90 against 135), all below the 0.01 the paper prints and below 0.05/3. Against 0.05/9 = 0.0056
+    the last test fails with wrapped errors and the absolute outlier rule, which would make the claim partially
+    reproduced, and passes in the other six of eight readings. Open question for the authors, the number of
+    comparisons in the post hoc family.
+  deviations:
+  - Assumed a family of 3 comparisons (M3, reading b), the pairs of eccentricities within joyR. The Methods
+    say only that p-values were judged at 0.05 over the number of comparisons.
+  - Every reading of M2 was run (start yaw at the button press or over 200 ms, outliers on absolute or signed
+    errors), with errors wrapped and unwrapped.
+  assumed: true
+- claim: fig1d-physr-135-only
+  outcome: reproduced
+  notebook: behaviour.ipynb
+  output: claim:fig1d-physr-135-only
+  notes: Wilcoxon p = 1.1e-05 (135 against 45) and 7.6e-06 (135 against 90), larger at 135 degrees. Both pass
+    0.05/9 in every reading.
+  deviations:
+  - Every reading of M2 was run (start yaw at the button press or over 200 ms, outliers on absolute or signed
+    errors), with errors wrapped and unwrapped.
+- claim: fig1d-physr-45-90-same
+  outcome: reproduced
+  notebook: behaviour.ipynb
+  output: claim:fig1d-physr-45-90-same
+  notes: Wilcoxon p = 0.08, mean difference 1.05 degrees. p is 0.066 to 0.16 over the eight readings, above
+    0.05/3 and 0.05/9.
+  deviations:
+  - Every reading of M2 was run (start yaw at the button press or over 200 ms, outliers on absolute or signed
+    errors), with errors wrapped and unwrapped.
+- claim: supp-relative-eccentricity
+  outcome: reproduced
+  notebook: behaviour.ipynb
+  output: claim:supp-relative-eccentricity
+  measured:
+  - 6.5
+  - -6.53
+  notes: Mean signed error +6.50 at 45 and -6.53 at 135 degrees, positive and negative in both conditions.
+    F(1.24,22.34) = 31.23, p = 4.2e-06 (paper 33.63). With unwrapped errors the 45 degree mean is +7.74, out
+    of tolerance, and the claim would be partially reproduced.
+  deviations:
+  - Assumed that heading errors are taken modulo 360 degrees, because two orientations cannot differ by more
+    than 180. The paper does not say how full extra turns were treated (Methods, Absolute heading error). 9
+    physR and 17 joyR trials exceed 180 degrees.
+  - Every reading of M2 was run (start yaw at the button press or over 200 ms, outliers on absolute or signed
+    errors), with errors wrapped and unwrapped.
+  assumed: true
+- claim: supp-relative-direction
+  outcome: reproduced
+  notebook: behaviour.ipynb
+  output: claim:supp-relative-direction
+  notes: F(1,18) = 8.39, p = 0.0096 (paper 6.82, 0.018); p is 0.0096 to 0.016 over the eight readings. Clockwise
+    +2.31 and anti-clockwise -0.31 degrees, the more positive clockwise as in Supplement Figure 1.
+  deviations:
+  - Every reading of M2 was run (start yaw at the button press or over 200 ms, outliers on absolute or signed
+    errors), with errors wrapped and unwrapped.
+- claim: supp-relative-interactions
+  outcome: reproduced
+  notebook: behaviour.ipynb
+  output: claim:supp-relative-interactions
+  notes: Condition by eccentricity F(2,36) = 10.64, p = 0.00023 (paper 13.27). Condition by direction by eccentricity
+    p = 0.033 in the main reading and 0.024 to 0.046 in the four wrapped readings (paper 0.039). Unwrapped
+    it is 0.037 and 0.044 with the absolute outlier rule and 0.08 with the signed rule, where the claim would
+    be partially reproduced.
+  deviations:
+  - Assumed that heading errors are taken modulo 360 degrees, because two orientations cannot differ by more
+    than 180. The paper does not say how full extra turns were treated (Methods, Absolute heading error). 9
+    physR and 17 joyR trials exceed 180 degrees.
+  - Every reading of M2 was run (start yaw at the button press or over 200 ms, outliers on absolute or signed
+    errors), with errors wrapped and unwrapped.
+  assumed: true
+- claim: supp-relative-joyr-larger
+  outcome: reproduced
+  notebook: behaviour.ipynb
+  output: claim:supp-relative-joyr-larger
+  notes: Reading (b), the cells of Supplement Figure 1. Clockwise 45 degrees, physR +5.2 and joyR +10.6, p
+    = 0.0056. Anti-clockwise 135 degrees, -4.4 and -13.1, p = 0.0019. Both pass 0.05/6 in all eight readings.
+    At 0.05/18 only the second passes. The cells of the supplement's text (a) have p = 0.24 and 0.54, so the
+    data agree with the figure and not with the text.
+  deviations:
+  - Every reading of M2 was run (start yaw at the button press or over 200 ms, outliers on absolute or signed
+    errors), with errors wrapped and unwrapped.
+- claim: supp-relative-flip-110
+  outcome: partially_reproduced
+  notebook: behaviour.ipynb
+  output: claim:supp-relative-flip-110
+  notes: Crossing for physR clockwise, physR anti-clockwise, joyR clockwise and joyR anti-clockwise, wrapped
+    errors with fillers. By the median 127.1, 95.8, 108.7 and 101.9 degrees, by the mean 110.2, 97.8, 128.5
+    and 105.5, each with two within 11 of 110. Two are within tolerance in all 16 readings. With categories
+    that hold their lower edge the count is two, or three in one of 16 readings. In physR clockwise the median
+    first turns negative at 115 and is +0.3 at 125, which puts the last crossing at 127. No single value is
+    given as measured, since there are four.
+  deviations:
+  - Every reading of M2 was run (start yaw at the button press or over 200 ms, outliers on absolute or signed
+    errors), with errors wrapped and unwrapped.
+  - Shown with and without filler trials and with the median and the mean, as the criterion asks.
+  - The 10 degree categories hold their upper edge, (20, 30] and so on. Supplement Figure 2 shows data at 25
+    degrees, where only the 30 degree trials can fall. The other edge is shown as a variant.
+- claim: supp-reaction-time
+  outcome: reproduced
+  notebook: behaviour.ipynb
+  output: claim:supp-reaction-time
+  measured:
+  - 0.479
+  - 1.134
+  notes: Means 0.479 (SD 0.217) and 1.134 s (0.309), F(1,18) = 71.2, p = 1.1e-07. Valid trials 105.6 (21.6)
+    and 127.5 (19.8), against 110 and 127. Taking the quantile over both conditions changes little. With the
+    toolbox's fine threshold the means are 0.558 and 1.217 s and the physR mean is out of tolerance.
+  deviations:
+  - The length of the 6 Hz low-pass filter (1.1 s) is a standard choice.
+- claim: supp-reaction-time-no-direction
+  outcome: reproduced
+  notebook: behaviour.ipynb
+  output: claim:supp-reaction-time-no-direction
+  notes: Direction p = 0.785 (partial eta squared 0.004), condition by direction p = 0.077 (0.163). Clockwise
+    minus anti-clockwise is +37 ms in physR and -29 ms in joyR. With the toolbox's fine threshold the interaction
+    has p = 0.007 to 0.013 and the claim would not be reproduced.
+  deviations:
+  - Assumed the fine threshold of the Methods, 5% of the maximum velocity (Motion capture data analysis), because
+    the reaction times themselves match the paper only with it. The authors' toolbox has the minimum plus 5%
+    of the range.
+  assumed: true
+- claim: supp-presence
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The IPQ answers are not in the dataset (no questionnaire file, and participants.tsv has only age,
+    sex and handedness), nor does the paper name another place for them.
+- claim: supp-sickness-increase
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The SSQ answers are not in the dataset, nor does the paper name another place for them.
+- claim: supp-sickness-same
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The SSQ answers are not in the dataset, nor does the paper name another place for them.
+- claim: fig1e-rsc-cluster
+  outcome: partially_reproduced
+  notebook: eeg.ipynb
+  output: claim:fig1e-rsc-cluster
+  measured:
+  - 15
+  - 1.13
+  - 6.4
+  - 489
+  - 16.1
+  notes: 15 participants, 17 components (1.13 per participant), RV 6.4%, spread 489 about the centroid (750
+    about the ROI), 16.1 from the ROI, centroid 2, -30, 15, 14.1 units from the paper's. By seed (claim's,
+    +1000 to +4000) the centroid is 14.1, 17.2, 15.2, 18.7 and 14.2 units away with 15 or 16 participants;
+    +3000 is over 17.2 and gives not_reproduced. When the 10,000 solutions of the claim's seed are split in
+    ten blocks of 1,000, the best of a block is near enough in five of ten, so much of the spread between seeds
+    comes from the smaller search. Clusters also change with the rounding of the machine. Open question for
+    the authors, whether the decomposition and the rejected channels and segments can be shared.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+  seed_sensitive: true
+- claim: fig1e-parietal-occipital-clusters
+  outcome: not_reproduced
+  notebook: eeg.ipynb
+  output: claim:fig1e-parietal-occipital-clusters
+  measured:
+  - 14
+  - 1.86
+  - 29.8
+  - 15
+  - 1.87
+  - 27.3
+  notes: The nearest clusters with 14 or more participants are 43.4 units (parietal, RV 29.8%) and 24.7 units
+    (occipital, RV 27.3%) from the paper's centroids. By seed the parietal distance is 43.4, 17.2, 14.6, 37.4
+    and 14.0, and the occipital 24.7, 22.7, 24.1, 17.25 and 24.5, so the outcome is the same in all five. Both
+    are near enough in one of ten blocks of 1,000 solutions of the claim's seed.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+- claim: fig1e-eye-neck-clusters
+  outcome: not_reproduced
+  notebook: eeg.ipynb
+  output: claim:fig1e-eye-neck-clusters
+  measured:
+  - 14
+  - 2.29
+  - 16.8
+  - 16
+  - 2.38
+  - 28.0
+  notes: The eye cluster (14 participants) is 7.5 units from the paper's centroid. The neck cluster with 14
+    or more participants is 22.3 units away; one with 13 participants is 17.17 away. By seed, eye 7.5, 8.4,
+    5.0, 10.2 and 47.2, neck 22.3, 21.0, 10.6, 21.2 and 22.0; seed +2000 gives partially_reproduced. Both are
+    near enough in four of ten blocks of 1,000 solutions of the claim's seed.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+  seed_sensitive: true
+- claim: supp-velocity-bins
+  outcome: not_reproduced
+  notebook: behaviour.ipynb
+  output: claim:supp-velocity-bins
+  measured:
+  - 3.8
+  - 3.98
+  - 7.1
+  - 9.9
+  - 12.1
+  - 14.1
+  - 16.4
+  - 19.3
+  - 22.9
+  - 27.0
+  - 31.0
+  - 35.5
+  notes: Durations 3.80 (SD 0.77) and 3.98 s (0.72) match. The upper bin edges are 7.1 to 35.5 degrees/s against
+    9 to 47, none within tolerance, with the paper's 1.28 to 1.35 times ours. Pooling epochs or taking the
+    quantile over both conditions changes nothing. With the toolbox's fine threshold five edges match and the
+    durations do not (1.55 and 1.67 s). If joyR velocity is multiplied by 1.5, as if its 60 Hz data had been
+    taken as 90 Hz, all ten edges are within tolerance. That factor was looked for after the mismatch was seen
+    and nothing in the paper supports it, so it is a conjecture and a question for the authors.
+  deviations:
+  - No rejection of epochs by EEG amplitude, which needs a cluster; all epochs that pass the movement rules
+    are used, as the criterion allows.
+- claim: fig2-neck-amplitude-velocity
+  outcome: partially_reproduced
+  notebook: eeg.ipynb
+  output: claim:fig2-neck-amplitude-velocity
+  notes: In physR the amplitude rises in 7 of 9 bands, among them 4-6.5 Hz and all five from 13 to 27.5 Hz.
+    The distance is graded in 4 of those five in physR, and in 5 bands in joyR, where the paper has none. By
+    seed the bands that rise in physR are 7, 8, 9, 7 and 9, and the graded joyR bands 5, 2, 0, 4 and 3; +2000
+    gives reproduced. The cluster (13 participants) is within 17.2 units in all five seeds. With shuffled velocity
+    bins the claim comes out partially reproduced in 7 of 40 draws and never reproduced. The plain cluster
+    rule of M4 (variant n14) gives reproduced.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant.
+  - The eye and neck clusters are not cleaned with ICLabel. Assumed, because the paper counts 14 and 16 participants
+    in them after cleaning, which a rule that keeps brain and other would leave nearly empty. In the claim's
+    seed it would leave 5 of 14 participants in the eye cluster and 8 of 13 in the neck cluster.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  - Amplitudes and distances are those of the cluster's supp-rsa claim, with its seed.
+  assumed: true
+  seed_sensitive: true
+- claim: supp-rsa-neck
+  outcome: not_reproduced
+  notebook: eeg.ipynb
+  output: claim:supp-rsa-neck
+  measured:
+  - 3.5
+  - 4.1
+  - 19.9
+  notes: Test II 3.5, 4.1 and 19.9% (unpaired 4.0, 4.6, 21.1). Test I by Benjamini-Yekutieli 12.0, 13.2 and
+    35.6% (paper 92, 28, 94). Over the five seeds 3.3 to 21.7, 0 to 4.1 and 19.5 to 27.3%, with the same outcome,
+    also in every variant. The cluster is within 17.2 units in all five seeds.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant.
+  - The eye and neck clusters are not cleaned with ICLabel. Assumed, because the paper counts 14 and 16 participants
+    in them after cleaning, which a rule that keeps brain and other would leave nearly empty. In the claim's
+    seed it would leave 5 of 14 participants in the eye cluster and 8 of 13 in the neck cluster.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+- claim: fig2-eye-amplitude-velocity
+  outcome: reproduced
+  notebook: eeg.ipynb
+  output: claim:fig2-eye-amplitude-velocity
+  notes: Theta (4-6.5 Hz) falls with velocity in both conditions (rho -1.00 in physR, -0.59 in joyR) and is
+    graded in both (rho 0.49 and 0.92, 87% of fields significant). By seed theta falls in every one and is
+    graded in joyR in every one, in physR in the claim's seed and +3000 only; the others give partially_reproduced.
+    "Restricted to" theta does not hold, 7-9.5 Hz falls too. With shuffled velocity bins the criterion is met
+    in 6 of 40 draws, so the grading part is weak evidence. With the clusters of the claim's seed, four other
+    draws of the shuffles and permutations give the same outcome.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant.
+  - The eye and neck clusters are not cleaned with ICLabel. Assumed, because the paper counts 14 and 16 participants
+    in them after cleaning, which a rule that keeps brain and other would leave nearly empty. In the claim's
+    seed it would leave 5 of 14 participants in the eye cluster and 8 of 13 in the neck cluster.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  - Amplitudes and distances are those of the cluster's supp-rsa claim, with its seed.
+  assumed: true
+  seed_sensitive: true
+- claim: supp-rsa-eye
+  outcome: partially_reproduced
+  notebook: eeg.ipynb
+  output: claim:supp-rsa-eye
+  measured:
+  - 19.9
+  - 21.4
+  - 23.6
+  notes: Test II 19.9, 21.4 and 23.6% (unpaired 20.3, 21.7, 24.0), the paper's order. Test I by Benjamini-Yekutieli
+    42.3, 45.8 and 61.5% (paper 51, 68, 82). By seed (physR, joyR, between) 19.9, 21.4, 23.6; 20.8, 20.9, 24.4;
+    17.9, 17.9, 20.3; 20.4, 21.1, 25.4; 18.2, 14.2, 24.2%. +2000 and +4000 change the order and give not_reproduced.
+    Without sub-06 and sub-12, whose ICA stopped before its tolerance, the claim's seed gives not_reproduced.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant.
+  - The eye and neck clusters are not cleaned with ICLabel. Assumed, because the paper counts 14 and 16 participants
+    in them after cleaning, which a rule that keeps brain and other would leave nearly empty. In the claim's
+    seed it would leave 5 of 14 participants in the eye cluster and 8 of 13 in the neck cluster.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+  seed_sensitive: true
+- claim: fig2-brain-amplitude-falls
+  outcome: reproduced
+  notebook: eeg.ipynb
+  output: claim:fig2-brain-amplitude-falls
+  notes: Amplitudes fall in all nine bands in all six combinations of cluster and condition, and in more than
+    half of the bands in every seed (at most 3 bands rise). Occipital cortex in physR, on which the Discussion
+    and the Results disagree, falls in all nine bands. With shuffled velocity bins the criterion is met in
+    2 of 40 draws. The parietal and occipital clusters are 24.8 and 35.7 units from the paper's centroids.
+    With the plain cluster rule, whose parietal and occipital clusters keep 2 and 4 participants, the claim
+    is partially reproduced. Changed from partially_reproduced after round 1, when the occipital cluster with
+    few brain components was replaced.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant.
+  - ICLabel rule taken from the authors' toolbox. The Methods say only that the classes "brain" and "other"
+    were selected with a threshold of 0.7 (Cluster cleaning with IClabel). bemobil_clean_with_iclabel.m of
+    bemobil-pipeline (commit 4161fd5f) keeps a component when the summed score of the kept classes is above
+    the threshold. Dropping only components with one artefact class above 0.7, and keeping only those with
+    brain or other alone above 0.7, are run as variants.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  - Amplitudes and distances are those of the cluster's supp-rsa claim, with its seed.
+  assumed: true
+- claim: fig2-joyr-broad-distance
+  outcome: partially_reproduced
+  notebook: eeg.ipynb
+  output: claim:fig2-joyr-broad-distance
+  notes: In joyR alpha is graded in all three clusters, beta in RSC and occipital cortex, theta in parietal
+    and occipital cortex and not in RSC. By seed partially_reproduced in all but +3000, which gives not_reproduced
+    and whose parietal cluster is frontal (80 units away). With shuffled velocity bins the claim comes out
+    partially reproduced in 13 and reproduced in 3 of 40 draws, so the outcome is weak evidence.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant. It leaves 2 and
+    4 participants in the parietal and occipital clusters of the claim's seed, too few for the tests, so that
+    variant cannot judge this claim.
+  - ICLabel rule taken from the authors' toolbox. The Methods say only that the classes "brain" and "other"
+    were selected with a threshold of 0.7 (Cluster cleaning with IClabel). bemobil_clean_with_iclabel.m of
+    bemobil-pipeline (commit 4161fd5f) keeps a component when the summed score of the kept classes is above
+    the threshold. Dropping only components with one artefact class above 0.7, and keeping only those with
+    brain or other alone above 0.7, are run as variants.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  - Amplitudes and distances are those of the cluster's supp-rsa claim, with its seed.
+  assumed: true
+  seed_sensitive: true
+- claim: fig2-physr-narrow-distance
+  outcome: partially_reproduced
+  notebook: eeg.ipynb
+  output: claim:fig2-physr-narrow-distance
+  notes: In RSC the band with most significant fields in physR is 7-9.5 Hz (11.35%) and it is graded, in every
+    seed. In parietal cortex it is 4-6.5 Hz with 0.34% of fields. In the check seeds it is 10-12.5 Hz, the
+    paper's band, but not graded except with +3000, which gives reproduced with a cluster 80 units away. RSC
+    theta, named in the Discussion, is graded with 2.81% of fields. With shuffled velocity bins the claim comes
+    out partially reproduced in 18 of 40 draws, so the outcome is weak evidence. The graded RSC band has rho
+    0.16 and a U shape over the velocity bins (largest distances in the slowest and the fastest), not a rise.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant. It leaves 2 and
+    4 participants in the parietal and occipital clusters of the claim's seed, too few for the tests, so that
+    variant cannot judge this claim.
+  - ICLabel rule taken from the authors' toolbox. The Methods say only that the classes "brain" and "other"
+    were selected with a threshold of 0.7 (Cluster cleaning with IClabel). bemobil_clean_with_iclabel.m of
+    bemobil-pipeline (commit 4161fd5f) keeps a component when the summed score of the kept classes is above
+    the threshold. Dropping only components with one artefact class above 0.7, and keeping only those with
+    brain or other alone above 0.7, are run as variants.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  - Amplitudes and distances are those of the cluster's supp-rsa claim, with its seed.
+  assumed: true
+  seed_sensitive: true
+- claim: fig2-occipital-physr-none
+  outcome: not_reproduced
+  notebook: eeg.ipynb
+  output: claim:fig2-occipital-physr-none
+  notes: 4.39% of fields in physR are significant (unpaired 4.77%), above 0.5%. By seed 4.39, 0.22, 0.75, 2.37
+    and 0.27%, so +1000 and +4000 give reproduced. Largest mean ranked distance 0.72. No seed has an occipital
+    cluster within 17.2 units; the distances are 35.7, 22.7, 24.1, 17.3 and 24.5. None of the significant fields,
+    in any seed, lies within one frequency band, so they tell bands apart and not velocities. With shuffled
+    velocity bins 2.60% to 4.44% of fields are significant and the criterion is never met in 40 draws. The
+    outcome is weak evidence against the paper.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant. It leaves 2 and
+    4 participants in the parietal and occipital clusters of the claim's seed, too few for the tests, so that
+    variant cannot judge this claim.
+  - ICLabel rule taken from the authors' toolbox. The Methods say only that the classes "brain" and "other"
+    were selected with a threshold of 0.7 (Cluster cleaning with IClabel). bemobil_clean_with_iclabel.m of
+    bemobil-pipeline (commit 4161fd5f) keeps a component when the summed score of the kept classes is above
+    the threshold. Dropping only components with one artefact class above 0.7, and keeping only those with
+    brain or other alone above 0.7, are run as variants.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  - Amplitudes and distances are those of the cluster's supp-rsa claim, with its seed.
+  assumed: true
+  seed_sensitive: true
+- claim: supp-rsa-rsc
+  outcome: partially_reproduced
+  notebook: eeg.ipynb
+  output: claim:supp-rsa-rsc
+  measured:
+  - 2.8
+  - 9.0
+  - 19.1
+  notes: Test II 2.8, 9.0 and 19.1% (unpaired 3.3, 9.5, 20.4), the paper's order. Test I by Benjamini-Yekutieli
+    28.5, 30.3 and 56.8% (paper 52, 62, 65). Over the five seeds 2.8 to 7.6, 8.9 to 12.2 and 18.5 to 20.3%.
+    Same outcome in every seed and variant.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - ICLabel rule taken from the authors' toolbox. The Methods say only that the classes "brain" and "other"
+    were selected with a threshold of 0.7 (Cluster cleaning with IClabel). bemobil_clean_with_iclabel.m of
+    bemobil-pipeline (commit 4161fd5f) keeps a component when the summed score of the kept classes is above
+    the threshold. Dropping only components with one artefact class above 0.7, and keeping only those with
+    brain or other alone above 0.7, are run as variants.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+- claim: supp-rsa-parietal
+  outcome: partially_reproduced
+  notebook: eeg.ipynb
+  output: claim:supp-rsa-parietal
+  measured:
+  - 0.1
+  - 30.5
+  - 43.2
+  notes: Test II 0.1, 30.5 and 43.2% (unpaired 0.1, 31.9, 44.8), the paper's order with other sizes. Test I
+    by Benjamini-Yekutieli 6.9, 44.7 and 60.5% (paper 33, 44, 67). By seed (physR, joyR, between) 0.1, 30.5,
+    43.2; 2.3, 18.2, 32.9; 0.7, 20.1, 21.5; 5.2, 10.2, 12.8; 2.3, 21.6, 32.4%. Same outcome in every seed and
+    in every variant with enough participants to test, also in the three seeds whose cluster is within 17.2
+    units (+1000, +2000, +4000). The claim's seed has one 24.8 units away with 12 participants.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant. It leaves 2 and
+    4 participants in the parietal and occipital clusters of the claim's seed, too few for the tests, so that
+    variant cannot judge this claim.
+  - ICLabel rule taken from the authors' toolbox. The Methods say only that the classes "brain" and "other"
+    were selected with a threshold of 0.7 (Cluster cleaning with IClabel). bemobil_clean_with_iclabel.m of
+    bemobil-pipeline (commit 4161fd5f) keeps a component when the summed score of the kept classes is above
+    the threshold. Dropping only components with one artefact class above 0.7, and keeping only those with
+    brain or other alone above 0.7, are run as variants.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+- claim: supp-rsa-occipital
+  outcome: partially_reproduced
+  notebook: eeg.ipynb
+  output: claim:supp-rsa-occipital
+  measured:
+  - 4.4
+  - 28.2
+  - 38.0
+  notes: Test II 4.4, 28.2 and 38.0% (unpaired 4.8, 28.8, 38.6), the paper's order. Test I by Benjamini-Yekutieli
+    48.5, 73.1 and 77.0% (paper 39, 72, 80). By seed (physR, joyR, between) 4.4, 28.2, 38.0; 0.2, 27.9, 40.0;
+    0.7, 30.9, 41.6; 2.4, 30.7, 37.0; 0.3, 31.5, 42.8%. Same outcome in every seed and in every variant with
+    enough participants to test. The cluster is 35.7 units from the paper's centroid with 15 participants.
+    Changed from not_reproduced after round 1, when the occipital cluster with few brain components was replaced.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant. It leaves 2 and
+    4 participants in the parietal and occipital clusters of the claim's seed, too few for the tests, so that
+    variant cannot judge this claim.
+  - ICLabel rule taken from the authors' toolbox. The Methods say only that the classes "brain" and "other"
+    were selected with a threshold of 0.7 (Cluster cleaning with IClabel). bemobil_clean_with_iclabel.m of
+    bemobil-pipeline (commit 4161fd5f) keeps a component when the summed score of the kept classes is above
+    the threshold. Dropping only components with one artefact class above 0.7, and keeping only those with
+    brain or other alone above 0.7, are run as variants.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+- claim: fig3-neck-ersp
+  outcome: not_reproduced
+  notebook: eeg.ipynb
+  output: claim:fig3-neck-ersp
+  notes: No significant bin at FDR 0.01 in the claim's seed (smallest corrected p 0.0134 in joyR, 0.123 in
+    physR). joyR theta -0.38, alpha -0.12, 13 to 60 Hz +0.13 dB. physR 3 to 10 Hz +0.58 and 10 to 60 Hz +0.20
+    dB. Same outcome in all five seeds, all with a cluster within 17.2 units. With +2000, the nearest (10.6
+    units), joyR has significant bins in all three ranges but not the order of the means; with 20,000 permutations,
+    the 100 ms shift or FDR 0.05 it gives partially_reproduced, as does the claim's seed with the plain cluster
+    rule. No p can be below 1/2001, so FDR 0.01 marks no fewer than 5% of all time-frequency bins at once.
+    The result is a lack of detection and weak evidence against the paper. The exact permutation test gives
+    partially_reproduced with +2000 and not_reproduced with the other seeds.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant.
+  - The eye and neck clusters are not cleaned with ICLabel. Assumed, because the paper counts 14 and 16 participants
+    in them after cleaning, which a rule that keeps brain and other would leave nearly empty. In the claim's
+    seed it would leave 5 of 14 participants in the eye cluster and 8 of 13 in the neck cluster.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The worst 10% of epochs are ranked as Supplement, Methods III says, on the activity averaged over time
+    per component. A participant with a single component in the cluster has no SD across components, and the
+    other two measures decide. The ranking used before round 1 is a variant.
+  - Every open point of M5 was run as a variant for all five seeds (200 ms baseline rule, 100 ms shift, baseline
+    from the ERSP epochs, averaging before division, bootstrap test), with 20,000 permutations, FDR 0.05, a
+    cluster-based permutation test (not the paper's) and, for the claim's seed, the other cluster and ICLabel
+    rules.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+- claim: fig3-eye-ersp
+  outcome: not_reproduced
+  notebook: eeg.ipynb
+  output: claim:fig3-eye-ersp
+  notes: joyR theta -0.44, alpha -0.22, 13 to 60 Hz -0.11 dB, no significant bin (smallest corrected p 0.023).
+    physR theta +1.49 and alpha +1.06 dB, alpha significant at FDR 0.01 with three check seeds. physR 22 to
+    30.5 Hz +0.14 dB, no significant bin in any seed. Same outcome in all seeds and in all variants of the
+    claim's seed. At FDR 0.05 the check seeds give reproduced (+1000) or partially_reproduced. No p can be
+    below 1/2001, so FDR 0.01 marks no fewer than 5% of all time-frequency bins at once. The result is a lack
+    of detection and weak evidence against the paper.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant.
+  - The eye and neck clusters are not cleaned with ICLabel. Assumed, because the paper counts 14 and 16 participants
+    in them after cleaning, which a rule that keeps brain and other would leave nearly empty. In the claim's
+    seed it would leave 5 of 14 participants in the eye cluster and 8 of 13 in the neck cluster.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The worst 10% of epochs are ranked as Supplement, Methods III says, on the activity averaged over time
+    per component. A participant with a single component in the cluster has no SD across components, and the
+    other two measures decide. The ranking used before round 1 is a variant.
+  - Every open point of M5 was run as a variant for all five seeds (200 ms baseline rule, 100 ms shift, baseline
+    from the ERSP epochs, averaging before division, bootstrap test), with 20,000 permutations, FDR 0.05, a
+    cluster-based permutation test (not the paper's) and, for the claim's seed, the other cluster and ICLabel
+    rules.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+- claim: fig3-rsc-difference
+  outcome: not_reproduced
+  notebook: eeg.ipynb
+  output: claim:fig3-rsc-difference
+  notes: joyR minus physR is -0.14 dB in theta, -0.96 in 8 to 30 Hz and -0.20 in 30 to 60 Hz, so the alpha
+    and beta part has the paper's sign, but no bin passes FDR 0.01 (smallest corrected p 0.034; 0.018 to 0.039
+    over the seeds). No p can be below 1/2001, so FDR 0.01 marks no fewer than 5% of all time-frequency bins
+    at once. At FDR 0.05 and with a cluster-based permutation test the 8 to 30 Hz difference is significant
+    in all five seeds (14% to 30% and 55% to 58% of its bins), which would be partially_reproduced. Over the
+    seeds 8 to 30 Hz is -0.96 to -0.69 dB. The outcome follows the paper's test and is a lack of detection.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - ICLabel rule taken from the authors' toolbox. The Methods say only that the classes "brain" and "other"
+    were selected with a threshold of 0.7 (Cluster cleaning with IClabel). bemobil_clean_with_iclabel.m of
+    bemobil-pipeline (commit 4161fd5f) keeps a component when the summed score of the kept classes is above
+    the threshold. Dropping only components with one artefact class above 0.7, and keeping only those with
+    brain or other alone above 0.7, are run as variants.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The worst 10% of epochs are ranked as Supplement, Methods III says, on the activity averaged over time
+    per component. A participant with a single component in the cluster has no SD across components, and the
+    other two measures decide. The ranking used before round 1 is a variant.
+  - Every open point of M5 was run as a variant for all five seeds (200 ms baseline rule, 100 ms shift, baseline
+    from the ERSP epochs, averaging before division, bootstrap test), with 20,000 permutations, FDR 0.05, a
+    cluster-based permutation test (not the paper's) and, for the claim's seed, the other cluster and ICLabel
+    rules.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+- claim: fig3-parietal-occipital-difference
+  outcome: partially_reproduced
+  notebook: eeg.ipynb
+  output: claim:fig3-parietal-occipital-difference
+  notes: joyR minus physR in 8 to 30 Hz is -1.72 dB (parietal, no significant bin, smallest corrected p 0.016)
+    and -1.13 dB (occipital, 16% of bins significant), the paper's sign. Same outcome in all five seeds, through
+    the occipital cluster. The bootstrap test gives not_reproduced; FDR 0.05 and the cluster-based test give
+    reproduced. The clusters are 24.8 and 35.7 units from the paper's centroids, and no seed has both within
+    17.2. Theta is -1.05 and -0.64, 30 to 60 Hz -0.21 and -0.30 dB. Changed from blocked after round 1, since
+    the occipital cluster now keeps 15 participants. Of 200 draws of 2000 sign flips with the clusters of the
+    claim's seed, 56% give partially_reproduced, 4% reproduced and 40% not_reproduced. The exact test, with
+    every sign pattern once, gives partially_reproduced in all five seeds. Without sub-06 and sub-12, whose
+    ICA stopped before its tolerance, the claim's seed gives not_reproduced.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant. It leaves 2 and
+    4 participants in the parietal and occipital clusters of the claim's seed, too few for the tests, so that
+    variant cannot judge this claim.
+  - ICLabel rule taken from the authors' toolbox. The Methods say only that the classes "brain" and "other"
+    were selected with a threshold of 0.7 (Cluster cleaning with IClabel). bemobil_clean_with_iclabel.m of
+    bemobil-pipeline (commit 4161fd5f) keeps a component when the summed score of the kept classes is above
+    the threshold. Dropping only components with one artefact class above 0.7, and keeping only those with
+    brain or other alone above 0.7, are run as variants.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The worst 10% of epochs are ranked as Supplement, Methods III says, on the activity averaged over time
+    per component. A participant with a single component in the cluster has no SD across components, and the
+    other two measures decide. The ranking used before round 1 is a variant.
+  - Every open point of M5 was run as a variant for all five seeds (200 ms baseline rule, 100 ms shift, baseline
+    from the ERSP epochs, averaging before division, bootstrap test), with 20,000 permutations, FDR 0.05, a
+    cluster-based permutation test (not the paper's) and, for the claim's seed, the other cluster and ICLabel
+    rules.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+- claim: fig3-rsc-physr-synchronization
+  outcome: not_reproduced
+  notebook: eeg.ipynb
+  output: claim:fig3-rsc-physr-synchronization
+  notes: physR theta +0.22, alpha +0.93, 13 to 30 Hz +0.48 and 8 to 30 Hz +0.67 dB, all with the paper's sign,
+    and no significant bin in any seed or variant, the cluster-based test and FDR 0.05 included (smallest corrected
+    p 0.067). Over the seeds theta is +0.22 to +0.27 and 8 to 30 Hz +0.40 to +0.67 dB. No p can be below 1/2001,
+    so FDR 0.01 marks no fewer than 5% of all time-frequency bins at once. The result is a lack of detection
+    and weak evidence against the paper.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - ICLabel rule taken from the authors' toolbox. The Methods say only that the classes "brain" and "other"
+    were selected with a threshold of 0.7 (Cluster cleaning with IClabel). bemobil_clean_with_iclabel.m of
+    bemobil-pipeline (commit 4161fd5f) keeps a component when the summed score of the kept classes is above
+    the threshold. Dropping only components with one artefact class above 0.7, and keeping only those with
+    brain or other alone above 0.7, are run as variants.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The worst 10% of epochs are ranked as Supplement, Methods III says, on the activity averaged over time
+    per component. A participant with a single component in the cluster has no SD across components, and the
+    other two measures decide. The ranking used before round 1 is a variant.
+  - Every open point of M5 was run as a variant for all five seeds (200 ms baseline rule, 100 ms shift, baseline
+    from the ERSP epochs, averaging before division, bootstrap test), with 20,000 permutations, FDR 0.05, a
+    cluster-based permutation test (not the paper's) and, for the claim's seed, the other cluster and ICLabel
+    rules.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+- claim: fig3-parietal-joyr
+  outcome: partially_reproduced
+  notebook: eeg.ipynb
+  output: claim:fig3-parietal-joyr
+  notes: In the rotation 3 to 9 Hz -1.32 dB (41% of bins significant), 13 to 30 Hz -1.39 (66%) and 30 to 60
+    Hz -0.14 dB (3%). Theta +0.44 dB between sphere and movement onset, without a significant bin. The outcome
+    is on the edge of the test and changes with the random draw of permutations. Of 200 draws of 2000 sign
+    flips on the same maps 38% give partially_reproduced, the claim's own draw among them, and 62% not_reproduced.
+    The exact test over all 4096 sign patterns of the 12 participants gives partially_reproduced with no bin
+    to spare (782 of 4000 bins at p of 0.00195 or less, 782 needed). Draws of 20,000 and 200,000 flips give
+    it in 23% and 16%. The four check seeds give not_reproduced in every draw, among them the three whose cluster
+    is within 17.2 units (3 to 9 Hz -0.59, -0.24 and -0.66 dB). The cluster of the claim's seed is 24.8 units
+    away with 12 participants. The bootstrap test gives not_reproduced. The second verifier judges the claim
+    not_reproduced. The outcome is kept because it is that of the claim's own seed, which the protocol takes,
+    and the exact test agrees; it is no evidence about the paper's parietal source. Changed from not_reproduced
+    after round 1, with the new cluster.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant. It leaves 2 and
+    4 participants in the parietal and occipital clusters of the claim's seed, too few for the tests, so that
+    variant cannot judge this claim.
+  - ICLabel rule taken from the authors' toolbox. The Methods say only that the classes "brain" and "other"
+    were selected with a threshold of 0.7 (Cluster cleaning with IClabel). bemobil_clean_with_iclabel.m of
+    bemobil-pipeline (commit 4161fd5f) keeps a component when the summed score of the kept classes is above
+    the threshold. Dropping only components with one artefact class above 0.7, and keeping only those with
+    brain or other alone above 0.7, are run as variants.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The worst 10% of epochs are ranked as Supplement, Methods III says, on the activity averaged over time
+    per component. A participant with a single component in the cluster has no SD across components, and the
+    other two measures decide. The ranking used before round 1 is a variant.
+  - Every open point of M5 was run as a variant for all five seeds (200 ms baseline rule, 100 ms shift, baseline
+    from the ERSP epochs, averaging before division, bootstrap test), with 20,000 permutations, FDR 0.05, a
+    cluster-based permutation test (not the paper's) and, for the claim's seed, the other cluster and ICLabel
+    rules.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+  seed_sensitive: true
+- claim: fig3-parietal-physr
+  outcome: not_reproduced
+  notebook: eeg.ipynb
+  output: claim:fig3-parietal-physr
+  notes: Before movement onset theta +0.37 and alpha +0.01 dB, in the rotation alpha +0.32 and 13 to 30 Hz
+    +0.13 dB, no significant bin. In the three seeds whose cluster is within 17.2 units the means follow the
+    paper (theta +1.20 to +1.36 and alpha +0.95 to +1.12 dB before onset, alpha +1.03 to +1.49 and 13 to 30
+    Hz +0.68 to +1.13 dB after it) without a significant bin at FDR 0.01; with +1000 and +4000 the cluster-based
+    test and FDR 0.05 give reproduced. No p can be below 1/2001, so FDR 0.01 marks no fewer than 5% of all
+    time-frequency bins at once. The result is a lack of detection and weak evidence against the paper.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant. It leaves 2 and
+    4 participants in the parietal and occipital clusters of the claim's seed, too few for the tests, so that
+    variant cannot judge this claim.
+  - ICLabel rule taken from the authors' toolbox. The Methods say only that the classes "brain" and "other"
+    were selected with a threshold of 0.7 (Cluster cleaning with IClabel). bemobil_clean_with_iclabel.m of
+    bemobil-pipeline (commit 4161fd5f) keeps a component when the summed score of the kept classes is above
+    the threshold. Dropping only components with one artefact class above 0.7, and keeping only those with
+    brain or other alone above 0.7, are run as variants.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The worst 10% of epochs are ranked as Supplement, Methods III says, on the activity averaged over time
+    per component. A participant with a single component in the cluster has no SD across components, and the
+    other two measures decide. The ranking used before round 1 is a variant.
+  - Every open point of M5 was run as a variant for all five seeds (200 ms baseline rule, 100 ms shift, baseline
+    from the ERSP epochs, averaging before division, bootstrap test), with 20,000 permutations, FDR 0.05, a
+    cluster-based permutation test (not the paper's) and, for the claim's seed, the other cluster and ICLabel
+    rules.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+- claim: fig3-occipital-joyr
+  outcome: not_reproduced
+  notebook: eeg.ipynb
+  output: claim:fig3-occipital-joyr
+  notes: In the rotation theta -0.77, alpha -1.06 and 13 to 60 Hz -0.49 dB, and theta +0.54 dB before it, the
+    paper's pattern, with no significant bin (smallest corrected p 0.027). By seed not_reproduced, partially_reproduced,
+    reproduced, not_reproduced and reproduced, with alpha at -1.06, -1.80, -1.57, -1.48 and -1.73 dB. At FDR
+    0.05 the claim's seed gives reproduced, with the cluster-based test partially_reproduced. Its cluster (15
+    participants) is 35.7 units from the paper's centroid, the farthest of the five. Changed from blocked after
+    round 1, since the occipital cluster now keeps enough participants. No p can be below 1/2001, so FDR 0.01
+    marks no fewer than 5% of all time-frequency bins at once. The result is a lack of detection and weak evidence
+    against the paper. Of 200 draws of 2000 sign flips with the clusters of the claim's seed, 5% give partially_reproduced
+    and 94% not_reproduced, as does the exact test; with +3000 the shares are 8% reproduced, 18% partially
+    and 74% not.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant. It leaves 2 and
+    4 participants in the parietal and occipital clusters of the claim's seed, too few for the tests, so that
+    variant cannot judge this claim.
+  - ICLabel rule taken from the authors' toolbox. The Methods say only that the classes "brain" and "other"
+    were selected with a threshold of 0.7 (Cluster cleaning with IClabel). bemobil_clean_with_iclabel.m of
+    bemobil-pipeline (commit 4161fd5f) keeps a component when the summed score of the kept classes is above
+    the threshold. Dropping only components with one artefact class above 0.7, and keeping only those with
+    brain or other alone above 0.7, are run as variants.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The worst 10% of epochs are ranked as Supplement, Methods III says, on the activity averaged over time
+    per component. A participant with a single component in the cluster has no SD across components, and the
+    other two measures decide. The ranking used before round 1 is a variant.
+  - Every open point of M5 was run as a variant for all five seeds (200 ms baseline rule, 100 ms shift, baseline
+    from the ERSP epochs, averaging before division, bootstrap test), with 20,000 permutations, FDR 0.05, a
+    cluster-based permutation test (not the paper's) and, for the claim's seed, the other cluster and ICLabel
+    rules.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+  seed_sensitive: true
+- claim: fig3-occipital-physr
+  outcome: not_reproduced
+  notebook: eeg.ipynb
+  output: claim:fig3-occipital-physr
+  notes: Theta in the middle half of the rotation is -0.26 dB, alpha +0.15 and gamma +0.14 dB in the rotation,
+    and no bin is significant (smallest corrected p 0.19). Same outcome in all five seeds, with theta at -0.26
+    to -0.38 dB. With the cluster-based test +2000 and +4000 give partially_reproduced. Changed from blocked
+    after round 1, since the occipital cluster now keeps 15 participants. No p can be below 1/2001, so FDR
+    0.01 marks no fewer than 5% of all time-frequency bins at once. The result is a lack of detection and weak
+    evidence against the paper.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant. It leaves 2 and
+    4 participants in the parietal and occipital clusters of the claim's seed, too few for the tests, so that
+    variant cannot judge this claim.
+  - ICLabel rule taken from the authors' toolbox. The Methods say only that the classes "brain" and "other"
+    were selected with a threshold of 0.7 (Cluster cleaning with IClabel). bemobil_clean_with_iclabel.m of
+    bemobil-pipeline (commit 4161fd5f) keeps a component when the summed score of the kept classes is above
+    the threshold. Dropping only components with one artefact class above 0.7, and keeping only those with
+    brain or other alone above 0.7, are run as variants.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The worst 10% of epochs are ranked as Supplement, Methods III says, on the activity averaged over time
+    per component. A participant with a single component in the cluster has no SD across components, and the
+    other two measures decide. The ranking used before round 1 is a variant.
+  - Every open point of M5 was run as a variant for all five seeds (200 ms baseline rule, 100 ms shift, baseline
+    from the ERSP epochs, averaging before division, bootstrap test), with 20,000 permutations, FDR 0.05, a
+    cluster-based permutation test (not the paper's) and, for the claim's seed, the other cluster and ICLabel
+    rules.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+- claim: fig3-alpha-desync-joyr
+  outcome: not_reproduced
+  notebook: eeg.ipynb
+  output: claim:fig3-alpha-desync-joyr
+  notes: Alpha (8 to 12 Hz) is -0.24 dB in RSC, -1.68 in the parietal and -1.06 in the occipital cluster, the
+    paper's order, and no bin passes FDR 0.01 (smallest corrected p 0.107, 0.011 and 0.016). In the check seeds
+    the occipital decrease is significant and the parietal one is not. At FDR 0.05 and with the cluster-based
+    test the claim's seed gives partially_reproduced. Same outcome in all five seeds and with alpha as 7 to
+    12.5 Hz. No p can be below 1/2001, so FDR 0.01 marks no fewer than 5% of all time-frequency bins at once.
+    The result is a lack of detection and weak evidence against the paper. Of 200 draws of 2000 sign flips
+    with the clusters of the claim's seed, 96% give this outcome, as does the exact test.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant. It leaves 2 and
+    4 participants in the parietal and occipital clusters of the claim's seed, too few for the tests, so that
+    variant cannot judge this claim.
+  - ICLabel rule taken from the authors' toolbox. The Methods say only that the classes "brain" and "other"
+    were selected with a threshold of 0.7 (Cluster cleaning with IClabel). bemobil_clean_with_iclabel.m of
+    bemobil-pipeline (commit 4161fd5f) keeps a component when the summed score of the kept classes is above
+    the threshold. Dropping only components with one artefact class above 0.7, and keeping only those with
+    brain or other alone above 0.7, are run as variants.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The worst 10% of epochs are ranked as Supplement, Methods III says, on the activity averaged over time
+    per component. A participant with a single component in the cluster has no SD across components, and the
+    other two measures decide. The ranking used before round 1 is a variant.
+  - Every open point of M5 was run as a variant for all five seeds (200 ms baseline rule, 100 ms shift, baseline
+    from the ERSP epochs, averaging before division, bootstrap test), with 20,000 permutations, FDR 0.05, a
+    cluster-based permutation test (not the paper's) and, for the claim's seed, the other cluster and ICLabel
+    rules.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+- claim: fig3-no-alpha-desync-physr
+  outcome: reproduced
+  notebook: eeg.ipynb
+  output: claim:fig3-no-alpha-desync-physr
+  notes: No significant negative alpha bin in any cluster or seed, with 8 to 12 or 7 to 12.5 Hz. Alpha is +0.93
+    dB in RSC, +0.32 in parietal and +0.15 in occipital cortex; over the seeds occipital alpha is -0.05 to
+    +0.18 dB. For RSC and parietal cortex the positive means support the absence, for occipital cortex it is
+    a lack of detection with a test of little power. With the cluster-based test +2000 and +4000 have significant
+    negative occipital bins and would give not_reproduced. Changed from blocked after round 1, since the occipital
+    cluster now keeps 15 participants.
+  deviations:
+  - Source decomposition substituted (M4, reading b). The dataset holds raw EEG only, so channels (Methods,
+    ICA, by hand) and segments were rejected by automatic rules, AMICA was replaced by extended infomax on
+    250 Hz data, and dipoles used DIPFIT's head model with one dipole per component. Assumed to stand for the
+    authors' decomposition because the steps, their order and the clustering follow the Methods.
+  - Processor instructions are fixed (AVX2 for OpenBLAS, NumPy and numba), because the clusters change with
+    rounding. ERSPs used for clustering average every second trial, for run time.
+  - Assumed cluster rule. The paper does not say how clusters other than RSC were picked. Each source gets
+    a cluster of its own, closest pair first, with at least 14 participants within 17.2 units of the paper's
+    centroid where there is one, and if not the nearest with at least 10. Participants of parietal and occipital
+    clusters are counted after ICLabel cleaning, since the paper's clusters keep 14 or more then (Methods,
+    Cluster cleaning with IClabel). The rule was revised after round 1, when participant counts were known.
+    The plain rule of M4 (14 participants before cleaning, any distance) is run as a variant. It leaves 2 and
+    4 participants in the parietal and occipital clusters of the claim's seed, too few for the tests, so that
+    variant cannot judge this claim.
+  - ICLabel rule taken from the authors' toolbox. The Methods say only that the classes "brain" and "other"
+    were selected with a threshold of 0.7 (Cluster cleaning with IClabel). bemobil_clean_with_iclabel.m of
+    bemobil-pipeline (commit 4161fd5f) keeps a component when the summed score of the kept classes is above
+    the threshold. Dropping only components with one artefact class above 0.7, and keeping only those with
+    brain or other alone above 0.7, are run as variants.
+  - The movement threshold (65% quantile, M1) is taken per condition; over both conditions together is run
+    as a variant for the claim's seed.
+  - The worst 10% of epochs are ranked as Supplement, Methods III says, on the activity averaged over time
+    per component. A participant with a single component in the cluster has no SD across components, and the
+    other two measures decide. The ranking used before round 1 is a variant.
+  - Every open point of M5 was run as a variant for all five seeds (200 ms baseline rule, 100 ms shift, baseline
+    from the ERSP epochs, averaging before division, bootstrap test), with 20,000 permutations, FDR 0.05, a
+    cluster-based permutation test (not the paper's) and, for the claim's seed, the other cluster and ICLabel
+    rules.
+  - The four check seeds use 1,000 clusterings each and the claim's seed 10,000, for run time. They cover the
+    clustering and the permutation tests together.
+  assumed: true
+findings:
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: In participants.tsv the age, sex and handedness of sub-11 to sub-20 are an exact repeat of those
+    of sub-01 to sub-10. The file gives 12 women, mean age 26.00 (SD 3.89, 21 to 34), where the paper and the
+    README give 11 women, 30.25 (SD 7.68, 20 to 46). The rows of at least ten participants are therefore not
+    their own, although a single value may be right by chance. The EEG recordings themselves are not repeated.
+  notebook: behaviour.ipynb
+  output: finding-demographics-repeated
+  versions:
+  - 1.0.0
+  - 1.1.0
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The questionnaire data (Simulator Sickness Questionnaire and Igroup Presence Questionnaire) are
+    not in the dataset. Three claims of the supplement rest on them.
+  notebook: behaviour.ipynb
+  output: finding-questionnaires-missing
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: Head tracking frames are missing in physR. Files hold 65.0 to 89.5 samples per second against
+    89.5 between neighbouring samples, so up to 27% are lost (sub-16), and sub-06 has a gap of 26.3 s. SamplingFrequency
+    is given as 90 Hz. Time has to be taken from the latency column; SamplingFrequencyEffective gives the rate
+    over the file.
+  notebook: behaviour.ipynb
+  output: finding-motion-frames-lost
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: The README says the original recordings are in /sourcedata, which the snapshot does not hold.
+    BIDSVersion in dataset_description.json is "n/a".
+  notebook: behaviour.ipynb
+  output: finding-sourcedata-missing
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: The PhaseSpace body tracking of physR is absent for sub-06, sub-13, sub-16, sub-19 and sub-20.
+  notebook: behaviour.ipynb
+  output: finding-phasespace-missing
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The events of sub-01 and sub-02 do not log position and orientation at the markers, which the
+    other 18 participants do. The alignment of motion and EEG can be checked with these strings in the others
+    and not in these two.
+  notebook: behaviour.ipynb
+  output: finding-logged-yaw-missing
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The marker strings in events.tsv hold the trial type, direction, speed profile, angle and logged
+    pose in one undocumented string; events.json says only "Unparsed marker string".
+  notebook: behaviour.ipynb
+  output: finding-event-strings-undocumented
+- kind: format_error
+  about: data
+  severity: minor
+  statement: The HTCVive motion file of sub-06 physR is stored twice, in the session folder and in sub-06/motion/,
+    outside any session.
+  notebook: behaviour.ipynb
+  output: finding-motion-file-twice
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: Channels N29, N30 and N31 are typed EEG in every recording and hold no signal (SD of 1.02 microvolts
+    at most over 5 s, below 1 in 39 of 40 recordings); the 157 electrodes listed leave them out.
+  notebook: behaviour.ipynb
+  output: finding-spare-eeg-channels
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The channels.tsv files of the motion data give the unit of quaternion components as rad, where
+    they are unitless with norm 1, and the unit of position in joyR as vm, which is not defined.
+  notebook: behaviour.ipynb
+  output: finding-motion-units
+- kind: methods_unavailable
+  about: paper
+  statement: Can the authors share the cleaned EEG or the lists of rejected channels and segments, the AMICA
+    decomposition and its settings, and the cluster memberships? None is in the dataset or named in the paper,
+    all claims on EEG rest on them, and here the clusters change with the random seed and with the rounding
+    of the decomposition. It was assumed that an automatic rejection with extended infomax stands for them.
+- kind: methods_unavailable
+  about: paper
+  statement: How were the parietal, occipital, eye and neck clusters picked in the solution optimised for RSC,
+    and how was the ICLabel threshold of 0.7 for "brain" and "other" applied? It was assumed that the cluster
+    near each printed centroid was meant, and that a component was kept when its summed brain and other score
+    was above 0.7, as the toolbox does. Were the eye and neck clusters cleaned too? It was assumed that they
+    were not.
+- kind: methods_unavailable
+  about: paper
+  statement: How was the joyR velocity computed for the velocity bins (Supplement, Results, Single trial movement
+    velocity binning)? The bin edges recomputed from the files are about three quarters of the printed ones,
+    while the durations match. They would match if the joyR view rotation, sampled at 60 Hz, had been differentiated
+    as if sampled at 90 Hz like the head tracking. That factor was looked for after the mismatch was seen and
+    is a conjecture.
+- kind: methods_unavailable
+  about: paper
+  statement: Were heading errors taken modulo 360 degrees (Methods, Absolute heading error), was the 3 SD rule
+    applied to absolute or signed errors, and how many comparisons did each Bonferroni correction count? Wrapped
+    errors and a family of 3 per condition were assumed; unwrapped errors change supp-relative-eccentricity
+    and supp-relative-interactions, and a family of 9 changes fig1d-joyr-increases.
+- kind: methods_unavailable
+  about: paper
+  statement: Was the fine threshold of the movement detector 5% of the maximum velocity, as the Methods say,
+    or the minimum plus 5% of the range, as the toolbox has it? The first was assumed, since only it gives
+    the printed reaction times and durations. The direction interaction in reaction time depends on it.
+- kind: paper_inconsistency
+  about: paper
+  statement: The supplement's text says that the signed error is larger in joyR for anti-clockwise 45 and clockwise
+    135 degrees; its Figure 1 marks clockwise 45 and anti-clockwise 135. The data agree with the figure (p
+    = 0.0056 and 0.0019, against 0.24 and 0.54 for the cells of the text).
+  notebook: behaviour.ipynb
+  output: claim:supp-relative-joyr-larger
+verifications:
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: 'The first executed notebooks with the conclusion cells and the summary removed, the helper module
+    and the claims file, with the paper''s full text. Its report is transcripts/gramann-2021/verifier-1-report.md.
+    It tested the ANOVA, the movement detector, infomax, k-means, the spectrograms, the noise RDM and the RSA
+    on synthetic data, and queried the archive''s file list. It did not run the head model, the dipole fits
+    or ICLabel. Agreement is with the outcome the record held at the time. The EEG numbers in the executed
+    copy it read differ from those of that record, because the clusters change with the rounding of the machine;
+    the helper now fixes the processor instructions. Its remaining points were answered as follows. ICLabel
+    cleaning under one reading only (B6): the rule is now the one in the authors'' toolbox, with two variants.
+    Epoch ranking (B8): now follows Supplement, Methods III. Open points not run (B11): the quantile over both
+    conditions is run for the EEG claims, and the M5 variants for all five seeds. Undisclosed steps and wording
+    (B7, B12): corrected in the text.'
+  results:
+  - claim: fig1d-physr-smaller-error
+    agrees: true
+    outcome: reproduced
+    reason: F(1,18) = 25.9 to 32.5, p < 1e-4 in all 8 readings. physR is lower in 19 of 19 (cell 22).
+    response: No change.
+  - claim: fig1d-eccentricity-effect
+    agrees: true
+    outcome: reproduced
+    reason: F about 26, p about 1e-5, largest error at 135 degrees (cell 24).
+    response: No change.
+  - claim: fig1d-interaction
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.012 to 0.034 in all readings (cell 26).
+    response: No change.
+  - claim: fig1d-error-by-eccentricity
+    agrees: true
+    outcome: reproduced
+    reason: 6/6 means within tolerance, all Wilcoxon p < 1e-5. SDs also match (cell 28).
+    response: No change.
+  - claim: fig1d-joyr-increases
+    agrees: true
+    outcome: reproduced
+    reason: Means rise. All three tests pass 0.05/3 in every reading. At 0.05/9, 90 vs 135 fails narrowly (0.0062)
+      with the wrapped absolute 3 SD rule and passes with the signed rule (0.0053) (cell 30).
+    response: No change. The dependence on the number of comparisons is in the notes.
+  - claim: fig1d-physr-135-only
+    agrees: true
+    outcome: reproduced
+    reason: Both p < 3e-5 (cell 32).
+    response: No change.
+  - claim: fig1d-physr-45-90-same
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.066 to 0.16, mean difference about 1 degree (cell 32).
+    response: No change.
+  - claim: supp-relative-eccentricity
+    agrees: true
+    outcome: reproduced
+    reason: +6.50 and -6.53 (tolerance 0.67), p about 4e-6. This needs the wrapped error; unwrapped gives +7.74
+      at 45 degrees (cell 35).
+    response: No change of outcome. For the check it asked for on the direction of positive yaw, the data check
+      now prints the signed outward turn. Yaw rises in 99.9% (physR) and 99.4% (joyR) of clockwise trials and
+      in 0.0% and 0.3% of anti-clockwise ones.
+  - claim: supp-relative-direction
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.0096 to 0.016, clockwise more positive (cell 37).
+    response: No change. The sign of yaw it rests on is now shown in the data check.
+  - claim: supp-relative-interactions
+    agrees: true
+    outcome: reproduced
+    reason: Both p < 0.05 in all wrapped readings. The 3-way effect fails in the two unwrapped signed-rule
+      readings (0.08) (cell 39).
+    response: No change.
+  - claim: supp-relative-joyr-larger
+    agrees: true
+    outcome: reproduced
+    reason: 'Only under reading (b)(i): cw 45 p = 0.0056, acw 135 p = 0.0019, threshold 0.0083. The cells named
+      in the text show nothing (p = 0.24, 0.54) (cell 41).'
+    response: No change.
+  - claim: supp-relative-flip-110
+    agrees: true
+    outcome: partially_reproduced
+    reason: 2/4 or 3/4 crossings within 110 +- 11 (cell 43). Decade categories use an unstated bin edge that
+      contradicts the paper's figure. Supplement Figure 2 shows data at 25 degrees, which requires 30 to fall
+      there, i.e. (20,30]. The count of 2 to 3 of 4 could change either way (B3).
+    response: Fixed. Categories now hold their upper edge, as the figure needs, and the former edge is a variant.
+      The count is 2 of 4 in all 16 readings with the new edge. The medians and means per category that it
+      asked for are printed. Outcome unchanged.
+  - claim: supp-reaction-time
+    agrees: true
+    outcome: reproduced
+    reason: 0.479 and 1.134 s, F = 71.2 (cell 47).
+    response: No change.
+  - claim: supp-reaction-time-no-direction
+    agrees: true
+    outcome: reproduced
+    reason: Direction p = 0.79, interaction p = 0.077. The toolbox-threshold variant gives an interaction (p
+      = 0.007), but its trial counts do not fit the paper (cell 49).
+    response: No change.
+  - claim: supp-velocity-bins
+    agrees: true
+    outcome: not_reproduced
+    reason: Durations match (3.80, 3.98 s), but 0/10 edges do in the main reading. The toolbox threshold gives
+      5/10 with durations of about 1.6 s (cell 51). The "joyR times 1.5" explanation is post hoc; nothing in
+      the paper supports it. It must stay a conjecture (B10).
+    response: Outcome unchanged. The conclusion and the notes now call the factor a conjecture that was looked
+      for after the mismatch was seen.
+  - claim: supp-presence
+    agrees: true
+    outcome: blocked
+    reason: No questionnaire data in the archive. The OpenNeuro API lists 602 files for 1.1.0, with no questionnaire,
+      phenotype, derivative or sourcedata file. No part of the three claims can be tested.
+    response: No change.
+  - claim: supp-sickness-increase
+    agrees: true
+    outcome: blocked
+    reason: 'As above: no questionnaire data in the archive.'
+    response: No change.
+  - claim: supp-sickness-same
+    agrees: true
+    outcome: blocked
+    reason: 'As above: no questionnaire data in the archive.'
+    response: No change.
+  - claim: fig1e-rsc-cluster
+    agrees: true
+    outcome: partially_reproduced
+    reason: 14 participants, centroid 9.3 units away. Ratio 1.43, RV 7.5% and spread 609 are out. Three of
+      four other seeds fail (cell 8). Clustering is unstable, and the check seeds use 1,000 solutions, not
+      10,000, so part of the spread may come from that (B5).
+    response: Outcome unchanged. A new section ranks the claim's 10,000 solutions in ten blocks of 1,000. The
+      best of a block is near enough in five of ten, so the smaller search explains much of the spread. Five
+      searches of 10,000 would not fit the time limit. The residual variance no longer includes the out-of-head
+      penalty (B12). ICA iterations and gradients and a recovery test with simulated dipoles are printed, as
+      it asked (median error 5 to 6 mm at 10% noise, about 11 mm at 25%).
+  - claim: fig1e-parietal-occipital-clusters
+    agrees: true
+    outcome: not_reproduced
+    reason: Qualifying clusters are 20.4 and 33.8 units away (limit 17.2). Seeds +2000 and +4000 are partial
+      (cell 10).
+    response: Outcome unchanged, now the same in all five seeds.
+  - claim: fig1e-eye-neck-clusters
+    agrees: true
+    outcome: not_reproduced
+    reason: Eye is 9.8 away, neck 23.0. All seeds fail (cell 12).
+    response: Outcome unchanged. Seed +2000 is now partially reproduced.
+  - claim: fig2-neck-amplitude-velocity
+    agrees: true
+    outcome: partially_reproduced
+    reason: The amplitude part holds (5 bands rise), but two joyR bands are graded. Seeds +2000 to +4000 give
+      reproduced (cell 18). In the main seed "parietal" and "neck" are the same cluster (B1). On pure noise,
+      the grading rule marked about 40% of bands as graded (B9).
+    response: Each source now gets a cluster of its own, and the neck cluster is within 17.2 units in all five
+      seeds. Outcomes are listed for the seeds whose clusters are near enough. A test with shuffled velocity
+      bins is added for every fig2 claim but fig2-occipital-physr-none (added after round 2); about 4 of 9
+      neck bands count as graded by chance. Outcome unchanged.
+  - claim: supp-rsa-neck
+    agrees: true
+    outcome: not_reproduced
+    reason: 6.1 / 0.8 / 23.2% against 39 / 0 / 30%. The order is wrong in every seed (cell 20).
+    response: Outcome unchanged, with a neck cluster that is no longer the parietal one.
+  - claim: fig2-eye-amplitude-velocity
+    agrees: false
+    outcome: partially_reproduced
+    reason: Theta amplitude falls (rho -1.00, -0.43). Distance is graded in joyR only (cell 22).
+    response: Disagreement kept. With the processor instructions fixed, theta is graded in physR too (rho 0.49)
+      with the claim's seed, and the criterion then gives reproduced. Three of four check seeds give the verifier's
+      outcome, so the outcome is marked seed-sensitive. Shuffled velocities meet the criterion in 6 of 40 draws,
+      and the conclusion says the grading part is weak evidence.
+  - claim: supp-rsa-eye
+    agrees: true
+    outcome: partially_reproduced
+    reason: '20.5 / 21.8 / 25.7%: right order, two values out (cell 24).'
+    response: No change.
+  - claim: fig2-brain-amplitude-falls
+    agrees: false
+    outcome: reproduced
+    reason: 6/6 combinations in every seed (cell 26).
+    response: Changed to reproduced. The occipital cluster that gave the earlier outcome holds mostly artefact
+      components and is no longer used. All five seeds agree.
+  - claim: fig2-joyr-broad-distance
+    agrees: true
+    outcome: partially_reproduced
+    reason: Alpha is graded in all three clusters. RSC theta is not, in any seed (cell 28). "Graded" bands
+      with rho 0.03 to 0.15 carry little evidence; this is a limit of the criterion, not a coding error (B9).
+    response: Outcome unchanged. With shuffled velocity bins it comes out partially reproduced in 13 and reproduced
+      in 3 of 40 draws, and the conclusion says so.
+  - claim: fig2-physr-narrow-distance
+    agrees: false
+    outcome: not_reproduced
+    reason: Top bands are 28-30.5 Hz (RSC) and 4-6.5 Hz (parietal) (cell 30).
+    response: Disagreement kept. With the processor instructions fixed, the RSC top band is 7-9.5 Hz and graded
+      in every seed, which the criterion counts as partially reproduced. The parietal part fails as the verifier
+      found. Shuffled velocities give the same outcome in 18 of 40 draws, and the conclusion calls it weak
+      evidence.
+  - claim: fig2-occipital-physr-none
+    agrees: true
+    outcome: not_reproduced
+    reason: 1.05% of fields against a limit of 0.5%; 0.65 to 6.9% over seeds. A near miss (cell 32). The occipital
+      cluster used downstream does not meet M4, with 13 participants, below the 14 required (B4).
+    response: Outcome unchanged. The occipital cluster now has 15 participants after cleaning in the claim's
+      seed, and is 35.7 units from the paper's centroid, which the conclusion states.
+  - claim: supp-rsa-rsc
+    agrees: true
+    outcome: partially_reproduced
+    reason: '2.0 / 10.9 / 22.2%: order right, values out (cell 34).'
+    response: No change.
+  - claim: supp-rsa-parietal
+    agrees: false
+    outcome: not_reproduced
+    reason: 3.9 / 2.6 / 20.5%, wrong order. The other four seeds are partial (cell 36).
+    response: Disagreement kept. With a parietal cluster that is no longer the neck one, the order is the paper's
+      in all five seeds and in every variant, which the criterion counts as partially reproduced.
+  - claim: supp-rsa-occipital
+    agrees: false
+    outcome: partially_reproduced
+    reason: 1.0 / 29.7 / 37.5%, order right (cell 38).
+    response: Changed to partially reproduced, with the new occipital cluster. All five seeds agree.
+  - claim: fig3-neck-ersp
+    agrees: true
+    outcome: not_reproduced
+    reason: No FDR-significant bins in the main seed. Seed +2000 is partial and +3000 reproduced (cell 42).
+      The neck cluster is within 17.2 units only in those two seeds, so the "not reproduced" outcomes are weak
+      evidence against the paper (B1).
+    response: Outcome unchanged. The neck cluster is now within 17.2 units in all five seeds, and all give
+      not reproduced. The conclusion describes the result as a lack of detection with low power (B2).
+  - claim: fig3-eye-ersp
+    agrees: true
+    outcome: not_reproduced
+    reason: joyR has no significant bins. physR high beta has none (cell 44).
+    response: Outcome unchanged. Described as low power.
+  - claim: fig3-rsc-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: Right sign (-0.99 dB, 8-30 Hz), no significant bins, smallest q 0.037 (cell 46). The testability
+      check ignores FDR; the share of bins that must sit at the smallest possible p is 5% of the plane for
+      12 or more participants, and the fig3 null results should be described as low power (B2).
+    response: Outcome unchanged, since the criterion names the paper's test. Each fig3 claim now prints the
+      share of the plane that FDR needs and the share at the smallest p. The former testability rule is gone.
+      A cluster-based permutation test and 20,000 permutations are added as variants. The first is one of the
+      two outputs it asked for; the second is this attempt's own addition. With the first the 8 to 30 Hz difference
+      is significant in all five seeds, and the conclusion says the effect is likely there.
+  - claim: fig3-parietal-occipital-difference
+    agrees: false
+    outcome: not_reproduced
+    reason: Right sign (-1.02, -1.47 dB), no significant bins. Two seeds are partial through occipital (cell
+      48).
+    response: Changed from blocked to partially reproduced, and the disagreement is recorded. The occipital
+      cluster now keeps 15 participants and has significant bins from 8 to 30 Hz, in all five seeds.
+  - claim: fig3-rsc-physr-synchronization
+    agrees: true
+    outcome: not_reproduced
+    reason: Positive means, smallest q 0.20 (cell 50).
+    response: Outcome unchanged. Described as low power.
+  - claim: fig3-parietal-joyr
+    agrees: true
+    outcome: not_reproduced
+    reason: No significant bins (cell 52).
+    response: Changed to partially reproduced, so the outcome now differs from the verifier's. With the new
+      parietal cluster the desynchronization is significant in both ranges in the claim's seed. None of the
+      four check seeds shows it, among them the three with a cluster within 17.2 units, so the conclusion calls
+      the outcome fragile and it is marked seed-sensitive.
+  - claim: fig3-parietal-physr
+    agrees: true
+    outcome: not_reproduced
+    reason: Positive means (+1.25 dB alpha), none significant (cell 54).
+    response: Outcome unchanged. The conclusion gives the seeds with a cluster near enough, whose means follow
+      the paper, and describes the result as low power.
+  - claim: fig3-occipital-joyr
+    agrees: false
+    outcome: partially_reproduced
+    reason: Broad desynchronization (82 / 71 / 41% of bins). The early theta rise is not significant (cell
+      56). The pre-movement theta window is only 2.7% of the plane, so an isolated early burst cannot pass
+      (B2).
+    response: Changed from blocked to not reproduced, and the disagreement is recorded. With the claim's seed
+      the same desynchronization is present in the means and misses FDR 0.01 (smallest corrected p 0.027).
+      Two check seeds give reproduced and one partially reproduced, so the outcome is marked seed-sensitive.
+      The size of the early window is stated.
+  - claim: fig3-occipital-physr
+    agrees: false
+    outcome: not_reproduced
+    reason: Theta is -0.45 dB mid-rotation, no significant bins (cell 58).
+    response: Changed from blocked to not reproduced, since the occipital cluster now keeps 15 participants.
+  - claim: fig3-alpha-desync-joyr
+    agrees: true
+    outcome: not_reproduced
+    reason: Occipital only. Parietal is -0.05 dB and not significant (cell 60).
+    response: Outcome unchanged. Parietal alpha is now -1.68 dB and misses FDR 0.01 (0.011).
+  - claim: fig3-no-alpha-desync-physr
+    agrees: false
+    outcome: reproduced
+    reason: No negative significant bins in any seed or variant. RSC and parietal means are positive. Occipital
+      (-0.13 dB) is only a non-detection (cell 62).
+    response: Changed from blocked to reproduced. The conclusion says that the occipital part is a lack of
+      detection, and that the cluster-based test finds negative occipital bins in two check seeds.
+- date: '2027-01-02'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: 'The full executed notebooks of the first revision with their conclusions and summaries, all 43
+    plots, the helper module, the claims file and this record. Its report is transcripts/gramann-2021/verifier-2-report.md.
+    It ran no analysis code. It found no place where the claims file misreads the paper. Cell numbers in its
+    reasons are those of the copy it read. Points that belong to no single claim were answered as follows.
+    Sentences the outputs did not support (its section 2) are corrected in both notebooks, the README and this
+    record. The cells of findings 3, 6, 7 and 9 now show all that the findings state, over all participants.
+    Clustering and permutation seeds are now taken apart (fig3 claims) or the draw is varied with the clusters
+    fixed (fig2 and supp-rsa claims). The summary says that the cluster rule was set after participant counts
+    were known, and the outcomes it changes are named. Found in this revision and not by the verifier, the
+    statement that FDR marks a bin only when 5% of the plane has the smallest possible p was wrong and is corrected;
+    the smallest block it can mark is 5% of the plane, and larger blocks may have larger p. Not done: five
+    searches of 10,000 clusterings, which would not fit the time limit, and a longer ICA for sub-06 and sub-12.'
+  results:
+  - claim: fig1d-physr-smaller-error
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The behavioural outcomes are solid.
+    response: No change.
+  - claim: fig1d-eccentricity-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The behavioural outcomes are solid.
+    response: No change.
+  - claim: fig1d-interaction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The behavioural outcomes are solid.
+    response: No change.
+  - claim: fig1d-error-by-eccentricity
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The behavioural outcomes are solid.
+    response: No change.
+  - claim: fig1d-joyr-increases
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The behavioural outcomes are solid. Wrapping
+      modulo 360 degrees, a family of 3 comparisons and the Methods' fine threshold are all stated and reasonable.
+      What changes without them is given.
+    response: No change.
+  - claim: fig1d-physr-135-only
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The behavioural outcomes are solid.
+    response: No change.
+  - claim: fig1d-physr-45-90-same
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The behavioural outcomes are solid.
+    response: No change.
+  - claim: supp-relative-eccentricity
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The behavioural outcomes are solid. Wrapping
+      modulo 360 degrees, a family of 3 comparisons and the Methods' fine threshold are all stated and reasonable.
+      What changes without them is given.
+    response: No change.
+  - claim: supp-relative-direction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The behavioural outcomes are solid. The legend
+      covers some participant lines (behaviour cell 45).
+    response: The legend is moved beside the plot.
+  - claim: supp-relative-interactions
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The behavioural outcomes are solid. Wrapping
+      modulo 360 degrees, a family of 3 comparisons and the Methods' fine threshold are all stated and reasonable.
+      What changes without them is given.
+    response: No change.
+  - claim: supp-relative-joyr-larger
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The behavioural outcomes are solid.
+    response: No change.
+  - claim: supp-relative-flip-110
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The behavioural outcomes are solid.
+    response: No change.
+  - claim: supp-reaction-time
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The behavioural outcomes are solid.
+    response: No change.
+  - claim: supp-reaction-time-no-direction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The behavioural outcomes are solid. Wrapping
+      modulo 360 degrees, a family of 3 comparisons and the Methods' fine threshold are all stated and reasonable.
+      What changes without them is given.
+    response: No change.
+  - claim: supp-presence
+    agrees: true
+    outcome: blocked
+    reason: I agree with 42 of 43 outcomes and disagree with one. The three blocked claims are correctly blocked.
+    response: No change.
+  - claim: supp-sickness-increase
+    agrees: true
+    outcome: blocked
+    reason: I agree with 42 of 43 outcomes and disagree with one. The three blocked claims are correctly blocked.
+    response: No change.
+  - claim: supp-sickness-same
+    agrees: true
+    outcome: blocked
+    reason: I agree with 42 of 43 outcomes and disagree with one. The three blocked claims are correctly blocked.
+    response: No change.
+  - claim: fig1e-rsc-cluster
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. RSC itself leaves the limit with +3000. The
+      ten blocks show that searches of 1,000 solutions vary widely. The spread at 10,000 remains unknown, as
+      cell 18 says.
+    response: The summary now says that RSC leaves the limit with +3000, and that the spread between searches
+      of 10,000 solutions is not known. Running four more would not fit the time limit.
+  - claim: fig1e-parietal-occipital-clusters
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The clusters judged in the fig1e claims are
+      drawn. The parietal, occipital and neck clusters used in all later claims are different ones (cell 20)
+      and are never drawn. This is the most useful missing plot. The ones judged in this claim are 43.4 and
+      24.7 away. The README should say which it means.
+    response: Plots of the clusters used in the later claims are added, with the components removed by ICLabel
+      and the centroids of the check seeds. The README gives both pairs of distances.
+  - claim: fig1e-eye-neck-clusters
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The clusters judged in the fig1e claims are
+      drawn. The parietal, occipital and neck clusters used in all later claims are different ones (cell 20)
+      and are never drawn. This is the most useful missing plot.
+    response: Plots of the eye and neck clusters used in the later claims are added.
+  - claim: supp-velocity-bins
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The behavioural outcomes are solid.
+    response: No change.
+  - claim: fig2-neck-amplitude-velocity
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The plain M4 rule (n14) changes this outcome.
+      Conclusions and notes do not say so. Each panel has its own colour scale, so panels cannot be compared.
+      The star does not show rho or the share of significant fields.
+    response: The conclusion and the notes now give the outcome under the plain rule. The response to round
+      1, which said that every fig2 claim had a test with shuffled velocities, is corrected. The plots are
+      now lines of distance against velocity bin on one scale, with rho, the share of significant fields and
+      the range with shuffled velocities.
+  - claim: supp-rsa-neck
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. Not cleaning the eye and neck clusters with
+      ICLabel is reasonable, and the reason is in the record. No output shows that the cleaning would empty
+      them.
+    response: A table of the participants the eye and neck clusters would keep after cleaning is added (neck
+      8 of 13, eye 5 of 14 in the claim's seed).
+  - claim: fig2-eye-amplitude-velocity
+    agrees: true
+    outcome: reproduced
+    reason: Agree by the criterion, but the evidence is weak. Three of four check seeds give partial. Shuffled
+      velocities reproduce it in 6 of 40 draws (cell 31). Not cleaning the eye and neck clusters with ICLabel
+      is reasonable, and the reason is in the record. No output shows that the cleaning would empty them. Each
+      panel has its own colour scale, so panels cannot be compared. The star does not show rho or the share
+      of significant fields.
+    response: 'Both numbers were in the conclusion. Added: other draws of the tests with the same clusters,
+      which give the same outcome, and the table of participants after cleaning. The plots are now lines of
+      distance against velocity bin on one scale, with rho, the share of significant fields and the range with
+      shuffled velocities.'
+  - claim: supp-rsa-eye
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. Two participants' ICA stopped short of tolerance
+      (sub-06, sub-12). This is disclosed, and its effect is untested.
+    response: A variant without these two participants is added for every fig2, supp-rsa and fig3 claim. It
+      changes this claim and fig3-parietal-occipital-difference to not reproduced, and no other. The clusters
+      are kept in it, so the effect on the clustering stays untested.
+  - claim: fig2-brain-amplitude-falls
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The plain M4 rule (n14) changes this outcome,
+      and conclusions and notes say so. The main-seed parietal and occipital clusters lie outside the limit,
+      and no seed has both inside. Claims on them say little about the paper's sources.
+    response: No change here. The summary now says how little the claims on these clusters say about the paper's
+      sources.
+  - claim: fig2-joyr-broad-distance
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree by the criterion, but the evidence is weak. Shuffling gives partial in 13 and reproduced
+      in 3 of 40 draws (cell 40). The plain M4 rule (n14) changes this outcome. Conclusions and notes do not
+      say so. Each panel has its own colour scale, so panels cannot be compared. The star does not show rho
+      or the share of significant fields.
+    response: The plain rule leaves 2 and 4 participants in these clusters, so that variant now reads too few
+      participants, and the conclusion says so. The plots are now lines of distance against velocity bin on
+      one scale, with rho, the share of significant fields and the range with shuffled velocities.
+  - claim: fig2-physr-narrow-distance
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree by the criterion, but the evidence is weak. Rests on RSC 7-9.5 Hz with rho 0.16 (cell 43).
+      Shuffling gives the same outcome in 18 of 40 draws. "it is graded, as the paper says". The rho of 0.16
+      is not given, and the plot shows a U shape, not a rise.
+    response: The sentence is replaced. The conclusion gives the rho and the U shape and calls the outcome
+      weak evidence, and the distances per bin are printed. The plots are now lines of distance against velocity
+      bin on one scale, with rho, the share of significant fields and the range with shuffled velocities.
+  - claim: fig2-occipital-physr-none
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree by the criterion, but the evidence is weak. Two of four check seeds reproduce it. No seed
+      has a cluster within the limit (cell 46). The test with shuffled velocity bins is missing. The plain
+      M4 rule (n14) changes this outcome. Conclusions and notes do not say so. Colour stands for distance,
+      but there is no colour bar, and the vertical axis has no label.
+    response: The test with shuffled velocities is added. It never meets the criterion, because differences
+      between bands alone exceed the 0.5%. A count added with it shows that no significant field in any seed
+      lies within one band, and the conclusion calls the outcome weak evidence against the paper. The plain
+      rule now reads too few participants. Colour bar and axis label are added.
+  - claim: supp-rsa-rsc
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one.
+    response: No change.
+  - claim: supp-rsa-parietal
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The main-seed parietal and occipital clusters
+      lie outside the limit, and no seed has both inside. Claims on them say little about the paper's sources.
+    response: The summary says so. The n14 variant now reads too few participants.
+  - claim: supp-rsa-occipital
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with 42 of 43 outcomes and disagree with one. The main-seed parietal and occipital clusters
+      lie outside the limit, and no seed has both inside. Claims on them say little about the paper's sources.
+    response: The summary says so. The n14 variant now reads too few participants.
+  - claim: fig3-neck-ersp
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with 42 of 43 outcomes and disagree with one. Other fig3 "not reproduced": Low power,
+      as stated. The plain M4 rule (n14) changes this outcome, and conclusions and notes say so.'
+    response: No change of outcome. The exact permutation test is added and gives partially reproduced with
+      seed +2000 only.
+  - claim: fig3-eye-ersp
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with 42 of 43 outcomes and disagree with one. Other fig3 "not reproduced": Low power,
+      as stated. The colour scale saturates in theta and alpha (cell 63).'
+    response: No change of outcome. The colour scale of each ERSP figure now covers its values.
+  - claim: fig3-rsc-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with 42 of 43 outcomes and disagree with one. Other fig3 "not reproduced": Low power,
+      as stated. "the 8 to 30 Hz difference is significant in all five seeds". Cell 66 prints the band result
+      of these variants only for the main seed. For the others it prints only "partially_reproduced", which
+      could also come from theta. 20,000 permutations were added "as it suggested". I suggested a cluster-based
+      test or counts at the smallest p, not that.'
+    response: The band results of the cluster-based test and of FDR 0.05 are now printed for all seeds and
+      claims. The sentence holds (55% to 58% and 14% to 30% of bins) and gives these numbers. The response
+      to round 1 is corrected.
+  - claim: fig3-parietal-occipital-difference
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree by the criterion, but the evidence is weak. Carried only by an occipital cluster 35.7 units
+      away. The bootstrap variant finds nothing (cell 69). The plain M4 rule (n14) changes this outcome. Conclusions
+      and notes do not say so.
+    response: 'Both points were in the conclusion. Added: the share of draws of permutations that give each
+      outcome (40% give not reproduced) and the exact test, which gives this outcome in all five seeds. The
+      n14 variant now reads too few participants.'
+  - claim: fig3-rsc-physr-synchronization
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with 42 of 43 outcomes and disagree with one. Other fig3 "not reproduced": Low power,
+      as stated.'
+    response: No change.
+  - claim: fig3-parietal-joyr
+    agrees: false
+    outcome: not_reproduced
+    reason: 'The significance depends on the random draw of permutations. Cells 75 and 87 test the same parietal
+      joyR maps of the main seed with different draws. Cell 75: smallest corrected p 0.0071, with 41% of the
+      3-9 Hz bins and 66% of the 13-30 Hz bins significant. Cell 87: smallest corrected p 0.0112, so no significant
+      bin. With 12 participants the exact two-sided p cannot be below 2/4096 = 0.00049, almost the same as
+      1/2001. The chance that 2,000 flips never hit the observed or the mirrored sign pattern is about 38%.
+      With 20,000 permutations, a closer estimate of the same test, the outcome is not reproduced (cell 75).
+      All four check seeds fail, including the three with a cluster within 17.2 units. The notebook calls the
+      outcome fragile, but never says that the draw alone can change it. "without a significant bin, which
+      this test cannot give for a window of 3% of the plane" is wrong when broad effects elsewhere are significant.'
+    response: Disagreement kept, and no change is proposed. The verifier is right that the draw alone changes
+      the outcome. A new section repeats the test with 200 draws (38% partially reproduced, 62% not) and does
+      it exactly, with all 4096 sign patterns. The exact test, which 20,000 permutations only estimate, gives
+      partially reproduced, with no bin to spare. The protocol takes the outcome of the claim's own seed, which
+      is partially reproduced, and the exact test agrees with it, so there is no ground in the criterion to
+      replace it. The conclusion, the summary, the README and the notes now say that the outcome is on the
+      edge of the test, that most draws and all check seeds give not reproduced, and that it is no evidence
+      about the paper's parietal source. The wrong sentence on the 3% window is removed from the notebook and
+      the notes.
+  - claim: fig3-parietal-physr
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with 42 of 43 outcomes and disagree with one. Other fig3 "not reproduced": Low power,
+      as stated. The main-seed parietal and occipital clusters lie outside the limit, and no seed has both
+      inside. Claims on them say little about the paper''s sources.'
+    response: The summary says so. No change of outcome.
+  - claim: fig3-occipital-joyr
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agree by the criterion, but the evidence is weak. Two check seeds reproduce it and one does in
+      part. The draw matters here too: seed +3000 alpha is 0% significant in cell 81 and 31% in cell 87.'
+    response: 'The conclusion and the notes now say so. The share of draws with each outcome is given for every
+      seed: with the clusters of the claim''s seed 94% of draws and the exact test give not reproduced, with
+      +3000 74% do.'
+  - claim: fig3-occipital-physr
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with 42 of 43 outcomes and disagree with one. Other fig3 "not reproduced": Low power,
+      as stated. The main-seed parietal and occipital clusters lie outside the limit, and no seed has both
+      inside. Claims on them say little about the paper''s sources.'
+    response: The summary says so. No change of outcome.
+  - claim: fig3-alpha-desync-joyr
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with 42 of 43 outcomes and disagree with one. Other fig3 "not reproduced": Low power,
+      as stated.'
+    response: No change of outcome. 96% of other draws of permutations and the exact test give it too.
+  - claim: fig3-no-alpha-desync-physr
+    agrees: true
+    outcome: reproduced
+    reason: Agree by the criterion, but the evidence is weak. The occipital part is only a non-detection, as
+      stated.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: 'Shown: age, sex and handedness of sub-11 to sub-20 equal those of sub-01 to sub-10, in order.
+      Not shown by that cell: the README''s figures are typed into a print statement, not read from the README;
+      "The EEG recordings themselves are not repeated" is shown in cell 3, not cell 8; "At least half of the
+      demographics are wrong" is an inference. It is sound for the rows as a whole, but single values could
+      be right by chance. The finding gives neither versions nor fixed_in, and version 1.0.0 was not checked.
+      critical is right. Each value looks plausible and nothing marks the repeat, so an analysis using age
+      or sex as given comes out wrong. One point against it: the README''s totals contradict the table, so
+      a user who compares them would notice. No claim of the paper depends on it.'
+    response: Rating kept. The cell now reads the README's figures from the README, prints the three columns
+      for both halves and the number of distinct EEG files, and the plot shows sex and handedness too. The
+      inference is reworded. Version 1.0.0 holds the same file, and both versions are listed.
