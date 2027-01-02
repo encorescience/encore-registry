@@ -1,0 +1,1593 @@
+# Claims for "Age-related decline in blood-brain barrier function is more pronounced in males than
+# females in parietal and temporal regions" (eLife, 2024), doi:10.7554/elife.96155 (shao-2024), whose
+# data are in OPENNEURO:ds005529.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2027-01-02,
+# protocol as stated in docs/protocol.md (Reader).
+#
+# Text read. The full text as served by PubMed Central (PMC11534331, JATS flattened, in
+# paper/10.7554-elife.96155.txt): main text, Methods and all figure legends. The supplement,
+# Supplementary file 1 (supp-elife-96155-supp1.docx), tables a to f, in full. No PDF was supplied, so no
+# figure image was seen, and what only a figure shows is described from its legend. Values taken
+# from tables 1a to 1f are in the docx only. To check them, extract its text and give it to
+# tools/claims_check.py as a second text.
+#
+# Code. The paper links no analysis code. Its Data availability section names a reconstruction
+# toolbox (LOFT BBB toolbox, loft-lab.org/index-5.html), sent on request under a material transfer
+# agreement. The page describes it as making ATT, CBF and kw maps from raw DP-pCASL data. It was not
+# available to read, and nothing says it holds the MARS, group or voxel-wise analyses. No
+# repository or commit can be recorded, and no criterion rests on code.
+#
+# The dataset, by its title and the paper's Data availability section only: NIfTI files of CBF, ATT and
+# kw maps, with demographic information, of the 186 participants. The paper does not say that T1w
+# images, ICV, gray matter density or raw DP-pCASL images were deposited.
+#
+# Data the paper used, as it reports them. 207 cognitively normal people recruited, 21 excluded
+# (missing demographics or severe artifacts), 186 analysed, one scan each, aged 8 to 92 years, 89 males
+# and 97 females. Race is 65 White (29 M, 36 F), 27 Latinx (11 M, 16 F), 47 African American (21 M,
+# 26 F) and 47 Asian (28 M, 19 F). Cohorts are USC MarkVCID, USC sickle cell trait, University
+# of Maryland and University of Kentucky. 3T Siemens Prisma, DP-pCASL at 3.5 x 3.5 x 8 mm, 12 slices
+# (96 mm), T1w MPRAGE at 1 mm. Measures are kw (min-1), CBF (ml/100 g/min) and ATT (ms).
+#
+# METHOD BLOCKS, cited by the criteria.
+#
+# M1 Maps (Methods, "Image preprocessing"). ATT from the PLD 0.9 s data (FEAST), CBF from the PLD 1.8 s
+# data (Buxton model), kw from the TGV-regularized SPA model. All are coregistered to the T1w image
+# and normalized to MNI space at 2 mm isotropic with SPM12. The authors' maps are used as given. Steps
+# already applied to them are not repeated.
+#
+# M2 Regional values (Methods, "Regional analysis using MARS"). The mean of each map in each of 14 regions
+# from the AAL template: GM, WM, frontal, temporal and parietal lobes, ACC, PCC, precuneus,
+# caudate, putamen, amygdala, hippocampus, PHG, MTL. (The Methods list omits the putamen; the legends and
+# tables have it.)
+# OPEN in M2:
+# - GM and WM, which AAL does not define as single regions (it has no WM). Readings: (a) the SPM12 tissue
+#   segmentation of the participant, or the SPM tissue map in MNI space; (b) for GM only, the
+#   union of the AAL regions. The tissue threshold is not given; 0.5 is a standard choice.
+# - Which AAL labels form the lobes and the MTL. Readings for the MTL: (a) hippocampus and PHG;
+#   (b) hippocampus, PHG and amygdala. For the lobes: (a) all AAL labels of the lobe; (b) the same
+#   without the labels the paper reports apart (precuneus; hippocampus, PHG and amygdala).
+# - Whether AAL regions are limited to gray matter voxels. Readings: (a) all voxels; (b) GM voxels.
+# - Voxels outside the 96 mm slice coverage. A standard choice is to leave them out of the means.
+#
+# M3 MARS and refit (Methods, "Regional analysis using MARS"; Results, "Population"). For each region and measure,
+# MARS with hockey stick basis functions of age, interactions allowed, age, sex (F 0, M 1) and
+# race as predictors, "10-fold generalized cross-validation" to limit the model, SAS 9.4. The
+# basis functions MARS selects are then refitted in a generalized linear model, which gives the slopes,
+# 95% CI and p-values of Supplementary file 1a to 1c. The threshold age is the knot in age.
+# OPEN in M3:
+# - How the model size is chosen. Readings: (a) Friedman's GCV criterion; (b) 10-fold
+#   cross-validation error. The paper's phrase mixes both. Fold assignment is a random seed, and
+#   several seeds are to be run and shown.
+# - The largest number of basis functions, the GCV penalty per knot and the SAS procedure are not
+#   given. Defaults of the software used are a standard choice. The interaction order is at least 2,
+#   as age x sex terms are reported.
+# - How race enters. Readings: (a) as a candidate predictor of MARS, kept in the refit when selected;
+#   (b) as a four-level covariate always in the refit.
+# - Whether the refit holds a sex main effect beside an age x sex term. Readings: (a) only the selected
+#   basis functions, as the Methods say and as table 1a, which lists no sex effect, suggests; (b) with
+#   the sex main effect.
+# - How "threshold N.A." is coded when an age x sex term is reported. Readings: (a) sex x age, linear
+#   over the whole range; (b) sex x a hinge of age at the knot MARS selects.
+# Each claim on M3 is judged in two steps. Step A, free: MARS selects the terms and knots. Step B, fixed:
+# the same refit with the paper's terms and its threshold age put in. Step B tests the slopes even
+# when MARS, in other software, lands on another model. Step B is the registry's reading of "refitted", not
+# a separate analysis in the paper, so it alone gives at most a partial reproduction.
+#
+# M4 Age groups (Results, "Average kw, ATT, and CBF maps across age groups"; Figure 3 legend). 8 to 35, 36 to 61
+# and 62 to 92 years. The Results give N = 56, 55 and 75. The legend gives 57, 56 and 73 (M 31, 28,
+# 30; F 26, 28, 43) and "36-63 years" for the middle group. Both sum to 186. Readings: (a) the
+# Results' limits; (b) the limits that give the legend's counts. Values are whole-brain averages.
+# OPEN in M4:
+# - The whole-brain mask. Readings: (a) all brain voxels in the coverage; (b) gray matter; (c) gray and white
+#   matter.
+# - What the means and SDs run over. Readings: (a) participants' whole-brain means; (b) voxels of the
+#   group average map.
+# - The unit of the one-way ANOVA between males and females. Readings: (a) participants; (b) voxels of
+#   the group average maps, which the voxel-wise distributions of Figure 3-figure supplement 1
+#   suggest. If the printed SDs are across participants, the printed means, SDs and n give t of about
+#   2.5 (kw) and 1.8 (ATT) in the oldest group, which cannot be p < 0.001, so (a) and the
+#   printed p do not agree by the paper's own numbers.
+# Tolerances on group means are 10% of the value. The printed SDs describe the spread of the sample,
+# not the uncertainty of the mean, and are too wide to test anything.
+#
+# M5 Voxel-wise GLM (Methods, "Voxel-wise analysis using GLM"; legends of Figures 4 and 5).
+# GLM1: Y ~ intercept + age + sex + race + ICV + GM density + Z. GLM2: Y ~ intercept + age + sex + age x sex
+# + race + ICV + GM density + Z. Y is one of kw, CBF and ATT, Z the other two. GM density is voxel-wise,
+# and ICV and GM density come from the SPM12 segmentation of the T1w image. (The equation of GLM2 is
+# garbled in the text, which prints "age x covariates"; its heading and prose say age x sex.)
+# Clusters of more than 501 voxels (2 mm) with |T| > 1.97 (Figure 4, GLM1) or |T| > 1.90
+# (Figure 5, GLM2) are significant, by AlphaSim at a global alpha of 0.05.
+# OPEN in M5:
+# - Voxel connectivity in clusters. Readings: faces; faces and edges; faces, edges and corners.
+# - Race coding. Three indicator variables is a standard choice for four groups.
+# - The analysis mask and any smoothing. None is described. No smoothing is applied, and the mask is
+#   the voxels covered in all participants or, as a second reading, in most.
+# - What T and P in tables 1d and 1e are (they are close to the threshold for clusters of thousands of
+#   voxels, so a cluster mean is likelier than a peak). Readings: (a) cluster mean; (b) peak.
+# - The origin of the "Location (mm)" in tables 1d and 1e. The values are all positive, so they are not
+#   plain MNI coordinates. They are used for no criterion.
+# - Which AAL labels form the named regions. A region counts as found when a significant cluster
+#   overlaps its AAL labels. The overlap in voxels is reported.
+# A model without ICV or GM density is not the paper's test, and can only be shown as a variant.
+#
+# M6 Regional regressions (Discussion, paragraph 3; Supplementary file 1f). In each region of M2, regional kw on
+# regional CBF, or on regional ATT, in separate models with sex as covariate, in participants aged 8 to 61 and
+# 62 to 92 years. p < 0.05, no correction stated.
+# OPEN in M6: whether race is also a covariate. Readings: (a) sex only, as this passage and the
+# legend of table 1f say; (b) sex and race, as the Results say race is in "the following statistical
+# analyses".
+#
+# Notes on the paper's numbers.
+# - Table 1a prints female slopes whose CI is centred on the male slope: parietal -0.33 [-0.76, -0.3] (centre
+#   -0.53, the male slope) and hippocampus -0.12 [-0.43, -0.09] (centre -0.26, the male slope). Table
+#   1b does the same for hippocampal CBF, where the female slope -0.17 is outside its CI [-0.34, -0.19].
+#   Those CIs seem to belong to males. Their half-widths are used as tolerances for either sex.
+# - Figure 2's legend labels two panels E. The hippocampal CBF panel is 2F, as the Results cite it.
+# - Cut-offs for "most regions" and for partial reproduction are set here, as the paper gives none, and
+#   each criterion says so.
+schema_version: 2
+paper: doi:10.7554/elife.96155
+claims:
+- id: fig1b-gm-kw-decline-after-62
+  statement: In gray matter, BBB water exchange (kw) is stable until about 62 years of age and declines
+    after it, by 0.82 min-1 per year.
+  source: Results, Age and sex-dependent trajectories, paragraph 2; Figure 1B; Supplementary file 1a
+  quote: 'Within the gray matter, we observed that BBB kw remained relatively consistent before the age
+    of 62 years and declined thereafter with a yearly slope of –0.82 (95% CI: [–1.35, –0.28]) (p=0.003)'
+  statistics:
+  - about: gray matter kw slope after 62 years
+    test: linear model refit of the MARS basis functions
+    statistic: slope = -0.82
+    p: 0.003
+    ci:
+      level: 0.95
+      low: -1.35
+      high: -0.28
+      unit: min-1 per year
+  expected:
+  - quantity: threshold age, gray matter kw
+    value: 62
+    tolerance: 6.2
+    unit: years
+  - quantity: gray matter kw slope after the threshold
+    value: -0.82
+    tolerance: 0.535
+    unit: min-1 per year
+  criterion: M1 to M3 (Methods, Regional analysis using MARS). Reproduced when, under one reading of M2
+    and M3, step A selects an age knot within tolerance, no age term acts before it, and the slope after
+    it is negative with p < 0.05 and within tolerance. Partially reproduced when only step B (knot fixed
+    at 62) gives that slope. Not reproduced otherwise. Slope tolerances are the half-width of the printed
+    CI, and threshold ages have 10%.
+- id: fig1b-gm-kw-no-sex-difference
+  statement: In gray matter, MARS finds no statistically significant sex difference in kw.
+  source: Results, Age and sex-dependent trajectories, paragraph 2; Figure 1B; Supplementary file 1a
+  quote: while no statistically significant sex differences were observed by MARS analysis
+  criterion: A claim of absence, judged on the paper's test, MARS with the refit (M3). Reproduced when
+    the gray matter kw model holds no sex or age x sex term that is significant at p < 0.05 in the refit,
+    and not reproduced when it does. The open settings of M3 are shown each. If they disagree, the one
+    the paper best supports is adopted as an assumption. The size of the sex and age x sex effects added
+    to the step B model is given either way.
+- id: fig1c-gm-att-longer-in-males
+  statement: Gray matter arterial transit time (ATT) is longer in males than in females across the lifespan,
+    by about 83 ms.
+  source: Results, Age and sex-dependent trajectories, paragraph 2; Figure 1C; Supplementary file 1c
+  quote: ATT was overall longer in males, while CBF was higher in females across the lifespan
+  statistics:
+  - about: sex effect on gray matter ATT (male minus female)
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = 83.15
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: 37.19
+      high: 129.12
+      unit: ms
+  expected:
+  - quantity: gray matter ATT, male minus female
+    value: 83.15
+    tolerance: 45.965
+    unit: ms
+  criterion: M1 to M3. Reproduced when, under one reading, the sex term of the gray matter ATT model is
+    positive with p < 0.05 and within tolerance (the half-width of the printed CI). Partially reproduced
+    when this holds in step B only (knot fixed at 36).
+- id: fig1c-gm-att-rise-after-36
+  statement: Gray matter ATT changes its course at about 36 years of age, and lengthens after it by 5.55
+    ms per year, with no significant slope before.
+  source: Results, Age and sex-dependent trajectories, paragraph 2; Figure 1C; Supplementary file 1c (slopes)
+  quote: the patterns of change in these three physiological parameters were different ... ATT around
+    the age of 36 years
+  statistics:
+  - about: gray matter ATT slope after 36 years
+    test: linear model refit of the MARS basis functions
+    statistic: slope = 5.55
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: 3.83
+      high: 7.27
+      unit: ms per year
+  expected:
+  - quantity: threshold age, gray matter ATT
+    value: 36
+    tolerance: 3.6
+    unit: years
+  - quantity: gray matter ATT slope after the threshold
+    value: 5.55
+    tolerance: 1.72
+    unit: ms per year
+  criterion: M1 to M3. Reproduced when, under one reading, step A selects a knot within tolerance, no
+    significant age term acts before it, and the slope after it is positive with p < 0.05 and within tolerance.
+    Partially reproduced when only step B (knot fixed at 36) gives that slope. Slope tolerances are the
+    half-width of the printed CI, and threshold ages have 10%.
+- id: fig1d-gm-cbf-higher-in-females
+  statement: Gray matter cerebral blood flow (CBF) is higher in females than in males across the lifespan,
+    by about 8.9 ml/100 g/min.
+  source: Results, Age and sex-dependent trajectories, paragraph 2; Figure 1D; Supplementary file 1b
+  quote: while CBF was higher in females across the lifespan
+  statistics:
+  - about: sex effect on gray matter CBF (male minus female)
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -8.91
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -11.94
+      high: -5.88
+      unit: ml/100 g/min
+  expected:
+  - quantity: gray matter CBF, male minus female
+    value: -8.91
+    tolerance: 3.03
+    unit: ml/100 g/min
+  criterion: M1 to M3. Reproduced when, under one reading, the sex term of the gray matter CBF model is
+    negative with p < 0.05 and within tolerance (the half-width of the printed CI). Partially reproduced
+    when this holds in step B only (knot fixed at 22).
+- id: fig1d-gm-cbf-decline-slows-after-22
+  statement: Gray matter CBF falls steeply until about 22 years of age (1.39 ml/100 g/min per year) and
+    more slowly after it (0.39 per year).
+  source: Results, Age and sex-dependent trajectories, paragraph 2; Figure 1D; Supplementary file 1b (slopes)
+  quote: the patterns of change in these three physiological parameters were different ... and CBF around
+    the age of 22 years
+  statistics:
+  - about: gray matter CBF slope before 22 years
+    test: linear model refit of the MARS basis functions
+    statistic: slope = -1.39
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -2.01
+      high: -0.77
+      unit: ml/100 g/min per year
+  - about: gray matter CBF slope after 22 years
+    test: linear model refit of the MARS basis functions
+    statistic: slope = -0.39
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -0.47
+      high: -0.31
+      unit: ml/100 g/min per year
+  expected:
+  - quantity: threshold age, gray matter CBF
+    value: 22
+    tolerance: 2.2
+    unit: years
+  - quantity: gray matter CBF slope before the threshold
+    value: -1.39
+    tolerance: 0.62
+    unit: ml/100 g/min per year
+  - quantity: gray matter CBF slope after the threshold
+    value: -0.39
+    tolerance: 0.08
+    unit: ml/100 g/min per year
+  criterion: M1 to M3. Reproduced when, under one reading, step A selects a knot within tolerance and
+    both slopes are negative with p < 0.05 and within tolerance. Partially reproduced when only step B
+    (knot fixed at 22) gives both slopes. Slope tolerances are the half-width of the printed CI, and threshold
+    ages have 10%.
+- id: fig2a-parietal-kw-age-by-sex
+  statement: In the parietal lobe, kw declines faster with age in males than in females, with an age x
+    sex term of -0.2 min-1 per year. The decline starts at about 19 years of age.
+  source: Results, Age and sex-dependent trajectories, paragraph 3; Figure 2A; Supplementary file 1a (estimates)
+  quote: Sex difference became evident for kw in MARS analyses of brain regions such as the parietal lobe
+    ... p=0.01), temporal lobe ... In these regions, kw decline with age was more pronounced in males
+    than females
+  statistics:
+  - about: age x sex term
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -0.2
+    p: 0.01
+    ci:
+      level: 0.95
+      low: -0.35
+      high: -0.04
+      unit: min-1 per year
+  expected:
+  - quantity: age x sex term, parietal lobe kw (male minus female slope)
+    value: -0.2
+    tolerance: 0.155
+    unit: min-1 per year
+  - quantity: threshold age, parietal kw
+    value: 19
+    tolerance: 1.9
+    unit: years
+  - quantity: female slope after the threshold, parietal kw
+    value: -0.33
+    tolerance: 0.23
+    unit: min-1 per year
+  - quantity: male slope after the threshold, parietal kw
+    value: -0.53
+    tolerance: 0.23
+    unit: min-1 per year
+  criterion: M1 to M3. Reproduced when, under one reading of M2 and M3, MARS keeps an age x sex term (step
+    A) and its refitted estimate is negative with p < 0.05 and within tolerance (the half-width of the
+    printed CI). Partially reproduced when this holds in step B only (the knot fixed at 19). Not reproduced
+    otherwise. The threshold age and the slopes of each sex are reported beside the expected values and
+    do not decide the outcome, as their printed CI is doubtful (opening comment).
+- id: fig2b-temporal-kw-age-by-sex
+  statement: In the temporal lobe, kw declines faster with age in males than in females, with an age x
+    sex term of -0.22 min-1 per year. Females show no significant decline.
+  source: Results, Age and sex-dependent trajectories, paragraph 3; Figure 2B; Supplementary file 1a (estimates)
+  quote: temporal lobe ... p=0.001), medial temporal lobe (MTL) ... In these regions, kw decline with
+    age was more pronounced in males than females
+  statistics:
+  - about: age x sex term
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -0.22
+    p: 0.001
+    ci:
+      level: 0.95
+      low: -0.34
+      high: -0.1
+      unit: min-1 per year
+  expected:
+  - quantity: age x sex term, temporal lobe kw (male minus female slope)
+    value: -0.22
+    tolerance: 0.12
+    unit: min-1 per year
+  criterion: M1 to M3. Reproduced when, under one reading of M2 and M3, MARS keeps an age x sex term (step
+    A) and its refitted estimate is negative with p < 0.05 and within tolerance (the half-width of the
+    printed CI). Partially reproduced when this holds in step B only (no age term for females and the
+    age x sex term coded as in the readings of M3). Not reproduced otherwise.
+- id: fig2c-mtl-kw-age-by-sex
+  statement: In the medial temporal lobe (MTL), kw declines faster with age in males than in females,
+    with an age x sex term of -0.15 min-1 per year. Females show no significant decline.
+  source: Results, Age and sex-dependent trajectories, paragraph 3; Figure 2C; Supplementary file 1a (estimates)
+  quote: medial temporal lobe (MTL) ... p=0.008), hippocampus ... In these regions, kw decline with age
+    was more pronounced in males than females
+  statistics:
+  - about: age x sex term
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -0.15
+    p: 0.008
+    ci:
+      level: 0.95
+      low: -0.26
+      high: -0.04
+      unit: min-1 per year
+  expected:
+  - quantity: age x sex term, medial temporal lobe (MTL) kw (male minus female slope)
+    value: -0.15
+    tolerance: 0.11
+    unit: min-1 per year
+  criterion: M1 to M3. Reproduced when, under one reading of M2 and M3, MARS keeps an age x sex term (step
+    A) and its refitted estimate is negative with p < 0.05 and within tolerance (the half-width of the
+    printed CI). Partially reproduced when this holds in step B only (no age term for females and the
+    age x sex term coded as in the readings of M3). Not reproduced otherwise.
+- id: fig2d-hippocampus-kw-age-by-sex
+  statement: In the hippocampus, kw declines faster with age in males than in females, with an age x sex
+    term of -0.14 min-1 per year. The decline starts at about 19 years of age.
+  source: Results, Age and sex-dependent trajectories, paragraph 3; Figure 2D; Supplementary file 1a (estimates)
+  quote: hippocampus ... p=0.02) and parahippocampal gyrus (PHG) ... In these regions, kw decline with
+    age was more pronounced in males than females
+  statistics:
+  - about: age x sex term
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -0.14
+    p: 0.02
+    ci:
+      level: 0.95
+      low: -0.26
+      high: -0.02
+      unit: min-1 per year
+  expected:
+  - quantity: age x sex term, hippocampus kw (male minus female slope)
+    value: -0.14
+    tolerance: 0.12
+    unit: min-1 per year
+  - quantity: threshold age, hippocampal kw
+    value: 19
+    tolerance: 1.9
+    unit: years
+  - quantity: female slope after the threshold, hippocampal kw
+    value: -0.12
+    tolerance: 0.17
+    unit: min-1 per year
+  - quantity: male slope after the threshold, hippocampal kw
+    value: -0.26
+    tolerance: 0.17
+    unit: min-1 per year
+  criterion: M1 to M3. Reproduced when, under one reading of M2 and M3, MARS keeps an age x sex term (step
+    A) and its refitted estimate is negative with p < 0.05 and within tolerance (the half-width of the
+    printed CI). Partially reproduced when this holds in step B only (the knot fixed at 19). Not reproduced
+    otherwise. The threshold age and the slopes of each sex are reported beside the expected values and
+    do not decide the outcome, as their printed CI is doubtful (opening comment).
+- id: fig2e-phg-kw-age-by-sex
+  statement: In the parahippocampal gyrus (PHG), kw declines faster with age in males than in females,
+    with an age x sex term of -0.15 min-1 per year. Females show no significant decline.
+  source: Results, Age and sex-dependent trajectories, paragraph 3; Figure 2E; Supplementary file 1a (estimates)
+  quote: parahippocampal gyrus (PHG) ... p=0.006) ... In these regions, kw decline with age was more pronounced
+    in males than females
+  statistics:
+  - about: age x sex term
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -0.15
+    p: 0.006
+    ci:
+      level: 0.95
+      low: -0.26
+      high: -0.04
+      unit: min-1 per year
+  expected:
+  - quantity: age x sex term, parahippocampal gyrus (PHG) kw (male minus female slope)
+    value: -0.15
+    tolerance: 0.11
+    unit: min-1 per year
+  criterion: M1 to M3. Reproduced when, under one reading of M2 and M3, MARS keeps an age x sex term (step
+    A) and its refitted estimate is negative with p < 0.05 and within tolerance (the half-width of the
+    printed CI). Partially reproduced when this holds in step B only (no age term for females and the
+    age x sex term coded as in the readings of M3). Not reproduced otherwise.
+- id: supp1a-other-regions-kw-no-sex-difference
+  statement: In the other nine regions (gray matter, white matter, frontal lobe, ACC, PCC, precuneus,
+    caudate, putamen and amygdala) no significant age x sex term for kw is found.
+  source: Supplementary file 1a, column Age x Sex; Figure 2-figure supplement 1
+  inferred: Read from the N.A. (N.S.) entries of Supplementary file 1a. The Results name only the five
+    regions with a sex difference, and no sentence lists the others.
+  criterion: A claim of absence, judged on the paper's test, MARS with the refit (M3), in each of the
+    nine regions. A region agrees when no age x sex term for kw is significant at p < 0.05. Reproduced
+    when all nine agree, partially reproduced for five to eight, not reproduced below five (cut-offs set
+    here). The estimate of an age x sex term added to the step B model is given for each region.
+- id: supp1a-regional-kw-decline-onset-varies
+  statement: The start and rate of the kw decline differ between regions. It starts at 62 years in white
+    matter and caudate (-0.87 and -0.83 min-1 per year), at 36 in the ACC (-0.35), and at 19 in the PCC
+    (-0.41) and precuneus (-0.36).
+  source: Supplementary file 1a, columns Threshold age and Slope; Figure 2-figure supplement 1
+  inferred: Numbers only in Supplementary file 1a. The abstract says that the pattern of kw decline varies
+    across regions, without these values.
+  statistics:
+  - about: white matter kw slope after 62 years
+    test: linear model refit of the MARS basis functions
+    statistic: slope = -0.87
+    p: 0.002
+    ci:
+      level: 0.95
+      low: -1.42
+      high: -0.33
+      unit: min-1 per year
+  - about: caudate kw slope after 62 years
+    test: linear model refit of the MARS basis functions
+    statistic: slope = -0.83
+    p: 0.006
+    ci:
+      level: 0.95
+      low: -1.41
+      high: -0.24
+      unit: min-1 per year
+  - about: ACC kw slope after 36 years
+    test: linear model refit of the MARS basis functions
+    statistic: slope = -0.35
+    p: 0.005
+    ci:
+      level: 0.95
+      low: -0.59
+      high: -0.11
+      unit: min-1 per year
+  - about: PCC kw slope after 19 years
+    test: linear model refit of the MARS basis functions
+    statistic: slope = -0.41
+    p: 0.001
+    ci:
+      level: 0.95
+      low: -0.63
+      high: -0.18
+      unit: min-1 per year
+  - about: precuneus kw slope after 19 years
+    test: linear model refit of the MARS basis functions
+    statistic: slope = -0.36
+    p: 0.001
+    ci:
+      level: 0.95
+      low: -0.57
+      high: -0.16
+      unit: min-1 per year
+  expected:
+  - quantity: threshold age, white matter kw
+    value: 62
+    tolerance: 6.2
+    unit: years
+  - quantity: white matter kw slope after the threshold
+    value: -0.87
+    tolerance: 0.545
+    unit: min-1 per year
+  - quantity: threshold age, caudate kw
+    value: 62
+    tolerance: 6.2
+    unit: years
+  - quantity: caudate kw slope after the threshold
+    value: -0.83
+    tolerance: 0.585
+    unit: min-1 per year
+  - quantity: threshold age, ACC kw
+    value: 36
+    tolerance: 3.6
+    unit: years
+  - quantity: ACC kw slope after the threshold
+    value: -0.35
+    tolerance: 0.24
+    unit: min-1 per year
+  - quantity: threshold age, PCC kw
+    value: 19
+    tolerance: 1.9
+    unit: years
+  - quantity: PCC kw slope after the threshold
+    value: -0.41
+    tolerance: 0.225
+    unit: min-1 per year
+  - quantity: threshold age, precuneus kw
+    value: 19
+    tolerance: 1.9
+    unit: years
+  - quantity: precuneus kw slope after the threshold
+    value: -0.36
+    tolerance: 0.205
+    unit: min-1 per year
+  criterion: M1 to M3, in five regions. A region agrees when, under one reading, step A selects a knot
+    within tolerance and the slope after it is negative with p < 0.05 and within tolerance. One reading
+    must serve all regions. Reproduced when all five agree. Partially reproduced when three or four agree,
+    or when all five slopes agree in step B only (cut-offs set here). Slope tolerances are the half-width
+    of the printed CI, and threshold ages have 10%.
+- id: supp1a-frontal-putamen-amygdala-kw-stable
+  statement: In the frontal lobe, putamen and amygdala, MARS finds no significant change of kw with age
+    in either sex.
+  source: Supplementary file 1a, rows Frontal lobe, Putamen and Amygdala; Figure 2-figure supplement 1
+  inferred: Read from the N.A. (N.S.) entries of Supplementary file 1a. No sentence of the text states
+    it.
+  criterion: A claim of absence, judged on the paper's test, MARS with the refit (M3). Reproduced when
+    no age or age x sex term for kw is significant at p < 0.05 in any of the three regions, partially
+    reproduced when that holds in two, not reproduced otherwise. The linear slope of kw on age with its
+    CI is given for each region.
+- id: fig2f-hippocampus-cbf-age-by-sex
+  statement: In the hippocampus, CBF declines faster with age in males than in females (age x sex term
+    -0.1 ml/100 g/min per year).
+  source: Results, Age and sex-dependent trajectories, paragraph 3; Figure 2F; Supplementary file 1b (estimates)
+  quote: except for a more rapid CBF decrease in males within the hippocampus
+  statistics:
+  - about: age x sex term, hippocampal CBF
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -0.1
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -0.14
+      high: -0.05
+      unit: ml/100 g/min per year
+  expected:
+  - quantity: age x sex term, hippocampal CBF (male minus female slope)
+    value: -0.1
+    tolerance: 0.045
+    unit: ml/100 g/min per year
+  criterion: M1 to M3. Reproduced when, under one reading, MARS keeps an age x sex term (step A) whose
+    refitted estimate is negative with p < 0.05 and within tolerance (the half-width of the printed CI).
+    Partially reproduced when this holds in step B only (knot fixed at 22, the term acting over the whole
+    age range, as table 1b gives the same difference before and after the threshold). The slopes (F -0.74
+    then -0.17, M -0.84 then -0.27) are reported beside the paper's and do not decide the outcome, as
+    their printed CI is doubtful (opening comment).
+- id: fig2-cbf-att-rates-similar-between-sexes
+  statement: Outside hippocampal CBF, the rates at which CBF falls and ATT rises with age do not differ
+    between males and females in any of the 14 regions.
+  source: Results, Age and sex-dependent trajectories, paragraph 3; Supplementary files 1b and 1c; Figure
+    2-figure supplements 2 and 3
+  quote: In contrast, the rates of CBF decrease and ATT increase with aging were largely consistent between
+    the males and females, except for
+  criterion: A claim of absence, judged on the paper's test, MARS with the refit (M3), in 27 models (13
+    regions for CBF, without the hippocampus, and 14 for ATT). A model agrees when it holds no age x sex
+    term significant at p < 0.05. Reproduced when at least 25 agree, as the paper says "largely", partially
+    reproduced for 18 to 24, not reproduced below (cut-offs set here). The age x sex estimate added to
+    the step B model is given for each.
+- id: supp1b-regional-cbf-lower-in-males
+  statement: CBF is lower in males than in females in each of the 12 regions other than gray matter and
+    hippocampus, by 4.75 to 10.97 ml/100 g/min.
+  source: Additional files, legend of Supplementary file 1b; Supplementary file 1b, column Sex effect
+  quote: In other brain regions, the rate of CBF decline with age is largely similar between males and
+    females, although males consistently exhibit lower CBF
+  statistics:
+  - about: sex effect on CBF, white matter
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -7.81
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -10.57
+      high: -5.06
+      unit: ml/100 g/min
+  - about: sex effect on CBF, frontal lobe
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -8.43
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -11.6
+      high: -5.25
+      unit: ml/100 g/min
+  - about: sex effect on CBF, temporal lobe
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -9.36
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -12.56
+      high: -6.16
+      unit: ml/100 g/min
+  - about: sex effect on CBF, parietal lobe
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -10.77
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -14.11
+      high: -7.43
+      unit: ml/100 g/min
+  - about: sex effect on CBF, ACC
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -8.01
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -11.44
+      high: -4.59
+      unit: ml/100 g/min
+  - about: sex effect on CBF, PCC
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -10.97
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -15.16
+      high: -6.78
+      unit: ml/100 g/min
+  - about: sex effect on CBF, precuneus
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -10.65
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -14.14
+      high: -7.16
+      unit: ml/100 g/min
+  - about: sex effect on CBF, caudate
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -5.28
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -7.52
+      high: -3.04
+      unit: ml/100 g/min
+  - about: sex effect on CBF, putamen
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -4.75
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -7.32
+      high: -2.17
+      unit: ml/100 g/min
+  - about: sex effect on CBF, amygdala
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -5.35
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -8.16
+      high: -2.53
+      unit: ml/100 g/min
+  - about: sex effect on CBF, PHG
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -5.75
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -8.45
+      high: -3.04
+      unit: ml/100 g/min
+  - about: sex effect on CBF, MTL
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = -5.59
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -8.17
+      high: -3.02
+      unit: ml/100 g/min
+  expected:
+  - quantity: white matter CBF, male minus female
+    value: -7.81
+    tolerance: 2.755
+    unit: ml/100 g/min
+  - quantity: frontal lobe CBF, male minus female
+    value: -8.43
+    tolerance: 3.175
+    unit: ml/100 g/min
+  - quantity: temporal lobe CBF, male minus female
+    value: -9.36
+    tolerance: 3.2
+    unit: ml/100 g/min
+  - quantity: parietal lobe CBF, male minus female
+    value: -10.77
+    tolerance: 3.34
+    unit: ml/100 g/min
+  - quantity: ACC CBF, male minus female
+    value: -8.01
+    tolerance: 3.425
+    unit: ml/100 g/min
+  - quantity: PCC CBF, male minus female
+    value: -10.97
+    tolerance: 4.19
+    unit: ml/100 g/min
+  - quantity: precuneus CBF, male minus female
+    value: -10.65
+    tolerance: 3.49
+    unit: ml/100 g/min
+  - quantity: caudate CBF, male minus female
+    value: -5.28
+    tolerance: 2.24
+    unit: ml/100 g/min
+  - quantity: putamen CBF, male minus female
+    value: -4.75
+    tolerance: 2.575
+    unit: ml/100 g/min
+  - quantity: amygdala CBF, male minus female
+    value: -5.35
+    tolerance: 2.815
+    unit: ml/100 g/min
+  - quantity: PHG CBF, male minus female
+    value: -5.75
+    tolerance: 2.705
+    unit: ml/100 g/min
+  - quantity: MTL CBF, male minus female
+    value: -5.59
+    tolerance: 2.575
+    unit: ml/100 g/min
+  criterion: M1 to M3, one reading for all regions. A region agrees when its sex term is negative with
+    p < 0.05 and within tolerance (the half-width of the printed CI). Reproduced when all 12 agree, partially
+    reproduced for seven to 11, not reproduced below seven (cut-offs set here). When step A selects other
+    knots, step B uses the threshold ages of table 1b (22 years, but 29 for the caudate and 52 for amygdala,
+    PHG and MTL).
+- id: supp1c-regional-att-longer-in-males
+  statement: ATT is longer in males than in females in white matter, frontal lobe, temporal lobe, ACC,
+    putamen and amygdala, by 62 to 95 ms. The table shows no significant sex effect in the parietal lobe,
+    PCC, precuneus, caudate, hippocampus, PHG and MTL.
+  source: Additional files, legend of Supplementary file 1c; Supplementary file 1c, column Sex effect
+  quote: The rate of ATT increase with age is largely similar between males and females, although males
+    consistently exhibit longer ATT
+  statistics:
+  - about: sex effect on ATT, white matter
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = 73.93
+    p: 0.002
+    ci:
+      level: 0.95
+      low: 28.18
+      high: 119.68
+      unit: ms
+  - about: sex effect on ATT, frontal lobe
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = 84.99
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: 38.66
+      high: 131.32
+      unit: ms
+  - about: sex effect on ATT, temporal lobe
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = 91.12
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: 42.21
+      high: 140.03
+      unit: ms
+  - about: sex effect on ATT, ACC
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = 95.01
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: 43.55
+      high: 146.46
+      unit: ms
+  - about: sex effect on ATT, putamen
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = 80.03
+    p: 0.001
+    ci:
+      level: 0.95
+      low: 31.87
+      high: 128.18
+      unit: ms
+  - about: sex effect on ATT, amygdala
+    test: linear model refit of the MARS basis functions
+    statistic: estimate = 61.81
+    p: 0.008
+    ci:
+      level: 0.95
+      low: 16.47
+      high: 107.16
+      unit: ms
+  expected:
+  - quantity: white matter ATT, male minus female
+    value: 73.93
+    tolerance: 45.75
+    unit: ms
+  - quantity: frontal lobe ATT, male minus female
+    value: 84.99
+    tolerance: 46.33
+    unit: ms
+  - quantity: temporal lobe ATT, male minus female
+    value: 91.12
+    tolerance: 48.91
+    unit: ms
+  - quantity: ACC ATT, male minus female
+    value: 95.01
+    tolerance: 51.455
+    unit: ms
+  - quantity: putamen ATT, male minus female
+    value: 80.03
+    tolerance: 48.155
+    unit: ms
+  - quantity: amygdala ATT, male minus female
+    value: 61.81
+    tolerance: 45.345
+    unit: ms
+  criterion: M1 to M3, one reading for all regions. The claim is judged on the six regions with a sex
+    effect, where a region agrees when its sex term is positive with p < 0.05 and within tolerance (the
+    half-width of the printed CI). Reproduced when all six agree, partially reproduced for three to five,
+    not reproduced below three (cut-offs set here). When step A selects other knots, step B uses the threshold
+    ages of table 1c (36 years, but 69 for the temporal lobe). The seven regions listed as N.S. are tested
+    and reported apart. The legend's "consistently" and those entries do not agree, so they do not decide
+    the outcome.
+- id: fig3a-kw-group-means
+  statement: Whole-brain kw is about 121, 118 and 98 min-1 in young, middle-aged and older males, and
+    about 122, 119 and 115 min-1 in females, so that the marked reduction is in older males.
+  source: Results, Average kw, ATT, and CBF maps across age groups, paragraph 1; Figure 3A
+  quote: Whole-brain average kw values for males were 120.7±17.4, 117.5±26.5, and 97.9±31.4 min –1 across
+    the three age groups, while females’ kw values were 121.7±18.2, 118.9±14.0, and 114.8±23.7 min –1
+  expected:
+  - quantity: kw, males, 8 to 35 years
+    value: 120.7
+    tolerance: 12.07
+    unit: min-1
+  - quantity: kw, males, 36 to 61 years
+    value: 117.5
+    tolerance: 11.75
+    unit: min-1
+  - quantity: kw, males, 62 to 92 years
+    value: 97.9
+    tolerance: 9.79
+    unit: min-1
+  - quantity: kw, females, 8 to 35 years
+    value: 121.7
+    tolerance: 12.17
+    unit: min-1
+  - quantity: kw, females, 36 to 61 years
+    value: 118.9
+    tolerance: 11.89
+    unit: min-1
+  - quantity: kw, females, 62 to 92 years
+    value: 114.8
+    tolerance: 11.48
+    unit: min-1
+  criterion: M4. Whole-brain average kw by sex and age group. Reproduced when, under one reading of the
+    mask and of the group limits, all six means are within 10% and the direction of change across groups
+    in each sex is the paper's. Partially reproduced when four or five are (cut-off set here). The tolerance
+    is 10% and not the printed SD, which describes the sample and not the mean. SDs across participants
+    and across voxels are shown beside the paper's.
+- id: fig3b-cbf-group-means
+  statement: Whole-brain CBF falls across the three age groups, from 51.5 to 43.9 to 31.9 ml/100 g/min
+    in males and from 60.5 to 51.2 to 39.6 in females.
+  source: Results, Average kw, ATT, and CBF maps across age groups, paragraph 1; Figure 3B
+  quote: Whole-brain average CBF values were 51.5±11.9, 43.9±10.7, and 31.9±8.5 ml/100 g/min for males,
+    and 60.5±10.7, 51.2±11.7, and 39.6±10.3 ml/100 g/min for females from young to middle age to elderly
+    groups
+  expected:
+  - quantity: CBF, males, 8 to 35 years
+    value: 51.5
+    tolerance: 5.15
+    unit: ml/100 g/min
+  - quantity: CBF, males, 36 to 61 years
+    value: 43.9
+    tolerance: 4.39
+    unit: ml/100 g/min
+  - quantity: CBF, males, 62 to 92 years
+    value: 31.9
+    tolerance: 3.19
+    unit: ml/100 g/min
+  - quantity: CBF, females, 8 to 35 years
+    value: 60.5
+    tolerance: 6.05
+    unit: ml/100 g/min
+  - quantity: CBF, females, 36 to 61 years
+    value: 51.2
+    tolerance: 5.12
+    unit: ml/100 g/min
+  - quantity: CBF, females, 62 to 92 years
+    value: 39.6
+    tolerance: 3.96
+    unit: ml/100 g/min
+  criterion: M4. Whole-brain average CBF by sex and age group. Reproduced when, under one reading of the
+    mask and of the group limits, all six means are within 10% and the direction of change across groups
+    in each sex is the paper's. Partially reproduced when four or five are (cut-off set here). The tolerance
+    is 10% and not the printed SD, which describes the sample and not the mean. SDs across participants
+    and across voxels are shown beside the paper's.
+- id: fig3c-att-group-means
+  statement: Whole-brain ATT lengthens across the three age groups, from 1326 to 1384 to 1527 ms in males
+    and from 1220 to 1334 to 1468 ms in females.
+  source: Results, Average kw, ATT, and CBF maps across age groups, paragraph 1; Figure 3C
+  quote: Whole-brain average ATT values were 1325.8±157.7, 1383.9±199.6, and 1526.7±117.4 ms for males,
+    and 1220.2±134.2, 1334.4±155.4, and 1468.1±166.9 ms for females across the three age groups
+  expected:
+  - quantity: ATT, males, 8 to 35 years
+    value: 1325.8
+    tolerance: 132.58
+    unit: ms
+  - quantity: ATT, males, 36 to 61 years
+    value: 1383.9
+    tolerance: 138.39
+    unit: ms
+  - quantity: ATT, males, 62 to 92 years
+    value: 1526.7
+    tolerance: 152.67
+    unit: ms
+  - quantity: ATT, females, 8 to 35 years
+    value: 1220.2
+    tolerance: 122.02
+    unit: ms
+  - quantity: ATT, females, 36 to 61 years
+    value: 1334.4
+    tolerance: 133.44
+    unit: ms
+  - quantity: ATT, females, 62 to 92 years
+    value: 1468.1
+    tolerance: 146.81
+    unit: ms
+  criterion: M4. Whole-brain average ATT by sex and age group. Reproduced when, under one reading of the
+    mask and of the group limits, all six means are within 10% and the direction of change across groups
+    in each sex is the paper's. Partially reproduced when four or five are (cut-off set here). The tolerance
+    is 10% and not the printed SD, which describes the sample and not the mean. SDs across participants
+    and across voxels are shown beside the paper's.
+- id: fig3-att-longer-males-by-age-group
+  statement: Males have longer whole-brain ATT than females in each age group, by 8.6%, 3.7% and 3.9%
+    from young to old.
+  source: Results, Average kw, ATT, and CBF maps across age groups, paragraph 2
+  quote: males had 8.6%, 3.7% and 3.9% longer ATT and 14.8%, 14.3%, and 19.4% lower CBF as compared to
+    females across three age groups respectively (p<0.001, one-way ANOVA)
+  statistics:
+  - about: whole-brain ATT, males against females, three age groups
+    test: one-way ANOVA
+    p: 0.001
+    p_relation: <
+  expected:
+  - quantity: whole-brain ATT difference, males relative to females, 8 to 35 years
+    value: 8.6
+    tolerance: 2.0
+    unit: '%'
+  - quantity: whole-brain ATT difference, males relative to females, 36 to 61 years
+    value: 3.7
+    tolerance: 2.0
+    unit: '%'
+  - quantity: whole-brain ATT difference, males relative to females, 62 to 92 years
+    value: 3.9
+    tolerance: 2.0
+    unit: '%'
+  criterion: M4. The difference is (male mean minus female mean) / female mean, which the printed means
+    confirm. Reproduced when, under one reading of M4, each expected difference is within tolerance and
+    the one-way ANOVA of males against females in that age group has p < 0.05 with males longer. Partially
+    reproduced when the direction holds in every group listed and at least one is significant. The ANOVA
+    is run on participants and on voxels (readings of M4), and both are shown. An outcome that rests on
+    the voxel reading is marked as resting on an assumption. The printed bound p < 0.001 is compared and
+    reported. The tolerance is 2 percentage points, as 10% of these small percentages is less than a 1%
+    change in either mean.
+- id: fig3-cbf-lower-males-by-age-group
+  statement: Males have lower whole-brain CBF than females in each age group, by 14.8%, 14.3% and 19.4%
+    from young to old.
+  source: Results, Average kw, ATT, and CBF maps across age groups, paragraph 2
+  quote: males had 8.6%, 3.7% and 3.9% longer ATT and 14.8%, 14.3%, and 19.4% lower CBF as compared to
+    females across three age groups respectively (p<0.001, one-way ANOVA)
+  statistics:
+  - about: whole-brain CBF, males against females, three age groups
+    test: one-way ANOVA
+    p: 0.001
+    p_relation: <
+  expected:
+  - quantity: whole-brain CBF difference, males relative to females, 8 to 35 years
+    value: -14.8
+    tolerance: 2.0
+    unit: '%'
+  - quantity: whole-brain CBF difference, males relative to females, 36 to 61 years
+    value: -14.3
+    tolerance: 2.0
+    unit: '%'
+  - quantity: whole-brain CBF difference, males relative to females, 62 to 92 years
+    value: -19.4
+    tolerance: 2.0
+    unit: '%'
+  criterion: M4. The difference is (male mean minus female mean) / female mean, which the printed means
+    confirm. Reproduced when, under one reading of M4, each expected difference is within tolerance and
+    the one-way ANOVA of males against females in that age group has p < 0.05 with males lower. Partially
+    reproduced when the direction holds in every group listed and at least one is significant. The ANOVA
+    is run on participants and on voxels (readings of M4), and both are shown. An outcome that rests on
+    the voxel reading is marked as resting on an assumption. The printed bound p < 0.001 is compared and
+    reported. The tolerance is 2 percentage points, as 10% of these small percentages is less than a 1%
+    change in either mean.
+- id: fig3-kw-lower-older-males
+  statement: Among participants aged 62 to 92 years, males have a whole-brain kw 14.7% lower than females.
+  source: Results, Average kw, ATT, and CBF maps across age groups, paragraph 2
+  quote: The sex difference in kw values was more pronounced among older participants (62–92 years), while
+    males had an average of 14.7% lower kw compared to females (p<0.001, one-way ANOVA)
+  statistics:
+  - about: whole-brain kw, males against females, 62 to 92 years
+    test: one-way ANOVA
+    p: 0.001
+    p_relation: <
+  expected:
+  - quantity: whole-brain kw difference, males relative to females, 62 to 92 years
+    value: -14.7
+    tolerance: 2.0
+    unit: '%'
+  criterion: M4. The difference is (male mean minus female mean) / female mean, which the printed means
+    confirm. Reproduced when, under one reading of M4, each expected difference is within tolerance and
+    the one-way ANOVA of males against females in that age group has p < 0.05 with males lower. Partially
+    reproduced when the direction holds in every group listed and at least one is significant. The ANOVA
+    is run on participants and on voxels (readings of M4), and both are shown. An outcome that rests on
+    the voxel reading is marked as resting on an assumption. The printed bound p < 0.001 is compared and
+    reported. The tolerance is 2 percentage points, as 10% of these small percentages is less than a 1%
+    change in either mean.
+- id: fig3-kw-similar-young-middle-aged
+  statement: In the young and middle-aged groups, mean kw differs by less than 2% between males and females.
+  source: Results, Average kw, ATT, and CBF maps across age groups, paragraph 2
+  quote: Minimal differences (<2%) in mean kw values were found in young and middle-aged cohorts
+  criterion: M4. The absolute difference between the male and female mean whole-brain kw, as a percentage
+    of the female mean, in the 8 to 35 and the 36 to 61 year groups. The paper gives this bound and no
+    test. Reproduced when both are at most 2.2% (the bound widened by 10%) under one reading of M4, partially
+    reproduced when one is, not reproduced otherwise. A one-way ANOVA is shown beside it.
+- id: discussion-male-kw-decline-18pct
+  statement: The marked kw decline in the early 60s is strongest in males, about 18%.
+  source: Discussion, BBB kw during normal aging, paragraph 1
+  quote: The kw remained relatively stable throughout early to mid-adulthood, with a marked decline in
+    the early 60 s, especially in males (~18%)
+  expected:
+  - quantity: kw decline in males aged 62 to 92 years, relative to younger males
+    value: 18
+    tolerance: 1.8
+    unit: '%'
+  criterion: 'The paper does not say what the 18% is taken against. Readings, on the male whole-brain
+    kw means of M4: (a) 62 to 92 against 8 to 35 years (18.9% from the printed means); (b) against 36
+    to 61 years (16.7%); (c) against all males aged 8 to 61 years. Reproduced when one reading is within
+    tolerance and the same measure is smaller in females. Partially reproduced when the decline is larger
+    in males but no reading is within tolerance.'
+- id: figs3-1ab-older-kw-distribution
+  statement: In participants aged 62 years and over, the voxel-wise kw distribution has a higher mean
+    in females and is broader in males, while ATT is slightly longer in males with a similar width.
+  source: Results, Average kw, ATT, and CBF maps across age groups, paragraph 2; Figure 3-figure supplement
+    1A and 1B
+  quote: sex differences can be observed in kw distributions ... where females show higher mean kw values
+    while males present a broader distribution
+  statistics:
+  - about: ATT, males against females, 62 to 92 years (3.9% longer)
+    test: one-way ANOVA (named for the same comparison earlier in the paragraph)
+    p: 0.001
+    p_relation: <
+  criterion: 'Voxel-wise distributions of kw and ATT in participants aged 62 to 92 years (legend of Figure
+    3-figure supplement 1). How voxels are pooled is open. Readings: (a) voxels of each sex''s average
+    map; (b) voxels of all participants of a sex pooled. Width is the SD, a standard choice, as the paper
+    names no measure. Reproduced when, under one reading, mean kw is higher in females, the SD of kw is
+    higher in males, and mean ATT is longer in males. Partially reproduced when two of the three hold.
+    The ratio of ATT widths is reported, as "similar" has no stated bound.'
+- id: figs3-1c-kw-difference-not-from-att
+  statement: Recomputing older females' kw with their ATT lengthened by 60 ms, to match males, raises
+    their kw marginally, so the lower kw of older males is not explained by their longer ATT.
+  source: Results, Average kw, ATT, and CBF maps across age groups, paragraph 2; Figure 3-figure supplement
+    1C
+  quote: we conducted simulations recalculating females’ kw values to match males’ ATT by adding 60ms,
+    leading to marginally higher kw values in females
+  criterion: The kw maps of females aged 62 to 92 years are recomputed with the SPA model (Methods, Image
+    preprocessing; Shao et al., 2019) with ATT + 60 ms and the same perfusion signals. It needs the b
+    = 0 and 50 s/mm2 signals at PLD 1.8 s and the tissue R1b map, or a stated inversion of the model from
+    kw, CBF and ATT, which the paper does not describe. Reproduced when the mean recomputed kw is at least
+    the original mean and stays above the male mean. The size of the rise is reported, as "marginally"
+    has no stated bound. The model equations are in the cited paper, not in this one, and the toolbox
+    is sent on request only.
+- id: fig4a-kw-age-decrease-regions
+  statement: With CBF, ATT, sex, race, ICV and gray matter density controlled for, kw decreases with age
+    in specific regions, which are the lateral and ventromedial prefrontal cortex, cingulate cortex, precuneus,
+    medial and lateral temporal lobe, occipital lobe and insula.
+  source: Results, Age trend, paragraph 1; Figure 4A; Supplementary file 1d (T and P)
+  quote: significant decreases in kw were primarily observed in specific brain regions ... including the
+    lateral and ventromedial prefrontal cortex, cingulate cortex (CC), precuneus, medial and lateral temporal
+    lobe, occipital lobe, and insula
+  statistics:
+  - about: age effect on kw, prefrontal cortex
+    test: GLM1, voxel-wise T, AlphaSim cluster correction
+    statistic: T = -2.55
+    p: 0.022
+    corrected: AlphaSim, clusters over 501 voxels
+  - about: age effect on kw, cingulate cortex
+    test: GLM1, voxel-wise T, AlphaSim cluster correction
+    statistic: T = -2.47
+    p: 0.024
+    corrected: AlphaSim, clusters over 501 voxels
+  - about: age effect on kw, precuneus
+    test: GLM1, voxel-wise T, AlphaSim cluster correction
+    statistic: T = -2.42
+    p: 0.024
+    corrected: AlphaSim, clusters over 501 voxels
+  - about: age effect on kw, lateral temporal lobe
+    test: GLM1, voxel-wise T, AlphaSim cluster correction
+    statistic: T = -2.60
+    p: 0.02
+    corrected: AlphaSim, clusters over 501 voxels
+  - about: age effect on kw, occipital lobe
+    test: GLM1, voxel-wise T, AlphaSim cluster correction
+    statistic: T = -2.60
+    p: 0.02
+    corrected: AlphaSim, clusters over 501 voxels
+  - about: age effect on kw, insula
+    test: GLM1, voxel-wise T, AlphaSim cluster correction
+    statistic: T = -2.75
+    p: 0.017
+    corrected: AlphaSim, clusters over 501 voxels
+  criterion: GLM1 of M5 with kw as Y. Judged on the six regions of Supplementary file 1d (prefrontal,
+    cingulate, precuneus, lateral temporal, occipital, insula). A region is found when a cluster of more
+    than 501 voxels with T < -1.97 overlaps its AAL labels. Reproduced when all six are found, partially
+    reproduced for three to five, not reproduced below three (cut-offs set here). Cluster sizes and T
+    are reported beside table 1d (9026, 2543, 2938, 8598, 3967 and 1878 voxels). Medial temporal clusters,
+    which the text names and the table does not, are reported.
+- id: fig4b-cbf-age-decrease-widespread
+  statement: CBF decreases with age in the majority of brain regions.
+  source: Results, Age trend, paragraph 1; Figure 4B
+  quote: age-related differences in CBF and ATT were widespread, encompassing the majority of brain regions
+  criterion: 'GLM1 of M5 with CBF as Y. Clusters of more than 501 voxels with T < -1.97 (legend of Figure
+    4). How "majority of brain regions" is counted is open. Readings: (a) more than half of the AAL regions
+    in the slice coverage overlap a significant cluster; (b) more than half of the gray matter voxels
+    in the coverage are in significant clusters. Reproduced when either holds and the significant voxels
+    in this direction outnumber those in the other. Partially reproduced when significant clusters exist
+    but neither reading holds.'
+- id: fig4c-att-age-increase-widespread
+  statement: ATT increases with age in the majority of brain regions.
+  source: Results, Age trend, paragraph 1; Figure 4C
+  quote: age-related differences in CBF and ATT were widespread, encompassing the majority of brain regions
+  criterion: 'GLM1 of M5 with ATT as Y. Clusters of more than 501 voxels with T > 1.97 (legend of Figure
+    4). How "majority of brain regions" is counted is open. Readings: (a) more than half of the AAL regions
+    in the slice coverage overlap a significant cluster; (b) more than half of the gray matter voxels
+    in the coverage are in significant clusters. Reproduced when either holds and the significant voxels
+    in this direction outnumber those in the other. Partially reproduced when significant clusters exist
+    but neither reading holds.'
+- id: fig4-kw-decrease-with-cbf-att-change
+  statement: In the regions where kw decreases with age, CBF mostly decreases and ATT mostly increases
+    as well.
+  source: Results, Age trend, paragraph 1; Figure 4A to 4C
+  quote: these decreases are mostly accompanied by CBF decreases
+  depends_on:
+  - fig4a-kw-age-decrease-regions
+  - fig4b-cbf-age-decrease-widespread
+  - fig4c-att-age-increase-widespread
+  criterion: From the three GLM1 maps of M5. The share of voxels in significant kw decrease clusters that
+    are also in significant CBF decrease clusters, and the share also in significant ATT increase clusters.
+    "Mostly" is read as more than half. Reproduced when both shares exceed 50%, partially reproduced when
+    one does, not reproduced otherwise. The paper gives no number.
+- id: fig5a-kw-age-by-sex-regions
+  statement: kw declines faster with age in males than in females in the lateral prefrontal cortex, the
+    parietal lobe, and the lateral and medial temporal lobes.
+  source: Results, Sex effect, paragraph 1; Figure 5A; Supplementary file 1e (T and P)
+  quote: We found an accelerated decline in kw as males age in comparison to females in regions including
+    the lateral prefrontal cortex, parietal as well as lateral and medial temporal lobes
+  statistics:
+  - about: age x sex effect on kw, lateral prefrontal cortex
+    test: GLM2, voxel-wise T of age x sex, AlphaSim cluster correction
+    statistic: T = -2.22
+    p: 0.031
+    corrected: AlphaSim, clusters over 501 voxels
+  - about: age x sex effect on kw, parietal lobe
+    test: GLM2, voxel-wise T of age x sex, AlphaSim cluster correction
+    statistic: T = -2.23
+    p: 0.03
+    corrected: AlphaSim, clusters over 501 voxels
+  - about: age x sex effect on kw, lateral and medial temporal lobe
+    test: GLM2, voxel-wise T of age x sex, AlphaSim cluster correction
+    statistic: T = -2.24
+    p: 0.03
+    corrected: AlphaSim, clusters over 501 voxels
+  criterion: GLM2 of M5 with kw as Y and the age x sex term tested. Judged on the three regions of Supplementary
+    file 1e (lateral prefrontal cortex, parietal lobe, lateral and medial temporal lobe). A region is
+    found when a cluster of more than 501 voxels with T < -1.90 for males relative to females overlaps
+    its AAL labels. Reproduced when all three are found, partially reproduced for one or two, not reproduced
+    for none (cut-offs set here). Cluster sizes and T are reported beside table 1e (1055, 1375 and 1517
+    voxels).
+- id: fig5b-cbf-age-by-sex-clusters
+  statement: CBF declines faster with age in males than in females in clusters around the supramarginal
+    gyrus, hippocampus and frontal lobe.
+  source: Results, Sex effect, paragraph 1; Figure 5B; Supplementary file 1e (T and P)
+  quote: We found a pronounced decline in CBF with advancing age in males relative to females in specific
+    clusters located around the supramarginal gyrus, hippocampus, and frontal lobe
+  statistics:
+  - about: age x sex effect on CBF, supramarginal gyrus
+    test: GLM2, voxel-wise T of age x sex, AlphaSim cluster correction
+    statistic: T = -2.27
+    p: 0.029
+    corrected: AlphaSim, clusters over 501 voxels
+  - about: age x sex effect on CBF, hippocampus
+    test: GLM2, voxel-wise T of age x sex, AlphaSim cluster correction
+    statistic: T = -2.35
+    p: 0.026
+    corrected: AlphaSim, clusters over 501 voxels
+  - about: age x sex effect on CBF, frontal lobe
+    test: GLM2, voxel-wise T of age x sex, AlphaSim cluster correction
+    statistic: T = -2.37
+    p: 0.025
+    corrected: AlphaSim, clusters over 501 voxels
+  criterion: GLM2 of M5 with CBF as Y and the age x sex term tested. Judged on the three regions of Supplementary
+    file 1e (supramarginal gyrus, hippocampus, frontal lobe). A region is found when a cluster of more
+    than 501 voxels with T < -1.90 for males relative to females overlaps its AAL labels. Reproduced when
+    all three are found, partially reproduced for one or two, not reproduced for none (cut-offs set here).
+    Cluster sizes and T are reported beside table 1e (584, 560 and 588 voxels).
+- id: fig5c-att-age-by-sex-clusters
+  statement: ATT lengthens faster with age in males than in females in a few clusters, in the supramarginal
+    gyrus, posterior temporal lobe and calcarine sulcus.
+  source: Results, Sex effect, paragraph 1; Figure 5C; Supplementary file 1e (T and P)
+  quote: An accelerated increase in ATT with aging in males was found in a few clusters within regions
+    including supramarginal gyrus, posterior temporal lobe, and calcarine sulcus
+  statistics:
+  - about: age x sex effect on ATT, supramarginal gyrus
+    test: GLM2, voxel-wise T of age x sex, AlphaSim cluster correction
+    statistic: T = 2.30
+    p: 0.027
+    corrected: AlphaSim, clusters over 501 voxels
+  - about: age x sex effect on ATT, posterior temporal lobe
+    test: GLM2, voxel-wise T of age x sex, AlphaSim cluster correction
+    statistic: T = 2.54
+    p: 0.019
+    corrected: AlphaSim, clusters over 501 voxels
+  - about: age x sex effect on ATT, calcarine sulcus
+    test: GLM2, voxel-wise T of age x sex, AlphaSim cluster correction
+    statistic: T = 2.33
+    p: 0.026
+    corrected: AlphaSim, clusters over 501 voxels
+  criterion: GLM2 of M5 with ATT as Y and the age x sex term tested. Judged on the three regions of Supplementary
+    file 1e (supramarginal gyrus, posterior temporal lobe, calcarine sulcus). A region is found when a
+    cluster of more than 501 voxels with T > 1.90 for males relative to females overlaps its AAL labels.
+    Reproduced when all three are found, partially reproduced for one or two, not reproduced for none
+    (cut-offs set here). Cluster sizes and T are reported beside table 1e (1967, 4016 and 1531 voxels).
+- id: supp1f-kw-cbf-negative-8-61
+  statement: At 8 to 61 years of age, regional kw is negatively associated with regional CBF in the putamen,
+    amygdala, hippocampus, PHG and MTL.
+  source: Discussion, paragraph 3; Supplementary file 1f
+  quote: BBB kw was significantly negatively associated with CBF in the putamen, amygdala, hippocampus,
+    PHG, and MTL in participants aged 8–61 years
+  statistics:
+  - about: kw on CBF, putamen, 8 to 61 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.54
+    p: 0.02
+    ci:
+      level: 0.95
+      low: -1.01
+      high: -0.08
+      unit: min-1 per ml/100 g/min
+  - about: kw on CBF, amygdala, 8 to 61 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.57
+    p: 0.006
+    ci:
+      level: 0.95
+      low: -0.98
+      high: -0.17
+      unit: min-1 per ml/100 g/min
+  - about: kw on CBF, hippocampus, 8 to 61 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.59
+    p: 0.002
+    ci:
+      level: 0.95
+      low: -0.97
+      high: -0.22
+      unit: min-1 per ml/100 g/min
+  - about: kw on CBF, PHG, 8 to 61 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.5
+    p: 0.004
+    ci:
+      level: 0.95
+      low: -0.85
+      high: -0.16
+      unit: min-1 per ml/100 g/min
+  - about: kw on CBF, MTL, 8 to 61 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.54
+    p: 0.003
+    ci:
+      level: 0.95
+      low: -0.9
+      high: -0.18
+      unit: min-1 per ml/100 g/min
+  expected:
+  - quantity: coefficient of kw on CBF, putamen, 8 to 61 years
+    value: -0.54
+    tolerance: 0.465
+    unit: min-1 per ml/100 g/min
+  - quantity: coefficient of kw on CBF, amygdala, 8 to 61 years
+    value: -0.57
+    tolerance: 0.405
+    unit: min-1 per ml/100 g/min
+  - quantity: coefficient of kw on CBF, hippocampus, 8 to 61 years
+    value: -0.59
+    tolerance: 0.375
+    unit: min-1 per ml/100 g/min
+  - quantity: coefficient of kw on CBF, PHG, 8 to 61 years
+    value: -0.5
+    tolerance: 0.345
+    unit: min-1 per ml/100 g/min
+  - quantity: coefficient of kw on CBF, MTL, 8 to 61 years
+    value: -0.54
+    tolerance: 0.36
+    unit: min-1 per ml/100 g/min
+  criterion: M6, in participants aged 8 to 61 years. A region agrees when its coefficient of kw on CBF
+    is negative with p < 0.05 and within tolerance (the half-width of the printed CI). Reproduced when,
+    under one reading of M2 and M6, all 5 regions agree, partially reproduced when at least half do, not
+    reproduced otherwise (cut-off set here). The other nine regions, not significant in the paper, are
+    reported.
+- id: supp1f-kw-cbf-none-62-92
+  statement: At 62 to 92 years of age, regional kw is not significantly associated with regional CBF in
+    any region.
+  source: Discussion, paragraph 3; Supplementary file 1f
+  quote: but no significant correlations were found in any brain regions in the 62–92 years group
+  criterion: A claim of absence, judged on the paper's test, the linear regression of regional kw on regional
+    CBF with sex as covariate (M6, reading a), at p < 0.05, in 14 regions, aged 62 to 92 years. Reproduced
+    when no region is significant, not reproduced when any is. Coefficients and CI are given for all 14
+    beside table 1f (-0.03 to 0.51 in the paper). The fit with race is a variant.
+- id: supp1f-kw-att-negative-8-61
+  statement: At 8 to 61 years of age, regional kw is negatively associated with regional ATT in gray matter,
+    temporal lobe and precuneus.
+  source: Discussion, paragraph 3; Supplementary file 1f
+  quote: kw was significantly negatively associated with ATT in the GM, temporal lobe, and precuneus in
+    participants aged 8–61 years
+  statistics:
+  - about: kw on ATT, gray matter, 8 to 61 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.03
+    p: 0.01
+    ci:
+      level: 0.95
+      low: -0.05
+      high: -0.01
+      unit: min-1 per ms
+  - about: kw on ATT, temporal lobe, 8 to 61 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.03
+    p: 0.01
+    ci:
+      level: 0.95
+      low: -0.05
+      high: -0.01
+      unit: min-1 per ms
+  - about: kw on ATT, precuneus, 8 to 61 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.03
+    p: 0.03
+    ci:
+      level: 0.95
+      low: -0.06
+      high: 0.0
+      unit: min-1 per ms
+  expected:
+  - quantity: coefficient of kw on ATT, gray matter, 8 to 61 years
+    value: -0.03
+    tolerance: 0.02
+    unit: min-1 per ms
+  - quantity: coefficient of kw on ATT, temporal lobe, 8 to 61 years
+    value: -0.03
+    tolerance: 0.02
+    unit: min-1 per ms
+  - quantity: coefficient of kw on ATT, precuneus, 8 to 61 years
+    value: -0.03
+    tolerance: 0.03
+    unit: min-1 per ms
+  criterion: M6, in participants aged 8 to 61 years. A region agrees when its coefficient of kw on ATT
+    is negative with p < 0.05 and within tolerance (the half-width of the printed CI). Reproduced when,
+    under one reading of M2 and M6, all 3 regions agree, partially reproduced when at least half do, not
+    reproduced otherwise (cut-off set here). The other 11 regions, not significant in the paper, are reported.
+- id: supp1f-kw-att-negative-62-92
+  statement: At 62 to 92 years of age, the negative association of regional kw with regional ATT is significant
+    in more regions, which are WM, frontal lobe, ACC, caudate, putamen, amygdala, hippocampus, PHG and
+    MTL, beside gray matter and temporal lobe.
+  source: Discussion, paragraph 3; Supplementary file 1f
+  quote: these correlations became significant in additional brain regions, including WM, frontal lobe,
+    ACC, caudate, putamen, amygdala, hippocampus, PHG, and MTL in participants aged 62–92 years
+  statistics:
+  - about: kw on ATT, gray matter, 62 to 92 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.07
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -0.11
+      high: -0.03
+      unit: min-1 per ms
+  - about: kw on ATT, white matter, 62 to 92 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.07
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -0.11
+      high: -0.03
+      unit: min-1 per ms
+  - about: kw on ATT, frontal lobe, 62 to 92 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.07
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -0.11
+      high: -0.03
+      unit: min-1 per ms
+  - about: kw on ATT, temporal lobe, 62 to 92 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.05
+    p: 0.01
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -0.08
+      high: -0.01
+      unit: min-1 per ms
+  - about: kw on ATT, ACC, 62 to 92 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.05
+    p: 0.007
+    ci:
+      level: 0.95
+      low: -0.09
+      high: -0.01
+      unit: min-1 per ms
+  - about: kw on ATT, caudate, 62 to 92 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.05
+    p: 0.007
+    ci:
+      level: 0.95
+      low: -0.09
+      high: -0.01
+      unit: min-1 per ms
+  - about: kw on ATT, putamen, 62 to 92 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.05
+    p: 0.006
+    ci:
+      level: 0.95
+      low: -0.08
+      high: -0.01
+      unit: min-1 per ms
+  - about: kw on ATT, amygdala, 62 to 92 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.06
+    p: 0.002
+    ci:
+      level: 0.95
+      low: -0.09
+      high: -0.02
+      unit: min-1 per ms
+  - about: kw on ATT, hippocampus, 62 to 92 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.07
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -0.1
+      high: -0.03
+      unit: min-1 per ms
+  - about: kw on ATT, PHG, 62 to 92 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.07
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -0.11
+      high: -0.03
+      unit: min-1 per ms
+  - about: kw on ATT, MTL, 62 to 92 years
+    test: linear regression with sex as covariate
+    statistic: estimate = -0.07
+    p: 0.001
+    p_relation: <
+    ci:
+      level: 0.95
+      low: -0.11
+      high: -0.04
+      unit: min-1 per ms
+  expected:
+  - quantity: coefficient of kw on ATT, gray matter, 62 to 92 years
+    value: -0.07
+    tolerance: 0.04
+    unit: min-1 per ms
+  - quantity: coefficient of kw on ATT, white matter, 62 to 92 years
+    value: -0.07
+    tolerance: 0.04
+    unit: min-1 per ms
+  - quantity: coefficient of kw on ATT, frontal lobe, 62 to 92 years
+    value: -0.07
+    tolerance: 0.04
+    unit: min-1 per ms
+  - quantity: coefficient of kw on ATT, temporal lobe, 62 to 92 years
+    value: -0.05
+    tolerance: 0.035
+    unit: min-1 per ms
+  - quantity: coefficient of kw on ATT, ACC, 62 to 92 years
+    value: -0.05
+    tolerance: 0.04
+    unit: min-1 per ms
+  - quantity: coefficient of kw on ATT, caudate, 62 to 92 years
+    value: -0.05
+    tolerance: 0.04
+    unit: min-1 per ms
+  - quantity: coefficient of kw on ATT, putamen, 62 to 92 years
+    value: -0.05
+    tolerance: 0.035
+    unit: min-1 per ms
+  - quantity: coefficient of kw on ATT, amygdala, 62 to 92 years
+    value: -0.06
+    tolerance: 0.035
+    unit: min-1 per ms
+  - quantity: coefficient of kw on ATT, hippocampus, 62 to 92 years
+    value: -0.07
+    tolerance: 0.035
+    unit: min-1 per ms
+  - quantity: coefficient of kw on ATT, PHG, 62 to 92 years
+    value: -0.07
+    tolerance: 0.04
+    unit: min-1 per ms
+  - quantity: coefficient of kw on ATT, MTL, 62 to 92 years
+    value: -0.07
+    tolerance: 0.035
+    unit: min-1 per ms
+  criterion: M6, in participants aged 62 to 92 years. A region agrees when its coefficient of kw on ATT
+    is negative with p < 0.05 and within tolerance (the half-width of the printed CI). Reproduced when,
+    under one reading of M2 and M6, all 11 regions agree, partially reproduced when at least half do,
+    not reproduced otherwise (cut-off set here). Gray matter and temporal lobe are significant in table
+    1f though the sentence lists only the additional regions. The parietal lobe, PCC and precuneus are
+    not significant in the paper and are reported.
