@@ -184,12 +184,27 @@ TRIGGER_GROUP = {1: 2, 2: 3, 3: 3, 4: 4, 5: 4}
 # trial structure, recorder and scoring rule, does ("Skin conductance monitoring"): "The whole time series was
 # preprocessed with a band-pass filter employing a first-order Butterworth filter and cutoff frequencies of 5 Hz and
 # 0.01 Hz, respectively ... Finally, the size of the time-series signal was reduced to 100 Hz." It is the assumed
-# filter. It does not say if the filter ran forwards only, so both are kept: forwards and backwards is the main one.
+# filter. It does not say if the filter ran forwards only. The source it cites for the filter does (Bush et al. 2018,
+# doi:10.1038/s41598-018-33621-6, Methods): "a first-order, unidirectional Butterworth band-pass filter (5 Hz low pass and
+# 0.033 Hz high pass) was applied in this analysis", in place of the two-way filter of their earlier work, after
+# "zero-centering". Forwards and backwards (BAND) was the main reading when round 2 verified the outcomes, so it still
+# decides them. Forwards only (FORWARD) is the better supported one, and is proposed for a third round (see the notebook).
 BAND = "band-pass 0.01 to 5 Hz"
+FORWARD = "the same, forwards only"
+# A forwards filter needs a starting level. FORWARD takes off the mean of the first second. Bush et al. (2018) took off
+# that of the first 10 ms in their earlier pipeline (doi:10.3389/fnhum.2018.00262). Both, and none, are compared.
+STARTS = {FORWARD: 1., "forwards only, less the first 10 ms": .01, "forwards only, nothing taken off": 0.}
 # Greening et al. (2022, doi:10.1038/s41598-022-05019-y), from the same group and recorded in a scanner, "detrended and
 # smoothed with a median filter over 50 samples" at 1 kHz, but scored other windows. It is shown: 50 ms here too.
 FILTERS = (BAND, "the same, forwards only", "50 ms median", "none", "10 ms means", "low-pass 5 Hz", "low-pass 1 Hz", "1 s moving mean")
-UPPER = (.5, 1, 2, 3, 5, 10, 20)      # upper cut-offs tried, Hz, with everything else as in BAND
+UPPER = (.5, 1, 2, 3, 5, 10, 20)      # upper cut-offs tried, Hz, with everything else as in BAND or FORWARD
+
+
+def band(upper, forwards=False):
+    """Name of the band-pass with this upper cut-off, run both ways or forwards only."""
+    if upper == 5:
+        return FORWARD if forwards else BAND
+    return f"band-pass 0.01 to {upper:g} Hz" + (", forwards only" if forwards else "")
 
 
 def scr_name(sub, task, run):
@@ -219,6 +234,9 @@ def scr_run(arg):
     if not seg:                                            # the recording belongs to another run
         return out
     out["segment"] = seg[-1] // 12
+    if seg[-1]:                                            # a joined file: keep this run only, so that no filter runs over
+        cut = cue[seg[-1]] - 2 * SCR_HZ                    # the jump between recordings (the first cue is 2 s into a run)
+        x, cue = x[cut:], cue - cut
     gabor = cue[seg[-1]:seg[-1] + 12] + 2 * SCR_HZ         # the Gabor or imagery epoch starts 2 s after the cue (data)
     y = x[:len(x) // 20 * 20].reshape(-1, 20).mean(1)      # 100 Hz
     low = {f: signal.sosfiltfilt(signal.butter(2, f, fs=100, output="sos"), y) for f in (1, 5)}
@@ -228,9 +246,9 @@ def scr_run(arg):
     sig["50 ms median"] = ndi.median_filter(signal.detrend(x[:len(x) // 4 * 4].reshape(-1, 4).mean(1)), 25)[::5], 100
     for f in UPPER:
         sos = signal.butter(1, (.01, f), "bandpass", fs=SCR_HZ, output="sos")
-        sig[BAND if f == 5 else f"band-pass 0.01 to {f:g} Hz"] = signal.sosfiltfilt(sos, x)[::20], 100
-        if f == 5:
-            sig["the same, forwards only"] = signal.sosfilt(sos, x - x[:SCR_HZ].mean())[::20], 100
+        sig[band(f)] = signal.sosfiltfilt(sos, x)[::20], 100
+        for name, head in STARTS.items() if f == 5 else ((band(f, True), 1.),):
+            sig[name] = signal.sosfilt(sos, x - (x[:int(head * SCR_HZ)].mean() if head else 0))[::20], 100
     rows = []
     for k, q in enumerate(gabor):
         row = dict(sub=sub, task=task, run=run, trial=k + 1, code=tt[k], aside=False, recovered=(sub, task) in RECOVERED)
@@ -495,7 +513,9 @@ def process(arg, other_grid=None):
 # ---------------------------------------------------------------- cross-classification
 @nb.njit(cache=False)
 def _svm(K, y, C):
-    """C-SVM on a precomputed kernel (maximal violating pair, as in LIBSVM). Returns alpha * y and the offset."""
+    """C-SVM on a precomputed kernel (maximal violating pair, as in LIBSVM). Returns alpha * y, the offset, and how
+    far the offset can move to either side without loss. That is zero unless every vector is at a bound: the offset
+    is then fixed only to a range, of which LIBSVM takes the middle."""
     n = len(y)
     a, g = np.zeros(n), -np.ones(n)
     up = lo = 0.0
@@ -525,14 +545,16 @@ def _svm(K, y, C):
                 a[k] = C
         for k in range(n):
             g[k] += y[k] * d * (K[k, i] - K[k, j])
-    return a * y, (up + lo) / 2
+    free = ((a > 0) & (a < C)).any()
+    return a * y, (up + lo) / 2, 0.0 if free else max(0.0, (lo - up) / 2)
 
 
 @nb.njit(parallel=True, cache=False)
-def _accuracies(K, Kt, Y, yt, C):
+def _accuracies(K, Kt, Y, yt, C, end):
     out = np.empty(len(Y))
     for p in nb.prange(len(Y)):
-        w, b = _svm(K, Y[p], C)
+        w, mid, slack = _svm(K, Y[p], C)
+        b = mid + end * slack
         hit = 0
         for t in range(len(yt)):
             s = b
@@ -564,29 +586,38 @@ def patterns(res, roi, percept, estimate="all trials", scaling="z per run"):
     return np.concatenate(X), np.concatenate(y)
 
 
-def crossclassify(pairs, rng, permutations=10000, select=None, top=300):
+def _choose(X, y, select, top):
+    """Voxels used: all, or the `top` of a signal taken from the training trials only (claims file, M3)."""
+    if not select:
+        return np.arange(X.shape[1])
+    d = X[y > 0].mean(0) - X[y < 0].mean(0)
+    s = {"difference": np.abs(d), "positive difference": d, "size of mean": np.abs(X.mean(0))}[select]
+    return np.argsort(-s, kind="stable")[:top]
+
+
+def crossclassify(pairs, rng, permutations=10000, select=None, top=300, end=0):
     """Train on the first and test on the second set of each person. Group mean accuracy and P from permuted
-    training labels and a bootstrap over people (claims file, Method M; Stelzer et al. 2013)."""
-    acc, null = [], []
+    training labels and a bootstrap over people (claims file, Method M; Stelzer et al. 2013). `end` = -1 or 1 puts the offset at
+    the lower or upper end of its range where it has one, for the real and the permuted labels alike; `ranges` counts
+    the people it has one for with the real labels."""
+    acc, null, ranges = [], [], 0
     for (X, y), (Xt, yt) in pairs:
-        if select:
-            d = X[y > 0].mean(0) - X[y < 0].mean(0)
-            s = {"difference": np.abs(d), "positive difference": d, "size of mean": np.abs(X.mean(0))}[select]
-            keep = np.argsort(-s, kind="stable")[:top]
-            X, Xt = X[:, keep], Xt[:, keep]
+        keep = _choose(X, y, select, top)
+        X, Xt = X[:, keep], Xt[:, keep]
         K, Kt, C = kernels(X, Xt)
-        acc.append(_accuracies(K, Kt, y[None], yt, C)[0])
+        ranges += _svm(K, y, C)[2] > 0
+        acc.append(_accuracies(K, Kt, y[None], yt, C, end)[0])
         if permutations:
-            null.append(_accuracies(K, Kt, rng.permuted(np.tile(y, (permutations, 1)), axis=1), yt, C))
+            null.append(_accuracies(K, Kt, rng.permuted(np.tile(y, (permutations, 1)), axis=1), yt, C, end))
     acc = np.array(acc)
     if not permutations:
-        return dict(acc=acc, mean=acc.mean())
+        return dict(acc=acc, mean=acc.mean(), ranges=ranges)
     null = np.array(null)
     group = np.zeros(permutations)
     for row in null:
         group += row[rng.integers(0, permutations, permutations)]
     group /= len(null)
-    return dict(acc=acc, mean=acc.mean(), p=float((group >= acc.mean() - 1e-12).mean()), null_mean=null.mean(),
+    return dict(acc=acc, mean=acc.mean(), ranges=ranges, p=float((group >= acc.mean() - 1e-12).mean()), null_mean=null.mean(),
                 null95=float(np.quantile(group, .95)), group=group)
 
 
